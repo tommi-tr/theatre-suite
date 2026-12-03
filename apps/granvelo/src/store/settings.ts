@@ -46,6 +46,8 @@ export interface Settings {
   showSplit: number | null;
   /** Banco: the groups and the Grand Master are shown next to the faders. */
   deskMasters: boolean;
+  /** PlayStation controller in the Show (in development): ✕ GO, ○ Back, □ Pause. */
+  gamepad: boolean;
   recentFiles: string[];
 }
 
@@ -68,6 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   deskSplit: 0.62,
   showSplit: null,
   deskMasters: true,
+  gamepad: false,
   recentFiles: [],
 };
 
@@ -101,6 +104,7 @@ export function normalizeSettings(raw: unknown): Settings {
     deskSplit: share(r.deskSplit) ?? DEFAULT_SETTINGS.deskSplit,
     showSplit: share(r.showSplit),
     deskMasters: r.deskMasters !== false,
+    gamepad: r.gamepad === true,
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x): x is string => typeof x === "string").slice(0, 10) : [],
   };
 }

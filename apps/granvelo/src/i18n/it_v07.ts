@@ -21,4 +21,12 @@ export const itV07: Dict = {
   "Groups and Main": "Gruppi e Main",
   "Axes: hold X, Y or Z while dragging to keep that coordinate still": "Assi: tieni premuto X, Y o Z mentre trascini per tenere ferma quella coordinata",
   "Hold X, Y or Z while dragging: that coordinate stays still.": "Tieni premuto X, Y o Z mentre trascini: quella coordinata resta ferma.",
+  "PlayStation controller": "Controller PlayStation",
+  "in development": "in sviluppo",
+  "In the Show: ✕ GO, ○ Back, □ Pause. Connect the controller by USB or Bluetooth and press a button so that Windows shows it to Granvelo.":
+    "Nello Show: ✕ GO, ○ Indietro, □ Pausa. Collega il controller con USB o Bluetooth e premi un tasto perché Windows lo mostri a Granvelo.",
+  "PlayStation controller connected": "Controller PlayStation collegato",
+  "Controller connected (not PlayStation)": "Controller collegato (non PlayStation)",
+  "last button {b}": "ultimo tasto {b}",
+  "No controller seen: press a button on it.": "Nessun controller visto: premi un tasto.",
 };

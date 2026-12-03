@@ -11,8 +11,6 @@ export const itPrepare: Dict = {
   "{name} is already linked.": "{name} è già collegato.",
   "{what} not found": "{what} non trovata",
   "1 GO uses it.": "1 GO lo usa.",
-  "A pedal that types {key} already works as GO, even while the chat is open. The pedal itself comes later.":
-    "Un pedale che scrive {key} funziona già come GO, anche con la chat aperta. Il pedale vero e proprio arriva più avanti.",
   "A reminder for this GO": "Un promemoria per questo GO",
   "Actions": "Azioni",
   "Add another key": "Aggiungi un altro tasto",

@@ -188,3 +188,13 @@
   font-size: 12.5px;
   white-space: nowrap;
 }
+
+.gv-padrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.gv-padrow__state {
+  font-size: 12px;
+}

@@ -46,7 +46,7 @@ export function ControlsMode() {
           <ProjectorCard />
           <SecondaryCard />
           <PptCard />
-          <Card icon="plug" title={t("Pedal")} state="idle" label={t("Coming soon")} text={t("A pedal that sends F13 already works as GO.")} />
+          <Card icon="keyboard" title={t("PlayStation controller")} state="idle" label={t("In development")} text={t("GO from a PlayStation controller is being built.")} />
         </div>
         <DryRun />
       </section>
