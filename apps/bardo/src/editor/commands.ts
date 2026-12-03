@@ -292,6 +292,38 @@ export function deleteCharacter(view: EditorView, id: string) {
   view.dispatch(tr);
 }
 
+/** Adds an entry to a category without marking it in the text (Categorie sheet). */
+export function addItem(view: EditorView, cat: string, name: string): string | null {
+  const tr = view.state.tr;
+  const clean = name.trim().replace(/\s+/g, " ");
+  if (!clean) return null;
+  const item = ensureItem(tr, cat, clean);
+  view.dispatch(tr);
+  return item.id;
+}
+
+/** Moves an entry to another category: in the sheet and in every place the text marks it. */
+export function moveItem(view: EditorView, id: string, cat: string) {
+  const tr = view.state.tr;
+  const data = getData(tr.doc);
+  const item = data.items.find((i) => i.id === id);
+  if (!item || item.cat === cat || cat === CHARACTER_CAT) return;
+  // An entry with the same name already in the target category: the two become one.
+  const same = findItem(data, cat, item.name);
+  const target = same ? same.id : id;
+  tr.setDocAttribute("data", { ...data, items: same ? data.items.filter((i) => i.id !== id) : data.items.map((i) => (i.id === id ? { ...i, cat } : i)) });
+  tr.doc.descendants((node, pos) => {
+    if (!node.isText) return true;
+    const m = node.marks.find((x) => x.type === schema.marks.cat && x.attrs.item === id);
+    if (m) {
+      tr.removeMark(pos, pos + node.nodeSize, schema.marks.cat);
+      tr.addMark(pos, pos + node.nodeSize, schema.marks.cat.create({ cat, item: target }));
+    }
+    return false;
+  });
+  view.dispatch(tr);
+}
+
 export function deleteItem(view: EditorView, id: string) {
   const tr = view.state.tr;
   const data = getData(tr.doc);

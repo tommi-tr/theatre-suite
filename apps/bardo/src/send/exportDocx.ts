@@ -1,3 +1,4 @@
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import {
   AlignmentType,
   Document,
@@ -175,7 +176,27 @@ function hfChildren(field: HeaderField, x: ExportDoc): ParagraphChild[] {
   }
 }
 
-function hfParagraph(hf: { left: HeaderField; center: HeaderField; right: HeaderField }, x: ExportDoc, widthMm: number, extra: ParagraphChild[] = []): Paragraph {
+type HF = { left: HeaderField; center: HeaderField; right: HeaderField };
+
+/** Left-hand pages of a book: what is on the left goes to the right, and back. */
+function swapped(hf: HF): HF {
+  return { left: hf.right, center: hf.center, right: hf.left };
+}
+
+/** Word keeps "mirror margins" among the document settings, which the library does not write. */
+function withMirrorMargins(bytes: Uint8Array): Uint8Array {
+  const files = unzipSync(bytes);
+  const key = "word/settings.xml";
+  const xml = files[key] ? strFromU8(files[key]) : null;
+  if (!xml || xml.includes("<w:mirrorMargins")) return bytes;
+  // The element goes early in the settings (after displayBackgroundShape, before defaultTabStop).
+  const at = xml.indexOf("<w:displayBackgroundShape/>");
+  const fixed = at >= 0 ? xml.replace("<w:displayBackgroundShape/>", "<w:displayBackgroundShape/><w:mirrorMargins/>") : xml.replace(/(<w:settings[^>]*>)/, "$1<w:mirrorMargins/>");
+  files[key] = strToU8(fixed);
+  return zipSync(files);
+}
+
+function hfParagraph(hf: HF, x: ExportDoc, widthMm: number, extra: ParagraphChild[] = []): Paragraph {
   const hs = x.format.styles.header;
   return new Paragraph({
     style: styleId("header"),
@@ -222,8 +243,10 @@ export async function exportDocx(x: ExportDoc): Promise<Uint8Array> {
   if (!children.length) children.push(new Paragraph({ children: [] }));
   const watermark = x.options.watermark?.trim();
   const wm: ParagraphChild[] = watermark ? [new TextRun({ text: `  ${watermark}  `, bold: true, color: "A9501F" })] : [];
+  const mirror = f.page.mirror;
   const doc = new Document({
     creator: "Bardo",
+    evenAndOddHeaderAndFooters: mirror,
     title: x.title || undefined,
     styles: {
       default: { document: { run: { font: officeFont(f.styles.speech.font), size: Math.round(f.styles.speech.size * 2) } } },
@@ -241,15 +264,17 @@ export async function exportDocx(x: ExportDoc): Promise<Uint8Array> {
         headers: {
           default: new Header({ children: [hfParagraph(f.header, x, widthMm, wm)] }),
           first: new Header({ children: [wm.length ? hfParagraph({ left: "none", center: "none", right: "none" }, x, widthMm, wm) : new Paragraph({ children: [] })] }),
+          ...(mirror ? { even: new Header({ children: [hfParagraph(swapped(f.header), x, widthMm, wm)] }) } : {}),
         },
         footers: {
           default: new Footer({ children: [hfParagraph(f.footer, x, widthMm)] }),
           first: new Footer({ children: [new Paragraph({ children: [] })] }),
+          ...(mirror ? { even: new Footer({ children: [hfParagraph(swapped(f.footer), x, widthMm)] }) } : {}),
         },
         children,
       },
     ],
   });
-  const buf = await Packer.toArrayBuffer(doc);
-  return new Uint8Array(buf);
+  const buf = new Uint8Array(await Packer.toArrayBuffer(doc));
+  return mirror ? withMirrorMargins(buf) : buf;
 }

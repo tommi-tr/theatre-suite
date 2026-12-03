@@ -60,7 +60,7 @@ export function ContextMenu({ view }: { view: EditorView }) {
   const sheetOf = () => {
     if (!block) return null;
     const k = block.node.type.name;
-    if (k === "auto") return () => useUi.getState().openDialog(({ title: "title", characters: "characters", cast: "cast" } as const)[block.node.attrs.kind as "title"] ?? "autolist", block.pos);
+    if (k === "auto") return () => useUi.getState().openDialog(({ title: "title", characters: "characters", cast: "cast", image: "image" } as const)[block.node.attrs.kind as "title"] ?? "autolist", block.pos);
     if (k === "act" || k === "scene" || k === "tableau") return () => useUi.getState().openDialog(k, block.pos);
     if (k === "speech") return () => useUi.getState().openDialog("characters", undefined, block.node.attrs.speaker);
     return null;
@@ -106,6 +106,10 @@ export function ContextMenu({ view }: { view: EditorView }) {
       {openSheet ? item("pencil", t("Open its sheet"), openSheet) : null}
       {item("note", t("Add a note"), () => newNote(view, t), { disabled: !range })}
       {item("door", t("Start a new scene here"), () => insertPart(view, "scene"))}
+      <div className="bd-menu__sep" />
+      <div className="bd-menu__label" style={{ whiteSpace: "normal", maxWidth: 230 }}>
+        {t("Spelling suggestions: Shift + right click on the word.")}
+      </div>
     </div>
   );
 }

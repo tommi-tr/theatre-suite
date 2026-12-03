@@ -23,6 +23,8 @@ export interface Settings {
   showMarks: boolean;
   /** View the text without page breaks. */
   continuous: boolean;
+  /** Correct while typing: capital at the start of a sentence, common mistakes ("perchè" → "perché"). */
+  autocorrect: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -38,6 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   zoom: 1,
   showMarks: true,
   continuous: false,
+  autocorrect: true,
 };
 
 const LOCAL_KEY = "bardo.settings";
@@ -53,6 +56,7 @@ function normalize(raw: unknown): Settings {
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x) => typeof x === "string").slice(0, 10) : [],
     userModels: Array.isArray(r.userModels) ? r.userModels.map(normalizeFormat) : [],
     zoom: typeof r.zoom === "number" && r.zoom >= 0.5 && r.zoom <= 2 ? r.zoom : 1,
+    autocorrect: r.autocorrect !== false,
     version: 1,
   };
 }

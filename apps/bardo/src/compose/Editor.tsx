@@ -8,12 +8,14 @@ import { nodeViews, posById } from "../editor/nodeviews";
 import { clipboardTextParser } from "../editor/keys";
 import { getPagination, setContinuous, type Pagination } from "../editor/paginate";
 import { DOC_WORDS } from "../editor/autoRender";
-import { formatCss, headerText } from "../format/css";
+import { fontStack, formatCss, headerText } from "../format/css";
 import { getData } from "../model/defaults";
 import type { DocIndex } from "../model/derive";
 import type { DocData } from "../model/types";
 import { getIndex } from "../editor/plugins";
-import { notePos } from "../editor/commands";
+import { insertAuto, notePos } from "../editor/commands";
+import { pasteScript } from "../editor/pasteScript";
+import { imageConfig, imageFromBytes } from "../lib/images";
 import { useDoc, useData, useIndex } from "../store/doc";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
@@ -49,7 +51,7 @@ function PageLayer({ p, data, index, x, y }: { p: Pagination; data: DocData; ind
   const g = p.geom;
   const f = data.format;
   const hs = f.styles.header;
-  const font = { fontFamily: hs.font === "mono" ? "'Courier Prime', monospace" : hs.font === "sans" ? "'Geist Sans', sans-serif" : "'Source Serif 4', Georgia, serif", fontSize: `${hs.size}pt`, fontStyle: hs.italic ? "italic" : "normal", color: hs.color } as const;
+  const font = { fontFamily: fontStack(hs.font), fontSize: `${hs.size}pt`, fontStyle: hs.italic ? "italic" : "normal", color: hs.color } as const;
   if (p.continuous) {
     return null;
   }
@@ -61,22 +63,26 @@ function PageLayer({ p, data, index, x, y }: { p: Pagination; data: DocData; ind
         const showHeader = page.zone === "script" || f.header.onDocPages;
         const showFooter = page.index > 0 || f.footer.onFirstPage;
         const left = page.left;
+        // Mirrored pages: on left-hand (even) pages, left and right fields swap, as in a book.
+        const swap = f.page.mirror && (page.index + 1) % 2 === 0;
+        const hd = swap ? { left: f.header.right, center: f.header.center, right: f.header.left } : f.header;
+        const ft = swap ? { left: f.footer.right, center: f.footer.center, right: f.footer.left } : f.footer;
         const contentLeft = -left;
         const contentRight = g.pageW - contentLeft - g.contentW;
         return (
           <div key={page.index} className="b-sheet" style={{ left: x + left, top: y + page.top, width: g.pageW, height: g.pageH }}>
             {showHeader ? (
               <div className="b-sheet__hf" style={{ ...font, left: contentLeft, right: contentRight, top: Math.max(8, zone.top * 0.45) }}>
-                <span>{headerText(f.header.left, ctx)}</span>
-                <span>{headerText(f.header.center, ctx)}</span>
-                <span>{headerText(f.header.right, ctx)}</span>
+                <span>{headerText(hd.left, ctx)}</span>
+                <span>{headerText(hd.center, ctx)}</span>
+                <span>{headerText(hd.right, ctx)}</span>
               </div>
             ) : null}
             {showFooter ? (
               <div className="b-sheet__hf" style={{ ...font, fontStyle: "normal", left: contentLeft, right: contentRight, bottom: Math.max(8, zone.bottom * 0.4) }}>
-                <span>{headerText(f.footer.left, ctx)}</span>
-                <span>{headerText(f.footer.center, ctx)}</span>
-                <span>{headerText(f.footer.right, ctx)}</span>
+                <span>{headerText(ft.left, ctx)}</span>
+                <span>{headerText(ft.center, ctx)}</span>
+                <span>{headerText(ft.right, ctx)}</span>
               </div>
             ) : null}
             {f.watermark ? <div className="b-sheet__wm">{f.watermark}</div> : null}
@@ -179,6 +185,30 @@ export function Editor() {
         state: make(doc),
         nodeViews,
         clipboardTextParser,
+        handlePaste(view, e) {
+          const ev = e as ClipboardEvent;
+          const files = Array.from(ev.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/"));
+          if (files.length) {
+            // A picture copied from another program: it goes into the script.
+            const f = files[0];
+            f.arrayBuffer()
+              .then((buf) => imageFromBytes(new Uint8Array(buf), f.type.split("/")[1] ?? "png"))
+              .then((img) => insertAuto(view, "image", imageConfig(img)))
+              .catch(() => useUi.getState().showToast(tRef.current("This image could not be read."), "error"));
+            return true;
+          }
+          try {
+            // Ctrl Shift V: plain text, as it comes.
+            const shift = (view as unknown as { input?: { shiftKey?: boolean } }).input?.shiftKey;
+            if (!shift && pasteScript(view, ev)) {
+              useUi.getState().showToast(tRef.current("Pasted as a script: speeches, stage directions and scenes were recognised. Ctrl Z undoes it, Ctrl Shift V pastes plain text."));
+              return true;
+            }
+          } catch (err) {
+            console.error("paste as script failed", err);
+          }
+          return false;
+        },
         attributes: { class: "b-doc", spellcheck: "true" },
         dispatchTransaction(tr) {
           const view = useDoc.getState().view!;
@@ -223,6 +253,8 @@ export function Editor() {
             return false;
           },
           contextmenu(_view, e) {
+            // Shift + right click: the menu of the system, with the spelling suggestions.
+            if (e.shiftKey) return false;
             e.preventDefault();
             useUi.getState().setContextMenu({ x: e.clientX, y: e.clientY });
             return true;

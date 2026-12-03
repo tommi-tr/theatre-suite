@@ -1,5 +1,5 @@
 import type { Node as PMNode } from "prosemirror-model";
-import { NodeSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView, NodeView } from "prosemirror-view";
 import { getData } from "../model/defaults";
 import { indexKey } from "./plugins";
@@ -88,6 +88,23 @@ class PartView implements NodeView {
   }
 }
 
+/** "+ text" above and below a block that cannot hold text (lists, tables, images). */
+function insertButtons(): string {
+  const label = esc(T("Add text here"));
+  return `<button type="button" class="b-ins b-ins--before" contenteditable="false" tabindex="-1" data-where="before" title="${label}">+ ${esc(T("text"))}</button><button type="button" class="b-ins b-ins--after" contenteditable="false" tabindex="-1" data-where="after" title="${label}">+ ${esc(T("text"))}</button>`;
+}
+
+/** A new empty line before or after the block at `pos`, with the cursor in it. */
+function addLineAround(view: EditorView, node: PMNode, where: "before" | "after") {
+  const pos = posById(view.state.doc, node.attrs.id);
+  if (pos < 0) return;
+  const at = where === "before" ? pos : pos + node.nodeSize;
+  const tr = view.state.tr.insert(at, view.state.schema.nodes.paragraph.create());
+  tr.setSelection(TextSelection.create(tr.doc, at + 1));
+  view.dispatch(tr.scrollIntoView());
+  view.focus();
+}
+
 const AUTO_DIALOG: Record<string, DialogKind> = { title: "title", characters: "characters", cast: "cast", list: "autolist", image: "image" };
 
 /** Automatic blocks ("macro"): title page, characters, cast and crew, lists. */
@@ -106,10 +123,18 @@ class AutoView implements NodeView {
     this.body = document.createElement("div");
     this.body.className = "b-auto-body";
     this.laneEl = document.createElement("div");
-    this.dom.append(this.body, this.laneEl);
+    const ins = document.createElement("div");
+    ins.className = "b-ins-wrap";
+    ins.innerHTML = insertButtons();
+    this.dom.append(this.body, this.laneEl, ins);
     this.dom.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
+      const btn = (e.target as HTMLElement).closest<HTMLElement>(".b-ins");
+      if (btn) {
+        addLineAround(this.view, this.node, btn.dataset.where === "before" ? "before" : "after");
+        return;
+      }
       openFor(this.view, this.node, AUTO_DIALOG[this.node.attrs.kind] ?? "autolist");
     });
     this.render(false);

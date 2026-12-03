@@ -5,7 +5,7 @@ import { Button, Icon, StatusBar, type IconName } from "@theatre-suite/ui";
 import { useDoc } from "../store/doc";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
-import { useScript, Seg } from "../compose/dialogs/common";
+import { useScript, Seg, Check } from "../compose/dialogs/common";
 import { api, isTauri } from "../lib/api";
 import { APP_NAME } from "../lib/version";
 import { serialize } from "../model/file";
@@ -16,7 +16,7 @@ import { buildExport, type ExportOptions } from "./exportModel";
 import { exportDocx } from "./exportDocx";
 import { exportOdt } from "./exportOdt";
 import { exportText } from "./exportText";
-import { preparePrint, renderPages, type PrintOptions } from "./PrintView";
+import { changedPages, pageSignatures, preparePrint, renderPages, type PrintOptions } from "./PrintView";
 
 type FormatId = "pdf" | "docx" | "odt" | "txt" | "bardo";
 type Audience = "all" | "actor" | "department";
@@ -162,6 +162,7 @@ export function SendPhase() {
   const [format, setFormat] = useState<FormatId>("pdf");
   const [audience, setAudience] = useState<Audience>("all");
   const [actor, setActor] = useState("");
+  const [mentions, setMentions] = useState(true);
   const [dept, setDept] = useState("");
   const [mark, setMark] = useState<Mark>("none");
   const [customMark, setCustomMark] = useState("");
@@ -170,6 +171,8 @@ export function SendPhase() {
   const [nameTouched, setNameTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pdfDirect, setPdfDirect] = useState(false);
+  const [onlyChanged, setOnlyChanged] = useState(false);
+  const [changedCount, setChangedCount] = useState<number | null>(null);
 
   useEffect(() => {
     if (isTauri) api.pdfDirectSupported().then(setPdfDirect, () => setPdfDirect(false));
@@ -201,9 +204,20 @@ export function SendPhase() {
   }, [mark, customMark, audience, actor, dept, data, departments, author]);
 
   const printOpts: PrintOptions = useMemo(
-    () => ({ actor: audience === "actor" ? actor : undefined, category: audience === "department" ? dept : undefined, watermark: mark === "none" ? undefined : watermark }),
-    [audience, actor, dept, mark, watermark],
+    () => ({ actor: audience === "actor" ? actor : undefined, actorMentions: audience === "actor" && mentions, category: audience === "department" ? dept : undefined, watermark: mark === "none" ? undefined : watermark }),
+    [audience, actor, mentions, dept, mark, watermark],
   );
+
+  const printed = data?.printed;
+  const paged = format === "pdf" || dest === "print";
+  useEffect(() => {
+    if (!printed || !paged) return setChangedCount(null);
+    // Counted on the pages as they are on screen (in the continuous view: when sending).
+    const p = useDoc.getState().pages;
+    if (!p || p.continuous) return setChangedCount(null);
+    const sigs = pageSignatures(p);
+    setChangedCount(sigs.filter((sig, i) => printed.pages[i] !== sig).length);
+  }, [printed, paged, data?.version, data?.format]);
 
   if (!view || !data) return null;
   const fmt = FORMATS.find((f) => f.id === format)!;
@@ -211,17 +225,20 @@ export function SendPhase() {
   const audienceText =
     audience === "actor" ? data.characters.find((c) => c.id === actor)?.name ?? "" : audience === "department" ? departments.find((c) => c.id === dept)?.name ?? "" : t("Everyone");
 
-  const log = (formatLabel: string) => {
+  const log = (formatLabel: string, signatures?: string[]) => {
     const v = useDoc.getState().view;
     if (!v) return;
     const d = v.state.doc.attrs.data as DocData;
     const rec: SendRecord = { at: new Date().toISOString(), version: d.version, format: formatLabel, audience: audienceText };
-    v.dispatch(v.state.tr.setDocAttribute("data", { ...d, sends: [...(d.sends ?? []), rec].slice(-50) }).setMeta("addToHistory", false));
+    const next: DocData = { ...d, sends: [...(d.sends ?? []), rec].slice(-50) };
+    // The pages of this copy: next time, only the ones that change can be printed.
+    if (signatures?.length) next.printed = { at: rec.at, version: d.version, pages: signatures };
+    v.dispatch(v.state.tr.setDocAttribute("data", next).setMeta("addToHistory", false));
   };
 
-  const done = (path: string | null, label: string) => {
+  const done = (path: string | null, label: string, signatures?: string[]) => {
     if (!path) return;
-    log(label);
+    log(label, signatures);
     useUi.getState().showToast(
       t("Saved: {name}", { name: path.split(/[\\/]/).pop() ?? path }),
       "info",
@@ -233,17 +250,27 @@ export function SendPhase() {
     if (busy) return;
     setBusy(true);
     try {
-      const fileName = safeName(name) || defaultFileName(t, data, audience, actor, dept);
+      let fileName = safeName(name) || defaultFileName(t, data, audience, actor, dept);
+      let only: number[] | undefined;
+      if (paged && onlyChanged && data.printed) {
+        const { changed } = await changedPages(data.printed.pages);
+        if (!changed.length) {
+          useUi.getState().showToast(t("No page has changed since the last printed copy."), "info");
+          return;
+        }
+        only = changed;
+        fileName = `${fileName} - ${t("changed pages")}`;
+      }
       if (dest === "print" || (format === "pdf" && !pdfDirect)) {
         // Printer, or "Save as PDF" in the system print window.
-        const job = await preparePrint(printOpts);
+        const job = await preparePrint(printOpts, only);
         try {
           const prevTitle = document.title;
           document.title = fileName;
           if (isTauri) await api.printPage();
           else window.print();
           document.title = prevTitle;
-          log(dest === "print" ? t("Printed") : "PDF");
+          log(dest === "print" ? t("Printed") : "PDF", job.signatures);
         } finally {
           // The system window reads the pages while it is open: clear them a little later.
           setTimeout(job.done, 4000);
@@ -254,13 +281,13 @@ export function SendPhase() {
         const chosen = await save({ defaultPath: `${fileName}.pdf`, filters: [{ name: "PDF", extensions: ["pdf"] }], title: t("Save copy") });
         if (!chosen) return;
         const path = chosen.toLowerCase().endsWith(".pdf") ? chosen : `${chosen}.pdf`;
-        const job = await preparePrint(printOpts);
+        const job = await preparePrint(printOpts, only);
         try {
           await api.printToPdf(path, job.size);
         } finally {
           job.done();
         }
-        done(path, "PDF");
+        done(path, "PDF", job.signatures);
         return;
       }
       const doc = useDoc.getState().view!.state.doc;
@@ -271,7 +298,7 @@ export function SendPhase() {
       }
       const st = useDoc.getState();
       const idx = st.state ? getIndex(st.state) : null;
-      const xopts: ExportOptions = { actor: printOpts.actor, category: printOpts.category, watermark: printOpts.watermark };
+      const xopts: ExportOptions = { actor: printOpts.actor, actorMentions: printOpts.actorMentions, category: printOpts.category, watermark: printOpts.watermark };
       const x = buildExport(doc, xopts, (pos) => (idx ? pageOfPos(st.pages, idx, pos) : null));
       if (format === "docx") done(await saveBytes(t, fileName, "docx", await exportDocx(x), "Word"), "Word");
       else if (format === "odt") done(await saveBytes(t, fileName, "odt", exportOdt(x), "LibreOffice"), "LibreOffice");
@@ -329,6 +356,7 @@ export function SendPhase() {
             <div style={{ marginTop: 10, minHeight: 34 }}>
               {audience === "actor" ? (
                 data.characters.length ? (
+                  <>
                   <label className="bd-inline-field">
                     <span>{t("Character")}</span>
                     <select className="ts-input bd-select" value={actor} onChange={(e) => setActor(e.currentTarget.value)}>
@@ -341,6 +369,12 @@ export function SendPhase() {
                     </select>
                     <span className="ts-muted">{t("Their speeches are highlighted.")}</span>
                   </label>
+                  <div style={{ marginTop: 6 }}>
+                    <Check checked={mentions} onChange={setMentions}>
+                      {t("Highlight their name in the stage directions too")}
+                    </Check>
+                  </div>
+                  </>
                 ) : (
                   <span className="ts-muted">{t("There are no characters yet.")}</span>
                 )
@@ -415,6 +449,16 @@ export function SendPhase() {
               <DestButton icon="share" title={t("Share")} sub={t("Coming later")} checked={false} disabled />
               <DestButton icon="upload" title={t("Cloud")} sub={t("Coming later")} checked={false} disabled />
             </div>
+            {paged && data.printed ? (
+              <div style={{ marginTop: 10 }}>
+                <Check checked={onlyChanged} onChange={setOnlyChanged}>
+                  {changedCount === null ? t("Only the pages that changed") : t("Only the pages that changed ({n})", { n: changedCount })}
+                </Check>
+                <div className="bd-help">
+                  {t("Compared with the copy of {date} (version {v}). The pages keep their numbers, so they can replace the old ones.", { date: fmtDate(data.printed.at), v: data.printed.version })}
+                </div>
+              </div>
+            ) : null}
           </Step>
           <Button variant="primary" className="bd-big-primary" icon={dest === "print" ? "printer" : "send"} disabled={busy} onClick={run}>
             {busy ? t("Working…") : actionLabel}

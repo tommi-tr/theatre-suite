@@ -17,3 +17,7 @@
 - 2026-11-09 · Bardo accent: copper (rame); icon: "battute".
 - 2026-11-14 · Cantinella: one JSON file per production (`.cantinella`, format 1), sections as keys of `data`, unknown keys kept. Frame "C": sections on top, parts on the left. Accent slate (ardesia), icon "Telaio".
 - 2026-11-14 · Shared: `TitleBar` takes `show` (show name + colour band) and `version`; `StatusLight`, `CopyPreview` in `packages/ui`; show index reading and show colour in `packages/core` (`show.ts`), reused by the launcher.
+- 2026-12-03 · Bardo 0.3: the .bardo format is forward and backward compatible. Only optional fields are added, unknown fields and blocks are kept or opened as text, a newer file opens with a notice; `formatVersion` changes only if an old Bardo could lose data.
+- 2026-12-03 · Bardo: images live inside the .bardo file as `auto` blocks (kind `image`, data URL, longest side ≤ 2000 px).
+- 2026-12-03 · Bardo: system fonts listed by the Rust side (`fontdb`); Word/LibreOffice exports name the same font.
+- 2026-12-03 · Bardo: "only the pages that changed" compares a fingerprint of each page (text, position, header/footer) with the last PDF or print.

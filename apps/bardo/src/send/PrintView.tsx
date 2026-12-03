@@ -14,6 +14,8 @@ import { useDoc } from "../store/doc";
 export interface PrintOptions {
   /** Character id: their speeches are highlighted (copy for an actor). */
   actor?: string;
+  /** Copy for an actor: their name is highlighted in the stage directions too. */
+  actorMentions?: boolean;
   /** Category id: its words are highlighted (copy for a department). */
   category?: string;
   /** Written across every page; replaces the one of the format. */
@@ -56,6 +58,7 @@ export async function ensurePages(): Promise<{ p: Pagination; restore: () => voi
 function highlightCss(opts: PrintOptions): string {
   const rules: string[] = [];
   if (opts.actor) rules.push(`.b-pp-doc .b-speech[data-speaker="${CSS.escape(opts.actor)}"] .b-speech-text{background:rgba(255,213,79,.45);box-shadow:-3pt 0 0 rgba(255,213,79,.45),-5.5pt 0 0 #c8642c}`);
+  if (opts.actor && opts.actorMentions) rules.push(`.b-pp-doc .b-cat[data-item="${CSS.escape(opts.actor)}"]{background:rgba(255,213,79,.6);border-radius:1.5pt}`);
   if (opts.category) rules.push(`.b-pp-doc .b-cat[data-cat="${CSS.escape(opts.category)}"]{background:rgba(255,213,79,.6);border-radius:1.5pt}`);
   return rules.join("\n");
 }
@@ -119,10 +122,58 @@ export function renderPages(target: HTMLElement, p: Pagination, opts: PrintOptio
   return list.length;
 }
 
+/** A short fingerprint of a string (FNV-1a). */
+function hash(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * Fingerprint of every page as it is laid out now: the text that falls on it,
+ * where it starts and ends, header and footer. Two prints of a page with the
+ * same fingerprint look the same, so only the others need to be printed again.
+ */
+export function pageSignatures(p: Pagination): string[] {
+  const view = useDoc.getState().view;
+  if (!view || p.continuous) return [];
+  const g = p.geom;
+  const stack = view.dom.closest(".b-stack");
+  const sheets = stack ? Array.from(stack.querySelectorAll<HTMLElement>(":scope > .b-sheet")) : [];
+  const children = Array.from(view.dom.children) as HTMLElement[];
+  const boxes = children.map((el) => ({ el, top: el.offsetTop, bottom: el.offsetTop + el.offsetHeight }));
+  return p.pages.map((page, i) => {
+    const start = page.top;
+    const end = page.top + g.pageH;
+    const slice = boxes.filter((b) => b.bottom > start - 1 && b.top < end + 1);
+    const parts = slice.map((b) => `${b.el.className}|${b.el.getAttribute("style") ?? ""}|${b.el.textContent ?? ""}`);
+    if (slice.length) parts.push(`@${Math.round(slice[0].top - start)}/${Math.round(slice[slice.length - 1].bottom - start)}`);
+    const sheet = sheets[i];
+    if (sheet) parts.push(`#${sheet.textContent ?? ""}`);
+    parts.push(`${Math.round(g.pageW)}x${Math.round(g.pageH)}`);
+    return hash(parts.join("\u0001"));
+  });
+}
+
+/** Pages that differ from the last printed copy (indexes), with the current fingerprints. */
+export async function changedPages(printed: string[] | undefined): Promise<{ changed: number[]; signatures: string[] }> {
+  const { p, restore } = await ensurePages();
+  try {
+    const signatures = pageSignatures(p);
+    const changed = signatures.map((sig, i) => (printed && printed[i] === sig ? -1 : i)).filter((i) => i >= 0);
+    return { changed, signatures };
+  } finally {
+    restore();
+  }
+}
+
 const PAGE_STYLE_ID = "b-print-page";
 
 /** Prepares the print view for the whole script; returns the paper size. */
-export async function preparePrint(opts: PrintOptions): Promise<{ size: PageSize; pages: number; done: () => void }> {
+export async function preparePrint(opts: PrintOptions, only?: number[]): Promise<{ size: PageSize; pages: number; signatures: string[]; done: () => void }> {
   const { p, restore } = await ensurePages();
   const root = document.getElementById("print-root");
   if (!root) throw new Error("Print view missing.");
@@ -136,12 +187,14 @@ export async function preparePrint(opts: PrintOptions): Promise<{ size: PageSize
   }
   pageStyle.textContent = `@page{size:${size.w}mm ${size.h}mm;margin:0}`;
   root.classList.add("is-measuring");
-  const pages = renderPages(root, p, opts);
+  const pages = renderPages(root, p, opts, only);
+  const signatures = pageSignatures(p);
   root.classList.remove("is-measuring");
   restore();
   return {
     size: { widthMm: size.w, heightMm: size.h },
     pages,
+    signatures,
     done: () => root.replaceChildren(),
   };
 }

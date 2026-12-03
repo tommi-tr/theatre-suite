@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LANGS, useT, type Lang, type ThemePref } from "@theatre-suite/core";
 import { Button, Dialog, Icon, Kbd, Segmented, Switch, confirmYesNo } from "@theatre-suite/ui";
-import { deleteItem, renameItem, updateData } from "../../editor/commands";
+import { addItem, deleteItem, moveItem, renameItem, updateData } from "../../editor/commands";
 import { getIndex } from "../../editor/plugins";
 import { defaultCategories, newId } from "../../model/defaults";
 import { formatMinutes, WORDS_PER_MINUTE } from "../../model/derive";
@@ -36,6 +36,7 @@ export function CategoriesDialog() {
   const [cat, setCat] = useState("oggetto");
   const [newName, setNewName] = useState("");
   const [newIcon, setNewIcon] = useState<CatIcon>("tag");
+  const [newItem, setNewItem] = useState("");
   if (!view || !state || !data) return null;
   const index = getIndex(state);
   const current = data.categories.find((c) => c.id === cat) ?? data.categories[1];
@@ -49,6 +50,9 @@ export function CategoriesDialog() {
     setNewName("");
     setCat(id);
   };
+  const addNewItem = () => {
+    if (addItem(view, current.id, newItem)) setNewItem("");
+  };
   const removeCat = async () => {
     if (builtinIds.includes(current.id)) return;
     if (!(await confirmAsk(t("Delete the category “{name}”? Its marks are removed from the text (the words stay).", { name: current.name }), t("Delete"), t("Cancel")))) return;
@@ -57,7 +61,7 @@ export function CategoriesDialog() {
     setCat("oggetto");
   };
   return (
-    <Dialog title={t("Categories")} icon="tags" description={t("Characters are managed in their own sheet. Here you see props, lights, sounds and every other category, with what the text mentions.")} onClose={close} width={720} footer={<><span className="ts-spacer" /><Button variant="primary" icon="check" onClick={close}>{t("Done")}</Button></>}>
+    <Dialog title={t("Categories")} icon="tags" description={t("Characters are managed in their own sheet. Here you add, rename and move the entries of every other category, and see where the text mentions them.")} onClose={close} width={820} footer={<><span className="ts-spacer" /><Button variant="primary" icon="check" onClick={close}>{t("Done")}</Button></>}>
       <div style={{ display: "grid", gridTemplateColumns: "220px minmax(0,1fr)", gap: 16, minHeight: 360 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {data.categories
@@ -100,9 +104,18 @@ export function CategoriesDialog() {
               const occ = index.occurrences.get(i.id) ?? [];
               const first = occ[0] && occ[0].scene >= 0 ? index.scenes[occ[0].scene] : null;
               return (
-                <div key={i.id} className="bd-row" style={{ gridTemplateColumns: "170px minmax(0,1fr) 90px 30px" }}>
+                <div key={i.id} className="bd-row" style={{ gridTemplateColumns: "150px minmax(0,1fr) 120px 80px 30px" }}>
                   <CommitInput value={i.name} onCommit={(v) => v.trim() && renameItem(view, i.id, v)} />
                   <CommitInput value={i.description} onCommit={(v) => updateData(view, (d) => ({ ...d, items: d.items.map((x) => (x.id === i.id ? { ...x, description: v } : x)) }))} placeholder={t("Description")} />
+                  <select className="ts-input bd-select" aria-label={t("Category")} title={t("Move to another category")} value={i.cat} onChange={(e) => moveItem(view, i.id, e.currentTarget.value)}>
+                    {data.categories
+                      .filter((c) => c.id !== "personaggio")
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                  </select>
                   <span className="ts-muted mono" style={{ fontSize: 11 }}>
                     {occ.length ? `${occ.length}× · ${first ? shortRef(first.act, first.number) : ""}` : t("not in the text")}
                   </span>
@@ -110,8 +123,15 @@ export function CategoriesDialog() {
                 </div>
               );
             })}
-            {!items.length ? <div className="ts-muted" style={{ padding: 8 }}>{t("Nothing yet. Select a word in the script and choose this category.")}</div> : null}
+            {!items.length ? <div className="ts-muted" style={{ padding: 8 }}>{t("Nothing yet. Add an entry here, or select a word in the script and choose this category.")}</div> : null}
           </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <input className="ts-input" style={{ flex: 1 }} placeholder={t("New entry of “{cat}”", { cat: current.name })} value={newItem} onChange={(e) => setNewItem(e.currentTarget.value)} onKeyDown={(e) => e.key === "Enter" && addNewItem()} />
+            <Button icon="plus" onClick={addNewItem} disabled={!newItem.trim()}>
+              {t("Add entry")}
+            </Button>
+          </div>
+          <div className="bd-help">{t("An entry added here appears in the lists once it is marked in the text: select the word and choose the category, or type it and accept the suggestion.")}</div>
         </div>
       </div>
     </Dialog>
@@ -287,6 +307,7 @@ const SHORTCUTS: [string, string][] = [
   ["Ctrl S / Ctrl Shift S", "Save / Save as"],
   ["Ctrl O / Ctrl N", "Open / New"],
   ["Ctrl Z / Ctrl Y", "Undo / Redo"],
+  ["Shift + right click", "Spelling suggestions (menu of the system)"],
   ["F11", "Focus (hide panels)"],
   ["F1", "Guide"],
 ];
@@ -327,6 +348,13 @@ export function SettingsDialog() {
       <div className="bd-set-row">
         <span className="bd-set-row__label ts-spacer">{t("Check spelling while writing")}</span>
         <Switch checked={s.spellcheck} onChange={(v) => update({ spellcheck: v })} label={t("Spelling")} />
+      </div>
+      <div className="bd-set-row">
+        <span className="bd-set-row__label ts-spacer">
+          {t("Correct while typing")}
+          <div className="bd-help">{t("Capital letter at the start of a sentence and of a line, “perchè” → “perché”, “CIao” → “Ciao”… Backspace right after a correction undoes it.")}</div>
+        </span>
+        <Switch checked={s.autocorrect} onChange={(v) => update({ autocorrect: v })} label={t("Correct while typing")} />
       </div>
       <div className="bd-set-row">
         <span className="bd-set-row__label ts-spacer">{t("Language of new scripts")}</span>
