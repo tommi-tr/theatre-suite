@@ -1,0 +1,44 @@
+---
+import AppLogo from "./AppLogo.astro";
+import { LAUNCHER, type AppInfo } from "../lib/apps";
+import { formatSize, installerOf, latestFor, shortVersion } from "../lib/releases";
+
+interface Props {
+  app?: AppInfo;
+  subtitle?: string;
+}
+
+const { app = LAUNCHER, subtitle = app.slug === "launcher" ? "Il launcher: da qui installi tutto" : app.summary } = Astro.props;
+const release = latestFor(app.tag);
+const installer = installerOf(release);
+---
+
+<div class="ticket">
+  <div class="ticket__main">
+    <div class="ticket__kicker">Ingresso libero</div>
+    <div class="ticket__who">
+      <AppLogo app={app} size={52} />
+      <div>
+        <div class="ticket__name">{app.name}</div>
+        <div class="ticket__sub">{subtitle}</div>
+      </div>
+    </div>
+    {
+      installer ? (
+        <a class="btn btn--dark" href={installer.url}>
+          Scarica per Windows
+        </a>
+      ) : (
+        <span class="btn btn--off">In arrivo</span>
+      )
+    }
+    <div class="ticket__meta mono">
+      {installer ? `Windows 10 e 11 · versione ${release?.version} · ${formatSize(installer.size)}` : "Non ancora pubblicata"}
+    </div>
+  </div>
+  <div class="ticket__stub" aria-hidden="true">
+    <span>Platea</span>
+    <strong>{release ? shortVersion(release.version) : "–"}</strong>
+    <span>Posto libero</span>
+  </div>
+</div>

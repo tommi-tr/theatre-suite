@@ -1,0 +1,147 @@
+{
+  "repo": "tommi-tr/theatre-suite",
+  "fetchedAt": "2026-12-03T21:56:51.409Z",
+  "releases": [
+    {
+      "tag": "diaframma-v0.3.2",
+      "app": "diaframma",
+      "version": "0.3.2",
+      "publishedAt": "2026-11-22T00:27:46Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/diaframma-v0.3.2",
+      "assets": [
+        {
+          "name": "Diaframma-Chrome-extension.zip",
+          "size": 13431,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/diaframma-v0.3.2/Diaframma-Chrome-extension.zip",
+          "sha256": "30d718ba948e5bc1204a81d7789584132ff7044c4ef02d5d64132640d58099e9"
+        },
+        {
+          "name": "Diaframma_0.3.2_x64-setup.exe",
+          "size": 6106740,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/diaframma-v0.3.2/Diaframma_0.3.2_x64-setup.exe",
+          "sha256": "a3deda4973ce73c11c53e3d836344b8e064a0767b53f68602aa652ab8302534b"
+        }
+      ]
+    },
+    {
+      "tag": "launcher-v0.4.5",
+      "app": "launcher",
+      "version": "0.4.5",
+      "publishedAt": "2026-11-22T00:26:23Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/launcher-v0.4.5",
+      "assets": [
+        {
+          "name": "Theatre.Suite_0.4.5_x64-setup.exe",
+          "size": 5461271,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/launcher-v0.4.5/Theatre.Suite_0.4.5_x64-setup.exe",
+          "sha256": "4f3b58d89d5d4e39a414aebb9052c5832560e8bc1705c010222920e345c7be28"
+        }
+      ]
+    },
+    {
+      "tag": "cantinella-v0.9.0",
+      "app": "cantinella",
+      "version": "0.9.0",
+      "publishedAt": "2026-11-22T00:24:18Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/cantinella-v0.9.0",
+      "assets": [
+        {
+          "name": "Cantinella_0.9.0_x64-setup.exe",
+          "size": 4539863,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/cantinella-v0.9.0/Cantinella_0.9.0_x64-setup.exe",
+          "sha256": "22b07852370f1a36c4f280c3a4a68eeecb69362670fdb1c6a8fc1dd3490e2385"
+        }
+      ]
+    },
+    {
+      "tag": "cue-v0.6.1",
+      "app": "cue",
+      "version": "0.6.1",
+      "publishedAt": "2026-11-22T00:12:01Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/cue-v0.6.1",
+      "assets": [
+        {
+          "name": "Cue_0.6.1_x64-setup.exe",
+          "size": 8174096,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/cue-v0.6.1/Cue_0.6.1_x64-setup.exe",
+          "sha256": "508bda6537cbcc2c442a71ba6b32f488d9f76be5f990083114654389601eb0c9"
+        }
+      ]
+    },
+    {
+      "tag": "granvelo-v0.6.1",
+      "app": "granvelo",
+      "version": "0.6.1",
+      "publishedAt": "2026-11-21T23:55:42Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/granvelo-v0.6.1",
+      "assets": [
+        {
+          "name": "Granvelo_0.6.1_x64-setup.exe",
+          "size": 4838839,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/granvelo-v0.6.1/Granvelo_0.6.1_x64-setup.exe",
+          "sha256": "773cd95b369d7a9943ed093c4daf73c6b214b8854e63becbc3052ec9f4ce2998"
+        }
+      ]
+    },
+    {
+      "tag": "bardo-v0.2.0",
+      "app": "bardo",
+      "version": "0.2.0",
+      "publishedAt": "2026-11-20T22:13:31Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/bardo-v0.2.0",
+      "assets": [
+        {
+          "name": "Bardo_0.2.0_x64-setup.exe",
+          "size": 5517159,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/bardo-v0.2.0/Bardo_0.2.0_x64-setup.exe",
+          "sha256": "4ea1b1d42eda0773d3244fa73a809f34c97b357a9a8c6cb82927d40b9e21d53d"
+        }
+      ]
+    },
+    {
+      "tag": "cantinella-v0.2.0",
+      "app": "cantinella",
+      "version": "0.2.0",
+      "publishedAt": "2026-11-15T20:53:22Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/cantinella-v0.2.0",
+      "assets": [
+        {
+          "name": "Cantinella_0.2.0_x64-setup.exe",
+          "size": 4553615,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/cantinella-v0.2.0/Cantinella_0.2.0_x64-setup.exe",
+          "sha256": "16b52726b2c075e3f4d1dddb8810fff0eab56b0b6f60be0ee2acdaeac4b29d84"
+        }
+      ]
+    },
+    {
+      "tag": "launcher-v0.3.2",
+      "app": "launcher",
+      "version": "0.3.2",
+      "publishedAt": "2026-11-15T20:50:23Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/launcher-v0.3.2",
+      "assets": [
+        {
+          "name": "Theatre.Suite_0.3.2_x64-setup.exe",
+          "size": 5422909,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/launcher-v0.3.2/Theatre.Suite_0.3.2_x64-setup.exe",
+          "sha256": "755b5cd638d962d6e53c946bd1ca5133dddb1f1b3d752f7fda94a4da14b945fe"
+        }
+      ]
+    },
+    {
+      "tag": "diaframma-v0.2.2",
+      "app": "diaframma",
+      "version": "0.2.2",
+      "publishedAt": "2026-11-15T18:31:35Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/diaframma-v0.2.2",
+      "assets": [
+        {
+          "name": "Diaframma_0.2.2_x64-setup.exe",
+          "size": 6162093,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/diaframma-v0.2.2/Diaframma_0.2.2_x64-setup.exe",
+          "sha256": "bd459f401b92128a76a84144ea6d87fcaba22db033f0298d04cce8a4e22cce20"
+        }
+      ]
+    }
+  ]
+}

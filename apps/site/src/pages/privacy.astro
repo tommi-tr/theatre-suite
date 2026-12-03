@@ -1,0 +1,53 @@
+---
+import Base from "../layouts/Base.astro";
+import { ISSUES_URL, REPO_URL } from "../config";
+---
+
+<Base title="Privacy e condizioni" description="Che cosa fanno e che cosa non fanno le app e questo sito con i tuoi dati." current="">
+  <div class="wrap wrap--narrow">
+    <div class="pagehead">
+      <div class="eyebrow">Privacy e condizioni</div>
+      <h1 class="title">I tuoi file restano tuoi.</h1>
+      <p class="lead">Poche regole, scritte in modo semplice.</p>
+    </div>
+
+    <div class="plain" style="padding-top: 8px">
+      <div class="callout callout--warn">
+        <p class="callout__t">Bozza</p>
+        <p>Questo testo è una bozza da rivedere prima di aprire il sito al pubblico.</p>
+      </div>
+
+      <h2>Le app</h2>
+      <p>
+        Le app funzionano sul tuo computer, anche senza internet. Non mandano i tuoi file, i tuoi spettacoli o i tuoi dati a nessuno,
+        a meno che tu non lo scelga.
+      </p>
+      <p>
+        L'unica connessione a internet di Theatre Suite serve a vedere quali versioni esistono su GitHub e a scaricarle quando le
+        installi. Cue, se lo usi su due computer, li fa parlare tra loro sulla rete locale.
+      </p>
+
+      <h2>Questo sito</h2>
+      <p>
+        Il sito non usa cookie e non ha strumenti di conteggio delle visite: non c'è niente da accettare. È ospitato da Vercel, che
+        come ogni servizio di hosting può registrare in modo tecnico le richieste che riceve. Gli installer si scaricano da GitHub.
+      </p>
+
+      <h2>Segnalazioni</h2>
+      <p>
+        «Segnala un problema» apre una pagina pubblica su <a href={ISSUES_URL}>GitHub</a>. Chiunque può leggerla: non scriverci
+        indirizzi, numeri di telefono o altri dati personali tuoi o di altri.
+      </p>
+
+      <h2>Condizioni d'uso</h2>
+      <p>
+        Le app e il sito si usano gratuitamente. Sono offerti così come sono, senza garanzie: fai sempre una prova prima di una
+        serata e tieni una copia dei tuoi file.
+      </p>
+      <p>
+        Il codice è visibile su <a href={REPO_URL}>GitHub</a>, ma per ora non è concesso in licenza: tutti i diritti restano
+        riservati.
+      </p>
+    </div>
+  </div>
+</Base>

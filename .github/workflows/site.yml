@@ -1,0 +1,52 @@
+name: Site · build
+
+on:
+  push:
+    branches: [main, site-dev]
+    paths:
+      - "apps/site/**"
+      - "packages/ui/src/tokens.css"
+      - "packages/ui/package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/site.yml"
+  pull_request:
+    paths:
+      - "apps/site/**"
+      - "packages/ui/src/tokens.css"
+      - "packages/ui/package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build website
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install JavaScript dependencies (site and what it needs)
+        run: pnpm install --frozen-lockfile --filter "site..."
+
+      - name: Type check
+        run: pnpm --filter site typecheck
+
+      - name: Build (reads the releases, builds the pages, indexes the search)
+        run: pnpm --filter site build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,39 @@
+---
+import Base from "../layouts/Base.astro";
+import { APPS, LAUNCHER } from "../lib/apps";
+import { formatDate, releases, releasesFetchedAt } from "../lib/releases";
+
+const names = new Map([LAUNCHER, ...APPS].map((app) => [app.tag, app.name]));
+---
+
+<Base title="Novità" description="Tutte le versioni pubblicate di Theatre Suite e delle sue app." current="novita">
+  <div class="wrap">
+    <div class="pagehead">
+      <div class="eyebrow">Novità</div>
+      <h1 class="title">Tutte le versioni.</h1>
+      <p class="lead">Ogni app ha le sue versioni. Da ogni riga puoi aprire la pagina del rilascio su GitHub.</p>
+    </div>
+    <div class="section" style="padding-top: 40px">
+      <ul class="log">
+        {
+          releases.map((release) => (
+            <li>
+              <span class="log__date">{formatDate(release.publishedAt)}</span>
+              <span class="log__name">
+                {names.get(release.app) ?? release.app} {release.version}
+              </span>
+              <a href={release.url}>Apri su GitHub →</a>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        releasesFetchedAt && (
+          <p class="mono" style="font-size: 12px; color: var(--text-3); margin-top: 16px">
+            Elenco letto da GitHub il {formatDate(releasesFetchedAt)}.
+          </p>
+        )
+      }
+    </div>
+  </div>
+</Base>
