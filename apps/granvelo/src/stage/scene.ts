@@ -1,5 +1,5 @@
 import { addressProblems } from "../model/addresses";
-import { COLOR_FUNCTIONS, fixtureType, type SymbolKind } from "../model/fixtureTypes";
+import { COLOR_FUNCTIONS, fixtureType, isPointSource, type SymbolKind } from "../model/fixtureTypes";
 import { visibleLight } from "../model/universe";
 import type { Fixture, GranveloDoc, Id, Vec3 } from "../model/types";
 import { beamPool, lightPosition, type Pool } from "./geometry";
@@ -27,6 +27,16 @@ export interface StageLight {
   /** The light it makes: colour at full (`#rrggbb`) and brightness 0–1; null = dark (no state, no address, unused, at 0). */
   light: { hue: string; level: number } | null;
   pool: Pool;
+  /** A bulb on stage: light all around from where it is (no beam, no aim; the symbol is never turned). */
+  point: boolean;
+}
+
+/** Radius (metres) of the glow drawn around a bulb at full. */
+export const POINT_GLOW = 0.9;
+
+/** The "pool" of a bulb: a round glow where it is (seen from the front) and on the floor under it (seen from above). */
+export function pointPool(pos: Vec3): Pool {
+  return { cx: pos.x, cy: pos.y, rx: POINT_GLOW, ry: POINT_GLOW, angle: 0, kind: "aim", end: { ...pos }, endRadius: POINT_GLOW };
 }
 
 export { lightValues };
@@ -68,7 +78,8 @@ export function stageLights(doc: StageDoc, values: ArrayLike<number> | undefined
       const v = visibleLight(f, lightValues(f, values));
       if (v.hue && v.level > 0.004) light = { hue: warmHalogens && !hasColourChannels(f) ? warmWhenDimmed(v.hue, v.level) : v.hue, level: v.level };
     }
-    return { f, pos, symbol: fixtureType(f.typeId).symbol, look, selected: isSel, light, pool: beamPool(pos, f.aim, f.beam.angle) };
+    const point = isPointSource(f);
+    return { f, pos, symbol: fixtureType(f.typeId).symbol, look, selected: isSel, light, pool: point ? pointPool(pos) : beamPool(pos, f.aim, f.beam.angle), point };
   });
 }
 

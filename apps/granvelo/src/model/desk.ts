@@ -47,6 +47,32 @@ export function withChannel(values: FixtureValues, f: Pick<Fixture, "id" | "chan
   return { ...values, [f.id]: row };
 }
 
+/**
+ * The channel of `other` that matches channel `index` of `f` (lights selected together move together): the same
+ * function, counted in order (the 2nd "red" of `f` → the 2nd "red" of `other`); for "other" channels also the same label.
+ * -1 when `other` has no such channel.
+ */
+export function matchingChannel(f: Pick<Fixture, "channels">, index: number, other: Pick<Fixture, "channels">): number {
+  const ch = f.channels[index];
+  if (!ch) return -1;
+  const same = (c: Fixture["channels"][number]) => c.function === ch.function && (ch.function !== "other" || (c.label ?? "") === (ch.label ?? ""));
+  let k = 0;
+  for (let i = 0; i < index; i++) if (same(f.channels[i])) k++;
+  for (let i = 0; i < other.channels.length; i++) if (same(other.channels[i]) && k-- === 0) return i;
+  return -1;
+}
+
+/** Sets channel `index` of `f` and the matching channel of every light in `others` (see `matchingChannel`) to `value`. */
+export function withLinkedChannel(values: FixtureValues, f: Pick<Fixture, "id" | "channels">, index: number, value: number, others: readonly Pick<Fixture, "id" | "channels">[]): FixtureValues {
+  let out = withChannel(values, f, index, value);
+  for (const o of others) {
+    if (o.id === f.id) continue;
+    const j = matchingChannel(f, index, o);
+    if (j >= 0) out = withChannel(out, o, j, value);
+  }
+  return out;
+}
+
 /** The 512 values for the lights: patch → groups. **The Grand Master is not applied** (the engine does it, see output.ts). */
 export function deskUniverse(doc: Pick<GranveloDoc, "fixtures" | "groups">, values: FixtureValues): Uint8Array {
   return applyMasters(doc, patchValues(doc, values), { grandMaster: DMX_MAX });

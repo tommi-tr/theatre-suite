@@ -380,6 +380,7 @@ function MemoriesPane() {
     );
   }
   const st = doc.settings;
+  const RED_WHITE = "@redWhite";
   const change = (patch: Partial<typeof st>) => useDoc.getState().change((d) => ({ ...d, settings: { ...d.settings, ...patch } }), "settings");
   const switchBinding = async (to: MemoryBinding) => {
     if (to === st.memoryBinding) return;
@@ -448,10 +449,16 @@ function MemoriesPane() {
         <select
           className="ts-select gv-select"
           aria-label={t("Emergency memory")}
-          value={st.emergencyMemoryId ?? ""}
-          onChange={(e) => change({ emergencyMemoryId: e.currentTarget.value || null })}
+          value={st.emergencyMemoryId ?? (st.emergencyLights === "redWhite" ? RED_WHITE : "")}
+          onChange={(e) => {
+            const v = e.currentTarget.value;
+            if (v === RED_WHITE) change({ emergencyMemoryId: null, emergencyLights: "redWhite" });
+            else if (!v) change({ emergencyMemoryId: null, emergencyLights: "white" });
+            else change({ emergencyMemoryId: v });
+          }}
         >
           <option value="">{t("All lights white at full")}</option>
+          <option value={RED_WHITE}>{t("All lights red or white at full (red where they can)")}</option>
           {[...doc.memories]
             .sort((a, b) => a.number - b.number)
             .map((m) => (

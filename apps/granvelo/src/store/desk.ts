@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { History } from "@theatre-suite/core";
-import { applyColor, deskUniverse, emptyValues, memoryValues, reconcileValues, saveMemoryValues, saveNewMemory, valuesDiffer, withChannel, withIntensity } from "../model/desk";
+import { applyColor, deskUniverse, emptyValues, memoryValues, reconcileValues, saveMemoryValues, saveNewMemory, valuesDiffer, withChannel, withIntensity, withLinkedChannel } from "../model/desk";
 import { fadePayload, intensityMask } from "../model/enginePayload";
 import { valuesOf } from "../model/universe";
 import { DMX_MAX, type FixtureValues, type GranveloDoc, type Id } from "../model/types";
@@ -52,10 +52,13 @@ interface DeskStore {
   canUndo: boolean;
   canRedo: boolean;
   activate: () => void;
-  /** Moves one channel of a light (on the live faders, or on the memory being edited in Blind). */
-  setChannel: (fixtureId: Id, index: number, value: number) => void;
-  /** Sets the level of a light with one fader ("compact" density). */
-  setIntensity: (fixtureId: Id, level: number) => void;
+  /**
+   * Moves one channel of a light (on the live faders, or on the memory being edited in Blind). `linked`: the other
+   * lights selected with it, whose same channel takes the same value (red of one → red of all).
+   */
+  setChannel: (fixtureId: Id, index: number, value: number, linked?: readonly Id[]) => void;
+  /** Sets the level of a light with one fader ("compact" density); `linked` lights take the same level. */
+  setIntensity: (fixtureId: Id, level: number, linked?: readonly Id[]) => void;
   /** The colour picker: sets R, G, B (W, A) of the colour lights among `ids`. */
   setColor: (ids: readonly Id[], hex: string) => void;
   setGrandMaster: (level: number) => void;
@@ -181,17 +184,25 @@ export const useDesk = create<DeskStore>((set, get) => {
       // After a GO of the Show the faders already hold the memory coming on stage: a running fade is left to finish.
       pushIfSteady();
     },
-    setChannel: (fixtureId, index, value) =>
-      edit((doc, values) => {
-        const f = doc.fixtures.find((x) => x.id === fixtureId);
-        return f ? withChannel(values, f, index, value) : values;
-      }, `ch:${fixtureId}:${index}`),
-    setIntensity: (fixtureId, level) =>
+    setChannel: (fixtureId, index, value, linked = []) =>
       edit((doc, values) => {
         const f = doc.fixtures.find((x) => x.id === fixtureId);
         if (!f) return values;
-        const row = withIntensity(f, valuesOf(f, values), level);
-        return row.every((v, i) => v === values[fixtureId]?.[i]) ? values : { ...values, [fixtureId]: row };
+        if (!linked.length) return withChannel(values, f, index, value);
+        const set = new Set(linked);
+        return withLinkedChannel(values, f, index, value, doc.fixtures.filter((x) => set.has(x.id) && !x.unused));
+      }, `ch:${fixtureId}:${index}`),
+    setIntensity: (fixtureId, level, linked = []) =>
+      edit((doc, values) => {
+        let out = values;
+        const ids = [fixtureId, ...linked.filter((x) => x !== fixtureId)];
+        for (const id of ids) {
+          const f = doc.fixtures.find((x) => x.id === id);
+          if (!f || (f.unused && id !== fixtureId)) continue;
+          const row = withIntensity(f, valuesOf(f, out), level);
+          if (!row.every((v, i) => v === out[id]?.[i])) out = { ...out, [id]: row };
+        }
+        return out;
       }, `in:${fixtureId}`),
     setColor: (ids, hex) => edit((doc, values) => applyColor(doc, values, ids, hex), "color"),
     setGrandMaster: (level) => {

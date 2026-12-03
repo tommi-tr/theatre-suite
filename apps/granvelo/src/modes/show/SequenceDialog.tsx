@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useLang, useT } from "@theatre-suite/core";
 import { Button, Dialog, Icon, Switch } from "@theatre-suite/ui";
 import { DecimalInput } from "../../common/DecimalInput";
@@ -8,7 +8,7 @@ import type { Memory, Transition } from "../../model/types";
 import { useDoc } from "../../store/doc";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
-import { showAction } from "./actions";
+import { fromTheTop } from "./actions";
 import "./show.css";
 
 /**
@@ -35,6 +35,39 @@ export function SequenceDialog() {
     el?.querySelector<HTMLInputElement>("input")?.focus();
   }, [focusId]);
 
+  // Drag a memory by its number on the left to another place in the order.
+  const listRef = useRef<HTMLOListElement>(null);
+  const [drag, setDrag] = useState<{ id: string; from: number; to: number } | null>(null);
+  const targetIndex = (clientY: number): number => {
+    const rows = [...(listRef.current?.children ?? [])] as HTMLElement[];
+    let to = rows.length - 1;
+    for (let k = 0; k < rows.length; k++) {
+      const r = rows[k].getBoundingClientRect();
+      if (clientY < r.top + r.height / 2) {
+        to = k;
+        break;
+      }
+    }
+    return Math.max(0, to);
+  };
+  const dragStart = (e: PointerEvent<HTMLElement>, id: string, i: number) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ id, from: i, to: i });
+  };
+  const dragMove = (e: PointerEvent<HTMLElement>) => {
+    if (!drag) return;
+    const to = targetIndex(e.clientY);
+    if (to !== drag.to) setDrag({ ...drag, to });
+  };
+  const dragEnd = () => {
+    if (!drag) return;
+    const { id, from, to } = drag;
+    setDrag(null);
+    if (to !== from) change((d) => moveInSequence(d, id, to - from));
+  };
+
   const set = (m: Memory, patch: Partial<Transition>, key: string) => change((d) => setTransition(d, m.id, patch), `tr:${m.id}:${key}`);
   const name = (m: Memory) => m.label || t("Memory {n}", { n: m.number });
 
@@ -45,16 +78,13 @@ export function SequenceDialog() {
       width={900}
       onClose={close}
       closeLabel={t("Close")}
-      description={t("The order of the show and how the stage goes to each memory. Up: time of the lights that come on or grow; Down: time of those that go off or dim; Delay: wait before starting.")}
+      description={t("The order of the show and how the stage goes to each memory. Up: time of the lights that come on or grow; Down: time of those that go off or dim; Delay: wait before starting. When Up and Down are the same it is a crossfade. Drag a memory by its number on the left to change the order.")}
       footer={
         <>
           <Button
             icon="reset"
             title={t("The first memory becomes ready again and the clock of the evening starts again at the next GO. The stage does not change.")}
-            onClick={() => {
-              showAction(t, { type: "restart" });
-              useUi.getState().showToast(t("From the top: the first memory is ready."));
-            }}
+            onClick={() => fromTheTop(t)}
           >
             {t("From the top")}
           </Button>
@@ -77,13 +107,37 @@ export function SequenceDialog() {
           <span />
         </div>
         {seq.length === 0 ? <p className="gv-empty">{t("No memories in the sequence yet.")}</p> : null}
-        <ol className="gv-seq__list">
+        <ol className="gv-seq__list" ref={listRef} data-dragging={drag ? "" : undefined}>
           {seq.map((m, i) => (
-            <li key={m.id} id={`gv-seq-${m.id}`} className="gv-seq__row" data-live={m.id === liveId ? "" : undefined} data-ready={m.id === readyId ? "" : undefined} data-focus={m.id === focusId ? "" : undefined}>
-              <span className="gv-seq__pos">{i + 1}</span>
+            <li
+              key={m.id}
+              id={`gv-seq-${m.id}`}
+              className="gv-seq__row"
+              data-live={m.id === liveId ? "" : undefined}
+              data-ready={m.id === readyId ? "" : undefined}
+              data-focus={m.id === focusId ? "" : undefined}
+              data-dragged={drag?.id === m.id ? "" : undefined}
+              data-drop={drag && drag.to !== drag.from && drag.to === i ? (drag.to > drag.from ? "after" : "before") : undefined}
+            >
+              <span
+                className="gv-seq__pos"
+                title={t("Drag to change the order")}
+                onPointerDown={(e) => dragStart(e, m.id, i)}
+                onPointerMove={dragMove}
+                onPointerUp={dragEnd}
+                onPointerCancel={() => setDrag(null)}
+              >
+                <Icon name="grip" size={11} />
+                {i + 1}
+              </span>
               <span className="gv-seq__name ts-ellipsis" title={name(m)}>
                 <b>{m.number}</b> {name(m)}
                 {m.id === liveId ? <span className="gv-seq__tag gv-seq__tag--live">{t("on air")}</span> : m.id === readyId ? <span className="gv-seq__tag gv-seq__tag--ready">{t("ready")}</span> : null}
+                {m.transition.fadeIn === m.transition.fadeOut ? (
+                  <span className="gv-seq__xf" title={t("Up and Down are the same: a crossfade")}>
+                    {t("crossfade")}
+                  </span>
+                ) : null}
               </span>
               <DecimalInput value={m.transition.fadeIn} min={0} max={MAX_TRANSITION} decimals={1} unit="s" label={t("Up (seconds) for memory {n}", { n: m.number })} onChange={(v) => set(m, { fadeIn: v }, "in")} />
               <DecimalInput value={m.transition.fadeOut} min={0} max={MAX_TRANSITION} decimals={1} unit="s" label={t("Down (seconds) for memory {n}", { n: m.number })} onChange={(v) => set(m, { fadeOut: v }, "out")} />

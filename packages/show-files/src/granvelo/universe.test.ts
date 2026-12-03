@@ -125,6 +125,22 @@ describe("emergency", () => {
     expect(v.s).toEqual([0, 0]);
     expect(v.u).toBeUndefined();
   });
+
+  it("red or white: the lights that can make red go red, the others white", () => {
+    const doc = docWith([light("p", "par7", 20), light("r", "parRgb", 1), light("h", "pc", 30)]);
+    const v = emergencyValues(doc, {}, "redWhite");
+    expect(v.p).toEqual([255, 255, 0, 0, 0, 0, 0]);
+    expect(v.r).toEqual([255, 0, 0]);
+    expect(v.h).toEqual([255]);
+  });
+});
+
+describe("bulbs", () => {
+  it("an on/off bulb is only off or at full, a dimmable one keeps its level", () => {
+    const doc = docWith([light("a", "bulbSwitch", 1), light("b", "bulb", 2), light("c", "bulbSwitch", 3)]);
+    const out = patchValues(doc, { a: [100], b: [100], c: [200] });
+    expect(Array.from(out.slice(0, 3))).toEqual([0, 100, 255]);
+  });
 });
 
 describe("lens colour (live)", () => {

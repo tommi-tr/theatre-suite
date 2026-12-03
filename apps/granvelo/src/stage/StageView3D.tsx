@@ -518,7 +518,16 @@ export default function StageView3D(props: StageView3DProps) {
       if (l.light) {
         const { hue, level } = l.light;
         const pool = l.pool;
-        if (high && pool.kind !== "up") spotSpecs.push({ position: pos, target: W(l.f.aim), color: hue, level, beam: l.f.beam.angle });
+        if (l.point) {
+          // A bulb: a glow around it (the floor pool under it is drawn below like any other).
+          const glow = new THREE.Sprite(track(ctx, new THREE.SpriteMaterial({ map: soft ?? texture(ctx, "soft", softCanvas), color: hue, transparent: true, opacity: 0.25 + 0.6 * level, depthWrite: false, blending: THREE.AdditiveBlending })));
+          const gs = 0.5 + 0.9 * level;
+          glow.scale.set(gs, gs, 1);
+          glow.position.copy(pos);
+          glow.renderOrder = 4;
+          G.add(glow);
+        }
+        if (high && pool.kind !== "up" && !l.point) spotSpecs.push({ position: pos, target: W(l.f.aim), color: hue, level, beam: l.f.beam.angle });
         if (pool.kind !== "up") {
           const mat = track(ctx, new THREE.MeshBasicMaterial({ color: hue, map: soft, transparent: true, opacity: medium ? 0.08 + 0.27 * level : 0.12 + 0.3 * level, depthWrite: false, blending: THREE.AdditiveBlending }));
           const disc = new THREE.Mesh(ctx.shared.circle, mat);
@@ -566,7 +575,7 @@ export default function StageView3D(props: StageView3DProps) {
         ctx.pickables.push(sprite);
       }
       G.add(sprite);
-      ctx.facing.push({ sprite, from: pos, to: W(l.f.aim), offset: symbolOffset(l.symbol) });
+      if (!l.point) ctx.facing.push({ sprite, from: pos, to: W(l.f.aim), offset: symbolOffset(l.symbol) });
 
       if (l.selected && !p.compact) {
         // Where it points: a dashed line to the aim and the outline of its pool.

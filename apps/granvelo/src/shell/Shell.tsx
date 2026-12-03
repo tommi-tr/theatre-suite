@@ -8,7 +8,7 @@ import { addressProblems, channelsInUse } from "../model/addresses";
 import { useDoc } from "../store/doc";
 import { useUi, type Mode } from "../store/ui";
 import { useDesk } from "../store/desk";
-import { BlindButton } from "../modes/desk/BlindButton";
+import { BlindButton, DeskTools } from "../modes/desk/BlindButton";
 import { FileMenu } from "../common/FileMenu";
 import { SettingsDialog } from "../common/SettingsDialog";
 import { VersionsDialog } from "../common/VersionsDialog";
@@ -263,6 +263,7 @@ function TopBar({ hasDoc, mode }: { hasDoc: boolean; mode: Mode }) {
         <span />
       )}
       <div className="gv-topbar__side gv-topbar__side--end">
+        {hasDoc && mode === "desk" ? <DeskTools /> : null}
         {hasDoc && mode === "desk" ? <BlindButton /> : null}
         {hasDoc && mode === "show" ? <ShowTools /> : null}
         <Button variant="ghost" iconOnly icon="undo" disabled={!canUndo} aria-label={t("Undo")} title={`${t("Undo")} · Ctrl Z`} onClick={undo} />

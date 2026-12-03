@@ -560,3 +560,44 @@
   gap: 6px;
   font-size: 13px;
 }
+
+/* Sequence: drag by the number, crossfade tag. */
+.gv-seq__pos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.gv-seq__list[data-dragging] .gv-seq__pos {
+  cursor: grabbing;
+}
+.gv-seq__row[data-dragged] {
+  opacity: 0.55;
+}
+.gv-seq__row[data-drop="before"] {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.gv-seq__row[data-drop="after"] {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.gv-seq__xf {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  color: var(--text-3);
+  border: 1px solid var(--border);
+}
+.gv-seq__row {
+  grid-template-columns: 40px minmax(0, 1fr) 92px 92px 92px 74px 82px 98px;
+}
+
+/* The desk height was set with the bar: the strip takes the room left above it. */
+.gv-show[data-split] .gv-nastro {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 120px;
+}

@@ -16,13 +16,19 @@ export function selectLight(id: string, mode: SelectMode) {
   else ui.selectFixture(id);
 }
 
+/** The lights selected together with `id` (when it is one of them): a fader moved on one moves the same channel on all. */
+function linkedTo(id: string): string[] {
+  const sel = useUi.getState().selection;
+  return sel.length > 1 && sel.includes(id) ? sel.filter((x) => x !== id) : [];
+}
+
 /**
  * The faders of the live desk (the cards of the lights and, on the right, groups and Grand Master) connected to
  * `useDesk` / the document. `density`: `extended` (every channel), `compact` (one intensity per light), `mini`
  * (groups + Grand Master only). Banco uses `extended`; Show the three. `editable` adds the group tools; `disabled`
  * (Show: Lock, emergency) keeps every fader still.
  */
-export function DeskFaders({ density, editable = false, disabled = false }: { density: Density; editable?: boolean; disabled?: boolean }) {
+export function DeskFaders({ density, editable = false, disabled = false, masters = true }: { density: Density; editable?: boolean; disabled?: boolean; masters?: boolean }) {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
   const units = useSettings((s) => s.settings.units);
@@ -44,11 +50,12 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
             units={units}
             disabled={disabled}
             onSelect={selectLight}
-            onChannel={(id, i, v) => useDesk.getState().setChannel(id, i, v)}
-            onIntensity={(id, v) => useDesk.getState().setIntensity(id, v)}
+            onChannel={(id, i, v) => useDesk.getState().setChannel(id, i, v, linkedTo(id))}
+            onIntensity={(id, v) => useDesk.getState().setIntensity(id, v, linkedTo(id))}
           />
         </div>
       ) : null}
+      {masters || density === "mini" ? (
       <Masters
         groups={doc.groups}
         grandMaster={gm}
@@ -68,6 +75,7 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
         onRename={editable ? renameGroupTo : undefined}
         onDelete={editable ? (id) => void deleteGroupAsk(t, id) : undefined}
       />
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { occupiedChannels } from "./addresses";
-import { CHANNEL_INFO, COLOR_FUNCTIONS, LIGHT_COLORS, fixtureType } from "./fixtureTypes";
-import { DMX_MAX, UNIVERSE_SIZE, type ChannelFunction, type Fixture, type FixtureValues, type GranveloDoc, type Id } from "./types";
+import { CHANNEL_INFO, COLOR_FUNCTIONS, LIGHT_COLORS, fixtureType, isOnOff, onOffValue } from "./fixtureTypes";
+import { DMX_MAX, UNIVERSE_SIZE, type ChannelFunction, type EmergencyLights, type Fixture, type FixtureValues, type GranveloDoc, type Id } from "./types";
 
 /**
  * From the faders to the 512 values that go on the DMX cable. Pure functions; the Rust engine of phase 1
@@ -31,10 +31,14 @@ export interface Masters {
 
 const clampDmx = (v: number) => (Number.isFinite(v) ? Math.min(DMX_MAX, Math.max(0, Math.floor(v + 0.5))) : 0);
 
-/** Values of a light, the right length (missing values = 0, extra values dropped). */
+/**
+ * Values of a light, the right length (missing values = 0, extra values dropped). The Main of an on/off light (a bulb
+ * that cannot be dimmed) is only ever 0 or 255.
+ */
 export function valuesOf(f: Fixture, values: FixtureValues): number[] {
   const v = values[f.id] ?? [];
-  return f.channels.map((_, i) => clampDmx(v[i] ?? 0));
+  const sw = isOnOff(f);
+  return f.channels.map((c, i) => (sw && c.function === "dimmer" ? onOffValue(clampDmx(v[i] ?? 0)) : clampDmx(v[i] ?? 0)));
 }
 
 /** Indexes (in the light's channel order) of the channels that make the light brighter. */
@@ -258,20 +262,24 @@ export function isMover(f: Pick<Fixture, "channels">): boolean {
  * "Emergenza" without a chosen memory: every used light white at full — Main, red, green, blue and white at 255
  * (the brightest white an LED can make), amber and UV off, strobe at 0 (no flashing), smoke and fan off. Positions,
  * gobos and the rest keep the values of `current` (moving heads do not swing around).
+ * `redWhite`: the lights with a red channel go red at full instead (Main and red at 255, the other colours off); the
+ * others are white as above.
  */
-export function emergencyValues(doc: Pick<GranveloDoc, "fixtures">, current: FixtureValues = {}): FixtureValues {
+export function emergencyValues(doc: Pick<GranveloDoc, "fixtures">, current: FixtureValues = {}, kind: EmergencyLights = "white"): FixtureValues {
   const out: FixtureValues = {};
   for (const f of doc.fixtures) {
     if (f.unused) continue;
     const now = valuesOf(f, current);
+    const red = kind === "redWhite" && f.channels.some((c) => c.function === "red");
     out[f.id] = f.channels.map((c, i) => {
       switch (c.function) {
         case "dimmer":
-        case "white":
         case "red":
+          return DMX_MAX;
+        case "white":
         case "green":
         case "blue":
-          return DMX_MAX;
+          return red ? 0 : DMX_MAX;
         case "amber":
         case "uv":
         case "strobe":

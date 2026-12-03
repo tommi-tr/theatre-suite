@@ -1,0 +1,22 @@
+import type { Dict } from "@theatre-suite/core";
+
+/** Italian: what came with Granvelo 0.7 (light plot, phone, bulbs, Stretto, red/white emergency, controller…). */
+export const itV07: Dict = {
+  "All lights red or white at full (red where they can)": "Tutte le luci rosse o bianche al massimo (rosse dove possono)",
+  "Bulb (dimmable)": "Lampadina (dimmerabile)",
+  "Bulb (on/off, not dimmable)": "Lampadina (accesa/spenta, non dimmerabile)",
+  Narrow: "Stretto",
+  "Every DMX channel, in address order, close together: many channels at a glance.": "Tutti i canali DMX, in ordine di indirizzo, vicini: molti canali in un colpo d'occhio.",
+  "The order of the show and how the stage goes to each memory. Up: time of the lights that come on or grow; Down: time of those that go off or dim; Delay: wait before starting. When Up and Down are the same it is a crossfade. Drag a memory by its number on the left to change the order.":
+    "L'ordine dello spettacolo e come il palco va a ogni memoria. Salita: tempo delle luci che si accendono o crescono; Discesa: tempo di quelle che si spengono o calano; Ritardo: attesa prima di partire. Se Salita e Discesa sono uguali è un crossfade. Trascina una memoria dal suo numero a sinistra per cambiare l'ordine.",
+  "Drag to change the order": "Trascina per cambiare l'ordine",
+  "Up and Down are the same: a crossfade": "Salita e Discesa uguali: un crossfade",
+  crossfade: "crossfade",
+  "Drag to change the height of the desk": "Trascina per cambiare l'altezza del banco",
+  "double click: back as it was": "doppio clic: torna com'era",
+  "Stage seen from above": "Palco visto dall'alto",
+  "Hide the groups and the Grand Master": "Nascondi i gruppi e il Grand Master",
+  "Show the groups and the Grand Master": "Mostra i gruppi e il Grand Master",
+  "Groups and Grand Master": "Gruppi e Grand Master",
+  "Groups and Main": "Gruppi e Main",
+};

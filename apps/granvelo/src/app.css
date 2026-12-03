@@ -718,3 +718,29 @@
 .gv-symbol {
   display: block;
 }
+
+/* ---------- Splitter (height of the desk in Banco and Show) ---------- */
+.gv-splitter {
+  flex: none;
+  height: 7px;
+  margin: -3px 0;
+  position: relative;
+  z-index: 3;
+  cursor: ns-resize;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gv-splitter:hover,
+.gv-splitter:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+.gv-splitter__grip {
+  width: 36px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border-strong, var(--text-3));
+  opacity: 0.6;
+}

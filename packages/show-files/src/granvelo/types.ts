@@ -103,6 +103,8 @@ export const FIXTURE_TYPE_IDS = [
   "spotMover",
   "strobe",
   "smoke",
+  "bulb",
+  "bulbSwitch",
 ] as const;
 export type FixtureTypeId = (typeof FIXTURE_TYPE_IDS)[number];
 
@@ -224,9 +226,16 @@ export interface DocSettings {
   memoryBinding: MemoryBinding;
   /** Seconds; used for new memories. */
   defaultCrossfade: number;
-  /** Memory played by "Emergenza"; null = all lights white at full. */
+  /** Memory played by "Emergenza"; null = the lights of `emergencyLights`. */
   emergencyMemoryId: Id | null;
+  /**
+   * The emergency without a memory: `white` = every light white at full; `redWhite` = the lights that can make red go
+   * red at full, all the others white at full.
+   */
+  emergencyLights: EmergencyLights;
 }
+
+export type EmergencyLights = "white" | "redWhite";
 
 export interface GranveloDoc {
   id: Id;
@@ -250,4 +259,5 @@ export const DEFAULT_DOC_SETTINGS: DocSettings = {
   memoryBinding: "address",
   defaultCrossfade: 3,
   emergencyMemoryId: null,
+  emergencyLights: "white",
 };

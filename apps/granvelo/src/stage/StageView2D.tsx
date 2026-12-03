@@ -329,7 +329,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
         {ordered.map((l) => {
           const p = P(l.pos);
           const fallback = view === "plan" ? 0 : 180;
-          const rot = facing(l.pos, l.f.aim, view, fallback) + symbolOffset(l.symbol);
+          const rot = l.point ? 0 : facing(l.pos, l.f.aim, view, fallback) + symbolOffset(l.symbol);
           const lens = l.light ? l.light.hue : null;
           return (
             <g key={l.f.id} transform={`translate(${p.x - s / 2} ${p.y - s / 2}) scale(${s / 24})`} data-hit={pickLights ? `light:${l.f.id}` : undefined} className="gv-stage2d__fixture">

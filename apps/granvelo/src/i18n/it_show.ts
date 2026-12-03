@@ -51,7 +51,6 @@ export const itShow: Dict = {
   "Memory {n} has {c} values outside 0–255: save it again from the Banco.": "La memoria {n} ha {c} valori fuori da 0–255: salvala di nuovo dal Banco.",
   "Memory {n} of {m}": "Memoria {n} di {m}",
   "Memory {n} “starts the next one by itself”, but it is the last one: nothing follows.": "La memoria {n} “fa partire da sola la successiva”, ma è l'ultima: non segue nulla.",
-  Mini: "Mini",
   "Moving heads change position only while they are dark": "Le teste mobili si spostano solo mentre sono spente",
   "Moving heads in the dark": "Teste mobili al buio",
   "New memories take the default crossfade of the Settings ({s} s).": "Le memorie nuove prendono il crossfade predefinito delle Impostazioni ({s} s).",
@@ -84,13 +83,11 @@ export const itShow: Dict = {
   "That memory is not in the sequence.": "Quella memoria non è nella sequenza.",
   "The cable is unplugged: the lights do not change. Granvelo keeps trying to reconnect.": "Il cavo è staccato: le luci non cambiano. Granvelo continua a provare a ricollegarsi.",
   "The desk is hidden.": "Il banco è nascosto.",
-  "The desk is hidden: choose Mini, Compact or Extended to see the faders.": "Il banco è nascosto: scegli Mini, Compatto o Esteso per vedere i cursori.",
+  "The desk is hidden: choose Groups, Compact, Narrow or Extended to see the faders.": "Il banco è nascosto: scegli Gruppi, Compatto, Stretto o Esteso per vedere i cursori.",
   "The emergency lights are on. GO, Back, Blackout and Fade to black wait.": "Le luci di emergenza sono accese. GO, Indietro, Blackout e Fade to black aspettano.",
   "The evening starts at the first GO": "La serata parte al primo GO",
   "The first memory becomes ready again and the clock of the evening starts again at the next GO. The stage does not change.":
     "La prima memoria torna pronta e l'orologio della serata riparte al prossimo GO. Il palco non cambia.",
-  "The order of the show and how the stage goes to each memory. Up: time of the lights that come on or grow; Down: time of those that go off or dim; Delay: wait before starting.":
-    "L'ordine dello spettacolo e come il palco arriva a ogni memoria. Salita: tempo delle luci che si accendono o crescono; Discesa: di quelle che si spengono o calano; Ritardo: attesa prima di partire.",
   "The output is not connected: GO works, but the lights do not change. Press “Connect” at the top left.":
     "L'uscita non è collegata: il GO funziona, ma le luci non cambiano. Premi “Connetti” in alto a sinistra.",
   "The sequence is empty.": "La sequenza è vuota.",

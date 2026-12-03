@@ -333,7 +333,7 @@ export class Library {
       if (m) return Array.from(memoryTarget(doc, m));
     }
     const doc = this.granveloDoc();
-    return doc ? Array.from(patchValues(doc, emergencyValues(doc))) : null;
+    return doc ? Array.from(patchValues(doc, emergencyValues(doc, {}, doc.settings.emergencyLights))) : null;
   }
 
   /**

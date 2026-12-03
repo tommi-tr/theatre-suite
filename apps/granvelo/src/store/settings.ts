@@ -15,8 +15,8 @@ export interface AutoDetail {
   ms: number;
   at: number;
 }
-/** The desk under the Show: none, groups only, one fader per light, every channel. */
-export type ShowDesk = "none" | "mini" | "compact" | "extended";
+/** The desk under the Show: none, groups only ("Gruppi"), one fader per light, every channel packed tight ("Stretto"), every channel. */
+export type ShowDesk = "none" | "mini" | "compact" | "narrow" | "extended";
 
 /**
  * Settings of this computer (saved in Granvelo's data folder, not in the show). What belongs to the show —
@@ -40,6 +40,12 @@ export interface Settings {
   /** Seconds of "Fade to black" (F in the Show), down and back up. */
   ftbSeconds: number;
   showDesk: ShowDesk;
+  /** Share (0–1) of the Banco's height taken by the faders under the stage. */
+  deskSplit: number;
+  /** Share (0–1) of the Show's height taken by the desk; null = all the room left under the strip. */
+  showSplit: number | null;
+  /** Banco: the groups and the Grand Master are shown next to the faders. */
+  deskMasters: boolean;
   recentFiles: string[];
 }
 
@@ -59,6 +65,9 @@ export const DEFAULT_SETTINGS: Settings = {
   autoDetail: null,
   ftbSeconds: 5,
   showDesk: "compact",
+  deskSplit: 0.62,
+  showSplit: null,
+  deskMasters: true,
   recentFiles: [],
 };
 
@@ -74,6 +83,8 @@ function readAutoDetail(v: unknown): AutoDetail | null {
   return { level, ms: Math.round(o.ms * 10) / 10, at: o.at };
 }
 
+const share = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? Math.round(Math.min(0.9, Math.max(0.1, v)) * 1000) / 1000 : null);
+
 export function normalizeSettings(raw: unknown): Settings {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   return {
@@ -86,7 +97,10 @@ export function normalizeSettings(raw: unknown): Settings {
     previewDetail: pick<PreviewDetail>(r.previewDetail, ["essential", "medium", "high", "auto"], "medium"),
     autoDetail: readAutoDetail(r.autoDetail),
     ftbSeconds: typeof r.ftbSeconds === "number" && Number.isFinite(r.ftbSeconds) ? Math.round(Math.min(60, Math.max(0, r.ftbSeconds)) * 10) / 10 : DEFAULT_SETTINGS.ftbSeconds,
-    showDesk: pick<ShowDesk>(r.showDesk, ["none", "mini", "compact", "extended"], "compact"),
+    showDesk: pick<ShowDesk>(r.showDesk, ["none", "mini", "compact", "narrow", "extended"], "compact"),
+    deskSplit: share(r.deskSplit) ?? DEFAULT_SETTINGS.deskSplit,
+    showSplit: share(r.showSplit),
+    deskMasters: r.deskMasters !== false,
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x): x is string => typeof x === "string").slice(0, 10) : [],
   };
 }

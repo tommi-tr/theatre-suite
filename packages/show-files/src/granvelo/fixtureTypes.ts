@@ -1,4 +1,4 @@
-import type { Channel, ChannelFunction, FixtureTypeId } from "./types";
+import type { Channel, ChannelFunction, Fixture, FixtureTypeId } from "./types";
 
 /**
  * What the interface needs to know about each channel function.
@@ -54,7 +54,7 @@ export const CHANNEL_INFO: Record<ChannelFunction, ChannelInfo> = {
 export const COLOR_FUNCTIONS: ChannelFunction[] = ["red", "green", "blue", "white", "amber", "uv"];
 
 /** The flat symbol drawn for a light (10_granvelo.md, "Simboli delle luci"). */
-export type SymbolKind = "par" | "pc" | "profile" | "wash" | "spot" | "bar" | "strobe" | "smoke";
+export type SymbolKind = "par" | "pc" | "profile" | "wash" | "spot" | "bar" | "strobe" | "smoke" | "bulb";
 
 export interface FixtureType {
   id: FixtureTypeId;
@@ -67,6 +67,13 @@ export interface FixtureType {
   beam: number;
   /** Colour of the light when it has no colour channels (halogen warm, white…); null = makes no light (smoke). */
   baseColor: string | null;
+  /**
+   * A light that shines all around from a point (a bulb in a street lamp on stage): no beam, no aim; drawn as a glow
+   * where it is, with a soft pool on the floor under it.
+   */
+  point?: boolean;
+  /** Cannot be dimmed (a bulb on a switch pack): its Main is only off (0) or on (255). */
+  onOff?: boolean;
 }
 
 export const FIXTURE_TYPES: FixtureType[] = [
@@ -96,6 +103,8 @@ export const FIXTURE_TYPES: FixtureType[] = [
   },
   { id: "strobe", name: "Strobe", symbol: "strobe", channels: ["dimmer", "strobe"], beam: 90, baseColor: LIGHT_COLORS.white },
   { id: "smoke", name: "Smoke machine", symbol: "smoke", channels: ["smoke", "fan"], beam: 60, baseColor: null },
+  { id: "bulb", name: "Bulb (dimmable)", symbol: "bulb", channels: ["dimmer"], beam: 120, baseColor: LIGHT_COLORS.halogen, point: true },
+  { id: "bulbSwitch", name: "Bulb (on/off, not dimmable)", symbol: "bulb", channels: ["dimmer"], beam: 120, baseColor: LIGHT_COLORS.halogen, point: true, onOff: true },
 ];
 
 const BY_ID = new Map(FIXTURE_TYPES.map((t) => [t.id, t]));
@@ -125,3 +134,12 @@ export function channelColor(fn: ChannelFunction, typeId: FixtureTypeId): string
 export function channelLabel(ch: Channel): { text: string; custom: boolean } {
   return ch.label ? { text: ch.label, custom: true } : { text: CHANNEL_INFO[ch.function].label, custom: false };
 }
+
+/** Does the light shine from a point all around (a bulb), rather than with a beam? */
+export const isPointSource = (f: Pick<Fixture, "typeId">): boolean => !!BY_ID.get(f.typeId)?.point;
+
+/** Is the light only on or off (its Main is 0 or 255)? */
+export const isOnOff = (f: Pick<Fixture, "typeId">): boolean => !!BY_ID.get(f.typeId)?.onOff;
+
+/** A value of the Main of an on/off light: off below half, on (255) from half up. */
+export const onOffValue = (v: number): number => (v >= 128 ? 255 : 0);
