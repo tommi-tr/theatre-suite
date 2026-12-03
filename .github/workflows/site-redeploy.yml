@@ -1,0 +1,43 @@
+name: Site · redeploy after a release
+
+# The download page reads the releases when the site is built, so after a new release
+# the site has to be built again. Vercel does it when this workflow calls its deploy hook.
+# It needs one secret: VERCEL_DEPLOY_HOOK (the address of the hook, created in Vercel →
+# project → Settings → Git → Deploy Hooks). Without the secret nothing happens.
+# (This file only works from the default branch.)
+
+on:
+  workflow_run:
+    workflows:
+      - "Launcher · Windows installer"
+      - "Diaframma · Windows installer"
+      - "Bardo · Windows installer"
+      - "Cantinella · Windows installer"
+      - "Granvelo · Windows installer"
+      - "Cue · Windows installer"
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  hook:
+    name: Ask Vercel to rebuild the site
+    # Only for a release tag (for example launcher-v0.4.5) built successfully, or by hand.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       contains(github.event.workflow_run.head_branch, '-v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "VERCEL_DEPLOY_HOOK is not set: nothing to do."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK"

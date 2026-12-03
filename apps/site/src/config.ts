@@ -1,0 +1,23 @@
+import pkg from "../package.json";
+
+/** Name of the site. */
+export const SITE_NAME = "Theatre Suite";
+
+/** Version of the site itself (shown in the footer; changes with every delivery). */
+export const SITE_VERSION: string = pkg.version;
+
+/**
+ * Address of the site. PROVISIONAL: change it here, it is the only place.
+ * Today it is only used for the canonical address once the site is public.
+ */
+export const SITE_URL = "https://suite.tomru.it";
+
+/**
+ * While true the site is hidden from search engines (meta robots + robots.txt).
+ * Set it to false only when the owner decides the first publication (see docs 14).
+ */
+export const HIDDEN = true;
+
+export const REPO = "tommi-tr/theatre-suite";
+export const REPO_URL = `https://github.com/${REPO}`;
+export const ISSUES_URL = `${REPO_URL}/issues/new`;

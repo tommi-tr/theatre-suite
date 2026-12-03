@@ -1,0 +1,31 @@
+---
+import type { AppInfo } from "../lib/apps";
+
+interface Props {
+  app: AppInfo;
+  size?: number;
+  /** Give a label only when the logo stands alone; next to the name it is decoration. */
+  label?: string;
+}
+
+const { app, size = 48, label } = Astro.props;
+// The line gets thicker as the tile gets smaller, like in the apps (02_design.md).
+const scale = app.slug === "launcher" ? 1 : size >= 48 ? 1 : size >= 32 ? 1.2 : 1.45;
+const strokeWidth = Number((app.logo.stroke * scale).toFixed(2));
+---
+
+<svg
+  class="logo"
+  width={size}
+  height={size}
+  viewBox="0 0 100 100"
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+>
+  <rect x="1" y="1" width="98" height="98" rx="23" fill="var(--tile)" stroke="var(--tile-border)" stroke-width="2"></rect>
+  <g fill="none" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round">
+    {app.logo.marks.map((m) => <path d={m.d} stroke={m.color}></path>)}
+  </g>
+  {app.logo.dot && <circle cx={app.logo.dot.cx} cy={app.logo.dot.cy} r={app.logo.dot.r} fill={app.logo.dot.color}></circle>}
+</svg>

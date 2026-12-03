@@ -1,0 +1,32 @@
+---
+import AppLogo from "./AppLogo.astro";
+import { LAUNCHER } from "../lib/apps";
+import { SITE_NAME } from "../config";
+
+interface Props {
+  /** Key of the current section, to mark it in the menu. */
+  current?: string;
+}
+
+const { current = "" } = Astro.props;
+const nav = [
+  { key: "compagnia", href: "/#compagnia", label: "La compagnia" },
+  { key: "scarica", href: "/scarica/", label: "Scarica" },
+  { key: "guide", href: "/guide/", label: "Guide" },
+  { key: "domande", href: "/domande/", label: "Domande" },
+  { key: "novita", href: "/novita/", label: "Novità" },
+  { key: "cerca", href: "/cerca/", label: "Cerca" },
+];
+---
+
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="/">
+      <AppLogo app={LAUNCHER} size={34} />
+      {SITE_NAME}
+    </a>
+    <nav class="nav" aria-label="Menu principale">
+      {nav.map((item) => <a href={item.href} aria-current={item.key === current ? "page" : undefined}>{item.label}</a>)}
+    </nav>
+  </div>
+</header>
