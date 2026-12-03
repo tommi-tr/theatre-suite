@@ -7,6 +7,20 @@ import { Schema, type DOMOutputSpec, type Node as PMNode } from "prosemirror-mod
  * Everything that is not running text lives in the `data` attribute of the
  * document (see DocData), so that undo/redo covers it too.
  */
+/**
+ * Line spacing chosen by hand for one paragraph (`lh`, a multiple of the
+ * size: 1.5 = one and a half lines). Null: the one of the format.
+ * Older versions of Bardo ignore the attribute and keep the text.
+ */
+function lhAttrs(lh: unknown): Record<string, string> {
+  return typeof lh === "number" && lh > 0 ? { style: `line-height:${lh}`, "data-lh": String(lh) } : {};
+}
+
+function lhOf(el: HTMLElement | null): number | null {
+  const v = Number(el?.dataset.lh);
+  return Number.isFinite(v) && v > 0 ? v : null;
+}
+
 export const schema = new Schema({
   nodes: {
     doc: {
@@ -16,14 +30,14 @@ export const schema = new Schema({
     paragraph: {
       content: "inline*",
       group: "block",
-      attrs: { align: { default: null }, list: { default: null }, indent: { default: 0 } },
+      attrs: { align: { default: null }, list: { default: null }, indent: { default: 0 }, lh: { default: null } },
       parseDOM: [
         {
           tag: "p",
           getAttrs: (dom) => {
             const el = dom as HTMLElement;
             if (el.classList.contains("b-dir")) return false;
-            return { align: el.dataset.align || null, list: el.dataset.list || null, indent: Number(el.dataset.indent) || 0 };
+            return { align: el.dataset.align || null, list: el.dataset.list || null, indent: Number(el.dataset.indent) || 0, lh: lhOf(el) };
           },
         },
       ],
@@ -34,6 +48,7 @@ export const schema = new Schema({
           "data-align": node.attrs.align ?? undefined,
           "data-list": node.attrs.list ?? undefined,
           "data-indent": node.attrs.indent ? String(node.attrs.indent) : undefined,
+          ...lhAttrs(node.attrs.lh),
         },
         0,
       ],
@@ -42,12 +57,12 @@ export const schema = new Schema({
       content: "inline*",
       group: "block",
       defining: true,
-      attrs: { level: { default: 1 } },
+      attrs: { level: { default: 1 }, lh: { default: null } },
       parseDOM: [
-        { tag: "h2.b-section", attrs: { level: 1 } },
-        { tag: "h3.b-section", attrs: { level: 2 } },
+        { tag: "h2.b-section", getAttrs: (d) => ({ level: 1, lh: lhOf(d as HTMLElement) }) },
+        { tag: "h3.b-section", getAttrs: (d) => ({ level: 2, lh: lhOf(d as HTMLElement) }) },
       ],
-      toDOM: (node): DOMOutputSpec => [node.attrs.level === 2 ? "h3" : "h2", { class: "b-section", "data-level": String(node.attrs.level) }, 0],
+      toDOM: (node): DOMOutputSpec => [node.attrs.level === 2 ? "h3" : "h2", { class: "b-section", "data-level": String(node.attrs.level), ...lhAttrs(node.attrs.lh) }, 0],
     },
     act: {
       group: "block",
@@ -87,14 +102,14 @@ export const schema = new Schema({
       content: "inline*",
       group: "block",
       defining: true,
-      attrs: { id: { default: "" }, speaker: { default: "" }, name: { default: "" } },
+      attrs: { id: { default: "" }, speaker: { default: "" }, name: { default: "" }, lh: { default: null } },
       parseDOM: [
         {
           tag: "div.b-speech",
           contentElement: ".b-speech-text",
           getAttrs: (d) => {
             const el = d as HTMLElement;
-            return { id: el.dataset.id ?? "", speaker: el.dataset.speaker ?? "", name: el.querySelector(".b-speaker")?.textContent ?? "" };
+            return { id: el.dataset.id ?? "", speaker: el.dataset.speaker ?? "", name: el.querySelector(".b-speaker")?.textContent ?? "", lh: lhOf(el.querySelector(".b-speech-text") as HTMLElement | null) };
           },
         },
       ],
@@ -102,15 +117,15 @@ export const schema = new Schema({
         "div",
         { class: "b-speech", "data-id": node.attrs.id, "data-speaker": node.attrs.speaker },
         ["span", { class: "b-speaker", contenteditable: "false" }, node.attrs.name || "?"],
-        ["div", { class: "b-speech-text" }, 0],
+        ["div", { class: "b-speech-text", ...lhAttrs(node.attrs.lh) }, 0],
       ],
     },
     direction: {
       content: "inline*",
       group: "block",
-      attrs: { id: { default: "" } },
-      parseDOM: [{ tag: "p.b-dir", getAttrs: (d) => ({ id: (d as HTMLElement).dataset.id ?? "" }) }],
-      toDOM: (node): DOMOutputSpec => ["p", { class: "b-dir", "data-id": node.attrs.id }, 0],
+      attrs: { id: { default: "" }, lh: { default: null } },
+      parseDOM: [{ tag: "p.b-dir", getAttrs: (d) => ({ id: (d as HTMLElement).dataset.id ?? "", lh: lhOf(d as HTMLElement) }) }],
+      toDOM: (node): DOMOutputSpec => ["p", { class: "b-dir", "data-id": node.attrs.id, ...lhAttrs(node.attrs.lh) }, 0],
     },
     auto: {
       group: "block",

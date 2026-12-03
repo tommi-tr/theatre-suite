@@ -4,6 +4,7 @@
 //! safe (atomic writes, autosave, crash recovery) and writes PDF files.
 
 mod export;
+mod spell;
 mod storage;
 
 use tauri::{Emitter, Manager};
@@ -15,6 +16,21 @@ fn app_info(app: tauri::AppHandle) -> serde_json::Value {
         "version": app.package_info().version.to_string(),
         "os": std::env::consts::OS,
     })
+}
+
+/// Families of the fonts installed on the computer, sorted, without duplicates.
+#[tauri::command(async)]
+fn system_fonts() -> Vec<String> {
+    let mut db = fontdb::Database::new();
+    db.load_system_fonts();
+    let mut names: Vec<String> = db
+        .faces()
+        .filter_map(|f| f.families.first().map(|(n, _)| n.trim().to_string()))
+        .filter(|n| !n.is_empty() && !n.starts_with('.') && !n.starts_with('@'))
+        .collect();
+    names.sort_by_key(|n| n.to_lowercase());
+    names.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+    names
 }
 
 /// Is the Theatre Suite launcher installed? ("Torna al launcher" appears only if it is.)
@@ -46,6 +62,9 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![
             app_info,
+            system_fonts,
+            spell::spell_check,
+            spell::spell_suggest,
             launcher_available,
             open_launcher,
             storage::settings_load,

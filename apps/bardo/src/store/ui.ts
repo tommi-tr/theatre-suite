@@ -18,8 +18,16 @@ export type DialogKind =
   | "note"
   | "import"
   | "models"
-  | "symbols"
-  | "rename";
+  | "image"
+  | "rename"
+  | "spelling";
+
+/** Where the right-click menu opens; `spell`: the misspelled word under the mouse. */
+export interface ContextMenuAt {
+  x: number;
+  y: number;
+  spell?: { from: number; to: number; word: string };
+}
 
 export interface DialogState {
   kind: DialogKind;
@@ -85,8 +93,8 @@ interface UiStore {
   setStructureView: (v: "tree" | "pages") => void;
   focusMode: boolean;
   toggleFocus: () => void;
-  contextMenu: { x: number; y: number } | null;
-  setContextMenu: (m: { x: number; y: number } | null) => void;
+  contextMenu: ContextMenuAt | null;
+  setContextMenu: (m: ContextMenuAt | null) => void;
   speakerPicker: SpeakerPicker | null;
   setSpeakerPicker: (p: SpeakerPicker | null) => void;
   find: { open: boolean; replace: boolean };

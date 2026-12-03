@@ -118,7 +118,22 @@ describe(".bardo files", () => {
   it("refuses files that are not Bardo scripts", () => {
     expect(() => parse("{}")).toThrow(BardoFileError);
     expect(() => parse("not json")).toThrow(BardoFileError);
-    expect(() => parse(JSON.stringify({ format: "bardo", formatVersion: 99 }))).toThrow(BardoFileError);
+  });
+
+  it("opens files of newer versions, keeping what it does not know", () => {
+    const doc = sampleDoc("it");
+    const json = JSON.parse(serialize(doc, [], "Bardo test"));
+    json.formatVersion = 99;
+    json.data.futureField = { a: 1 };
+    json.data.characters[0].futureProp = "x";
+    json.content.splice(3, 0, { type: "hologram", attrs: { id: "h1" }, content: [{ type: "text", text: "Testo nuovo" }] }, { type: "sparkles" });
+    json.content[5] = { ...json.content[5], content: [{ type: "text", text: "ciao", marks: [{ type: "glitter" }] }] };
+    const back = parse(JSON.stringify(json));
+    expect(back.newer).toBe(true);
+    expect(back.doc.textContent).toContain("Testo nuovo");
+    const data = back.doc.attrs.data as Record<string, unknown> & { characters: Record<string, unknown>[] };
+    expect(data.futureField).toEqual({ a: 1 });
+    expect(data.characters[0].futureProp).toBe("x");
   });
 
   it("repairs missing fields and duplicate ids", () => {

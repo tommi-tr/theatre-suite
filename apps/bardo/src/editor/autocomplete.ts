@@ -2,7 +2,7 @@ import { Plugin, PluginKey, TextSelection, type EditorState } from "prosemirror-
 import type { EditorView } from "prosemirror-view";
 import { getData, newId } from "../model/defaults";
 import { schema } from "../model/schema";
-import { CHARACTER_CAT, type CatIcon, type DocData } from "../model/types";
+import { CHARACTER_CAT, cueName, type CatIcon, type DocData } from "../model/types";
 import { ensureCharacter, ensureItem, fold, niceName } from "./commands";
 
 /*
@@ -61,10 +61,22 @@ function likelySpeakers(state: EditorState, blockIndex: number): string[] {
   return out;
 }
 
-function characterSuggestions(data: DocData, q: string, likely: string[]): Suggestion[] {
+/** Best match on the full name or on the name used in speeches ("Poirot" for "Hercule Poirot"). */
+function charScore(c: { name: string; cue?: string }, q: string): { score: number; text: string } {
+  const a = matches(c.name, q);
+  const cue = c.cue?.trim();
+  const b = cue ? matches(cue, q) : -1;
+  if (b >= 0 && (a < 0 || b < a)) return { score: b, text: cue! };
+  return { score: a, text: c.name };
+}
+
+function characterSuggestions(data: DocData, q: string, likely: string[], word = false): Suggestion[] {
   const catName = data.categories.find((c) => c.id === CHARACTER_CAT)?.name ?? "";
   const list = data.characters
-    .map((c) => ({ c, score: q ? matches(c.name, q) : 0 }))
+    .map((c) => {
+      const m = q ? charScore(c, q) : { score: 0, text: c.name };
+      return { c, score: m.score, text: m.text };
+    })
     .filter((x) => x.score >= 0)
     .sort((a, b) => {
       const la = likely.indexOf(a.c.id);
@@ -73,7 +85,7 @@ function characterSuggestions(data: DocData, q: string, likely: string[]): Sugge
       if (la !== lb) return (la < 0 ? 99 : la) - (lb < 0 ? 99 : lb);
       return 0;
     });
-  return list.map(({ c }) => ({ kind: "character" as const, id: c.id, cat: CHARACTER_CAT, name: c.name, catName, icon: "user" as CatIcon }));
+  return list.map(({ c, text }) => ({ kind: "character" as const, id: c.id, cat: CHARACTER_CAT, name: word ? text : c.name, catName, icon: "user" as CatIcon }));
 }
 
 function compute(state: EditorState, prev: AcState): AcState {
@@ -100,7 +112,7 @@ function compute(state: EditorState, prev: AcState): AcState {
       const key = `${blockPos}:line:${before.trim() ? "q" : "empty"}`;
       if (prev.dismissed === key) return { ...INACTIVE, dismissed: key };
       const items = characterSuggestions(data, q, likelySpeakers(state, blockIndex)).slice(0, MAX);
-      if (q.length >= 2 && !items.some((s) => fold(s.name) === q)) {
+      if (q.length >= 2 && !items.some((s) => fold(s.name) === q) && !data.characters.some((c) => fold(c.cue ?? "") === q)) {
         const catName = data.categories.find((c) => c.id === CHARACTER_CAT)?.name ?? "";
         items.push({ kind: "new", id: "", cat: CHARACTER_CAT, name: niceName(before), catName, icon: "user" });
       }
@@ -118,7 +130,7 @@ function compute(state: EditorState, prev: AcState): AcState {
   const key = `${from}:word`;
   if (prev.dismissed === key) return { ...INACTIVE, dismissed: key };
   const q = fold(m[0]);
-  const chars = characterSuggestions(data, q, []).filter((s) => matches(s.name, q) >= 0);
+  const chars = characterSuggestions(data, q, [], true).filter((s) => matches(s.name, q) >= 0);
   const items: Suggestion[] = data.items
     .map((i) => ({ i, score: matches(i.name, q) }))
     .filter((x) => x.score >= 0)
@@ -139,7 +151,7 @@ export function acceptSuggestion(view: EditorView, s: Suggestion) {
   if (!st || !st.active) return;
   const tr = view.state.tr;
   if (st.mode === "line") {
-    const sp = s.kind === "new" ? ensureCharacter(tr, s.name) : { id: s.id, name: s.name };
+    const sp = s.kind === "new" ? ensureCharacter(tr, s.name) : { id: s.id, name: cueName(getData(tr.doc).characters.find((c) => c.id === s.id) ?? { name: s.name }) };
     const block = tr.doc.nodeAt(st.blockPos);
     if (!block) return;
     const speech = schema.nodes.speech.create({ id: newId("sp"), speaker: sp.id, name: sp.name });

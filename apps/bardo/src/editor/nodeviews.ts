@@ -1,5 +1,5 @@
 import type { Node as PMNode } from "prosemirror-model";
-import { NodeSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView, NodeView } from "prosemirror-view";
 import { getData } from "../model/defaults";
 import { indexKey } from "./plugins";
@@ -63,8 +63,9 @@ class PartView implements NodeView {
     let html: string;
     if (type === "scene") {
       const place = this.node.attrs.place as string;
-      const caption = place || title ? T("title, place and data of the scene") : T("click to add place and time");
-      html = `<div class="b-scene-h">${esc(label)}</div>${place ? `<div class="b-place">${esc(place)}</div>` : ""}${lane(label, caption)}`;
+      const caption = place || title ? T("title, place and data of the scene") : T("click to add title, place and time");
+      const showTitle = title && getData(this.view.state.doc).format.partition.sceneTitle !== false;
+      html = `<div class="b-scene-h">${esc(label)}</div>${showTitle ? `<div class="b-part-title b-scene-title">${esc(title)}</div>` : ""}${place ? `<div class="b-place">${esc(place)}</div>` : ""}${lane(label, caption)}`;
     } else {
       html = `<div class="b-${type}-h">${esc(label)}</div>${title ? `<div class="b-part-title">${esc(title)}</div>` : ""}${lane(label, T("automatic number"))}`;
     }
@@ -87,7 +88,24 @@ class PartView implements NodeView {
   }
 }
 
-const AUTO_DIALOG: Record<string, DialogKind> = { title: "title", characters: "characters", cast: "cast", list: "autolist" };
+/** "+ text" above and below a block that cannot hold text (lists, tables, images). */
+function insertButtons(): string {
+  const label = esc(T("Add text here"));
+  return `<button type="button" class="b-ins b-ins--before" contenteditable="false" tabindex="-1" data-where="before" title="${label}">+ ${esc(T("text"))}</button><button type="button" class="b-ins b-ins--after" contenteditable="false" tabindex="-1" data-where="after" title="${label}">+ ${esc(T("text"))}</button>`;
+}
+
+/** A new empty line before or after the block at `pos`, with the cursor in it. */
+function addLineAround(view: EditorView, node: PMNode, where: "before" | "after") {
+  const pos = posById(view.state.doc, node.attrs.id);
+  if (pos < 0) return;
+  const at = where === "before" ? pos : pos + node.nodeSize;
+  const tr = view.state.tr.insert(at, view.state.schema.nodes.paragraph.create());
+  tr.setSelection(TextSelection.create(tr.doc, at + 1));
+  view.dispatch(tr.scrollIntoView());
+  view.focus();
+}
+
+const AUTO_DIALOG: Record<string, DialogKind> = { title: "title", characters: "characters", cast: "cast", list: "autolist", image: "image" };
 
 /** Automatic blocks ("macro"): title page, characters, cast and crew, lists. */
 class AutoView implements NodeView {
@@ -105,10 +123,18 @@ class AutoView implements NodeView {
     this.body = document.createElement("div");
     this.body.className = "b-auto-body";
     this.laneEl = document.createElement("div");
-    this.dom.append(this.body, this.laneEl);
+    const ins = document.createElement("div");
+    ins.className = "b-ins-wrap";
+    ins.innerHTML = insertButtons();
+    this.dom.append(this.body, this.laneEl, ins);
     this.dom.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
+      const btn = (e.target as HTMLElement).closest<HTMLElement>(".b-ins");
+      if (btn) {
+        addLineAround(this.view, this.node, btn.dataset.where === "before" ? "before" : "after");
+        return;
+      }
       openFor(this.view, this.node, AUTO_DIALOG[this.node.attrs.kind] ?? "autolist");
     });
     this.render(false);
@@ -123,12 +149,14 @@ class AutoView implements NodeView {
       this.body.innerHTML = html;
       this.html = html;
       if (notify) requestRepaginate(this.view);
+      // A picture takes its height when it has loaded: the pages are laid out again.
+      for (const img of Array.from(this.body.querySelectorAll("img"))) if (!img.complete) img.addEventListener("load", () => requestRepaginate(this.view), { once: true });
     }
     const kind = this.node.attrs.kind as string;
     const cfg = (this.node.attrs.config ?? {}) as { title?: string };
-    const label = kind === "title" ? T("Title") : kind === "characters" ? T("Characters") : kind === "cast" ? T("Cast and crew") : cfg.title || T("Automatic list");
+    const label = kind === "title" ? T("Title") : kind === "characters" ? T("Characters") : kind === "cast" ? T("Cast and crew") : kind === "image" ? T("Image") : cfg.title || T("Automatic list");
     const count = kind === "characters" ? ` · ${data.characters.length}` : "";
-    const laneHtml = lane(label, (kind === "title" ? T("title page") : T("automatic list")) + count);
+    const laneHtml = lane(label, (kind === "title" ? T("title page") : kind === "image" ? T("click to change it") : T("automatic list")) + count);
     if (this.laneEl.innerHTML !== laneHtml) this.laneEl.innerHTML = laneHtml;
   }
   update(node: PMNode) {

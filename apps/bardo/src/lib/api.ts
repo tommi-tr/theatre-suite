@@ -56,3 +56,32 @@ export async function onEvent<T>(name: string, fn: (payload: T) => void): Promis
   if (!isTauri) return () => {};
   return listen<T>(name, (e) => fn(e.payload));
 }
+
+/** Families of the fonts installed on the computer (empty when unknown). */
+export async function systemFonts(): Promise<string[]> {
+  if (isTauri) return call<string[]>("system_fonts");
+  // In a plain browser: the Local Font Access API, where available.
+  const q = (window as unknown as { queryLocalFonts?: () => Promise<{ family: string }[]> }).queryLocalFonts;
+  if (!q) return [];
+  const list = await q.call(window);
+  return [...new Set(list.map((f) => f.family))].sort((a, b) => a.localeCompare(b));
+}
+
+/** Test stand-in for the spelling of the native side, in a plain browser. */
+type SpellMock = { check: (lang: string, words: string[]) => string[]; suggest: (lang: string, word: string) => string[] };
+const spellMock = () => (window as unknown as { __bardoSpell?: SpellMock }).__bardoSpell;
+
+/** Is spelling available? (Inside Bardo, yes; in a plain browser, only with the test stand-in.) */
+export const spellAvailable = () => isTauri || !!spellMock();
+
+/** The words the dictionary of `lang` does not know. */
+export async function spellCheck(lang: string, words: string[]): Promise<string[]> {
+  if (isTauri) return call<string[]>("spell_check", { lang, words });
+  return spellMock()?.check(lang, words) ?? [];
+}
+
+/** Corrections for a word, the most likely first. */
+export async function spellSuggest(lang: string, word: string): Promise<string[]> {
+  if (isTauri) return call<string[]>("spell_suggest", { lang, word });
+  return spellMock()?.suggest(lang, word) ?? [];
+}
