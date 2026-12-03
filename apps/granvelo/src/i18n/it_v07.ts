@@ -50,4 +50,10 @@ export const itV07: Dict = {
   "The phone remote is off. Turn it on to show the QR code.": "Il telecomando dal telefono è spento. Accendilo per vedere il codice QR.",
 
   "On": "Acceso",
+
+  "PAR": "PAR",
+  "Moving head": "Testa mobile",
+  "Bulb": "Lampadina",
+  "Smoke": "Fumo",
+  "Plot by truss": "Schema per americane",
 };

@@ -254,3 +254,10 @@
 .gv-plot__sheets.gv-printprev {
   align-items: safe center;
 }
+
+/* The plot by truss: typewriter lettering, as the hand-drawn plot of La Piccola Ribalta. */
+.gv-sheet--rig .gv-sheet__head h1 {
+  font-family: "Courier New", Courier, ui-monospace, monospace;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}

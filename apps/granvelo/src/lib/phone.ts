@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { makeT, type Lang, type TFunc } from "@theatre-suite/core";
 import { DICTS } from "../i18n";
@@ -7,6 +7,8 @@ import { intensityOf } from "../model/desk";
 import { intensityIndexes, valuesOf, visibleLight } from "../model/universe";
 import type { FixtureValues, GranveloDoc, Id } from "../model/types";
 import { PlanSheet } from "../print/PrintSheets";
+import { RigSheet } from "../print/RigSheet";
+import { rigData } from "../print/rigData";
 import { addressRange, listData, planData } from "../print/printData";
 import { useDesk } from "../store/desk";
 import { useDoc } from "../store/doc";
@@ -167,9 +169,11 @@ function inputsNow(): PhoneInputs {
   };
 }
 
-/** The plan of the lights as markup for the phone (the same sheet as the prints). */
+/** The plot by truss and the plan of the lights as markup for the phone (the same sheets as the prints). */
 export function plotMarkup(doc: GranveloDoc, t: TFunc, lang: Lang): string {
-  return renderToStaticMarkup(createElement(PlanSheet, { t, lang, title: doc.title, plan: planData(doc, t, lang) }));
+  return renderToStaticMarkup(
+    createElement(Fragment, null, createElement(RigSheet, { t, title: doc.title, rig: rigData(doc, t) }), createElement(PlanSheet, { t, lang, title: doc.title, plan: planData(doc, t, lang) })),
+  );
 }
 
 /** A command from a phone (see phone.html). Returns false when it was refused (Lock, emergency, wrong mode…). */

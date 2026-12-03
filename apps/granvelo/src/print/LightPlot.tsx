@@ -5,10 +5,13 @@ import { useDoc } from "../store/doc";
 import { useUi } from "../store/ui";
 import { ListSheet, PlanSheet } from "./PrintSheets";
 import { listData, planData, sheetTitle } from "./printData";
+import { RigSheet } from "./RigSheet";
+import { rigData } from "./rigData";
 import "./print.css";
 
 /**
- * "Schema luci" (Allestimento): the plot of the lights always up to date with the show — the plan seen from above with
+* "Schema luci" (Allestimento): the plot of the lights always up to date with the show — the plot by truss (as the one
+ * of La Piccola Ribalta), the plan seen from above with
  * every light, its number and its DMX address, and under it the list of lights by position with their addresses. The same
  * sheets as the prints (and as the phone shows to the technicians on stage); "Stampa" prints them.
  */
@@ -19,6 +22,7 @@ export function LightPlot() {
   const date = useMemo(() => new Date(), []);
   const plan = useMemo(() => planData(doc, t, lang), [doc, t, lang]);
   const list = useMemo(() => listData(doc, t, lang), [doc, t, lang]);
+  const rig = useMemo(() => rigData(doc, t), [doc, t]);
   const [zoom, setZoom] = useState("0.8");
   if (doc.fixtures.length === 0)
     return (
@@ -50,6 +54,7 @@ export function LightPlot() {
         </Button>
       </div>
       <div className="gv-printprev gv-plot__sheets" style={{ ["--gv-plot-zoom" as string]: zoom }}>
+        <RigSheet t={t} title={sheetTitle(doc.title, t("Plot by truss"), date, lang)} rig={rig} />
         <PlanSheet t={t} lang={lang} title={sheetTitle(doc.title, t("Plan of the lights"), date, lang)} plan={plan} />
         <ListSheet t={t} title={sheetTitle(doc.title, t("List of lights"), date, lang)} list={list} />
       </div>
