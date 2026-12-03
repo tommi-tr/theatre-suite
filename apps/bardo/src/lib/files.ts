@@ -83,9 +83,10 @@ export async function confirmDiscard(t: TFunc): Promise<boolean> {
 export async function openDocPath(t: TFunc, path: string): Promise<void> {
   try {
     const text = await api.readText(path);
-    const { doc, versions } = parse(text);
+    const { doc, versions, newer } = parse(text);
     useDoc.getState().load(doc, { filePath: path, dirty: false, versions });
     useSettings.getState().addRecent(path);
+    if (newer) useUi.getState().showToast(t("This script was saved with a newer version of Bardo: update Bardo to see everything in it."));
   } catch (e) {
     await message(`${t("Could not open {name}.", { name: basename(path) })}\n${fileErrorText(t, e)}`, { title: "Bardo", kind: "error" });
   }

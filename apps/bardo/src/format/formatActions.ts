@@ -1,6 +1,6 @@
 import type { EditorView } from "prosemirror-view";
 import { getData } from "../model/defaults";
-import type { FormatModel, StyleKey, TextStyle, CatStyle } from "./model";
+import { normalizeFormat, type FormatModel, type StyleKey, type TextStyle, type CatStyle } from "./model";
 
 /** Changes the format of the script; the first change turns a model into "Personalizzato". */
 export function updateFormat(view: EditorView, fn: (f: FormatModel) => FormatModel, customName: string) {
@@ -21,6 +21,6 @@ export function setCatStyle(view: EditorView, cat: string, patch: Partial<CatSty
 /** Uses a model as it is (not customised). The watermark belongs to the script and is kept. */
 export function applyModel(view: EditorView, model: FormatModel) {
   const data = getData(view.state.doc);
-  const format: FormatModel = { ...structuredClone(model), custom: false, watermark: data.format.watermark };
+  const format: FormatModel = { ...normalizeFormat(structuredClone(model)), custom: false, watermark: data.format.watermark };
   view.dispatch(view.state.tr.setDocAttribute("data", { ...data, format }));
 }

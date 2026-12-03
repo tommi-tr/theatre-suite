@@ -33,6 +33,10 @@ export function exportText(d: ExportDoc): Uint8Array {
       lines.push(b.name.toLocaleUpperCase(), wrap(text(b.runs), W - 4, "    "), "");
       continue;
     }
+    if (b.kind === "image") {
+      lines.push(center(`[${b.caption || (d.data.lang === "it" ? "immagine" : "image")}]`), "");
+      continue;
+    }
     if (b.kind === "table") {
       lines.push([b.corner, ...b.columns].join("\t"));
       for (const r of b.rows) lines.push([r.name, ...r.cells.map((c) => (c ? "x" : ""))].join("\t"));

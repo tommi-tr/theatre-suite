@@ -43,6 +43,8 @@ export interface SceneInfo extends PartInfo {
 
 export interface Occurrence {
   pos: number;
+  /** End of the marked words. */
+  end?: number;
   block: number;
   scene: number;
   act: number;
@@ -91,6 +93,8 @@ export function countWords(text: string): number {
 export function deriveIndex(doc: PMNode): DocIndex {
   const data = getData(doc);
   const numbering = data.format.partition.numbering;
+  const sceneNumbering = data.format.partition.sceneNumbering ?? numbering;
+  const sceneWord = data.format.partition.sceneWord ?? "full";
   const resetPerAct = data.format.partition.sceneResetPerAct;
   const lang = data.lang;
   const idx: DocIndex = {
@@ -149,7 +153,7 @@ export function deriveIndex(doc: PMNode): DocIndex {
         pos: offset,
         idx: i,
         number: sceneN,
-        label: partLabel("scene", sceneN, numbering, lang),
+        label: partLabel("scene", sceneN, sceneNumbering, lang, sceneWord),
         title: node.attrs.title ?? "",
         place: node.attrs.place ?? "",
         desc: node.attrs.desc ?? "",
@@ -217,7 +221,12 @@ export function deriveIndex(doc: PMNode): DocIndex {
           if (m.type.name !== "cat" || !m.attrs.item) continue;
           const start = offset + 1 + p;
           // A marked word split in several text pieces counts once.
-          if (lastEnd.get(m.attrs.item) !== start) addOcc(m.attrs.item, { pos: start, block: i, scene: curScene, act: curAct });
+          if (lastEnd.get(m.attrs.item) !== start) addOcc(m.attrs.item, { pos: start, end: start + child.nodeSize, block: i, scene: curScene, act: curAct });
+          else {
+            const list = idx.occurrences.get(m.attrs.item);
+            const last = list?.[list.length - 1];
+            if (last) last.end = start + child.nodeSize;
+          }
           lastEnd.set(m.attrs.item, start + child.nodeSize);
           if (curScene >= 0) {
             if (m.attrs.cat === CHARACTER_CAT) {

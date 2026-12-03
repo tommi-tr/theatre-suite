@@ -79,9 +79,19 @@ export function partNumber(kind: PartKind, n: number, numbering: Numbering, lang
   return kind === "scene" && /o$/.test(o) ? `${o.slice(0, -1)}a` : o;
 }
 
-/** Full heading label: "Atto primo", "Scena terza", "Act One", "Scene II". */
-export function partLabel(kind: PartKind, n: number, numbering: Numbering, lang: DocLang): string {
-  return `${partWord(kind, lang)} ${partNumber(kind, n, numbering, lang)}`;
+const SHORT_WORDS: Record<DocLang, Record<PartKind, string>> = {
+  it: { act: "At.", tableau: "Q.", scene: "Sc." },
+  en: { act: "Act", tableau: "Tab.", scene: "Sc." },
+};
+
+/**
+ * Full heading label: "Atto primo", "Scena terza", "Act One", "Scene II";
+ * with `word` "short": "Sc. 7"; with "none": only the number ("7", "VII", "Settima").
+ */
+export function partLabel(kind: PartKind, n: number, numbering: Numbering, lang: DocLang, word: "full" | "short" | "none" = "full"): string {
+  const num = partNumber(kind, n, numbering, lang);
+  if (word === "none") return num.charAt(0).toLocaleUpperCase() + num.slice(1);
+  return `${word === "short" ? SHORT_WORDS[lang][kind] : partWord(kind, lang)} ${num}`;
 }
 
 /** Short reference used in indexes: "I.2", "III.4". */

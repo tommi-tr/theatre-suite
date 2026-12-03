@@ -1,12 +1,15 @@
 import type { Numbering } from "../model/types";
 
+/** The three typefaces that come with Bardo. */
 export type FontKey = "serif" | "sans" | "mono";
+/** A typeface: one of Bardo's (FontKey) or the family name of a font installed on the computer. */
+export type FontName = FontKey | (string & {});
 export type Caps = "normal" | "small" | "upper";
 export type Align = "left" | "center" | "right" | "justify";
 
 /** Style of one element of the script (applied everywhere it appears). */
 export interface TextStyle {
-  font: FontKey;
+  font: FontName;
   /** Points. */
   size: number;
   bold: boolean;
@@ -73,7 +76,34 @@ export interface CatStyle {
   caps: Caps;
   italic: boolean;
   bold: boolean;
+  underline?: boolean;
+  /** A different style for the first time each entry is named in the script (stage directions and speeches). */
+  first?: FirstStyle | null;
 }
+
+export interface FirstStyle {
+  caps: Caps;
+  italic: boolean;
+  bold: boolean;
+  underline: boolean;
+}
+
+/** How lists (characters, cast, automatic lists) are laid out. */
+export interface ListLayout {
+  /** "inline": "Amleto, figlio del re"; "columns": the name in a column, the description beside it (like speeches). */
+  layout: "inline" | "columns";
+  /** Distance of the whole list from the margin (mm). */
+  indent: number;
+  /** Width of the name column (mm), when layout is "columns". 0: as wide as the longest name. */
+  column: number;
+  /** Between the name and the description, when layout is "inline". */
+  separator: string;
+}
+
+export const DEFAULT_LISTS: ListLayout = { layout: "inline", indent: 0, column: 0, separator: ", " };
+
+/** How a scene heading is written. */
+export type SceneWord = "full" | "short" | "none";
 
 export interface FormatModel {
   /** Id of the preset or saved model this format started from. */
@@ -98,7 +128,14 @@ export interface FormatModel {
     dirIndent?: number | null;
   };
   partition: {
+    /** Numbers of acts and tableaux (and of scenes, unless sceneNumbering says otherwise). */
     numbering: Numbering;
+    /** Numbers of scenes. Missing or null: as acts. */
+    sceneNumbering?: Numbering | null;
+    /** "Scena 7", "Sc. 7" or only "7". Missing: "full". */
+    sceneWord?: SceneWord;
+    /** Print the short title of the scene under its heading. Missing: yes. */
+    sceneTitle?: boolean;
     actNewPage: boolean;
     sceneNewPage: boolean;
     /** Lines of text that must follow a heading on the same page. */
@@ -122,7 +159,13 @@ export interface FormatModel {
   footer: HeaderFooter & { onFirstPage: boolean };
   /** Text written across every page (empty = none). */
   watermark: string;
+  /** Layout of lists. Missing: DEFAULT_LISTS. */
+  lists?: ListLayout;
+  /** Revision of the format rules (2: the size of directions inside speeches is their own). */
+  fmtRev?: number;
 }
+
+export const FORMAT_REV = 2;
 
 function st(p: Partial<TextStyle>): TextStyle {
   return {
@@ -182,11 +225,13 @@ export function classico(): FormatModel {
     },
     cats: { ...DEFAULT_CATS },
     speech: { namePos: "left", indent: 34, autoIndent: true, gap: 3 },
-    partition: { numbering: "words", actNewPage: true, sceneNewPage: false, keepLines: 3, sceneResetPerAct: true },
+    partition: { numbering: "words", sceneNumbering: null, sceneWord: "full", sceneTitle: true, actNewPage: true, sceneNewPage: false, keepLines: 3, sceneResetPerAct: true },
     options: { lineNumbers: true, lineNumbersEvery: 1, continued: true, widows: true, keepDirection: true, hyphenate: true, smartPunctuation: true },
     header: { left: "title", center: "none", right: "actScene", onDocPages: false },
     footer: { left: "none", center: "page", right: "none", onFirstPage: false },
     watermark: "",
+    lists: { ...DEFAULT_LISTS },
+    fmtRev: FORMAT_REV,
   };
 }
 
@@ -199,6 +244,7 @@ export function contemporaneo(): FormatModel {
   styles.speaker = { ...styles.speaker, caps: "upper", tracking: 60, size: 10.5 };
   styles.speech = { ...styles.speech, size: 11, lineHeight: 1.45, after: 8 };
   styles.direction = { ...styles.direction, size: 10.5, color: "#4a4e58" };
+  styles.inline = { ...styles.inline, size: styles.speech.size };
   styles.act = { ...styles.act, caps: "upper", bold: true, tracking: 120, size: 13 };
   styles.scene = { ...styles.scene, caps: "upper", bold: true, tracking: 80, size: 11 };
   return {
@@ -217,6 +263,7 @@ export function leggio(): FormatModel {
   const bigger = (s: TextStyle): TextStyle => ({ ...s, size: Math.round(s.size * 1.25 * 2) / 2 });
   const styles = Object.fromEntries(Object.entries(m.styles).map(([k, v]) => [k, k === "number" || k === "header" ? v : bigger(v)])) as Record<StyleKey, TextStyle>;
   styles.speech = { ...styles.speech, lineHeight: 1.45, after: 6 };
+  styles.inline = { ...styles.inline, size: styles.speech.size };
   return {
     ...m,
     base: "leggio",
@@ -276,6 +323,10 @@ export function normalizeFormat(raw: unknown): FormatModel {
       if (s && typeof s === "object") styles[k] = { ...def.styles[k], ...s };
     }
   }
+  // Before revision 2 the size of a direction inside a speech was always the size of the speech.
+  const rev = typeof r.fmtRev === "number" ? r.fmtRev : 1;
+  if (rev < 2) styles.inline = { ...styles.inline, size: styles.speech.size };
+  const lists = r.lists && typeof r.lists === "object" ? { ...DEFAULT_LISTS, ...r.lists } : { ...DEFAULT_LISTS };
   return {
     ...def,
     ...r,
@@ -288,6 +339,8 @@ export function normalizeFormat(raw: unknown): FormatModel {
     header: { ...def.header, ...(r.header ?? {}) },
     footer: { ...def.footer, ...(r.footer ?? {}) },
     watermark: typeof r.watermark === "string" ? r.watermark : "",
+    lists,
+    fmtRev: Math.max(rev, FORMAT_REV),
     name: typeof r.name === "string" && r.name ? r.name : def.name,
     base: typeof r.base === "string" && r.base ? r.base : def.base,
     custom: !!r.custom,

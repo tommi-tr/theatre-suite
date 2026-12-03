@@ -1,8 +1,11 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useT } from "@theatre-suite/core";
 import { Icon, type IconName } from "@theatre-suite/ui";
-import { clearManualFormatting, currentBlock, insertPageBreak, insertPart, inlineDirection, setBlockType, setParagraphAttr, toggleMarkType, updateData } from "../editor/commands";
-import { extraCategories, getData } from "../model/defaults";
+import { clearManualFormatting, currentBlock, insertPageBreak, insertPart, inlineDirection, insertTextAtCursor, setBlockType, setParagraphAttr, toggleMarkType, updateData } from "../editor/commands";
+import { getData, newId } from "../model/defaults";
+import { insertImage } from "../lib/images";
+import { ColorPicker } from "../common/ColorPicker";
+import { FontSelect } from "../common/FontSelect";
 import { schema } from "../model/schema";
 import { useDoc } from "../store/doc";
 import { useSettings } from "../store/settings";
@@ -99,7 +102,6 @@ export function ComposeRibbon() {
   const ui = useUi.getState();
   const builtin = data.categories.slice(0, 6);
   const others = data.categories.slice(6);
-  const extras = extraCategories(data.lang).filter((c) => !data.categories.some((x) => x.id === c.id));
   return (
     <div className="bd-ribbon" role="toolbar" aria-label={t("Compose tools")}>
       <RGroup label={t("Clipboard")}>
@@ -178,22 +180,16 @@ export function ComposeRibbon() {
                     {i + 7 <= 9 ? <kbd className="ts-kbd">Ctrl {i + 7}</kbd> : null}
                   </button>
                 ))}
-                {extras.length ? <div className="bd-menu__label">{t("Add a category")}</div> : null}
-                {extras.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className="bd-menu__item"
-                    onClick={() => {
-                      close();
-                      updateData(view, (d) => ({ ...d, categories: [...d.categories, c] }));
-                      markWithCategory(view, t, c.id);
-                    }}
-                  >
-                    <Icon name="plus" size={15} />
-                    {c.name}
-                  </button>
-                ))}
+                <div className="bd-menu__label">{t("Add a category")}</div>
+                <NewCategoryField
+                  placeholder={t("Name of the new category")}
+                  onAdd={(name) => {
+                    close();
+                    const id = newId("cat");
+                    updateData(view, (d) => ({ ...d, categories: [...d.categories, { id, name, icon: "tag", builtin: false }] }));
+                    markWithCategory(view, t, id);
+                  }}
+                />
                 <div className="bd-menu__sep" />
                 <button
                   type="button"
@@ -222,12 +218,16 @@ export function ComposeRibbon() {
           </RB>
         </RCol>
         <RCol>
-          <RB icon="image" disabled title={t("Coming in the next version")}>
+          <RB icon="image" onClick={() => insertImage(view, t("Choose an image")).catch(() => ui.showToast(t("This image could not be read."), "error"))}>
             {t("Image")}
           </RB>
-          <RB icon="omega" onClick={() => ui.openDialog("symbols")}>
-            {t("Symbol")}
-          </RB>
+          <div className="bd-accents" role="group" aria-label={t("Accented capitals")}>
+            {["È", "É", "À", "Ì", "Ò", "Ù"].map((ch) => (
+              <button key={ch} type="button" className="bd-accent" title={t("Insert {c}", { c: ch })} onMouseDown={(e) => e.preventDefault()} onClick={() => insertTextAtCursor(view, ch)}>
+                {ch}
+              </button>
+            ))}
+          </div>
         </RCol>
       </RGroup>
       <Sep />
@@ -278,8 +278,46 @@ export function ComposeRibbon() {
   );
 }
 
-const COLORS = ["#1b1c21", "#4a4e58", "#7a1f2b", "#1f3a68", "#2e6b3a", "#a9501f"];
-const HIGHLIGHTS = ["#fff2a8", "#ffd8b8", "#d8f0d0", "#d6e6ff", "#f5d6ef"];
+/** Applies a mark with these attributes to the selection (replacing the same mark with other attributes). */
+function setMark(view: NonNullable<ReturnType<typeof useDoc.getState>["view"]>, type: (typeof schema.marks)[keyof typeof schema.marks], attrs: Record<string, unknown>) {
+  const { from, to, empty } = view.state.selection;
+  const tr = view.state.tr;
+  if (empty) tr.removeStoredMark(type).addStoredMark(type.create(attrs));
+  else tr.removeMark(from, to, type).addMark(from, to, type.create(attrs));
+  view.dispatch(tr);
+  view.focus();
+}
+
+function removeMarkType(view: NonNullable<ReturnType<typeof useDoc.getState>["view"]>, type: (typeof schema.marks)[keyof typeof schema.marks]) {
+  const { from, to, empty } = view.state.selection;
+  const tr = view.state.tr;
+  if (empty) tr.removeStoredMark(type);
+  else tr.removeMark(from, to, type);
+  view.dispatch(tr);
+  view.focus();
+}
+
+/** Text field inside a menu: the name of a new category. */
+function NewCategoryField({ placeholder, onAdd }: { placeholder: string; onAdd: (name: string) => void }) {
+  const [v, setV] = useState("");
+  return (
+    <div style={{ padding: "2px 8px 6px" }} onMouseDown={(e) => e.stopPropagation()}>
+      <input
+        className="ts-input"
+        style={{ width: "100%" }}
+        placeholder={placeholder}
+        value={v}
+        onChange={(e) => setV(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && v.trim()) {
+            e.preventDefault();
+            onAdd(v.trim());
+          }
+        }}
+      />
+    </div>
+  );
+}
 
 /** Manual formatting bar: for exceptions only (applies to the selected text). */
 export function ManualRibbon() {
@@ -314,14 +352,7 @@ export function ManualRibbon() {
       <Sep />
       <RGroup label={t("Font")} rows>
         <div className="bd-rgroup__row">
-          <select className="bd-select" style={{ width: 150 }} aria-label={t("Typeface")} defaultValue="" onChange={(e) => e.currentTarget.value && toggleMarkType(view, m.font, { font: e.currentTarget.value })}>
-            <option value="" disabled>
-              {t("Typeface")}
-            </option>
-            <option value="serif">Source Serif 4</option>
-            <option value="sans">Geist</option>
-            <option value="mono">Courier Prime</option>
-          </select>
+          <FontSelect key={state.selection.from} label={t("Typeface")} placeholder={t("Typeface")} value="" style={{ width: 150, height: 26 }} onChange={(v) => toggleMarkType(view, m.font, { font: v })} />
           <select className="bd-select mono" style={{ width: 64 }} aria-label={t("Size")} defaultValue="" onChange={(e) => e.currentTarget.value && toggleMarkType(view, m.fontsize, { size: Number(e.currentTarget.value) })}>
             <option value="" disabled>
               pt
@@ -339,20 +370,28 @@ export function ManualRibbon() {
           <RB icon="underline" iconOnly label={t("Underline")} pressed={active(m.underline)} onClick={() => toggleMarkType(view, m.underline)} />
           <MenuButton icon="fontColor" label={t("Colour")}>
             {(close) => (
-              <div style={{ display: "flex", gap: 6, padding: 6 }}>
-                {COLORS.map((c) => (
-                  <button key={c} type="button" aria-label={c} className="bd-swatch" style={{ background: c }} onClick={() => (close(), toggleMarkType(view, m.color, { color: c }))} />
-                ))}
-              </div>
+              <ColorPicker
+                auto="#1b1c21"
+                autoLabel={t("As in the format")}
+                onPick={(c) => {
+                  close();
+                  if (c) setMark(view, m.color, { color: c });
+                  else removeMarkType(view, m.color);
+                }}
+              />
             )}
           </MenuButton>
           <MenuButton icon="highlighter" label={t("Highlight")}>
             {(close) => (
-              <div style={{ display: "flex", gap: 6, padding: 6 }}>
-                {HIGHLIGHTS.map((c) => (
-                  <button key={c} type="button" aria-label={c} className="bd-swatch" style={{ background: c }} onClick={() => (close(), toggleMarkType(view, m.highlight, { color: c }))} />
-                ))}
-              </div>
+              <ColorPicker
+                auto="#ffffff"
+                autoLabel={t("No highlight")}
+                onPick={(c) => {
+                  close();
+                  if (c) setMark(view, m.highlight, { color: c });
+                  else removeMarkType(view, m.highlight);
+                }}
+              />
             )}
           </MenuButton>
         </div>

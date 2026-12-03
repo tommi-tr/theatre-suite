@@ -18,7 +18,7 @@ export type DialogKind =
   | "note"
   | "import"
   | "models"
-  | "symbols"
+  | "image"
   | "rename";
 
 export interface DialogState {

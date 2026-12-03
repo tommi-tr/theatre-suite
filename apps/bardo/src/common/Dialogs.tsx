@@ -1,7 +1,8 @@
 import { useUi } from "../store/ui";
 import { AutoListDialog } from "../compose/dialogs/AutoListDialog";
 import { CastDialog, CharactersDialog, NoteDialog, PartDialog, RenameDialog, SceneDialog, TitleDialog } from "../compose/dialogs/SheetDialogs";
-import { CategoriesDialog, GuideDialog, SettingsDialog, StatsDialog, SymbolsDialog, VersionDialog } from "../compose/dialogs/MiscDialogs";
+import { CategoriesDialog, GuideDialog, SettingsDialog, StatsDialog, VersionDialog } from "../compose/dialogs/MiscDialogs";
+import { ImageDialog } from "../compose/dialogs/ImageDialog";
 import { ModelsDialog } from "../format/ModelsDialog";
 import { ImportDialog } from "./ImportDialog";
 
@@ -29,8 +30,8 @@ export function Dialogs() {
       return <VersionDialog />;
     case "stats":
       return <StatsDialog />;
-    case "symbols":
-      return <SymbolsDialog />;
+    case "image":
+      return <ImageDialog pos={d.pos} />;
     case "note":
       return d.extra ? <NoteDialog id={d.extra} /> : null;
     case "rename":

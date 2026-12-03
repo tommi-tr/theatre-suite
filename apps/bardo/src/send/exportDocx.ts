@@ -3,6 +3,7 @@ import {
   Document,
   Footer,
   Header,
+  ImageRun,
   LineRuleType,
   Packer,
   PageNumber,
@@ -20,7 +21,7 @@ import {
 } from "docx";
 import { PAGE_SIZES, STYLE_KEYS, type Align, type FontKey, type FormatModel, type HeaderField, type StyleKey, type TextStyle } from "../format/model";
 import { nameColumn } from "../format/css";
-import { HIGHLIGHT, type ExportDoc, type Run, type XBlock } from "./exportModel";
+import { HIGHLIGHT, imageData, type ExportDoc, type Run, type XBlock } from "./exportModel";
 
 /*
  * Word (.docx). Every element of the script is a named paragraph style
@@ -31,6 +32,12 @@ import { HIGHLIGHT, type ExportDoc, type Run, type XBlock } from "./exportModel"
 
 /** Fonts available on Windows and macOS with Word or LibreOffice. */
 export const OFFICE_FONTS: Record<FontKey, string> = { serif: "Georgia", sans: "Arial", mono: "Courier New" };
+
+/** Font name for Word and LibreOffice: Bardo's own fonts become common system fonts; installed fonts stay. */
+export function officeFont(name: string | undefined): string {
+  if (!name) return OFFICE_FONTS.serif;
+  return (OFFICE_FONTS as Record<string, string>)[name] ?? name;
+}
 
 const TWIP_PER_MM = 1440 / 25.4;
 const tw = (mm: number) => Math.round(mm * TWIP_PER_MM);
@@ -47,7 +54,7 @@ function alignment(a: Align) {
 
 function runStyle(s: TextStyle) {
   return {
-    font: OFFICE_FONTS[s.font],
+    font: officeFont(s.font),
     size: Math.round(s.size * 2),
     bold: s.bold,
     italics: s.italic,
@@ -88,7 +95,7 @@ function textRun(r: Run): TextRun {
     ...(r.caps === "upper" ? { allCaps: true } : {}),
     ...(r.color ? { color: hex(r.color) } : {}),
     ...(r.size ? { size: Math.round(r.size * 2) } : {}),
-    ...(r.font ? { font: OFFICE_FONTS[r.font] } : {}),
+    ...(r.font ? { font: officeFont(r.font) } : {}),
     ...(r.highlight ? { shading: { type: ShadingType.CLEAR, color: "auto", fill: hex(r.highlight) } } : {}),
   };
   return new TextRun(o);
@@ -126,7 +133,7 @@ function speechParagraphs(b: Extract<XBlock, { kind: "speech" }>, x: ExportDoc, 
 
 function table(b: Extract<XBlock, { kind: "table" }>, f: FormatModel): Table {
   const s = f.styles.list;
-  const small = { font: OFFICE_FONTS[s.font], size: Math.round(Math.max(7, s.size - 2) * 2) };
+  const small = { font: officeFont(s.font), size: Math.round(Math.max(7, s.size - 2) * 2) };
   const cell = (text: string, bold = false) => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text, bold, ...small })], alignment: text === "●" || text === "" ? AlignmentType.CENTER : AlignmentType.LEFT })] });
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
@@ -135,6 +142,20 @@ function table(b: Extract<XBlock, { kind: "table" }>, f: FormatModel): Table {
       ...b.rows.map((r) => new TableRow({ children: [cell(r.name), ...r.cells.map((on) => cell(on ? "●" : ""))] })),
     ],
   });
+}
+
+function imageParagraphs(b: Extract<XBlock, { kind: "image" }>, widthMm: number): Paragraph[] {
+  const img = imageData(b.src);
+  const out: Paragraph[] = [];
+  const type = img ? ({ png: "png", jpg: "jpg", gif: "gif", bmp: "bmp" } as const)[img.ext as "png"] : undefined;
+  if (img && type) {
+    // Width in pixels at 96 dpi; the height keeps the proportions.
+    const wPx = Math.round((widthMm * (b.width / 100) * 96) / 25.4);
+    const hPx = Math.round((wPx * b.h) / Math.max(1, b.w));
+    out.push(new Paragraph({ alignment: alignment(b.align), pageBreakBefore: b.pageBefore, keepNext: !!b.caption, children: [new ImageRun({ type, data: img.bytes, transformation: { width: wPx, height: hPx } })] }));
+  }
+  if (b.caption) out.push(new Paragraph({ alignment: alignment(b.align), children: [new TextRun({ text: b.caption, italics: true, size: 20 })] }));
+  return out;
 }
 
 function hfChildren(field: HeaderField, x: ExportDoc): ParagraphChild[] {
@@ -163,7 +184,7 @@ function hfParagraph(hf: { left: HeaderField; center: HeaderField; right: Header
       { type: TabStopType.RIGHT, position: tw(widthMm) },
     ],
     children: [...hfChildren(hf.left, x), new TextRun({ text: "\t" }), ...hfChildren(hf.center, x), ...extra, new TextRun({ text: "\t" }), ...hfChildren(hf.right, x)],
-    run: { font: OFFICE_FONTS[hs.font] },
+    run: { font: officeFont(hs.font) },
   });
 }
 
@@ -179,6 +200,7 @@ export async function exportDocx(x: ExportDoc): Promise<Uint8Array> {
   for (const b of x.blocks) {
     if (b.kind === "speech") children.push(...speechParagraphs(b, x, col, gap));
     else if (b.kind === "table") children.push(table(b, f));
+    else if (b.kind === "image") children.push(...imageParagraphs(b, widthMm));
     else {
       const style = b.style;
       const extraIndent = b.indent ? tw(b.indent * 10) : 0;
@@ -204,7 +226,7 @@ export async function exportDocx(x: ExportDoc): Promise<Uint8Array> {
     creator: "Bardo",
     title: x.title || undefined,
     styles: {
-      default: { document: { run: { font: OFFICE_FONTS[f.styles.speech.font], size: Math.round(f.styles.speech.size * 2) } } },
+      default: { document: { run: { font: officeFont(f.styles.speech.font), size: Math.round(f.styles.speech.size * 2) } } },
       paragraphStyles: STYLE_KEYS.map((k) => paragraphStyle(k, f, lang)),
     },
     sections: [

@@ -63,8 +63,9 @@ class PartView implements NodeView {
     let html: string;
     if (type === "scene") {
       const place = this.node.attrs.place as string;
-      const caption = place || title ? T("title, place and data of the scene") : T("click to add place and time");
-      html = `<div class="b-scene-h">${esc(label)}</div>${place ? `<div class="b-place">${esc(place)}</div>` : ""}${lane(label, caption)}`;
+      const caption = place || title ? T("title, place and data of the scene") : T("click to add title, place and time");
+      const showTitle = title && getData(this.view.state.doc).format.partition.sceneTitle !== false;
+      html = `<div class="b-scene-h">${esc(label)}</div>${showTitle ? `<div class="b-part-title b-scene-title">${esc(title)}</div>` : ""}${place ? `<div class="b-place">${esc(place)}</div>` : ""}${lane(label, caption)}`;
     } else {
       html = `<div class="b-${type}-h">${esc(label)}</div>${title ? `<div class="b-part-title">${esc(title)}</div>` : ""}${lane(label, T("automatic number"))}`;
     }
@@ -87,7 +88,7 @@ class PartView implements NodeView {
   }
 }
 
-const AUTO_DIALOG: Record<string, DialogKind> = { title: "title", characters: "characters", cast: "cast", list: "autolist" };
+const AUTO_DIALOG: Record<string, DialogKind> = { title: "title", characters: "characters", cast: "cast", list: "autolist", image: "image" };
 
 /** Automatic blocks ("macro"): title page, characters, cast and crew, lists. */
 class AutoView implements NodeView {
@@ -123,12 +124,14 @@ class AutoView implements NodeView {
       this.body.innerHTML = html;
       this.html = html;
       if (notify) requestRepaginate(this.view);
+      // A picture takes its height when it has loaded: the pages are laid out again.
+      for (const img of Array.from(this.body.querySelectorAll("img"))) if (!img.complete) img.addEventListener("load", () => requestRepaginate(this.view), { once: true });
     }
     const kind = this.node.attrs.kind as string;
     const cfg = (this.node.attrs.config ?? {}) as { title?: string };
-    const label = kind === "title" ? T("Title") : kind === "characters" ? T("Characters") : kind === "cast" ? T("Cast and crew") : cfg.title || T("Automatic list");
+    const label = kind === "title" ? T("Title") : kind === "characters" ? T("Characters") : kind === "cast" ? T("Cast and crew") : kind === "image" ? T("Image") : cfg.title || T("Automatic list");
     const count = kind === "characters" ? ` · ${data.characters.length}` : "";
-    const laneHtml = lane(label, (kind === "title" ? T("title page") : T("automatic list")) + count);
+    const laneHtml = lane(label, (kind === "title" ? T("title page") : kind === "image" ? T("click to change it") : T("automatic list")) + count);
     if (this.laneEl.innerHTML !== laneHtml) this.laneEl.innerHTML = laneHtml;
   }
   update(node: PMNode) {

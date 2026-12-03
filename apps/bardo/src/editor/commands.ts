@@ -3,7 +3,7 @@ import { NodeSelection, TextSelection, type EditorState, type Transaction } from
 import type { EditorView } from "prosemirror-view";
 import { getData, newId } from "../model/defaults";
 import { schema } from "../model/schema";
-import { CHARACTER_CAT, type CatItem, type Character, type DocData } from "../model/types";
+import { CHARACTER_CAT, cueName, type CatItem, type Character, type DocData } from "../model/types";
 
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                        */
@@ -97,9 +97,10 @@ export function scrollToPos(view: EditorView, pos: number, select = true) {
 /* Characters and category items                                        */
 /* ------------------------------------------------------------------ */
 
+/** The character with this name, or with this name in speeches ("Poirot" for "Hercule Poirot"). */
 export function findCharacter(data: DocData, name: string): Character | undefined {
   const f = fold(niceName(name));
-  return data.characters.find((c) => fold(c.name) === f);
+  return data.characters.find((c) => fold(c.name) === f) ?? data.characters.find((c) => !!c.cue?.trim() && fold(c.cue) === f);
 }
 
 export function findItem(data: DocData, cat: string, name: string): CatItem | undefined {
@@ -111,8 +112,8 @@ export function findItem(data: DocData, cat: string, name: string): CatItem | un
 export function ensureCharacter(tr: Transaction, name: string): { id: string; name: string } {
   const data = getData(tr.doc);
   const existing = findCharacter(data, name);
-  if (existing) return { id: existing.id, name: existing.name };
-  const c: Character = { id: newId("ch"), name: niceName(name), short: "", long: "", actor: "" };
+  if (existing) return { id: existing.id, name: cueName(existing) };
+  const c: Character = { id: newId("ch"), name: niceName(name), short: "", long: "", actor: "", cue: "" };
   tr.setDocAttribute("data", { ...data, characters: [...data.characters, c] });
   return { id: c.id, name: c.name };
 }
@@ -195,12 +196,42 @@ export function renameCharacter(view: EditorView, id: string, name: string) {
   if (!clean) return;
   const tr = view.state.tr;
   const data = getData(tr.doc);
-  tr.setDocAttribute("data", { ...data, characters: data.characters.map((c) => (c.id === id ? { ...c, name: clean } : c)) });
-  renameMarkedText(tr, CHARACTER_CAT, id, clean);
-  tr.doc.forEach((node, pos) => {
-    if (node.type === schema.nodes.speech && node.attrs.speaker === id && node.attrs.name !== clean) tr.setNodeAttribute(pos, "name", clean);
-  });
+  const old = data.characters.find((c) => c.id === id);
+  if (!old) return;
+  const next = { ...old, name: clean };
+  tr.setDocAttribute("data", { ...data, characters: data.characters.map((c) => (c.id === id ? next : c)) });
+  // Where the text uses the name for speeches ("Poirot"), it stays; elsewhere the full name changes.
+  const cue = old.cue?.trim();
+  renameMarkedText(tr, CHARACTER_CAT, id, clean, cue ? (text) => fold(text) !== fold(cue) : undefined);
+  syncSpeechNames(tr);
   view.dispatch(tr);
+}
+
+/** Sets the name written before the speeches of a character ("Poirot" for "Hercule Poirot"). */
+export function setCharacterCue(view: EditorView, id: string, cue: string) {
+  const clean = cue.trim().replace(/\s+/g, " ");
+  const tr = view.state.tr;
+  const data = getData(tr.doc);
+  const old = data.characters.find((c) => c.id === id);
+  if (!old) return;
+  tr.setDocAttribute("data", { ...data, characters: data.characters.map((c) => (c.id === id ? { ...c, cue: clean } : c)) });
+  // Mentions that used the old short name follow it.
+  const prev = old.cue?.trim();
+  if (prev && clean) renameMarkedText(tr, CHARACTER_CAT, id, clean, (text) => fold(text) === fold(prev));
+  syncSpeechNames(tr);
+  view.dispatch(tr);
+}
+
+/** Every speech shows the current name of its character (the name used in speeches). */
+export function syncSpeechNames(tr: Transaction): Transaction {
+  const data = getData(tr.doc);
+  const names = new Map(data.characters.map((c) => [c.id, cueName(c)]));
+  tr.doc.forEach((node, pos) => {
+    if (node.type !== schema.nodes.speech) return;
+    const want = names.get(node.attrs.speaker as string);
+    if (want !== undefined && node.attrs.name !== want) tr.setNodeAttribute(pos, "name", want);
+  });
+  return tr;
 }
 
 export function renameItem(view: EditorView, id: string, name: string) {
@@ -215,7 +246,7 @@ export function renameItem(view: EditorView, id: string, name: string) {
   view.dispatch(tr);
 }
 
-function renameMarkedText(tr: Transaction, cat: string, id: string, name: string) {
+function renameMarkedText(tr: Transaction, cat: string, id: string, name: string, only?: (text: string) => boolean) {
   const ranges: { from: number; to: number; text: string; marks: readonly Mark[] }[] = [];
   let cur: { from: number; to: number; text: string; marks: readonly Mark[] } | null = null;
   tr.doc.descendants((node, pos) => {
@@ -238,6 +269,7 @@ function renameMarkedText(tr: Transaction, cat: string, id: string, name: string
     return false;
   });
   for (const r of ranges.reverse()) {
+    if (only && !only(r.text)) continue;
     const replacement = matchCase(r.text, name);
     if (replacement !== r.text) tr.replaceWith(r.from, r.to, schema.text(replacement, r.marks));
   }

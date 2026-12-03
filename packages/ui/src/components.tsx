@@ -453,19 +453,27 @@ export function Dialog({
   closeLabel?: string;
 }) {
   const boxRef = useRef<HTMLElement>(null);
+  // The latest onClose, so that the effects below run once: callers often pass a new
+  // function at every render, and re-running them would steal the focus from the field
+  // being typed in after every letter.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
         e.preventDefault();
-        onClose();
+        closeRef.current();
       }
     };
     window.addEventListener("keydown", onKey, true);
-    const first = boxRef.current?.querySelector<HTMLElement>("button, input, select, [tabindex='0']");
-    first?.focus();
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
+  }, []);
+  useEffect(() => {
+    // Focus goes into the window once, when it opens (unless a field asked for it with autoFocus).
+    const box = boxRef.current;
+    if (box && !box.contains(document.activeElement)) box.querySelector<HTMLElement>("button, input, select, textarea, [tabindex='0']")?.focus();
+  }, []);
   return (
     <div className="ts-overlay" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <section ref={boxRef} role="dialog" aria-modal="true" aria-label={title} className="ts-dialog" style={{ width }}>

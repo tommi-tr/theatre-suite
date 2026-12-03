@@ -56,3 +56,13 @@ export async function onEvent<T>(name: string, fn: (payload: T) => void): Promis
   if (!isTauri) return () => {};
   return listen<T>(name, (e) => fn(e.payload));
 }
+
+/** Families of the fonts installed on the computer (empty when unknown). */
+export async function systemFonts(): Promise<string[]> {
+  if (isTauri) return call<string[]>("system_fonts");
+  // In a plain browser: the Local Font Access API, where available.
+  const q = (window as unknown as { queryLocalFonts?: () => Promise<{ family: string }[]> }).queryLocalFonts;
+  if (!q) return [];
+  const list = await q.call(window);
+  return [...new Set(list.map((f) => f.family))].sort((a, b) => a.localeCompare(b));
+}

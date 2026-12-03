@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LANGS, useT, type Lang, type ThemePref } from "@theatre-suite/core";
 import { Button, Dialog, Icon, Kbd, Segmented, Switch, confirmYesNo } from "@theatre-suite/ui";
-import { deleteItem, insertTextAtCursor, renameItem, updateData } from "../../editor/commands";
+import { deleteItem, renameItem, updateData } from "../../editor/commands";
 import { getIndex } from "../../editor/plugins";
 import { defaultCategories, newId } from "../../model/defaults";
 import { formatMinutes, WORDS_PER_MINUTE } from "../../model/derive";
@@ -265,43 +265,6 @@ export function StatsDialog() {
           ))}
         </tbody>
       </table>
-    </Dialog>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Simboli                                                              */
-/* ------------------------------------------------------------------ */
-
-const SYMBOLS = "— – … « » “ ” ‘ ’ ° † ‡ § ¶ • · ★ ☆ ♪ ♫ ♥ → ← ↑ ↓ ✓ ✗ ½ ¼ ¾ × ± € £ © ® ™ ″ ′ ~ ‹ ›".split(" ");
-const EMOJI = "🎭 🎬 💡 🔊 🔔 ⚡ 🌙 ☀️ 🌧️ 🗡️ 👑 💀 🌹 🕯️ 📜 ✉️ 🍷 ⚔️ 🏰 🎵 👻 🔥 🚪 🪑".split(" ");
-
-export function SymbolsDialog() {
-  const t = useT();
-  const view = useDoc((s) => s.view);
-  if (!view) return null;
-  const put = (s: string) => {
-    useUi.getState().closeDialog();
-    insertTextAtCursor(view, s);
-  };
-  return (
-    <Dialog title={t("Symbols and emoji")} icon="omega" onClose={close} width={480}>
-      <div className="bd-section-title">{t("Symbols")}</div>
-      <div className="bd-symbols">
-        {SYMBOLS.map((s) => (
-          <button key={s} type="button" onClick={() => put(s)} aria-label={s}>
-            {s}
-          </button>
-        ))}
-      </div>
-      <div className="bd-section-title">Emoji</div>
-      <div className="bd-symbols">
-        {EMOJI.map((s) => (
-          <button key={s} type="button" onClick={() => put(s)} aria-label={s}>
-            {s}
-          </button>
-        ))}
-      </div>
     </Dialog>
   );
 }
