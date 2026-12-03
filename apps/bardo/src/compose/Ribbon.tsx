@@ -262,9 +262,14 @@ export function ComposeRibbon() {
           <RB icon="suggest" disabled title={t("Coming in the next version")}>
             {t("Suggestions")}
           </RB>
-          <RB icon="spell" pressed={spell} onClick={() => useSettings.getState().update({ spellcheck: !spell })}>
-            {t("Spelling")}
-          </RB>
+          <div style={{ display: "flex", gap: 2 }}>
+            <RB icon="spell" title={t("Check spelling, one word at a time (F7)")} onClick={() => ui.openDialog("spelling")}>
+              {t("Spelling")}
+            </RB>
+            <RB icon="eye" pressed={spell} title={t("Underline the mistakes while writing")} onClick={() => useSettings.getState().update({ spellcheck: !spell })}>
+              {t("Mark mistakes")}
+            </RB>
+          </div>
         </RCol>
       </RGroup>
       <div style={{ flex: 1, minWidth: 8 }} />

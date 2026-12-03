@@ -98,6 +98,8 @@ export interface DocData {
   sends: SendRecord[];
   /** The pages of the last PDF or printed copy, to send later only the pages that changed. */
   printed?: PrintedPages;
+  /** Spelling: words of this script to leave alone ("Ignore all"). */
+  spellIgnore?: string[];
 }
 
 /** Fingerprint of every page of the last PDF or printed copy. */

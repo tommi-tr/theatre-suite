@@ -11,7 +11,7 @@ import { useScript, Check, Seg } from "../compose/dialogs/common";
 import { RB, RGroup, Sep } from "../compose/Ribbon";
 import { CAT_ICONS } from "../compose/Popups";
 import type { DocData, Numbering } from "../model/types";
-import { DEFAULT_LISTS, PAGE_SIZES, PRESETS, type Align, type Caps, type CatStyle, type FirstStyle, type FormatModel, type HeaderField, type ListLayout, type PageSize, type SceneWord, type StyleKey, type TextStyle } from "./model";
+import { DEFAULT_LISTS, PAGE_SIZES, PRESETS, withMirror, type Align, type Caps, type CatStyle, type FirstStyle, type FormatModel, type HeaderField, type ListLayout, type PageSize, type SceneWord, type StyleKey, type TextStyle } from "./model";
 import { partLabel } from "../model/numbering";
 import { FontSelect } from "../common/FontSelect";
 import { ColorPicker } from "../common/ColorPicker";
@@ -621,7 +621,7 @@ function FormatRibbon({ view, data }: { view: EditorView; data: DocData }) {
           ))}
         </div>
         <div className="bd-rgroup__row">
-          <RB icon="margins" pressed={f.page.mirror} onClick={() => up((x) => ({ ...x, page: { ...x.page, mirror: !x.page.mirror } }))} title={t("Inner and outer margins swap on left-hand pages, for printing on both sides")}>
+          <RB icon="margins" pressed={f.page.mirror} onClick={() => up((x) => withMirror(x, !x.page.mirror))} title={t("Inner and outer margins swap on left-hand pages, for printing on both sides")}>
             {t("Mirrored margins")}
           </RB>
         </div>
@@ -998,7 +998,7 @@ export function FormatPhase() {
                 <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
                   <PageSample f={f} />
                   <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1, minWidth: 0 }}>
-                    <Check checked={f.page.mirror} onChange={(v) => updateFormat(view, (x) => ({ ...x, page: { ...x.page, mirror: v } }), t("Customised"))}>
+                    <Check checked={f.page.mirror} onChange={(v) => updateFormat(view, (x) => withMirror(x, v), t("Customised"))}>
                       {t("Mirrored margins, for printing on both sides: different margins on left-hand and right-hand pages")}
                     </Check>
                     <MarginsEditor view={view} f={f} zone="script" label={t("Script pages")} />

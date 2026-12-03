@@ -12,8 +12,11 @@ while you type, numbers acts and scenes, and keeps lists and indexes up to date.
   ("Hercule Poirot" / "Poirot"). Pasting a piece of a script recognises
   speeches, stage directions and scenes (`Ctrl+Shift+V` pastes plain text).
   Images go in from Insert → Image or by pasting them. Autocorrect (capital
-  at the start of a sentence, common mistakes) can be turned off in Settings;
-  spelling suggestions: `Shift` + right click.
+  at the start of a sentence, common mistakes) can be turned off in Settings.
+  Spelling as in Word: red wavy line, right click for corrections, "Ignore
+  all" (kept in the script), "Add to dictionary" (personal dictionary, in
+  Settings), `F7` checks the whole script word by word. Names of characters
+  and marked words are never mistakes.
   `Ctrl+1…6` marks a word as character, prop, light, sound…
 - **Format** – choose a model (top left: Classico, Contemporaneo, Leggio,
   Dattiloscritto, or yours). Any change makes it "Customised"; save it as a
@@ -22,7 +25,9 @@ while you type, numbers acts and scenes, and keeps lists and indexes up to date.
   computer. Scene numbering and word ("Scena settima", "Scena 7", "Scena VII",
   "Sc. 7"), printing of the scene title, layout of lists (inline or in
   columns), mirrored margins (ribbon "Pagina", or the "Pagina e margini" card):
-  on even pages margins and header/footer fields swap.
+  on even pages margins and header/footer fields swap. Turning mirrored
+  margins on with equal margins widens the inner one by 5 mm, otherwise
+  nothing would change on the page; a soft shadow marks the binding side.
 - **Send** – PDF (exactly the pages on screen), Word, LibreOffice, text or a
   clean Bardo copy. A copy for one actor highlights their speeches; a copy for
   a department highlights its category. The version number is in the file name.

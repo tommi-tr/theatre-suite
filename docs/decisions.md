@@ -21,3 +21,4 @@
 - 2026-12-03 · Bardo: images live inside the .bardo file as `auto` blocks (kind `image`, data URL, longest side ≤ 2000 px).
 - 2026-12-03 · Bardo: system fonts listed by the Rust side (`fontdb`); Word/LibreOffice exports name the same font.
 - 2026-12-03 · Bardo: "only the pages that changed" compares a fingerprint of each page (text, position, header/footer) with the last PDF or print.
+- 2026-12-03 · Bardo: spelling with Hunspell dictionaries read by the `spellbook` crate (MPL-2.0), built into the program (Italian: GPL-3.0 dictionary of the Italian Writing Aids, English: en_GB, MIT/BSD; licences in `apps/bardo/src-tauri/dictionaries`). Same results on every computer, offline; the system spelling of the web view is turned off. Personal dictionary in the settings, "Ignore all" in the script data.

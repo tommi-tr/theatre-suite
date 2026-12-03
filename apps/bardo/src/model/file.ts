@@ -70,8 +70,10 @@ export function normalizeData(raw: unknown): DocData {
   // Built-in categories are always there.
   for (const b of defaultCategories(lang)) if (!cats.some((c) => c.id === b.id)) cats.push(b);
   const printed = r.printed && typeof r.printed === "object" && Array.isArray((r.printed as { pages?: unknown }).pages) ? (r.printed as DocData["printed"]) : undefined;
-  const { printed: _p, ...rest } = r;
+  const spellIgnore = Array.isArray(r.spellIgnore) ? (r.spellIgnore as unknown[]).filter((x): x is string => typeof x === "string") : undefined;
+  const { printed: _p, spellIgnore: _s, ...rest } = r;
   void _p;
+  void _s;
   return {
     ...rest,
     lang,
@@ -93,6 +95,7 @@ export function normalizeData(raw: unknown): DocData {
     format: normalizeFormat(r.format),
     sends: arr(r.sends, (c) => ({ at: str(c.at), version: str(c.version), format: str(c.format), audience: str(c.audience) })),
     ...(printed ? { printed } : {}),
+    ...(spellIgnore ? { spellIgnore } : {}),
   };
 }
 

@@ -4,6 +4,7 @@ import { EditorState } from "prosemirror-state";
 import { autocompletePlugin } from "./autocomplete";
 import { bardoInputRules, bardoKeymaps } from "./keys";
 import { paginatePlugin, type Pagination } from "./paginate";
+import { spellPlugin } from "./spell";
 import { hintPlugin, indexPlugin, searchPlugin, speechNamesPlugin, uniqueIdsPlugin } from "./plugins";
 
 export interface SetupOptions {
@@ -26,6 +27,7 @@ export function createEditorState(doc: PMNode, opts: SetupOptions): EditorState 
       indexPlugin,
       hintPlugin(opts.hints),
       searchPlugin,
+      spellPlugin,
       paginatePlugin({ onResult: opts.onPages, contLabel: opts.contLabel }),
     ],
   });

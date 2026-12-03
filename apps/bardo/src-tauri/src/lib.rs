@@ -4,6 +4,7 @@
 //! safe (atomic writes, autosave, crash recovery) and writes PDF files.
 
 mod export;
+mod spell;
 mod storage;
 
 use tauri::{Emitter, Manager};
@@ -62,6 +63,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_info,
             system_fonts,
+            spell::spell_check,
+            spell::spell_suggest,
             launcher_available,
             open_launcher,
             storage::settings_load,

@@ -448,6 +448,24 @@ select.bd-select {
   box-shadow: var(--paper-shadow);
   pointer-events: none;
 }
+/* Mirrored margins: a soft shadow on the binding side shows left-hand and right-hand pages. */
+.b-sheet__gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+}
+.b-sheet__gutter--left {
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.09), transparent);
+}
+.b-sheet__gutter--right {
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.09), transparent);
+}
+.b-pp-page .b-sheet__gutter {
+  display: none;
+}
 .b-sheet__hf {
   position: absolute;
   display: flex;
@@ -2171,4 +2189,101 @@ button.bd-chip {
 .b-pp-doc .b-ins,
 .b-pp-doc .b-ins-wrap {
   display: none !important;
+}
+
+/* ---------- Spelling ---------- */
+.b-doc .b-spell {
+  text-decoration: underline wavy #d93025;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-skip-ink: none;
+}
+.b-pp-doc .b-spell {
+  text-decoration: none;
+}
+.bd-menu__item--sugg {
+  font-weight: 600;
+  padding-left: 33px;
+}
+.bd-spell__context {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 15px;
+  line-height: 1.5;
+  max-height: 120px;
+  overflow: auto;
+}
+.bd-spell__word {
+  color: #c5221f;
+  font-weight: 600;
+  text-decoration: underline wavy #d93025;
+  text-underline-offset: 3px;
+}
+.bd-spell__list {
+  display: flex;
+  flex-direction: column;
+  max-height: 170px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.bd-spell__opt {
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.bd-spell__opt:hover {
+  background: var(--surface-2);
+}
+.bd-spell__opt[aria-selected="true"] {
+  background: var(--accent-soft, var(--surface-3));
+  font-weight: 600;
+}
+.bd-spell__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 170px;
+  padding-top: 22px;
+}
+.bd-spell__buttons > .ts-btn {
+  justify-content: center;
+}
+.bd-dict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 160px;
+  overflow: auto;
+}
+.bd-dict__word {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12.5px;
+}
+.bd-dict__word button {
+  display: inline-flex;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.bd-dict__word button:hover {
+  background: var(--surface-3);
+  color: var(--text);
 }

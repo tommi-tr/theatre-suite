@@ -15,7 +15,9 @@ import type { DocData } from "../model/types";
 import { getIndex } from "../editor/plugins";
 import { insertAuto, notePos } from "../editor/commands";
 import { pasteScript } from "../editor/pasteScript";
+import { setSpellOptions, spellErrorAt } from "../editor/spell";
 import { imageConfig, imageFromBytes } from "../lib/images";
+import { spellAvailable } from "../lib/api";
 import { useDoc, useData, useIndex } from "../store/doc";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
@@ -86,6 +88,7 @@ function PageLayer({ p, data, index, x, y }: { p: Pagination; data: DocData; ind
               </div>
             ) : null}
             {f.watermark ? <div className="b-sheet__wm">{f.watermark}</div> : null}
+            {f.page.mirror ? <div className={`b-sheet__gutter b-sheet__gutter--${(page.index + 1) % 2 === 0 ? "right" : "left"}`} /> : null}
           </div>
         );
       })}
@@ -154,6 +157,8 @@ export function Editor() {
   const index = useIndex();
   const zoom = useSettings((s) => s.settings.zoom);
   const spellcheck = useSettings((s) => s.settings.spellcheck);
+  const personalWords = useSettings((s) => s.settings.personalWords);
+  const spellIgnoreCaps = useSettings((s) => s.settings.spellIgnoreCaps);
   const showMarks = useSettings((s) => s.settings.showMarks);
   const continuous = useSettings((s) => s.settings.continuous);
   const focusMode = useUi((s) => s.focusMode);
@@ -252,11 +257,13 @@ export function Editor() {
             }
             return false;
           },
-          contextmenu(_view, e) {
-            // Shift + right click: the menu of the system, with the spelling suggestions.
+          contextmenu(view, e) {
+            // Shift + right click: the menu of the system.
             if (e.shiftKey) return false;
             e.preventDefault();
-            useUi.getState().setContextMenu({ x: e.clientX, y: e.clientY });
+            const at = view.posAtCoords({ left: e.clientX, top: e.clientY });
+            const spell = at ? spellErrorAt(view.state, at.pos) : null;
+            useUi.getState().setContextMenu({ x: e.clientX, y: e.clientY, spell: spell ?? undefined });
             return true;
           },
         },
@@ -279,10 +286,15 @@ export function Editor() {
 
   useEffect(() => {
     if (!view) return;
-    view.dom.setAttribute("spellcheck", spellcheck ? "true" : "false");
+    // Bardo's own spelling (dictionaries on the native side) replaces the one of the system.
+    view.dom.setAttribute("spellcheck", spellcheck && !spellAvailable() ? "true" : "false");
     view.dom.setAttribute("lang", data?.lang ?? "it");
     view.dom.setAttribute("data-namepos", data?.format.speech.namePos ?? "left");
   }, [view, spellcheck, data?.lang, data?.format.speech.namePos]);
+
+  useEffect(() => {
+    setSpellOptions(view, { enabled: spellcheck, personal: personalWords, ignoreCaps: spellIgnoreCaps });
+  }, [view, spellcheck, personalWords, spellIgnoreCaps, data?.lang]);
 
   useEffect(() => {
     if (!view) return;

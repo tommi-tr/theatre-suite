@@ -346,3 +346,14 @@ export function normalizeFormat(raw: unknown): FormatModel {
     custom: !!r.custom,
   };
 }
+
+/**
+ * Turns mirrored margins on or off. With equal inner and outer margins the
+ * pages would look the same, so turning it on makes the inner margin (the
+ * binding side) a little wider.
+ */
+export function withMirror(f: FormatModel, on: boolean): FormatModel {
+  if (!on) return { ...f, page: { ...f.page, mirror: false } };
+  const widen = (m: Margins): Margins => (Math.abs(m.inner - m.outer) < 0.5 ? { ...m, inner: m.inner + 5, outer: Math.max(5, m.outer - 5) } : m);
+  return { ...f, page: { ...f.page, mirror: true, script: widen(f.page.script), doc: widen(f.page.doc) } };
+}

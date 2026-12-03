@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LANGS, useT, type Lang, type ThemePref } from "@theatre-suite/core";
 import { Button, Dialog, Icon, Kbd, Segmented, Switch, confirmYesNo } from "@theatre-suite/ui";
 import { addItem, deleteItem, moveItem, renameItem, updateData } from "../../editor/commands";
@@ -13,6 +13,7 @@ import { useDoc } from "../../store/doc";
 import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
 import { CAT_ICONS } from "../Popups";
+import { addToDictionary, removeFromDictionary } from "../spelling";
 import { CommitInput, Field, useScript } from "./common";
 
 function close() {
@@ -307,12 +308,55 @@ const SHORTCUTS: [string, string][] = [
   ["Ctrl S / Ctrl Shift S", "Save / Save as"],
   ["Ctrl O / Ctrl N", "Open / New"],
   ["Ctrl Z / Ctrl Y", "Undo / Redo"],
-  ["Shift + right click", "Spelling suggestions (menu of the system)"],
+  ["F7", "Check spelling"],
   ["F11", "Focus (hide panels)"],
   ["F1", "Guide"],
 ];
 
-export function SettingsDialog() {
+/** Words added with "Add to dictionary": seen, added and removed here. */
+function PersonalDictionary({ focus }: { focus: boolean }) {
+  const t = useT();
+  const words = useSettings((x) => x.settings.personalWords);
+  const [draft, setDraft] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (focus) ref.current?.scrollIntoView({ block: "center" });
+  }, [focus]);
+  const add = () => {
+    for (const w of draft.split(/[\s,;]+/)) addToDictionary(w);
+    setDraft("");
+  };
+  return (
+    <div ref={ref} className="bd-set-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+      <span className="bd-set-row__label">
+        {t("Personal dictionary")}
+        <div className="bd-help">{t("Words that are right in every script: names, dialect, invented words. Names of characters are already known.")}</div>
+      </span>
+      <div style={{ display: "flex", gap: 6 }}>
+        <input className="ts-input" style={{ flex: 1 }} value={draft} placeholder={t("New word")} aria-label={t("New word")} onChange={(e) => setDraft(e.currentTarget.value)} onKeyDown={(e) => e.key === "Enter" && add()} autoFocus={focus} />
+        <Button icon="plus" onClick={add} disabled={!draft.trim()}>
+          {t("Add")}
+        </Button>
+      </div>
+      {words.length ? (
+        <div className="bd-dict">
+          {words.map((w) => (
+            <span key={w} className="bd-dict__word">
+              {w}
+              <button type="button" aria-label={t("Remove “{w}”", { w })} title={t("Remove")} onClick={() => removeFromDictionary(w)}>
+                <Icon name="x" size={11} />
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : (
+        <div className="bd-help">{t("Empty. Add words here, or right click on an underlined word → Add to dictionary.")}</div>
+      )}
+    </div>
+  );
+}
+
+export function SettingsDialog({ extra }: { extra?: string } = {}) {
   const t = useT();
   const s = useSettings((x) => x.settings);
   const update = useSettings((x) => x.update);
@@ -346,9 +390,17 @@ export function SettingsDialog() {
         <CommitInput value={s.author} onCommit={(v) => update({ author: v })} style={{ width: 220 }} />
       </div>
       <div className="bd-set-row">
-        <span className="bd-set-row__label ts-spacer">{t("Check spelling while writing")}</span>
+        <span className="bd-set-row__label ts-spacer">
+          {t("Check spelling while writing")}
+          <div className="bd-help">{t("Mistakes get a red wavy line; right click for corrections. F7 checks the whole script.")}</div>
+        </span>
         <Switch checked={s.spellcheck} onChange={(v) => update({ spellcheck: v })} label={t("Spelling")} />
       </div>
+      <div className="bd-set-row">
+        <span className="bd-set-row__label ts-spacer">{t("Do not check words in CAPITALS")}</span>
+        <Switch checked={s.spellIgnoreCaps} onChange={(v) => update({ spellIgnoreCaps: v })} label={t("Do not check words in CAPITALS")} />
+      </div>
+      <PersonalDictionary focus={extra === "dictionary"} />
       <div className="bd-set-row">
         <span className="bd-set-row__label ts-spacer">
           {t("Correct while typing")}
