@@ -5,6 +5,17 @@
 ## Stato
 **Granvelo 0.6.0**, ramo `granvelo-dev`, PR verso `main` aperta. **Tutte le fasi (D, 0–5) sono fatte.** 306 test verdi, build Windows verde. Formato `.granvelo` **1**, mai cambiato. **Mai provata con un cavo USB-DMX vero né su Windows reale**: è l'unica cosa che manca.
 
+## Novità di dicembre 2026 (ramo `claude/trusting-pasteur-0kw222`, non ancora provate su Windows né con un cavo vero)
+- **Schema luci**: Allestimento → scheda "Schema luci", la pianta con numero e indirizzo DMX di ogni luce, zoom e Stampa. Segue lo spettacolo mentre cambia. Il PDF della "piccola ribalta" non era disponibile: si usa la pianta delle stampe per gli elettricisti.
+- **Telefono** (pulsante col telefono in alto, come in Diaframma): pagina sul Wi-Fi locale (porta 47813, QR e codice di accesso) con Banco (cursori di ogni luce, gruppi, Grand Master, GO / Indietro / Pausa), mappa DMX e schema luci. I cursori muovono le luci solo con Banco o Show aperti, mai con Lock o emergenza. Codice: `src/lib/phone.ts`, `src-tauri/src/remote/`.
+- **Banco**: altezza del banco regolabile (barra trascinabile, anche nello Show), pianta accanto alla vista frontale, pulsante Sequenza, "Gruppi e Main" mostra/nascondi; con più luci selezionate, cambiare un canale in una lo cambia nelle altre (stesso canale per funzione).
+- **Show**: banchi No · Gruppi · Compatto (senza numero sotto il cursore) · Stretto (tutti i canali per indirizzo, spazio minimo) · Esteso; pulsante **Dall'inizio** accanto a GO, Indietro, Pausa.
+- **Sequenza e transizioni**: si riordina trascinando il numero a sinistra; il testo spiega che salita = discesa è un crossfade.
+- **Emergenza**: "Tutte le luci rosse o bianche al massimo" (chi può fare il rosso va rosso, le altre bianco).
+- **Tipi nuovi**: Lampadina dimmerabile (1 canale, sorgente puntiforme in scena) e Lampadina on/off (il cursore va solo a 0 o al massimo).
+- **Palco 3D**: assi X Y Z in un angolo che girano col palco; tenendo premuto X, Y o Z mentre si sposta o si orienta una luce quella coordinata resta ferma.
+- **Controller PlayStation** (in sviluppo, Impostazioni): nello Show ✕ = GO, ○ = Indietro, □ = Pausa.
+
 ## Allestimento (fasi 1, 2 e 5)
 - Elenco luci per posizione, proprietà, indirizzi con conflitti in ambra, **Numera a clic**, mappa dei 512 canali, Controllo luci.
 - **Palco 3D** (three.js 0.187.0, caricato solo quando serve, ridisegnato solo quando cambia qualcosa) con viste Prospettiva / Pianta / Frontale; ripiego 2D automatico senza WebGL. Il palco è sempre scuro.

@@ -64,7 +64,7 @@ Emergenza, Blackout, Fade to black e Pausa funzionano sempre da entrambi i compu
 
 ## Tasti
 Spazio GO · Backspace Indietro · Pausa `P` · Piazzato `Q` · Tappo `T` · Blackout `B` · Fade to black `F` · Emergenza `E E` · Stop audio `Esc` · Prenota `C` (tenuto) · Lock `Ctrl L` esatto · sbirciata Ctrl tenuto · W A S D e frecce. In Prepara: Nuovo GO qui `N`, Nota `K`. Tutti modificabili con controllo dei conflitti. Con la chat in uso i tasti vanno alla chat, tranne il pedale.
-- **Pedale**: Arduino che fa da tastiera USB e manda **F13**. Accettato anche con la chat aperta. Impostazioni → Tasti → "Premi il pedale". **(Parte Arduino rimandata: nell'interfaccia solo "Prossimamente".)**
+- **Pedale**: Arduino che fa da tastiera USB e manda **F13**. Accettato anche con la chat aperta. Impostazioni → Tasti → "Premi il pedale". **(Arduino tolto dall'interfaccia: al suo posto "Controller PlayStation · In sviluppo". F13 resta accettato come GO.)**
 
 ## Primario e secondario
 - **Primario** = computer di regia: esegue tutto ed è l'unica fonte di verità. **Secondario** = un solo altro computer, **seconda interfaccia del primario**, alla pari: ogni richiesta passa dal primario, che la applica e la mostra a entrambi. Su una stessa cosa modificata da entrambi vale l'ultima. Il primario può **togliere i comandi** al secondario.

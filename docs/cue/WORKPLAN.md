@@ -14,7 +14,7 @@ Read first: `docs/cue/13_cue.md` (the approved spec, Italian), `docs/cue/design/
 - Commits in English, author `Claude <noreply@anthropic.com>`, message ending with the two trailer lines given by the director. Never commit secrets or real data. Never two file names differing only by case.
 - Every delivered version bumps: `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, the package line in `Cargo.lock` (and the launcher's fake version in `src/lib/demo.ts`).
 - Linux needs `CARGO_TARGET_DIR=/home/claude/target-shared` (shared, saves rebuilds; cargo locks it, so builds serialize — be patient, 2 CPUs).
-- **Arduino pedal is postponed**: the UI shows only "Prossimamente" (Settings → Tasti → Pedale card; Controlli → Pedale card). F13 is still accepted as a GO key (so a pedal that already sends F13 works), but no Arduino docs/firmware now.
+- **Arduino pedal removed** from the UI, replaced by "PlayStation controller · In development" (Settings → Tasti; Controlli). Closing Cue now also closes the projector window. F13 is still accepted as a GO key (so a pedal that already sends F13 works), but no Arduino docs/firmware now.
 
 ## Architecture
 ### Rust
