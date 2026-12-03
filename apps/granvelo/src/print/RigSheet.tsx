@@ -104,7 +104,7 @@ function Glyph({ l, house }: { l: RigLight; house: boolean }) {
 }
 
 /** The plot by truss: one A4 landscape sheet. */
-export function RigSheet({ t, title, rig }: { t: TFunc; title: string; rig: RigData }) {
+export function RigSheet({ t, title, rig, hit }: { t: TFunc; title: string; rig: RigData; hit?: readonly string[] }) {
   return (
     <section className="gv-sheet gv-sheet--plan gv-sheet--rig" aria-label={t("Plot by truss")}>
       <header className="gv-sheet__head">
@@ -140,7 +140,9 @@ export function RigSheet({ t, title, rig }: { t: TFunc; title: string; rig: RigD
                 const up = r.house && l.glyph !== "bar" ? -bottom : top;
                 const down = r.house && l.glyph !== "bar" ? -top : bottom;
                 return (
-                  <g key={l.id} transform={`translate(${l.x} ${r.y})`} opacity={l.unused ? 0.4 : 1}>
+                  <g key={l.id} data-light={l.id} transform={`translate(${l.x} ${r.y})`} opacity={l.unused ? 0.4 : 1}>
+                    <rect x={-l.width / 2 + 4} y={up - 22} width={l.width - 8} height={down - up + 42} fill="transparent" />
+                    {hit?.includes(l.id) ? <rect className="gv-sheet__hit" x={-l.width / 2 + 4} y={up - 22} width={l.width - 8} height={down - up + 42} rx={8} /> : null}
                     <Glyph l={l} house={r.house} />
                     {l.label && l.glyph !== "bar" ? (
                       <text y={up - 7} textAnchor="middle" fontSize={8.5} fontWeight={700} letterSpacing={0.4} fill={INK} fontFamily={MONO}>

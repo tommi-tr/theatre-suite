@@ -56,4 +56,9 @@ export const itV07: Dict = {
   "Bulb": "Lampadina",
   "Smoke": "Fumo",
   "Plot by truss": "Schema per americane",
+
+  "Click a light to see its DMX channels.": "Clicca una luce per vedere i suoi canali DMX.",
+  "DMX channels": "Canali DMX",
+  "Back to the light plot": "Torna allo schema luci",
+  "Show on the light plot": "Vedi nello schema luci",
 };

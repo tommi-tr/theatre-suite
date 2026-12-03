@@ -16,7 +16,7 @@ import { StagePanel } from "./setup/StagePanel";
 import { useSelectedIds } from "./setup/common";
 import { numberClick } from "./setup/LightsList";
 import { useSetup, type SetupCentre } from "./setup/store";
-import { LightPlot } from "../print/LightPlot";
+import { LightPlot, PlotJumpBar } from "../print/LightPlot";
 import "./setup/setup.css";
 
 export { trussName } from "./setup/common";
@@ -56,6 +56,8 @@ export function SetupMode() {
         ) : centre === "plot" ? (
           <LightPlot />
         ) : (
+          <>
+          <PlotJumpBar />
           <AddressMap
             doc={doc}
             selected={selected}
@@ -66,6 +68,7 @@ export function SetupMode() {
               else ui.setSelection([id], id, id);
             }}
           />
+          </>
         )}
         <NumberingBar />
       </main>

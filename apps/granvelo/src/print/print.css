@@ -261,3 +261,34 @@
   font-weight: 400;
   letter-spacing: 0.02em;
 }
+
+/* The light chosen on the light plot (screen and phone only: the prints get no highlight). */
+.gv-sheet__hit {
+  fill: rgba(232, 111, 216, 0.2);
+  stroke: #e86fd8;
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+}
+.gv-sheet__table tr.is-hit td {
+  background: rgba(232, 111, 216, 0.18);
+}
+.gv-plot__sheets [data-light] {
+  cursor: pointer;
+}
+.gv-plot__sheets tr[data-light]:hover td {
+  background: rgba(0, 0, 0, 0.05);
+}
+.gv-su-jump {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  margin: 0 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 12.5px;
+}
+.gv-su-jump b {
+  font-weight: 600;
+}

@@ -1,8 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useLang, useT } from "@theatre-suite/core";
 import { Button, Icon, Segmented } from "@theatre-suite/ui";
 import { useDoc } from "../store/doc";
 import { useUi } from "../store/ui";
+import { useSelectedIds } from "../modes/setup/common";
+import { useSetup } from "../modes/setup/store";
+import { addressRange } from "./printData";
+import { fixtureType } from "../model/fixtureTypes";
 import { ListSheet, PlanSheet } from "./PrintSheets";
 import { listData, planData, sheetTitle } from "./printData";
 import { RigSheet } from "./RigSheet";
@@ -24,6 +28,19 @@ export function LightPlot() {
   const list = useMemo(() => listData(doc, t, lang), [doc, t, lang]);
   const rig = useMemo(() => rigData(doc, t), [doc, t]);
   const [zoom, setZoom] = useState("0.8");
+  const hit = useSelectedIds();
+  const sheetsRef = useRef<HTMLDivElement>(null);
+  // Coming back from the address map: the chosen light in view.
+  useEffect(() => {
+    sheetsRef.current?.querySelector(".gv-sheet__hit")?.scrollIntoView({ block: "center", inline: "nearest" });
+  }, []);
+  /** A light touched on the sheets: its DMX channels on the address map (with the way back). */
+  const onSheets = (e: MouseEvent) => {
+    const id = (e.target as Element).closest("[data-light]")?.getAttribute("data-light");
+    if (!id) return;
+    useUi.getState().setSelection([id], id, id);
+    useSetup.getState().setCentre("map", true);
+  };
   if (doc.fixtures.length === 0)
     return (
       <div className="gv-plot gv-plot--empty">
@@ -34,7 +51,8 @@ export function LightPlot() {
     <div className="gv-plot" aria-label={t("Light plot")}>
       <div className="gv-plot__bar">
         <span className="ts-muted">
-          <Icon name="info" size={12} /> {t("Every light with its number and DMX address, where it is. It follows the show as you change it.")}
+          <Icon name="info" size={12} /> {t("Every light with its number and DMX address, where it is. It follows the show as you change it.")}{" "}
+          {t("Click a light to see its DMX channels.")}
         </span>
         <span className="ts-spacer" />
         <Segmented<string>
@@ -53,11 +71,37 @@ export function LightPlot() {
           {t("Print")}
         </Button>
       </div>
-      <div className="gv-printprev gv-plot__sheets" style={{ ["--gv-plot-zoom" as string]: zoom }}>
-        <RigSheet t={t} title={sheetTitle(doc.title, t("Plot by truss"), date, lang)} rig={rig} />
-        <PlanSheet t={t} lang={lang} title={sheetTitle(doc.title, t("Plan of the lights"), date, lang)} plan={plan} />
-        <ListSheet t={t} title={sheetTitle(doc.title, t("List of lights"), date, lang)} list={list} />
+      <div ref={sheetsRef} className="gv-printprev gv-plot__sheets" style={{ ["--gv-plot-zoom" as string]: zoom }} onClick={onSheets}>
+        <RigSheet t={t} title={sheetTitle(doc.title, t("Plot by truss"), date, lang)} rig={rig} hit={hit} />
+        <PlanSheet t={t} lang={lang} title={sheetTitle(doc.title, t("Plan of the lights"), date, lang)} plan={plan} hit={hit} />
+        <ListSheet t={t} title={sheetTitle(doc.title, t("List of lights"), date, lang)} list={list} hit={hit} />
       </div>
+    </div>
+  );
+}
+
+/** Above the address map: the light chosen, its DMX channels, and the way to (or back to) the light plot. */
+export function PlotJumpBar() {
+  const t = useT();
+  const doc = useDoc((s) => s.doc);
+  const selected = useSelectedIds();
+  const fromPlot = useSetup((s) => s.fromPlot);
+  const f = selected.length === 1 ? doc?.fixtures.find((x) => x.id === selected[0]) : undefined;
+  if (!f && !fromPlot) return null;
+  return (
+    <div className="gv-su-jump">
+      {f ? (
+        <span>
+          <b>
+            {f.number} · {f.name || t(fixtureType(f.typeId).name)}
+          </b>{" "}
+          · {t("DMX channels")} <span className="mono">{addressRange(f)}</span>
+        </span>
+      ) : null}
+      <span className="ts-spacer" />
+      <Button variant="sm" icon={fromPlot ? "arrowLeft" : "stage"} onClick={() => useSetup.getState().setCentre("plot")}>
+        {fromPlot ? t("Back to the light plot") : t("Show on the light plot")}
+      </Button>
     </div>
   );
 }

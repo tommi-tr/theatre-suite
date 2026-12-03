@@ -61,6 +61,15 @@
   .cell.bad { outline: 2px solid var(--stop); outline-offset: -2px; }
   .cell.sel { outline: 2px solid #fff; outline-offset: -2px; }
   #mapinfo { min-height: 44px; }
+  .cell.focus { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #E86FD8; z-index: 1; }
+  .jump { display: flex; gap: 8px; margin-top: 10px; }
+  .jump button { flex: 1; height: 44px; border-radius: 10px; border: 1px solid var(--bd2); background: var(--s2); color: var(--t1); font: 600 14px system-ui; }
+  .jump button.pri { background: #E86FD8; color: #14060f; border: 0; }
+  .fch { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
+  .plot [data-light] { cursor: pointer; }
+  .plot .ph-hit { fill: rgba(232,111,216,.22); stroke: #E86FD8; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+  #list tr[data-light] { cursor: pointer; }
+  #list tr.hit td { background: rgba(232,111,216,.22); }
   /* Plot */
   .plot { background: #fff; color: #111; border-radius: 10px; padding: 6px; overflow: auto;
           --gv-symbol-stroke:#2a2a2a; --gv-lens-off:#fff; --accent:#2a2a2a; --accent-soft:transparent; --sb:#b45309; }
@@ -112,6 +121,7 @@
   </section>
   <section id="tab-plot" hidden>
     <div class="plot" id="plot"></div>
+    <p class="muted" data-t="Tap a light to see its DMX channels."></p>
     <h3 data-t="List of lights"></h3>
     <table><thead><tr><th>N.</th><th data-t="Name"></th><th>DMX</th><th data-t="Type"></th></tr></thead><tbody id="list"></tbody></table>
   </section>
@@ -121,6 +131,9 @@
 (() => {
   const K = new URLSearchParams(location.search).get("k") || "";
   const IT = {
+    "Tap a light to see its DMX channels.": "Tocca una luce per vedere i suoi canali DMX.",
+    "Back to the light plot": "Torna allo schema", "Show on the light plot": "Vedi nello schema",
+    "DMX channels": "Canali DMX",
     "On air": "In onda", "Ready": "Pronta", "Back": "Indietro", "Pause": "Pausa", "Go on": "Riprendi", "Lights": "Luci",
     "Groups and Grand Master": "Gruppi e Grand Master", "List of lights": "Elenco delle luci", "Name": "Nome", "Type": "Tipo",
     "Search: number or name": "Cerca: numero o nome", "EMERGENCY: the emergency lights are on.": "EMERGENZA: le luci di emergenza sono accese.",
@@ -142,6 +155,8 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   let view = null, rev = -1, tab = "desk", open = new Set(), sel = null, plotAt = 0;
+  // The light chosen on the light plot or on the map (shared by the two tabs), and whether we came from the plot.
+  let focus = null, fromPlot = false, scrollPlot = false, infoKey = "";
   // A slider the user is moving: the values from the computer wait a moment for it.
   const touching = new Map();
   const fmt = (v) => (view && view.units === "percent" ? Math.round((v * 100) / 255) + "%" : String(v));
@@ -284,38 +299,104 @@
         if (!cells[ch - 1] || !l.unused) cells[ch - 1] = { l, i, color: HUES[k % HUES.length] };
       });
     });
+    const fl = focus && view ? view.lights.find((l) => l.id === focus) : null;
     const html = [];
     for (let c = 1; c <= 512; c++) {
       const x = cells[c - 1];
-      const cls = ["cell", x ? "used" : "", x && x.i === 0 ? "first" : "", bad.has(c) ? "bad" : "", sel === c ? "sel" : ""].join(" ");
+      const inFocus = fl && fl.addr0 && c >= fl.addr0 && c < fl.addr0 + fl.ch.length;
+      const cls = ["cell", x ? "used" : "", x && x.i === 0 ? "first" : "", bad.has(c) ? "bad" : "", sel === c ? "sel" : "", inFocus ? "focus" : ""].join(" ");
       const style = x ? `background:${x.color};${x.l.unused ? "opacity:.45" : ""}` : "";
       html.push(`<div class="${cls}" data-c="${c}" style="${style}">${x && x.i === 0 ? x.l.n : c}</div>`);
     }
     $("map").innerHTML = html.join("");
+    // The card above the map: rebuilt only when what it shows changes (the sliders keep the finger).
+    const key = [sel, focus, fromPlot, fl ? fl.ch.length : 0, fl ? fl.addr : "", lang, view && view.deskLive, view && view.locked].join("|");
+    if (key === infoKey) { refreshValues(); return; }
+    infoKey = key;
     const x = sel ? cells[sel - 1] : null;
-    $("mapinfo").innerHTML = !sel
-      ? `<span class="muted">${t("Tap a channel to see which light uses it.")}</span>`
-      : x
-        ? `<b class="mono">${t("Channel {c}", { c: sel })}</b> · <b>${x.l.n} ${esc(x.l.name)}</b> · ${esc(x.l.ch[x.i].l)}<div class="muted">${esc(x.l.type)} · ${esc(x.l.addr)}${bad.has(sel) ? " · ⚠" : ""}</div>`
-        : `<b class="mono">${t("Channel {c}: free", { c: sel })}</b>`;
+    const info = $("mapinfo");
+    if (fl) {
+      info.innerHTML = `<b>${fl.n} ${esc(fl.name)}</b><div class="muted">${esc(fl.type)} · ${t("DMX channels")} <span class="mono">${fl.unused ? t("not used") : fl.addr ? esc(fl.addr) : t("no address")}</span>${sel && bad.has(sel) ? " · ⚠" : ""}</div>`;
+      const box = document.createElement("div");
+      box.className = "fch";
+      fl.ch.forEach((c, i) => box.appendChild(slider(`ch:${fl.id}:${i}`, c.l, c.c, c.v, c.a ?? "–", (v) => send(`ch:${fl.id}:${i}`, { action: "ch", id: fl.id, i, v }))));
+      info.appendChild(box);
+      const j = document.createElement("div");
+      j.className = "jump";
+      j.innerHTML = `<button class="${fromPlot ? "pri" : ""}">${fromPlot ? "← " + t("Back to the light plot") : t("Show on the light plot")}</button>`;
+      j.querySelector("button").onclick = () => { scrollPlot = true; goTab("plot"); };
+      info.appendChild(j);
+    } else {
+      info.innerHTML = !sel
+        ? `<span class="muted">${t("Tap a channel to see which light uses it.")}</span>`
+        : x
+          ? `<b class="mono">${t("Channel {c}", { c: sel })}</b> · <b>${x.l.n} ${esc(x.l.name)}</b> · ${esc(x.l.ch[x.i].l)}`
+          : `<b class="mono">${t("Channel {c}: free", { c: sel })}</b>`;
+    }
   }
-  $("map").addEventListener("click", (e) => { const c = e.target.closest(".cell"); if (!c) return; sel = +c.dataset.c; renderMap(); });
+  $("map").addEventListener("click", (e) => {
+    const c = e.target.closest(".cell");
+    if (!c) return;
+    sel = +c.dataset.c;
+    const owner = view ? view.lights.find((l) => l.addr0 && sel >= l.addr0 && sel < l.addr0 + l.ch.length && !l.unused) || view.lights.find((l) => l.addr0 && sel >= l.addr0 && sel < l.addr0 + l.ch.length) : null;
+    focus = owner ? owner.id : null;
+    fromPlot = false;
+    renderMap();
+  });
+
+  /** A light touched on the plot or in its list: its DMX channels, with the way back. */
+  function toChannels(id) {
+    const l = view && view.lights.find((x) => x.id === id);
+    if (!l) return;
+    focus = id;
+    fromPlot = true;
+    sel = l.addr0 || null;
+    goTab("map");
+    window.scrollTo({ top: 0 });
+  }
+  $("plot").addEventListener("click", (e) => { const g = e.target.closest("[data-light]"); if (g) toChannels(g.dataset.light); });
+  $("list").addEventListener("click", (e) => { const r = e.target.closest("tr[data-light]"); if (r) toChannels(r.dataset.light); });
+
+  /** The chosen light highlighted on the plot (and scrolled into view when coming back from the channels). */
+  function markPlot() {
+    document.querySelectorAll("#plot .ph-hit").forEach((x) => x.remove());
+    document.querySelectorAll("#list tr.hit").forEach((x) => x.classList.remove("hit"));
+    if (!focus) return;
+    let firstEl = null;
+    document.querySelectorAll(`#plot [data-light="${CSS.escape(focus)}"]`).forEach((g) => {
+      try {
+        const b = g.getBBox();
+        const pad = Math.max(b.width, b.height) * 0.12;
+        const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        r.setAttribute("class", "ph-hit");
+        r.setAttribute("x", b.x - pad); r.setAttribute("y", b.y - pad);
+        r.setAttribute("width", b.width + 2 * pad); r.setAttribute("height", b.height + 2 * pad);
+        r.setAttribute("rx", pad);
+        g.insertBefore(r, g.firstChild);
+        if (!firstEl) firstEl = g;
+      } catch {}
+    });
+    const row = document.querySelector(`#list tr[data-light="${CSS.escape(focus)}"]`);
+    if (row) row.classList.add("hit");
+    if (scrollPlot && firstEl) { scrollPlot = false; firstEl.scrollIntoView({ block: "center", inline: "center" }); }
+  }
 
   async function renderPlot() {
     const rows = [];
     let last = null;
     for (const l of (view ? view.lights : [])) {
       if (l.place !== last) { last = l.place; rows.push(`<tr class="grp"><td colspan="4">${esc(l.place)}</td></tr>`); }
-      rows.push(`<tr style="${l.unused ? "opacity:.5" : ""}"><td class="n">${l.n}</td><td>${esc(l.name)}</td><td class="a">${l.addr ? esc(l.addr) : "—"}</td><td>${esc(l.type)}</td></tr>`);
+      rows.push(`<tr data-light="${esc(l.id)}" style="${l.unused ? "opacity:.5" : ""}"><td class="n">${l.n}</td><td>${esc(l.name)}</td><td class="a">${l.addr ? esc(l.addr) : "—"}</td><td>${esc(l.type)}</td></tr>`);
     }
     $("list").innerHTML = rows.join("");
-    if (Date.now() - plotAt < 3000 && $("plot").innerHTML) return;
+    if (Date.now() - plotAt < 3000 && $("plot").innerHTML) { markPlot(); return; }
     plotAt = Date.now();
     try {
       const r = await fetch(`/api/plot?k=${K}`, { cache: "no-store" });
       const html = await r.text();
       $("plot").innerHTML = html;
     } catch {}
+    markPlot();
   }
 
   function render(full) {
@@ -349,13 +430,15 @@
     setTimeout(poll, 400);
   }
 
-  document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => {
-    tab = b.dataset.tab;
-    document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  function goTab(name) {
+    tab = name;
+    document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tab === name)));
     for (const k of ["desk", "map", "plot"]) $("tab-" + k).hidden = k !== tab;
     plotAt = 0;
+    infoKey = "";
     render(true);
-  }));
+  }
+  document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { if (b.dataset.tab !== "map") fromPlot = false; goTab(b.dataset.tab); }));
   $("q").addEventListener("input", () => renderLights());
   $("go").onclick = () => cmd({ action: "go" });
   $("back").onclick = () => cmd({ action: "back" });
