@@ -153,6 +153,9 @@ function Shell() {
       } else if (mod && k === "h") {
         e.preventDefault();
         ui.setFind({ open: true, replace: true });
+      } else if (e.key === "F7") {
+        e.preventDefault();
+        ui.openDialog("spelling");
       } else if (e.key === "F11") {
         e.preventDefault();
         ui.toggleFocus();

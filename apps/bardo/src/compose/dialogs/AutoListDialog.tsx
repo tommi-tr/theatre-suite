@@ -13,6 +13,7 @@ import { CAT_ICONS } from "../Popups";
 import { Check, Field, Seg, useScript } from "./common";
 
 type Preset = "list" | "index" | "toc" | "presence" | "lights";
+const PRESET_IDS: Preset[] = ["list", "index", "toc", "presence", "lights"];
 
 function presetConfig(p: Preset, lang: "it" | "en"): ListConfig {
   const it = lang === "it";
@@ -24,6 +25,47 @@ function presetConfig(p: Preset, lang: "it" | "en"): ListConfig {
     default:
       return defaultListConfig(lang, p);
   }
+}
+
+const PLURALS: Record<string, { it: string; en: string }> = {
+  personaggio: { it: "Personaggi", en: "Characters" },
+  oggetto: { it: "Oggetti di scena", en: "Props" },
+  scenografia: { it: "Scenografie", en: "Sets" },
+  costume: { it: "Costumi", en: "Costumes" },
+  luce: { it: "Luci", en: "Lights" },
+  suono: { it: "Suoni", en: "Sounds" },
+};
+
+/** Plural of a category name, for titles ("Luce" → "Luci"). */
+function plural(id: string, name: string, lang: "it" | "en"): string {
+  const known = PLURALS[id];
+  if (known) return known[lang];
+  if (lang === "en") return /s$/i.test(name) ? name : `${name}s`;
+  // Italian: the usual endings; a word ending otherwise (an accent, a consonant) stays as it is.
+  if (/[^aeiou](o|e)$/i.test(name)) return `${name.slice(0, -1)}i`;
+  if (/ca$/i.test(name)) return `${name.slice(0, -1)}he`;
+  if (/ga$/i.test(name)) return `${name.slice(0, -1)}he`;
+  if (/a$/i.test(name)) return `${name.slice(0, -1)}e`;
+  return name;
+}
+
+/** The title Bardo proposes for a list, from what it lists and how. */
+export function suggestTitle(cfg: ListConfig, data: { lang: "it" | "en"; categories: { id: string; name: string }[] }): string {
+  const it = data.lang === "it";
+  if (cfg.what.includes("scenes")) return cfg.present ? (it ? "Scene e personaggi" : "Scenes and characters") : it ? "Sommario" : "Contents";
+  const names = cfg.what.map((w) => {
+    const c = data.categories.find((x) => x.id === w);
+    return c ? plural(c.id, c.name, data.lang) : "";
+  }).filter(Boolean);
+  if (!names.length) return "";
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} ${it ? "e" : "and"} ${names[names.length - 1].toLocaleLowerCase()}`;
+  const lower = list.charAt(0).toLocaleLowerCase() + list.slice(1);
+  if (cfg.form === "table") return cfg.columns === "act" ? (it ? `${list} per atto` : `${list} by act`) : it ? `${list} per scena` : `${list} by scene`;
+  if (cfg.group === "scene") return it ? `${list} per scena` : `${list} by scene`;
+  if (cfg.group === "act") return it ? `${list} per atto` : `${list} by act`;
+  if (cfg.where !== "none" || cfg.pages) return it ? `Indice: ${lower}` : `Index of ${lower}`;
+  if (cfg.what.length === 1 && cfg.what[0] === CHARACTER_CAT) return it ? "Elenco dei personaggi" : "List of characters";
+  return list;
 }
 
 /**
@@ -43,6 +85,8 @@ export function AutoListDialog({ pos, extra }: { pos?: number; extra?: string })
     return presetConfig((extra as Preset) || "list", lang);
   });
   const [preset, setPreset] = useState<Preset | null>(editing ? null : ((extra as Preset) || "list"));
+  // The printed title follows the choices until the writer types their own.
+  const [titleTouched, setTitleTouched] = useState(() => editing && !!data && cfg.title !== suggestTitle(cfg, data) && !Object.values(PRESET_IDS).some((p) => presetConfig(p, data.lang).title === cfg.title));
   const html = useMemo(() => {
     if (!state || !data) return "";
     const index = getIndex(state);
@@ -54,7 +98,10 @@ export function AutoListDialog({ pos, extra }: { pos?: number; extra?: string })
     view.focus();
   };
   const set = (patch: Partial<ListConfig>) => {
-    setCfg((c) => ({ ...c, ...patch }));
+    setCfg((c) => {
+      const next = { ...c, ...patch };
+      return titleTouched || "title" in patch ? next : { ...next, title: suggestTitle(next, data) };
+    });
     setPreset(null);
   };
   const scenes = cfg.what.includes("scenes");
@@ -122,6 +169,7 @@ export function AutoListDialog({ pos, extra }: { pos?: number; extra?: string })
             onClick={() => {
               setCfg(presetConfig(p.id, data.lang));
               setPreset(p.id);
+              setTitleTouched(false);
             }}
           >
             <Icon name={p.icon} size={13} />
@@ -196,7 +244,30 @@ export function AutoListDialog({ pos, extra }: { pos?: number; extra?: string })
             </Field>
           ) : null}
           <Field label={t("Printed title")} htmlFor="al-title">
-            <input id="al-title" className="ts-input" value={cfg.title} onChange={(e) => set({ title: e.currentTarget.value })} />
+            <div style={{ display: "flex", gap: 6 }}>
+              <input
+                id="al-title"
+                className="ts-input"
+                style={{ flex: 1, minWidth: 0 }}
+                value={cfg.title}
+                onChange={(e) => {
+                  setTitleTouched(true);
+                  set({ title: e.currentTarget.value });
+                }}
+              />
+              {titleTouched ? (
+                <Button
+                  variant="sm"
+                  title={t("Go back to the title proposed by Bardo, which follows your choices")}
+                  onClick={() => {
+                    setTitleTouched(false);
+                    setCfg((c) => ({ ...c, title: suggestTitle(c, data) }));
+                  }}
+                >
+                  {t("Automatic")}
+                </Button>
+              ) : null}
+            </div>
           </Field>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0, background: "var(--canvas)", borderRadius: 10, padding: 14 }}>

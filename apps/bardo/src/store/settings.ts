@@ -23,6 +23,12 @@ export interface Settings {
   showMarks: boolean;
   /** View the text without page breaks. */
   continuous: boolean;
+  /** Correct while typing: capital at the start of a sentence, common mistakes ("perchè" → "perché"). */
+  autocorrect: boolean;
+  /** Words added with "Add to dictionary": never marked as mistakes, in any script. */
+  personalWords: string[];
+  /** Spelling: words in CAPITALS are not checked (names, shouts). */
+  spellIgnoreCaps: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -38,6 +44,9 @@ export const DEFAULT_SETTINGS: Settings = {
   zoom: 1,
   showMarks: true,
   continuous: false,
+  autocorrect: true,
+  personalWords: [],
+  spellIgnoreCaps: true,
 };
 
 const LOCAL_KEY = "bardo.settings";
@@ -53,6 +62,9 @@ function normalize(raw: unknown): Settings {
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x) => typeof x === "string").slice(0, 10) : [],
     userModels: Array.isArray(r.userModels) ? r.userModels.map(normalizeFormat) : [],
     zoom: typeof r.zoom === "number" && r.zoom >= 0.5 && r.zoom <= 2 ? r.zoom : 1,
+    autocorrect: r.autocorrect !== false,
+    personalWords: Array.isArray(r.personalWords) ? r.personalWords.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim()) : [],
+    spellIgnoreCaps: r.spellIgnoreCaps !== false,
     version: 1,
   };
 }

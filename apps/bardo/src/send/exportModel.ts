@@ -3,9 +3,9 @@ import { getData } from "../model/defaults";
 import { DEFAULT_CAST_CONFIG, DEFAULT_CHARACTERS_CONFIG, DEFAULT_TITLE_CONFIG, defaultListConfig } from "../model/defaults";
 import { deriveIndex, type DocIndex } from "../model/derive";
 import { buildList, orderedCharacters, type PageOf } from "../model/lists";
-import type { CastConfig, CharactersConfig, DocData, ListConfig, TitleConfig } from "../model/types";
+import type { CastConfig, CharactersConfig, DocData, ImageConfig, ListConfig, TitleConfig } from "../model/types";
 import { DOC_WORDS } from "../editor/autoRender";
-import type { Align, Caps, CatStyle, FontKey, FormatModel, StyleKey } from "../format/model";
+import type { Align, Caps, CatStyle, FontName, FormatModel, StyleKey } from "../format/model";
 
 /*
  * A neutral description of the script used by every exporter (Word,
@@ -22,25 +22,49 @@ export interface Run {
   color?: string;
   /** Points. */
   size?: number;
-  font?: FontKey;
+  font?: FontName;
   highlight?: string;
+  /** Colour of the underline (copy for an actor, "underline" style). */
+  underlineColor?: string;
   /** A line break inside the paragraph (text is empty). */
   br?: boolean;
 }
 
 export type XBlock =
-  | { kind: "para"; style: StyleKey; runs: Run[]; align?: Align; indent?: number; list?: "bullet" | "number"; pageBefore?: boolean; tabRight?: boolean }
-  | { kind: "speech"; name: string; speaker: string; runs: Run[]; num?: number; pageBefore?: boolean; highlight?: boolean }
-  | { kind: "table"; corner: string; columns: string[]; rows: { name: string; cells: boolean[] }[] };
+  | { kind: "para"; style: StyleKey; runs: Run[]; align?: Align; indent?: number; list?: "bullet" | "number"; pageBefore?: boolean; tabRight?: boolean; lh?: number }
+  | { kind: "speech"; name: string; speaker: string; runs: Run[]; num?: number; pageBefore?: boolean; highlight?: string; lh?: number }
+  | { kind: "table"; corner: string; columns: string[]; rows: { name: string; cells: boolean[] }[] }
+  | { kind: "image"; src: string; w: number; h: number; width: number; align: Align; caption: string; pageBefore?: boolean };
+
+/** Bytes and type of a data: URL picture. */
+export function imageData(src: string): { bytes: Uint8Array; mime: string; ext: string } | null {
+  const m = /^data:(image\/[a-z+.-]+);base64,(.*)$/i.exec(src);
+  if (!m) return null;
+  const bin = atob(m[2]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const mime = m[1].toLowerCase();
+  const ext = mime === "image/jpeg" ? "jpg" : mime === "image/svg+xml" ? "svg" : mime.slice(6);
+  return { bytes, mime, ext };
+}
 
 export interface ExportOptions {
-  /** Copy for an actor: their speeches are highlighted. */
-  actor?: string;
+  /** Copy for an actor: the speeches of these characters are highlighted (more than one for double roles). */
+  actors?: string[];
+  /** Colour of each character's highlight (default: yellow). */
+  actorColors?: Record<string, string>;
+  /** Highlighted (background) or underlined. */
+  actorStyle?: "highlight" | "underline";
   /** Copy for a department: words of this category are highlighted. */
   category?: string;
   /** Text written on every page (watermark). */
   watermark?: string;
+  /** Copy for an actor: the character's name is highlighted in the stage directions too. */
+  actorMentions?: boolean;
 }
+
+/** Where each entry is named for the first time (for the "first time" style of its category). */
+export type FirstRanges = Map<string, { pos: number; end: number }>;
 
 export interface ExportDoc {
   data: DocData;
@@ -53,6 +77,20 @@ export interface ExportDoc {
 
 export const HIGHLIGHT = "#fff2a8";
 
+/** Colour of a character in a copy for an actor, or null when the character is not chosen. */
+export function actorColor(opts: ExportOptions, id: string): string | null {
+  if (!opts.actors?.includes(id)) return null;
+  return opts.actorColors?.[id] || HIGHLIGHT;
+}
+
+/** Marks a run of a chosen character: background colour or coloured underline. */
+export function markActor(r: Run, color: string, opts: ExportOptions) {
+  if (opts.actorStyle === "underline") {
+    r.underline = true;
+    r.underlineColor = color;
+  } else r.highlight = color;
+}
+
 function catStyleRun(c: CatStyle | undefined): Partial<Run> {
   if (!c) return {};
   const r: Partial<Run> = {};
@@ -63,9 +101,9 @@ function catStyleRun(c: CatStyle | undefined): Partial<Run> {
 }
 
 /** Runs of a text block, with marks turned into simple formatting. */
-export function runsOf(node: PMNode, f: FormatModel, opts: ExportOptions): Run[] {
+export function runsOf(node: PMNode, f: FormatModel, opts: ExportOptions, pos = -1, first?: FirstRanges): Run[] {
   const runs: Run[] = [];
-  node.forEach((child) => {
+  node.forEach((child, offset) => {
     if (child.type.name === "hard_break") {
       runs.push({ text: "", br: true });
       return;
@@ -76,16 +114,32 @@ export function runsOf(node: PMNode, f: FormatModel, opts: ExportOptions): Run[]
       switch (m.type.name) {
         case "inline_dir": {
           const s = f.styles.inline;
+          if (s.size !== f.styles.speech.size) r.size = s.size;
+          if (s.font !== f.styles.speech.font) r.font = s.font;
           if (s.italic) r.italic = true;
           if (s.bold) r.bold = true;
           if (s.color && s.color.toLowerCase() !== "#1b1c21") r.color = s.color;
           if (s.caps !== "normal") r.caps = s.caps;
           break;
         }
-        case "cat":
-          Object.assign(r, catStyleRun(f.cats[m.attrs.cat as string]));
+        case "cat": {
+          const cs = f.cats[m.attrs.cat as string];
+          Object.assign(r, catStyleRun(cs));
+          if (cs?.underline) r.underline = true;
+          const fr = first?.get(m.attrs.item as string);
+          const at = pos + 1 + offset;
+          if (cs?.first && fr && pos >= 0 && at < fr.end && at + child.nodeSize > fr.pos) {
+            const fs = cs.first;
+            r.caps = fs.caps === "normal" ? undefined : fs.caps;
+            r.bold = fs.bold || undefined;
+            r.italic = fs.italic || undefined;
+            r.underline = fs.underline || undefined;
+          }
           if (opts.category && m.attrs.cat === opts.category) r.highlight = HIGHLIGHT;
+          const ac = opts.actorMentions ? actorColor(opts, m.attrs.item as string) : null;
+          if (ac) markActor(r, ac, opts);
           break;
+        }
         case "strong":
           r.bold = true;
           break;
@@ -105,7 +159,7 @@ export function runsOf(node: PMNode, f: FormatModel, opts: ExportOptions): Run[]
           r.size = m.attrs.size as number;
           break;
         case "font":
-          r.font = m.attrs.font as FontKey;
+          r.font = m.attrs.font as FontName;
           break;
         case "caps":
           r.caps = m.attrs.mode as Caps | "lower";
@@ -129,6 +183,11 @@ function autoBlocks(node: PMNode, data: DocData, index: DocIndex, pageOf: PageOf
     if (runs.length) out.push({ kind: "para", style, runs, ...extra });
   };
   switch (node.attrs.kind) {
+    case "image": {
+      const c = cfg as Partial<ImageConfig>;
+      if (typeof c.src === "string" && c.src) out.push({ kind: "image", src: c.src, w: Number(c.w) || 400, h: Number(c.h) || 300, width: Number(c.width) || 60, align: c.align === "left" || c.align === "right" ? c.align : "center", caption: c.caption ?? "" });
+      break;
+    }
     case "title": {
       const c: TitleConfig = { ...DEFAULT_TITLE_CONFIG, ...(cfg as Partial<TitleConfig>) };
       const m = data.meta;
@@ -194,6 +253,8 @@ export function buildExport(doc: PMNode, opts: ExportOptions, pageOf: PageOf = (
   const data = getData(doc);
   const f = data.format;
   const index = deriveIndex(doc);
+  const first: FirstRanges = new Map();
+  for (const [id, occ] of index.occurrences) if (occ[0]?.end) first.set(id, { pos: occ[0].pos, end: occ[0].end });
   const blocks: XBlock[] = [];
   let pageNext = false;
   let prevType = "";
@@ -219,10 +280,10 @@ export function buildExport(doc: PMNode, opts: ExportOptions, pageOf: PageOf = (
     };
     switch (type) {
       case "paragraph":
-        push({ kind: "para", style: "body", runs: runsOf(node, f, opts), align: (node.attrs.align as Align) ?? undefined, indent: node.attrs.indent || undefined, list: node.attrs.list ?? undefined });
+        push({ kind: "para", style: "body", runs: runsOf(node, f, opts, pos, first), align: (node.attrs.align as Align) ?? undefined, indent: node.attrs.indent || undefined, list: node.attrs.list ?? undefined, lh: (node.attrs.lh as number | null) ?? undefined });
         break;
       case "section":
-        push({ kind: "para", style: "section", runs: runsOf(node, f, opts) });
+        push({ kind: "para", style: "section", runs: runsOf(node, f, opts, pos, first), lh: (node.attrs.lh as number | null) ?? undefined });
         break;
       case "act":
       case "tableau":
@@ -231,23 +292,29 @@ export function buildExport(doc: PMNode, opts: ExportOptions, pageOf: PageOf = (
         break;
       case "scene":
         push({ kind: "para", style: "scene", runs: plain(part?.label ?? "") });
+        if (node.attrs.title && f.partition.sceneTitle !== false) push({ kind: "para", style: "place", runs: plain(node.attrs.title as string), align: f.styles.scene.align });
         if (node.attrs.place) push({ kind: "para", style: "place", runs: plain(node.attrs.place as string) });
         break;
       case "speech": {
         const n = index.speechNumber.get(pos);
         const every = f.options.lineNumbersEvery;
+        const color = actorColor(opts, node.attrs.speaker as string);
+        const runs = runsOf(node, f, opts, pos, first);
+        // Underline style: every word of the speech is underlined in the character's colour.
+        if (color && opts.actorStyle === "underline") for (const r of runs) if (!r.br) markActor(r, color, opts);
         push({
           kind: "speech",
           name: (node.attrs.name as string) || "?",
           speaker: node.attrs.speaker as string,
-          runs: runsOf(node, f, opts),
+          runs,
           num: f.options.lineNumbers && n && n % every === 0 ? n : undefined,
-          highlight: !!opts.actor && node.attrs.speaker === opts.actor,
+          highlight: color && opts.actorStyle !== "underline" ? color : undefined,
+          lh: (node.attrs.lh as number | null) ?? undefined,
         });
         break;
       }
       case "direction":
-        push({ kind: "para", style: "direction", runs: runsOf(node, f, opts) });
+        push({ kind: "para", style: "direction", runs: runsOf(node, f, opts, pos, first), lh: (node.attrs.lh as number | null) ?? undefined });
         break;
       case "auto":
         for (const b of autoBlocks(node, data, index, pageOf)) push(b);

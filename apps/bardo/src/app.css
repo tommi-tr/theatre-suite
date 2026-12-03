@@ -409,6 +409,29 @@ select.bd-select {
   overflow: auto;
   background: var(--canvas);
 }
+/* The script's scrollbar: wide and well visible, easy to catch with a touchpad. */
+.b-canvas::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+.b-canvas::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.b-canvas::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  background: color-mix(in srgb, var(--text) 38%, transparent);
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box;
+}
+.b-canvas::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text) 55%, transparent);
+  background-clip: padding-box;
+}
+.b-canvas::-webkit-scrollbar-thumb:active {
+  background: var(--accent);
+  background-clip: padding-box;
+}
 .b-zoom {
   position: relative;
   margin: 24px auto 48px;
@@ -424,6 +447,24 @@ select.bd-select {
   background: #ffffff;
   box-shadow: var(--paper-shadow);
   pointer-events: none;
+}
+/* Mirrored margins: a soft shadow on the binding side shows left-hand and right-hand pages. */
+.b-sheet__gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+}
+.b-sheet__gutter--left {
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.09), transparent);
+}
+.b-sheet__gutter--right {
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.09), transparent);
+}
+.b-pp-page .b-sheet__gutter {
+  display: none;
 }
 .b-sheet__hf {
   position: absolute;
@@ -1976,4 +2017,339 @@ button.bd-chip {
 .bd-format .bd-inspector {
   border-left: 0;
   border-right: 1px solid var(--border);
+}
+
+/* ---------- Colour picker (every colour, like a word processor) ---------- */
+.bd-cp {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  width: 232px;
+}
+.bd-cp__label {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 4px;
+}
+.bd-cp__grid {
+  display: grid;
+  grid-template-columns: repeat(10, 18px);
+  gap: 3px 4px;
+}
+.bd-cp__cell {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.bd-cp__cell:hover,
+.bd-cp__cell[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.bd-cp__auto,
+.bd-cp__more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+}
+.bd-cp__auto:hover,
+.bd-cp__more:hover {
+  background: var(--surface-2);
+}
+.bd-cp__more input[type="color"] {
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+/* ---------- Images in the script ---------- */
+.b-doc .b-img {
+  margin: 6pt 0;
+  line-height: 0;
+}
+.b-doc .b-img__pic {
+  display: inline-block;
+  max-width: 100%;
+  /* A picture never needs more than one page. */
+  max-height: calc(var(--doc-content-h) - 24pt);
+  object-fit: contain;
+  height: auto;
+}
+.b-doc .b-img__cap {
+  line-height: 1.35;
+  margin-top: 4pt;
+  font-size: 0.85em;
+  font-style: italic;
+  color: #4a4e58;
+}
+.b-doc .b-img__missing {
+  display: inline-block;
+  width: 40mm;
+  height: 25mm;
+  line-height: 25mm;
+  text-align: center;
+  border: 1px dashed #c3c8d1;
+  color: #9aa0aa;
+}
+
+/* Accented capitals (Inserisci). */
+.bd-accents {
+  display: grid;
+  grid-template-columns: repeat(3, 22px);
+  gap: 2px;
+}
+.bd-accent {
+  height: 21px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.bd-accent:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.bd-color-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.bd-color-btn__sw {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+/* "+ text" before and after lists, tables and images (not printed). */
+.b-doc .b-ins {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: none;
+  height: 18px;
+  padding: 0 8px;
+  border: 1px solid var(--paper-line, #c3c8d1);
+  border-radius: 9px;
+  background: #fff;
+  color: #6f737d;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-caps: normal;
+  line-height: 16px;
+  cursor: pointer;
+}
+.b-doc .b-ins--before {
+  top: -12px;
+}
+.b-doc .b-ins--after {
+  bottom: -12px;
+}
+.b-doc .b-auto:hover .b-ins {
+  display: block;
+}
+.b-doc .b-ins:hover {
+  color: var(--paper-accent, #a9501f);
+  border-color: currentColor;
+}
+.b-pp-doc .b-ins,
+.b-pp-doc .b-ins-wrap {
+  display: none !important;
+}
+
+/* ---------- Spelling ---------- */
+.b-doc .b-spell {
+  text-decoration: underline wavy #d93025;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-skip-ink: none;
+}
+.b-pp-doc .b-spell {
+  text-decoration: none;
+}
+.bd-menu__item--sugg {
+  font-weight: 600;
+  padding-left: 33px;
+}
+.bd-spell__context {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 15px;
+  line-height: 1.5;
+  max-height: 120px;
+  overflow: auto;
+}
+.bd-spell__word {
+  color: #c5221f;
+  font-weight: 600;
+  text-decoration: underline wavy #d93025;
+  text-underline-offset: 3px;
+}
+.bd-spell__list {
+  display: flex;
+  flex-direction: column;
+  max-height: 170px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.bd-spell__opt {
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.bd-spell__opt:hover {
+  background: var(--surface-2);
+}
+.bd-spell__opt[aria-selected="true"] {
+  background: var(--accent-soft, var(--surface-3));
+  font-weight: 600;
+}
+.bd-spell__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 170px;
+  padding-top: 22px;
+}
+.bd-spell__buttons > .ts-btn {
+  justify-content: center;
+}
+.bd-dict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 160px;
+  overflow: auto;
+}
+.bd-dict__word {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12.5px;
+}
+.bd-dict__word button {
+  display: inline-flex;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.bd-dict__word button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* ---------- Send: characters of a copy for an actor ---------- */
+.bd-actors {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 210px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.bd-actor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+.bd-actor[data-on] {
+  background: var(--surface-2);
+}
+.bd-actor__swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.bd-actor__swatch[aria-selected="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.bd-actor__colors {
+  position: absolute;
+  right: 0;
+  top: 28px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(4, 22px);
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop, 0 6px 24px rgba(0, 0, 0, 0.18));
+}
+.bd-actor__more {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.bd-actor__more input {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
 }

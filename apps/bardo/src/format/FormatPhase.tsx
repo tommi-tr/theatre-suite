@@ -11,7 +11,10 @@ import { useScript, Check, Seg } from "../compose/dialogs/common";
 import { RB, RGroup, Sep } from "../compose/Ribbon";
 import { CAT_ICONS } from "../compose/Popups";
 import type { DocData, Numbering } from "../model/types";
-import { PAGE_SIZES, PRESETS, type Align, type Caps, type FontKey, type FormatModel, type HeaderField, type PageSize, type StyleKey, type TextStyle } from "./model";
+import { DEFAULT_LISTS, PAGE_SIZES, PRESETS, withMirror, type Align, type Caps, type CatStyle, type FirstStyle, type FormatModel, type HeaderField, type ListLayout, type PageSize, type SceneWord, type StyleKey, type TextStyle } from "./model";
+import { partLabel } from "../model/numbering";
+import { FontSelect } from "../common/FontSelect";
+import { ColorPicker } from "../common/ColorPicker";
 import { setCatStyle, setStyle, updateFormat } from "./formatActions";
 
 /* ------------------------------------------------------------------ */
@@ -63,7 +66,6 @@ function elementLabel(t: TFunc, key: string, data: DocData): string {
   return e ? t(e.label) : key;
 }
 
-const SWATCHES = ["#1b1c21", "#33363d", "#4a4e58", "#6f737d", "#7a2e12", "#1f3a5f", "#2f5233"];
 
 const HEADER_FIELDS: { value: HeaderField; label: string }[] = [
   { value: "none", label: "Nothing" },
@@ -142,6 +144,44 @@ function Select<T extends string>({ value, options, onChange, label }: { value: 
   );
 }
 
+/** A colour swatch that opens the full palette. */
+function ColorMenu({ value, onPick, label }: { value: string; onPick: (c: string) => void; label: string }) {
+  const [open, setOpen] = useState<{ left: number; top: number } | null>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className="bd-color-btn"
+        aria-label={label}
+        title={value}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setOpen(open ? null : { left: Math.min(r.left, window.innerWidth - 250), top: Math.min(r.bottom + 4, window.innerHeight - 330) });
+        }}
+      >
+        <span className="bd-color-btn__sw" style={{ background: value }} />
+        <span className="mono" style={{ fontSize: 11 }}>
+          {value}
+        </span>
+      </button>
+      {open ? (
+        <>
+          <div style={{ position: "fixed", inset: 0, zIndex: 59 }} onMouseDown={() => setOpen(null)} />
+          <div className="bd-menu" style={{ position: "fixed", zIndex: 60, ...open }}>
+            <ColorPicker
+              value={value}
+              onPick={(c) => {
+                if (c) onPick(c);
+                setOpen(null);
+              }}
+            />
+          </div>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Samples (Shakespeare, styled with the real stylesheet)               */
 /* ------------------------------------------------------------------ */
@@ -151,6 +191,7 @@ const SAMPLE = {
     act: "Atto primo",
     actTitle: "Elsinore",
     scene: "Scena seconda",
+    sceneTitle: "La corte",
     place: "Una sala del castello",
     king: "Re",
     hamlet: "Amleto",
@@ -173,6 +214,7 @@ const SAMPLE = {
     act: "Act One",
     actTitle: "Elsinore",
     scene: "Scene Two",
+    sceneTitle: "The court",
     place: "A room of state in the castle",
     king: "King",
     hamlet: "Hamlet",
@@ -227,8 +269,18 @@ function useElementPicker() {
   return { pick, on };
 }
 
+/** Headings of the examples, numbered as in the script. */
+function sampleLabels(data: DocData) {
+  const p = data.format.partition;
+  return {
+    act: partLabel("act", 1, p.numbering, data.lang),
+    tableau: partLabel("tableau", 1, p.numbering, data.lang),
+    scene: partLabel("scene", 2, p.sceneNumbering ?? p.numbering, data.lang, p.sceneWord ?? "full"),
+  };
+}
+
 function SpeechSample({ data }: { data: DocData }) {
-  const s = SAMPLE[data.lang];
+  const s = { ...SAMPLE[data.lang], ...sampleLabels(data) };
   const { pick, on } = useElementPicker();
   const nums = data.format.options.lineNumbers;
   return (
@@ -280,7 +332,7 @@ function SpeechSample({ data }: { data: DocData }) {
 }
 
 function PartitionSample({ data }: { data: DocData }) {
-  const s = SAMPLE[data.lang];
+  const s = { ...SAMPLE[data.lang], ...sampleLabels(data) };
   const { pick, on } = useElementPicker();
   return (
     <div className="bd-sample b-doc" onClick={pick}>
@@ -299,6 +351,7 @@ function PartitionSample({ data }: { data: DocData }) {
         <div className={`b-scene-h${on("scene")}`} data-el="scene">
           {s.scene}
         </div>
+        {data.format.partition.sceneTitle !== false ? <div className="b-part-title b-scene-title">{s.sceneTitle}</div> : null}
         <div className={`b-place${on("place")}`} data-el="place">
           {s.place}
         </div>
@@ -324,11 +377,17 @@ function TitleSample({ data }: { data: DocData }) {
       <h2 className={`b-auto-h${on("section")}`} data-el="section" style={{ marginTop: 18 }}>
         {s.section}
       </h2>
-      {s.list.map((l) => (
-        <p key={l} className={`b-li${on("list")}`} data-el="list">
-          <span className="b-char">{l.split(",")[0]}</span>,{l.split(",")[1]}
-        </p>
-      ))}
+      <div className="b-auto-list b-auto-chars">
+        {s.list.map((l) => (
+          <p key={l} className={`b-li${on("list")}`} data-el="list">
+            <span className="b-li-name b-char">{l.split(",")[0]}</span>
+            <span className="b-li-desc">
+              <span className="b-li-sep">{data.format.lists?.separator ?? ", "}</span>
+              {l.split(",")[1].trim()}
+            </span>
+          </p>
+        ))}
+      </div>
     </div>
   );
 }
@@ -375,8 +434,10 @@ function Inspector({ view, data }: { view: EditorView; data: DocData }) {
   if (folded) return <FoldRail panel="inspector" side="left" label={t("Style")} />;
   if (isCat) {
     const id = key.slice(4);
-    const c = data.format.cats[id] ?? { caps: "normal" as Caps, italic: false, bold: false };
-    const set = (p: Partial<typeof c>) => setCatStyle(view, id, p, custom);
+    const c: CatStyle = data.format.cats[id] ?? { caps: "normal" as Caps, italic: false, bold: false };
+    const set = (p: Partial<CatStyle>) => setCatStyle(view, id, p, custom);
+    const first: FirstStyle | null = c.first ?? null;
+    const setFirst = (p: Partial<FirstStyle>) => set({ first: { ...(first ?? { caps: "upper", italic: false, bold: false, underline: false }), ...p } });
     return (
       <aside className="bd-inspector" aria-label={t("Style")}>
         {head}
@@ -391,8 +452,30 @@ function Inspector({ view, data }: { view: EditorView; data: DocData }) {
             <div style={{ display: "flex", gap: 4 }}>
               <Toggle icon="bold" on={c.bold} onChange={(v) => set({ bold: v })} label={t("Bold")} />
               <Toggle icon="italic" on={c.italic} onChange={(v) => set({ italic: v })} label={t("Italic")} />
+              <Toggle icon="underline" on={!!c.underline} onChange={(v) => set({ underline: v })} label={t("Underline")} />
             </div>
           </Row>
+          <div className="bd-section-title">{t("The first time it is named")}</div>
+          <Check checked={!!first} onChange={(v) => set({ first: v ? { caps: "upper", italic: false, bold: false, underline: false } : null })}>
+            {t("A different style the first time, in stage directions and in speeches")}
+          </Check>
+          {first ? (
+            <>
+              <Row label={t("Letters")}>
+                <Seg<Caps> label={t("Letters")} value={first.caps} onChange={(v) => setFirst({ caps: v })} options={[{ value: "normal", label: "Aa" }, { value: "small", label: t("Small caps") }, { value: "upper", label: "AA" }]} />
+              </Row>
+              <Row label={t("Emphasis")}>
+                <div style={{ display: "flex", gap: 4 }}>
+                  <Toggle icon="bold" on={first.bold} onChange={(v) => setFirst({ bold: v })} label={t("Bold")} />
+                  <Toggle icon="italic" on={first.italic} onChange={(v) => setFirst({ italic: v })} label={t("Italic")} />
+                  <Toggle icon="underline" on={first.underline} onChange={(v) => setFirst({ underline: v })} label={t("Underline")} />
+                </div>
+              </Row>
+              <div className="bd-help" style={{ marginTop: 0 }}>
+                {t("It applies to the first marked mention of each entry in the script. Words are marked with the categories (Ctrl 1…6) or by choosing a suggestion while typing.")}
+              </div>
+            </>
+          ) : null}
         </div>
       </aside>
     );
@@ -405,7 +488,7 @@ function Inspector({ view, data }: { view: EditorView; data: DocData }) {
       {head}
       <div className="bd-inspector__body">
         <Row label={t("Typeface")}>
-          <Seg<FontKey> label={t("Typeface")} value={s.font} onChange={(v) => set({ font: v })} options={(["serif", "sans", "mono"] as FontKey[]).map((v) => ({ value: v, label: { serif: "Serif", sans: "Sans", mono: "Mono" }[v] }))} />
+          <FontSelect label={t("Typeface")} value={s.font} onChange={(v) => set({ font: v })} style={{ flex: 1, minWidth: 0 }} />
         </Row>
         <Row label={t("Size")}>
           <Num label={t("Size")} value={s.size} unit="pt" min={6} max={72} onCommit={(v) => set({ size: v })} />
@@ -451,12 +534,13 @@ function Inspector({ view, data }: { view: EditorView; data: DocData }) {
           <Num label={t("Line spacing")} value={s.lineHeight} step={0.05} min={0.8} max={3} onCommit={(v) => set({ lineHeight: v })} />
         </Row>
         <Row label={t("Colour")}>
-          <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-            {SWATCHES.map((c) => (
-              <button key={c} type="button" className="bd-swatch" aria-pressed={s.color.toLowerCase() === c} aria-label={c} title={c} style={{ background: c, width: 22, height: 22 }} onClick={() => set({ color: c })} />
-            ))}
-          </div>
+          <ColorMenu value={s.color} onPick={(c) => set({ color: c })} label={t("Colour")} />
         </Row>
+        {sk === "inline" ? (
+          <div className="bd-help" style={{ marginTop: 0 }}>
+            {t("The size of directions inside a speech is their own: it does not follow the size of the speech.")}
+          </div>
+        ) : null}
         {sk === "direction" ? (
           <>
             <div className="bd-section-title">{t("Position")}</div>
@@ -537,7 +621,7 @@ function FormatRibbon({ view, data }: { view: EditorView; data: DocData }) {
           ))}
         </div>
         <div className="bd-rgroup__row">
-          <RB icon="margins" pressed={f.page.mirror} onClick={() => up((x) => ({ ...x, page: { ...x.page, mirror: !x.page.mirror } }))} title={t("Inner and outer margins swap on left-hand pages, for printing on both sides")}>
+          <RB icon="margins" pressed={f.page.mirror} onClick={() => up((x) => withMirror(x, !x.page.mirror))} title={t("Inner and outer margins swap on left-hand pages, for printing on both sides")}>
             {t("Mirrored margins")}
           </RB>
         </div>
@@ -568,7 +652,7 @@ function FormatRibbon({ view, data }: { view: EditorView; data: DocData }) {
               ["arabic", "1"],
             ] as [Numbering, string][]
           ).map(([v, l]) => (
-            <RB key={v} icon="listNum" pressed={f.partition.numbering === v} onClick={() => up((x) => ({ ...x, partition: { ...x.partition, numbering: v } }))}>
+            <RB key={v} icon="listNum" pressed={f.partition.numbering === v && (f.partition.sceneNumbering ?? v) === v} onClick={() => up((x) => ({ ...x, partition: { ...x.partition, numbering: v, sceneNumbering: null } }))}>
               {l}
             </RB>
           ))}
@@ -685,6 +769,92 @@ function HeaderEditor({ view, f, which }: { view: EditorView; f: FormatModel; wh
   );
 }
 
+/** Numbering of acts and scenes, and what the scene heading shows. */
+function PartsCard({ view, data }: { view: EditorView; data: DocData }) {
+  const t = useT();
+  const f = data.format;
+  const p = f.partition;
+  const up = (patch: Partial<FormatModel["partition"]>) => updateFormat(view, (x) => ({ ...x, partition: { ...x.partition, ...patch } }), t("Customised"));
+  const numOpts = (kind: "act" | "scene", word: SceneWord = "full") =>
+    (["words", "roman", "arabic"] as Numbering[]).map((v) => ({ value: v, label: partLabel(kind, 7, v, data.lang, word) }));
+  const sceneNum = p.sceneNumbering ?? p.numbering;
+  const word = p.sceneWord ?? "full";
+  return (
+    <div className="bd-rules" style={{ marginTop: 14 }}>
+      <Row label={t("Acts")}>
+        <Seg<Numbering> label={t("Numbering of acts")} value={p.numbering} onChange={(v) => up({ numbering: v })} options={numOpts("act")} />
+      </Row>
+      <Row label={t("Scenes")}>
+        <Seg<Numbering> label={t("Numbering of scenes")} value={sceneNum} onChange={(v) => up({ sceneNumbering: v })} options={numOpts("scene", word)} />
+      </Row>
+      <Row label={t("Scene word")}>
+        <Seg<SceneWord>
+          label={t("Scene word")}
+          value={word}
+          onChange={(v) => up({ sceneWord: v })}
+          options={(["full", "short", "none"] as SceneWord[]).map((v) => ({ value: v, label: partLabel("scene", 7, sceneNum, data.lang, v) }))}
+        />
+      </Row>
+      <Check checked={p.sceneTitle !== false} onChange={(v) => up({ sceneTitle: v })}>
+        {t("Print the title of the scene under its heading")}
+      </Check>
+      <Check checked={p.sceneResetPerAct} onChange={(v) => up({ sceneResetPerAct: v })}>
+        {t("Scenes start again from one in every act")}
+      </Check>
+    </div>
+  );
+}
+
+/** How lists are laid out: name and description in a line, or in two columns like speeches. */
+function ListsCard({ view, f }: { view: EditorView; f: FormatModel }) {
+  const t = useT();
+  const l: ListLayout = { ...DEFAULT_LISTS, ...(f.lists ?? {}) };
+  const up = (patch: Partial<ListLayout>) => updateFormat(view, (x) => ({ ...x, lists: { ...DEFAULT_LISTS, ...(x.lists ?? {}), ...patch } }), t("Customised"));
+  const st = f.styles.list;
+  return (
+    <div className="bd-rules" style={{ marginTop: 14 }}>
+      <div className="bd-section-title" style={{ marginTop: 0 }}>
+        {t("Lists")}
+      </div>
+      <Row label={t("Layout")}>
+        <Seg<ListLayout["layout"]>
+          label={t("Layout")}
+          value={l.layout}
+          onChange={(v) => up({ layout: v })}
+          options={[
+            { value: "inline", label: t("Name, description") },
+            { value: "columns", label: t("In columns, like speeches") },
+          ]}
+        />
+      </Row>
+      {l.layout === "columns" ? (
+        <Row label={t("Name column")}>
+          <Num label={t("Name column")} value={l.column} unit="mm" step={1} min={0} max={100} onCommit={(v) => up({ column: v })} />
+          <Button variant="sm" disabled={!l.column} onClick={() => up({ column: 0 })}>
+            {t("Automatic")}
+          </Button>
+        </Row>
+      ) : (
+        <Row label={t("Between name and description")}>
+          <input className="ts-input" style={{ width: 70 }} value={l.separator} aria-label={t("Between name and description")} onChange={(e) => up({ separator: e.currentTarget.value })} />
+        </Row>
+      )}
+      <Row label={t("Indent from the margin")}>
+        <Num label={t("Indent from the margin")} value={l.indent} unit="mm" step={1} min={0} max={100} onCommit={(v) => up({ indent: v })} />
+      </Row>
+      <Row label={t("Space between entries")}>
+        <Num label={t("Space between entries")} value={st.after} unit="pt" step={1} max={40} onCommit={(v) => setStyle(view, "list", { after: v }, t("Customised"))} />
+      </Row>
+      <Row label={t("Space before groups")}>
+        <Num label={t("Space before groups")} value={st.before} unit="pt" step={1} max={60} onCommit={(v) => setStyle(view, "list", { before: v }, t("Customised"))} />
+      </Row>
+      <Row label={t("Line spacing")}>
+        <Num label={t("Line spacing")} value={st.lineHeight} step={0.05} min={0.8} max={3} onCommit={(v) => setStyle(view, "list", { lineHeight: v }, t("Customised"))} />
+      </Row>
+    </div>
+  );
+}
+
 function RulesCard({ view, f }: { view: EditorView; f: FormatModel }) {
   const t = useT();
   const up = (fn: (f: FormatModel) => FormatModel) => updateFormat(view, fn, t("Customised"));
@@ -700,9 +870,6 @@ function RulesCard({ view, f }: { view: EditorView; f: FormatModel }) {
       {opt("keepDirection", t("A stage direction stays with the speech that follows"))}
       {opt("hyphenate", t("Hyphenate long words"))}
       {opt("smartPunctuation", t("Typographic quotes and dashes while typing"))}
-      <Check checked={f.partition.sceneResetPerAct} onChange={(v) => up((x) => ({ ...x, partition: { ...x.partition, sceneResetPerAct: v } }))}>
-        {t("Scenes start again from one in every act")}
-      </Check>
       <Row label={t("Lines kept after a heading")}>
         <Num label={t("Lines kept after a heading")} value={f.partition.keepLines} step={1} min={1} max={8} width={48} onCommit={(v) => up((x) => ({ ...x, partition: { ...x.partition, keepLines: Math.round(v) } }))} />
       </Row>
@@ -817,11 +984,13 @@ export function FormatPhase() {
             {tab === "parts" ? (
               <Card wide icon="frame" title={t("Acts and scenes")} sub={t("Click any part of the example to change its style")}>
                 <PartitionSample data={data} />
+                <PartsCard view={view} data={data} />
               </Card>
             ) : null}
             {tab === "title" ? (
               <Card wide icon="title" title={t("Title page and lists")} sub={t("Click any part of the example to change its style")}>
                 <TitleSample data={data} />
+                <ListsCard view={view} f={f} />
               </Card>
             ) : null}
             {tab === "page" ? (
@@ -829,6 +998,9 @@ export function FormatPhase() {
                 <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
                   <PageSample f={f} />
                   <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1, minWidth: 0 }}>
+                    <Check checked={f.page.mirror} onChange={(v) => updateFormat(view, (x) => withMirror(x, v), t("Customised"))}>
+                      {t("Mirrored margins, for printing on both sides: different margins on left-hand and right-hand pages")}
+                    </Check>
                     <MarginsEditor view={view} f={f} zone="script" label={t("Script pages")} />
                     <MarginsEditor view={view} f={f} zone="doc" label={t("Title page and lists (dashed)")} />
                   </div>
