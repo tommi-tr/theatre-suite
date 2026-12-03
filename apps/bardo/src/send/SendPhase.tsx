@@ -63,10 +63,17 @@ function safeName(s: string) {
   return s.replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, " ").trim();
 }
 
-function defaultFileName(t: TFunc, data: DocData, audience: Audience, actor: string, dept: string): string {
+/** Colours for the characters of a copy for an actor (one each, in order). */
+export const ACTOR_COLORS = ["#fff2a8", "#b8d4ff", "#c4f0b0", "#ffc8dd", "#ffd8a8", "#d9c8ff", "#a8eee8", "#e0e0e0"];
+
+function characterNames(data: DocData, ids: string[]): string {
+  return ids.map((id) => data.characters.find((c) => c.id === id)?.name ?? "").filter(Boolean).join(", ");
+}
+
+function defaultFileName(t: TFunc, data: DocData, audience: Audience, actors: string[], dept: string): string {
   const title = data.meta.title.trim() || t("Script");
   let who = "";
-  if (audience === "actor") who = data.characters.find((c) => c.id === actor)?.name ?? "";
+  if (audience === "actor") who = characterNames(data, actors);
   if (audience === "department") who = data.categories.find((c) => c.id === dept)?.name ?? "";
   return safeName(`${title} - ${t("script")} ${data.version}${who ? ` - ${who}` : ""}`);
 }
@@ -87,6 +94,57 @@ async function saveBytes(t: TFunc, name: string, ext: string, bytes: Uint8Array,
   const path = chosen.toLowerCase().endsWith(`.${ext}`) ? chosen : `${chosen}.${ext}`;
   await api.writeBytes(path, bytes);
   return path;
+}
+
+/**
+ * Characters of a copy for an actor: one or more (double roles), each with
+ * the colour of its highlight or underline.
+ */
+function ActorPicker({ data, actors, colors, onActors, onColor }: { data: DocData; actors: string[]; colors: Record<string, string>; onActors: (ids: string[]) => void; onColor: (id: string, c: string) => void }) {
+  const t = useT();
+  const [open, setOpen] = useState<string | null>(null);
+  const toggle = (id: string) => {
+    if (actors.includes(id)) {
+      if (actors.length > 1) onActors(actors.filter((x) => x !== id));
+    } else onActors([...actors, id]);
+  };
+  return (
+    <div>
+      <div className="bd-flabel">{t("Characters · more than one for double roles")}</div>
+      <div className="bd-actors">
+        {data.characters.map((c) => {
+          const on = actors.includes(c.id);
+          const color = colors[c.id];
+          return (
+            <div key={c.id} className="bd-actor" data-on={on || undefined}>
+              <Check checked={on} onChange={() => toggle(c.id)}>
+                <span>
+                  {c.name}
+                  {c.actor ? <span className="ts-muted"> — {c.actor}</span> : null}
+                </span>
+              </Check>
+              {on ? (
+                <span style={{ position: "relative", marginLeft: "auto" }}>
+                  <button type="button" className="bd-actor__swatch" style={{ background: color }} title={t("Colour")} aria-label={t("Colour of {name}", { name: c.name })} onClick={() => setOpen(open === c.id ? null : c.id)} />
+                  {open === c.id ? (
+                    <div className="bd-actor__colors" role="listbox" aria-label={t("Colour")}>
+                      {ACTOR_COLORS.map((k) => (
+                        <button key={k} type="button" role="option" aria-selected={k === color} className="bd-actor__swatch" style={{ background: k }} onClick={() => (onColor(c.id, k), setOpen(null))} />
+                      ))}
+                      <label className="bd-actor__more" title={t("More colours…")}>
+                        <input type="color" value={color} onChange={(e) => onColor(c.id, e.currentTarget.value)} />
+                        {t("Other…")}
+                      </label>
+                    </div>
+                  ) : null}
+                </span>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 /** Live preview of the pages that will be sent. */
@@ -161,7 +219,10 @@ export function SendPhase() {
   const author = useSettings((s) => s.settings.author);
   const [format, setFormat] = useState<FormatId>("pdf");
   const [audience, setAudience] = useState<Audience>("all");
-  const [actor, setActor] = useState("");
+  const [actors, setActors] = useState<string[]>([]);
+  const [colors, setColors] = useState<Record<string, string>>({});
+  const [actorStyle, setActorStyle] = useState<"highlight" | "underline">("highlight");
+  const actor = actors[0] ?? "";
   const [mentions, setMentions] = useState(true);
   const [dept, setDept] = useState("");
   const [mark, setMark] = useState<Mark>("none");
@@ -181,13 +242,15 @@ export function SendPhase() {
   const departments = useMemo(() => (data ? data.categories.filter((c) => c.id !== CHARACTER_CAT) : []), [data?.categories]);
   useEffect(() => {
     if (!data) return;
-    if (!actor && data.characters.length) setActor(data.characters[0].id);
+    // Characters deleted meanwhile leave the list; with none left, the first one.
+    const live = actors.filter((id) => data.characters.some((c) => c.id === id));
+    if (live.length !== actors.length || (!live.length && data.characters.length)) setActors(live.length ? live : data.characters.length ? [data.characters[0].id] : []);
     if (!dept && departments.length) setDept(departments[0].id);
-  }, [data, actor, dept, departments]);
+  }, [data, actors, dept, departments]);
 
   useEffect(() => {
-    if (data && !nameTouched) setName(defaultFileName(t, data, audience, actor, dept));
-  }, [data?.meta.title, data?.version, audience, actor, dept, nameTouched, t]);
+    if (data && !nameTouched) setName(defaultFileName(t, data, audience, actors, dept));
+  }, [data?.meta.title, data?.version, audience, actors, dept, nameTouched, t]);
 
   const watermark = useMemo(() => {
     if (!data) return "";
@@ -195,17 +258,24 @@ export function SendPhase() {
       case "draft":
         return data.lang === "it" ? "BOZZA" : "DRAFT";
       case "name":
-        return audience === "actor" ? (data.characters.find((c) => c.id === actor)?.actor || data.characters.find((c) => c.id === actor)?.name || "") : audience === "department" ? (departments.find((c) => c.id === dept)?.name ?? "") : author;
+        return audience === "actor"
+          ? [...new Set(actors.map((id) => data.characters.find((c) => c.id === id)).map((c) => c?.actor.trim() || c?.name || "").filter(Boolean))].join(", ")
+          : audience === "department" ? (departments.find((c) => c.id === dept)?.name ?? "") : author;
       case "custom":
         return customMark.trim();
       default:
         return "";
     }
-  }, [mark, customMark, audience, actor, dept, data, departments, author]);
+  }, [mark, customMark, audience, actors, dept, data, departments, author]);
 
   const printOpts: PrintOptions = useMemo(
-    () => ({ actor: audience === "actor" ? actor : undefined, actorMentions: audience === "actor" && mentions, category: audience === "department" ? dept : undefined, watermark: mark === "none" ? undefined : watermark }),
-    [audience, actor, mentions, dept, mark, watermark],
+    () => ({
+      actors: audience === "actor" ? actors : undefined,
+      actorColors: Object.fromEntries(actors.map((id, i) => [id, colors[id] ?? ACTOR_COLORS[i % ACTOR_COLORS.length]])),
+      actorStyle,
+      actorMentions: audience === "actor" && mentions,
+      category: audience === "department" ? dept : undefined, watermark: mark === "none" ? undefined : watermark }),
+    [audience, actors, colors, actorStyle, mentions, dept, mark, watermark],
   );
 
   const printed = data?.printed;
@@ -223,7 +293,7 @@ export function SendPhase() {
   const fmt = FORMATS.find((f) => f.id === format)!;
   const ext = format;
   const audienceText =
-    audience === "actor" ? data.characters.find((c) => c.id === actor)?.name ?? "" : audience === "department" ? departments.find((c) => c.id === dept)?.name ?? "" : t("Everyone");
+    audience === "actor" ? characterNames(data, actors) : audience === "department" ? departments.find((c) => c.id === dept)?.name ?? "" : t("Everyone");
 
   const log = (formatLabel: string, signatures?: string[]) => {
     const v = useDoc.getState().view;
@@ -250,7 +320,7 @@ export function SendPhase() {
     if (busy) return;
     setBusy(true);
     try {
-      let fileName = safeName(name) || defaultFileName(t, data, audience, actor, dept);
+      let fileName = safeName(name) || defaultFileName(t, data, audience, actors, dept);
       let only: number[] | undefined;
       if (paged && onlyChanged && data.printed) {
         const { changed } = await changedPages(data.printed.pages);
@@ -298,7 +368,7 @@ export function SendPhase() {
       }
       const st = useDoc.getState();
       const idx = st.state ? getIndex(st.state) : null;
-      const xopts: ExportOptions = { actor: printOpts.actor, actorMentions: printOpts.actorMentions, category: printOpts.category, watermark: printOpts.watermark };
+      const xopts: ExportOptions = { actors: printOpts.actors, actorColors: printOpts.actorColors, actorStyle: printOpts.actorStyle, actorMentions: printOpts.actorMentions, category: printOpts.category, watermark: printOpts.watermark };
       const x = buildExport(doc, xopts, (pos) => (idx ? pageOfPos(st.pages, idx, pos) : null));
       if (format === "docx") done(await saveBytes(t, fileName, "docx", await exportDocx(x), "Word"), "Word");
       else if (format === "odt") done(await saveBytes(t, fileName, "odt", exportOdt(x), "LibreOffice"), "LibreOffice");
@@ -357,21 +427,28 @@ export function SendPhase() {
               {audience === "actor" ? (
                 data.characters.length ? (
                   <>
-                  <label className="bd-inline-field">
-                    <span>{t("Character")}</span>
-                    <select className="ts-input bd-select" value={actor} onChange={(e) => setActor(e.currentTarget.value)}>
-                      {data.characters.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                          {c.actor ? ` — ${c.actor}` : ""}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="ts-muted">{t("Their speeches are highlighted.")}</span>
-                  </label>
+                  <ActorPicker
+                    data={data}
+                    actors={actors}
+                    colors={printOpts.actorColors ?? {}}
+                    onActors={setActors}
+                    onColor={(id, c) => setColors((x) => ({ ...x, [id]: c }))}
+                  />
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8 }}>
+                    <span className="ts-muted">{t("Their speeches are")}</span>
+                    <Seg<"highlight" | "underline">
+                      label={t("Their speeches are")}
+                      value={actorStyle}
+                      onChange={setActorStyle}
+                      options={[
+                        { value: "highlight", label: t("highlighted") },
+                        { value: "underline", label: t("underlined") },
+                      ]}
+                    />
+                  </div>
                   <div style={{ marginTop: 6 }}>
                     <Check checked={mentions} onChange={setMentions}>
-                      {t("Highlight their name in the stage directions too")}
+                      {t("Mark their name in the stage directions too")}
                     </Check>
                   </div>
                   </>

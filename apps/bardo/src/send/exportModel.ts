@@ -24,13 +24,15 @@ export interface Run {
   size?: number;
   font?: FontName;
   highlight?: string;
+  /** Colour of the underline (copy for an actor, "underline" style). */
+  underlineColor?: string;
   /** A line break inside the paragraph (text is empty). */
   br?: boolean;
 }
 
 export type XBlock =
-  | { kind: "para"; style: StyleKey; runs: Run[]; align?: Align; indent?: number; list?: "bullet" | "number"; pageBefore?: boolean; tabRight?: boolean }
-  | { kind: "speech"; name: string; speaker: string; runs: Run[]; num?: number; pageBefore?: boolean; highlight?: boolean }
+  | { kind: "para"; style: StyleKey; runs: Run[]; align?: Align; indent?: number; list?: "bullet" | "number"; pageBefore?: boolean; tabRight?: boolean; lh?: number }
+  | { kind: "speech"; name: string; speaker: string; runs: Run[]; num?: number; pageBefore?: boolean; highlight?: string; lh?: number }
   | { kind: "table"; corner: string; columns: string[]; rows: { name: string; cells: boolean[] }[] }
   | { kind: "image"; src: string; w: number; h: number; width: number; align: Align; caption: string; pageBefore?: boolean };
 
@@ -47,8 +49,12 @@ export function imageData(src: string): { bytes: Uint8Array; mime: string; ext: 
 }
 
 export interface ExportOptions {
-  /** Copy for an actor: their speeches are highlighted. */
-  actor?: string;
+  /** Copy for an actor: the speeches of these characters are highlighted (more than one for double roles). */
+  actors?: string[];
+  /** Colour of each character's highlight (default: yellow). */
+  actorColors?: Record<string, string>;
+  /** Highlighted (background) or underlined. */
+  actorStyle?: "highlight" | "underline";
   /** Copy for a department: words of this category are highlighted. */
   category?: string;
   /** Text written on every page (watermark). */
@@ -70,6 +76,20 @@ export interface ExportDoc {
 }
 
 export const HIGHLIGHT = "#fff2a8";
+
+/** Colour of a character in a copy for an actor, or null when the character is not chosen. */
+export function actorColor(opts: ExportOptions, id: string): string | null {
+  if (!opts.actors?.includes(id)) return null;
+  return opts.actorColors?.[id] || HIGHLIGHT;
+}
+
+/** Marks a run of a chosen character: background colour or coloured underline. */
+export function markActor(r: Run, color: string, opts: ExportOptions) {
+  if (opts.actorStyle === "underline") {
+    r.underline = true;
+    r.underlineColor = color;
+  } else r.highlight = color;
+}
 
 function catStyleRun(c: CatStyle | undefined): Partial<Run> {
   if (!c) return {};
@@ -116,7 +136,8 @@ export function runsOf(node: PMNode, f: FormatModel, opts: ExportOptions, pos = 
             r.underline = fs.underline || undefined;
           }
           if (opts.category && m.attrs.cat === opts.category) r.highlight = HIGHLIGHT;
-          if (opts.actor && opts.actorMentions && m.attrs.item === opts.actor) r.highlight = HIGHLIGHT;
+          const ac = opts.actorMentions ? actorColor(opts, m.attrs.item as string) : null;
+          if (ac) markActor(r, ac, opts);
           break;
         }
         case "strong":
@@ -259,10 +280,10 @@ export function buildExport(doc: PMNode, opts: ExportOptions, pageOf: PageOf = (
     };
     switch (type) {
       case "paragraph":
-        push({ kind: "para", style: "body", runs: runsOf(node, f, opts, pos, first), align: (node.attrs.align as Align) ?? undefined, indent: node.attrs.indent || undefined, list: node.attrs.list ?? undefined });
+        push({ kind: "para", style: "body", runs: runsOf(node, f, opts, pos, first), align: (node.attrs.align as Align) ?? undefined, indent: node.attrs.indent || undefined, list: node.attrs.list ?? undefined, lh: (node.attrs.lh as number | null) ?? undefined });
         break;
       case "section":
-        push({ kind: "para", style: "section", runs: runsOf(node, f, opts, pos, first) });
+        push({ kind: "para", style: "section", runs: runsOf(node, f, opts, pos, first), lh: (node.attrs.lh as number | null) ?? undefined });
         break;
       case "act":
       case "tableau":
@@ -277,18 +298,23 @@ export function buildExport(doc: PMNode, opts: ExportOptions, pageOf: PageOf = (
       case "speech": {
         const n = index.speechNumber.get(pos);
         const every = f.options.lineNumbersEvery;
+        const color = actorColor(opts, node.attrs.speaker as string);
+        const runs = runsOf(node, f, opts, pos, first);
+        // Underline style: every word of the speech is underlined in the character's colour.
+        if (color && opts.actorStyle === "underline") for (const r of runs) if (!r.br) markActor(r, color, opts);
         push({
           kind: "speech",
           name: (node.attrs.name as string) || "?",
           speaker: node.attrs.speaker as string,
-          runs: runsOf(node, f, opts, pos, first),
+          runs,
           num: f.options.lineNumbers && n && n % every === 0 ? n : undefined,
-          highlight: !!opts.actor && node.attrs.speaker === opts.actor,
+          highlight: color && opts.actorStyle !== "underline" ? color : undefined,
+          lh: (node.attrs.lh as number | null) ?? undefined,
         });
         break;
       }
       case "direction":
-        push({ kind: "para", style: "direction", runs: runsOf(node, f, opts, pos, first) });
+        push({ kind: "para", style: "direction", runs: runsOf(node, f, opts, pos, first), lh: (node.attrs.lh as number | null) ?? undefined });
         break;
       case "auto":
         for (const b of autoBlocks(node, data, index, pageOf)) push(b);

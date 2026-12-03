@@ -1,7 +1,8 @@
 import { useRef, useState, type ReactNode } from "react";
-import { useT } from "@theatre-suite/core";
+import { useLang, useT } from "@theatre-suite/core";
+import type { EditorView } from "prosemirror-view";
 import { Icon, type IconName } from "@theatre-suite/ui";
-import { clearManualFormatting, currentBlock, insertPageBreak, insertPart, inlineDirection, insertTextAtCursor, setBlockType, setParagraphAttr, toggleMarkType, updateData } from "../editor/commands";
+import { clearManualFormatting, currentBlock, insertPageBreak, insertPart, inlineDirection, insertTextAtCursor, lineSpacingAt, setBlockType, setLineSpacing, setParagraphAttr, toggleMarkType, updateData } from "../editor/commands";
 import { getData, newId } from "../model/defaults";
 import { insertImage } from "../lib/images";
 import { ColorPicker } from "../common/ColorPicker";
@@ -80,7 +81,7 @@ function MenuButton({ icon, label, children }: { icon: IconName; label: string; 
       {open ? (
         <>
           <div style={{ position: "fixed", inset: 0, zIndex: 59 }} onMouseDown={() => setOpen(false)} />
-          <div className="bd-menu" role="menu" style={{ position: "fixed", ...pos }} onMouseDown={(e) => e.preventDefault()}>
+          <div className="bd-menu" role="menu" style={{ position: "fixed", ...pos }} onMouseDown={(e) => !(e.target as HTMLElement).closest("input") && e.preventDefault()}>
             {children(() => setOpen(false))}
           </div>
         </>
@@ -325,6 +326,55 @@ function NewCategoryField({ placeholder, onAdd }: { placeholder: string; onAdd: 
 }
 
 /** Manual formatting bar: for exceptions only (applies to the selected text). */
+const LINE_SPACINGS = [1, 1.15, 1.35, 1.5, 2, 2.5, 3];
+
+/** Line spacing of the selected paragraphs: the usual values, any other, or the one of the format. */
+function LineSpacingMenu({ view, current, close }: { view: EditorView; current: number | null; close: () => void }) {
+  const t = useT();
+  const lang = useLang();
+  const [custom, setCustom] = useState(current && !LINE_SPACINGS.includes(current) ? String(current).replace(".", ",") : "");
+  const apply = (v: number | null) => {
+    close();
+    setLineSpacing(view, v);
+  };
+  const num = Number(custom.replace(",", "."));
+  const valid = Number.isFinite(num) && num >= 0.5 && num <= 5;
+  return (
+    <>
+      <button type="button" className="bd-menu__item" onClick={() => apply(null)}>
+        <Icon name={current === null ? "check" : "minus"} size={14} style={{ opacity: current === null ? 1 : 0 }} />
+        {t("As in the format")}
+      </button>
+      <div className="bd-menu__sep" />
+      {LINE_SPACINGS.map((v) => (
+        <button key={v} type="button" className="bd-menu__item" onClick={() => apply(v)}>
+          <Icon name="check" size={14} style={{ opacity: current === v ? 1 : 0 }} />
+          {v.toLocaleString(lang)}
+          {v === 1 ? ` · ${t("single")}` : v === 1.5 ? ` · ${t("one and a half")}` : v === 2 ? ` · ${t("double")}` : ""}
+        </button>
+      ))}
+      <div className="bd-menu__sep" />
+      <div className="bd-menu__label">{t("Other value (times the size of the text)")}</div>
+      <div style={{ display: "flex", gap: 6, padding: "2px 8px 6px" }}>
+        <input
+          className="ts-input"
+          style={{ width: 80 }}
+          inputMode="decimal"
+          placeholder="1,8"
+          aria-label={t("Line spacing")}
+          value={custom}
+          onChange={(e) => setCustom(e.currentTarget.value)}
+          onKeyDown={(e) => e.key === "Enter" && valid && apply(num)}
+          autoFocus
+        />
+        <button type="button" className="ts-btn" disabled={!valid} onClick={() => apply(num)}>
+          {t("Apply")}
+        </button>
+      </div>
+    </>
+  );
+}
+
 export function ManualRibbon() {
   const t = useT();
   const view = useDoc((s) => s.view);
@@ -423,6 +473,11 @@ export function ManualRibbon() {
           <RB icon="justify" iconOnly label={t("Justify")} pressed={para?.attrs.align === "justify"} disabled={!para} onClick={() => setParagraphAttr(view, "align", "justify")} />
           <RB icon="outdent" iconOnly label={t("Decrease indent")} disabled={!para} onClick={() => setParagraphAttr(view, "indent", -1)} />
           <RB icon="indent" iconOnly label={t("Increase indent")} disabled={!para} onClick={() => setParagraphAttr(view, "indent", 1)} />
+        </div>
+        <div className="bd-rgroup__row">
+          <MenuButton icon="lineH" label={t("Line spacing")}>
+            {(close) => <LineSpacingMenu view={view} current={lineSpacingAt(state)} close={close} />}
+          </MenuButton>
         </div>
         <div className="bd-rgroup__row">
           <RB icon="list" pressed={para?.attrs.list === "bullet"} disabled={!para} onClick={() => setParagraphAttr(view, "list", "bullet")}>

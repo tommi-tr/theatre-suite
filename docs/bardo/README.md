@@ -11,7 +11,9 @@ while you type, numbers acts and scenes, and keeps lists and indexes up to date.
   A character has a full name (lists, tables) and a name in the speeches
   ("Hercule Poirot" / "Poirot"). Pasting a piece of a script recognises
   speeches, stage directions and scenes (`Ctrl+Shift+V` pastes plain text).
-  Images go in from Insert → Image or by pasting them. Autocorrect (capital
+  Images go in from Insert → Image or by pasting them. Manual formatting →
+  Line spacing sets the spacing of the selected paragraphs (usual values or
+  any other), over the one of the format. Autocorrect (capital
   at the start of a sentence, common mistakes) can be turned off in Settings.
   Spelling as in Word: red wavy line, right click for corrections, "Ignore
   all" (kept in the script), "Add to dictionary" (personal dictionary, in
@@ -29,8 +31,10 @@ while you type, numbers acts and scenes, and keeps lists and indexes up to date.
   margins on with equal margins widens the inner one by 5 mm, otherwise
   nothing would change on the page; a soft shadow marks the binding side.
 - **Send** – PDF (exactly the pages on screen), Word, LibreOffice, text or a
-  clean Bardo copy. A copy for one actor highlights their speeches; a copy for
-  a department highlights its category. The version number is in the file name.
+  clean Bardo copy. A copy for an actor highlights or underlines the speeches
+  of one or more characters (double roles), each in its own colour, and
+  optionally their name in the stage directions; a copy for a department
+  highlights its category. The version number is in the file name.
   After a PDF or a print, Bardo remembers a fingerprint of every page: next
   time "Only the pages that changed" prints just those, with their numbers.
 

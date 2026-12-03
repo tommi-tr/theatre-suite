@@ -17,6 +17,8 @@ describe("export", () => {
   });
   const hamlet = data.characters.find((c) => c.id === firstSpeaker)!;
 
+  const x0 = buildExport(doc, {});
+
   it("describes the script with speeches, headings and the title page", () => {
     const x = buildExport(doc, {});
     expect(x.blocks.some((b) => b.kind === "para" && b.style === "title")).toBe(true);
@@ -27,10 +29,21 @@ describe("export", () => {
   });
 
   it("highlights the speeches of one actor", () => {
-    const x = buildExport(doc, { actor: hamlet.id });
+    const x = buildExport(doc, { actors: [hamlet.id] });
     const hi = x.blocks.filter((b) => b.kind === "speech" && b.highlight);
     expect(hi.length).toBeGreaterThan(0);
     expect(hi.every((b) => b.kind === "speech" && b.speaker === hamlet.id)).toBe(true);
+  });
+
+  it("highlights two characters (double role) each in its colour, or underlines them", () => {
+    const other = data.characters.find((c) => c.id !== hamlet.id && x0.blocks.some((b) => b.kind === "speech" && b.speaker === c.id))!;
+    const opts = { actors: [hamlet.id, other.id], actorColors: { [other.id]: "#b8d4ff" } };
+    const x = buildExport(doc, opts);
+    const colours = new Set(x.blocks.flatMap((b) => (b.kind === "speech" && b.highlight ? [`${b.speaker}:${b.highlight}`] : [])));
+    expect(colours).toEqual(new Set([`${hamlet.id}:#fff2a8`, `${other.id}:#b8d4ff`]));
+    const u = buildExport(doc, { ...opts, actorStyle: "underline" });
+    const sp = u.blocks.find((b) => b.kind === "speech" && b.speaker === other.id);
+    expect(sp && sp.kind === "speech" && !sp.highlight && sp.runs.every((r) => r.br || (r.underline && r.underlineColor === "#b8d4ff"))).toBe(true);
   });
 
   it("writes a Word file with named styles and only the current text", async () => {

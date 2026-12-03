@@ -6,6 +6,7 @@ import {
   Header,
   ImageRun,
   LineRuleType,
+  UnderlineType,
   Packer,
   PageNumber,
   Paragraph,
@@ -22,7 +23,7 @@ import {
 } from "docx";
 import { PAGE_SIZES, STYLE_KEYS, type Align, type FontKey, type FormatModel, type HeaderField, type StyleKey, type TextStyle } from "../format/model";
 import { nameColumn } from "../format/css";
-import { HIGHLIGHT, imageData, type ExportDoc, type Run, type XBlock } from "./exportModel";
+import { imageData, type ExportDoc, type Run, type XBlock } from "./exportModel";
 
 /*
  * Word (.docx). Every element of the script is a named paragraph style
@@ -91,7 +92,7 @@ function textRun(r: Run): TextRun {
     text: r.caps === "lower" ? r.text.toLocaleLowerCase() : r.text,
     ...(r.bold ? { bold: true } : {}),
     ...(r.italic ? { italics: true } : {}),
-    ...(r.underline ? { underline: {} } : {}),
+    ...(r.underline ? { underline: r.underlineColor ? { color: hex(r.underlineColor), type: UnderlineType.THICK } : {} } : {}),
     ...(r.caps === "small" ? { smallCaps: true } : {}),
     ...(r.caps === "upper" ? { allCaps: true } : {}),
     ...(r.color ? { color: hex(r.color) } : {}),
@@ -102,22 +103,28 @@ function textRun(r: Run): TextRun {
   return new TextRun(o);
 }
 
+/** Line spacing chosen by hand for one paragraph (same scale as the styles). */
+function lineSpacing(lh: number | undefined) {
+  return lh ? { spacing: { line: Math.round((lh / 1.17) * 240), lineRule: LineRuleType.AUTO } } : {};
+}
+
 function speechParagraphs(b: Extract<XBlock, { kind: "speech" }>, x: ExportDoc, col: number, gap: number): Paragraph[] {
   const f = x.format;
   const sp = f.styles.speaker;
   const nameRun = new TextRun({ text: b.name, ...runStyle(sp) });
-  const shading = b.highlight ? { type: ShadingType.CLEAR, color: "auto", fill: hex(HIGHLIGHT) } : undefined;
+  const shading = b.highlight ? { type: ShadingType.CLEAR, color: "auto", fill: hex(b.highlight) } : undefined;
+  const spacing = lineSpacing(b.lh);
   const children: ParagraphChild[] = b.runs.map(textRun);
   const num = b.num ? [new TextRun({ text: `${b.num}  `, ...runStyle(f.styles.number) })] : [];
   const pos = f.speech.namePos;
   if (pos === "above") {
     return [
       new Paragraph({ style: styleId("speech"), children: [...num, nameRun], keepNext: true, pageBreakBefore: b.pageBefore, spacing: { after: 0 } }),
-      new Paragraph({ style: styleId("speech"), children, shading }),
+      new Paragraph({ style: styleId("speech"), children, shading, ...spacing }),
     ];
   }
   if (pos === "inline") {
-    return [new Paragraph({ style: styleId("speech"), children: [...num, nameRun, new TextRun({ text: ". " }), ...children], pageBreakBefore: b.pageBefore, shading })];
+    return [new Paragraph({ style: styleId("speech"), children: [...num, nameRun, new TextRun({ text: ". " }), ...children], pageBreakBefore: b.pageBefore, shading, ...spacing })];
   }
   const indent = tw(col + gap);
   return [
@@ -128,6 +135,7 @@ function speechParagraphs(b: Extract<XBlock, { kind: "speech" }>, x: ExportDoc, 
       tabStops: [{ type: TabStopType.LEFT, position: indent }],
       pageBreakBefore: b.pageBefore,
       shading,
+      ...spacing,
     }),
   ];
 }
@@ -236,6 +244,7 @@ export async function exportDocx(x: ExportDoc): Promise<Uint8Array> {
           ...(b.tabRight ? { tabStops: [{ type: TabStopType.RIGHT, position: tw(widthMm), leader: "dot" as const }] } : {}),
           ...(b.list === "bullet" ? { bullet: { level: 0 } } : {}),
           pageBreakBefore: b.pageBefore,
+          ...lineSpacing(b.lh),
         }),
       );
     }

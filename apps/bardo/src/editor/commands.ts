@@ -514,7 +514,8 @@ export function clearManualFormatting(view: EditorView) {
   const tr = view.state.tr;
   for (const t of [m.strong, m.em, m.underline, m.color, m.highlight, m.fontsize, m.font, m.caps]) tr.removeMark(from, to, t);
   view.state.doc.nodesBetween(from, to, (node, pos) => {
-    if (node.type === schema.nodes.paragraph && (node.attrs.align || node.attrs.list || node.attrs.indent)) tr.setNodeMarkup(pos, undefined, { align: null, list: null, indent: 0 });
+    if (node.type === schema.nodes.paragraph && (node.attrs.align || node.attrs.list || node.attrs.indent || node.attrs.lh)) tr.setNodeMarkup(pos, undefined, { align: null, list: null, indent: 0, lh: null });
+    else if (node.isTextblock && node.attrs.lh) tr.setNodeMarkup(pos, undefined, { ...node.attrs, lh: null });
     return false;
   });
   view.dispatch(tr);
@@ -535,6 +536,24 @@ export function setParagraphAttr(view: EditorView, attr: "align" | "list" | "ind
   });
   view.dispatch(tr);
   view.focus();
+}
+
+/** Line spacing of the selected paragraphs, speeches and stage directions (null: as in the format). */
+export function setLineSpacing(view: EditorView, lh: number | null) {
+  const { from, to } = view.state.selection;
+  const tr = view.state.tr;
+  view.state.doc.nodesBetween(from, to, (node, pos) => {
+    if (node.isTextblock && "lh" in node.attrs) tr.setNodeMarkup(pos, undefined, { ...node.attrs, lh: lh && lh > 0 ? Math.round(lh * 100) / 100 : null });
+    return false;
+  });
+  view.dispatch(tr);
+  view.focus();
+}
+
+/** Line spacing of the paragraph at the cursor (null: as in the format). */
+export function lineSpacingAt(state: EditorState): number | null {
+  const n = state.selection.$from.parent;
+  return typeof n.attrs.lh === "number" ? n.attrs.lh : null;
 }
 
 export function insertTextAtCursor(view: EditorView, text: string) {

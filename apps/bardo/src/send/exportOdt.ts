@@ -1,7 +1,7 @@
 import { strToU8, zipSync } from "fflate";
 import { PAGE_SIZES, STYLE_KEYS, type Align, type FormatModel, type HeaderField, type StyleKey, type TextStyle } from "../format/model";
 import { nameColumn } from "../format/css";
-import { HIGHLIGHT, imageData, type ExportDoc, type Run, type XBlock } from "./exportModel";
+import { imageData, type ExportDoc, type Run, type XBlock } from "./exportModel";
 import { OFFICE_FONTS, officeFont } from "./exportDocx";
 
 /*
@@ -59,7 +59,7 @@ class AutoStyles {
     const props: string[] = [];
     if (r.bold) props.push('fo:font-weight="bold"');
     if (r.italic) props.push('fo:font-style="italic"');
-    if (r.underline) props.push('style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"');
+    if (r.underline) props.push(r.underlineColor ? `style:text-underline-style="solid" style:text-underline-width="bold" style:text-underline-color="${r.underlineColor}"` : 'style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"');
     if (r.caps === "small") props.push('fo:font-variant="small-caps"');
     if (r.caps === "upper") props.push('fo:text-transform="uppercase"');
     if (r.caps === "lower") props.push('fo:text-transform="lowercase"');
@@ -130,7 +130,7 @@ function blockXml(b: XBlock, d: ExportDoc, auto: AutoStyles, col: number, gap: n
   if (b.kind === "speech") {
     const nameSpan = `<text:span text:style-name="${auto.span({ text: "", bold: f.styles.speaker.bold, italic: f.styles.speaker.italic, caps: f.styles.speaker.caps === "normal" ? undefined : f.styles.speaker.caps, size: f.styles.speaker.size, font: f.styles.speaker.font, color: f.styles.speaker.color }) ?? ""}">${x(b.name)}</text:span>`;
     const num = b.num ? `<text:span text:style-name="${auto.span({ text: "", size: f.styles.number.size, color: f.styles.number.color })}">${b.num}</text:span><text:s text:c="2"/>` : "";
-    const shade = b.highlight ? `fo:background-color="${HIGHLIGHT}" ` : "";
+    const shade = (b.highlight ? `fo:background-color="${b.highlight}" ` : "") + (b.lh ? `fo:line-height="${lineHeightPercent(b.lh)}%" ` : "");
     const body = runsXml(b.runs, auto);
     const pos = f.speech.namePos;
     if (pos === "above") {
@@ -143,6 +143,7 @@ function blockXml(b: XBlock, d: ExportDoc, auto: AutoStyles, col: number, gap: n
   }
   let props = brk(b.pageBefore);
   let inner = "";
+  if (b.lh) props += `fo:line-height="${lineHeightPercent(b.lh)}%" `;
   if (b.align) props += `fo:text-align="${align(b.align)}" `;
   if (b.style === "direction") {
     const dir = f.speech.namePos === "left" ? col + gap : f.speech.namePos === "above" ? 12 : 8;

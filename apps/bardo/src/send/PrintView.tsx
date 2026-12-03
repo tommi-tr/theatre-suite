@@ -12,8 +12,12 @@ import { useDoc } from "../store/doc";
  */
 
 export interface PrintOptions {
-  /** Character id: their speeches are highlighted (copy for an actor). */
-  actor?: string;
+  /** Character ids: their speeches are highlighted (copy for an actor; more than one for double roles). */
+  actors?: string[];
+  /** Colour of each character. */
+  actorColors?: Record<string, string>;
+  /** Highlighted (background) or underlined. */
+  actorStyle?: "highlight" | "underline";
   /** Copy for an actor: their name is highlighted in the stage directions too. */
   actorMentions?: boolean;
   /** Category id: its words are highlighted (copy for a department). */
@@ -57,8 +61,18 @@ export async function ensurePages(): Promise<{ p: Pagination; restore: () => voi
 
 function highlightCss(opts: PrintOptions): string {
   const rules: string[] = [];
-  if (opts.actor) rules.push(`.b-pp-doc .b-speech[data-speaker="${CSS.escape(opts.actor)}"] .b-speech-text{background:rgba(255,213,79,.45);box-shadow:-3pt 0 0 rgba(255,213,79,.45),-5.5pt 0 0 #c8642c}`);
-  if (opts.actor && opts.actorMentions) rules.push(`.b-pp-doc .b-cat[data-item="${CSS.escape(opts.actor)}"]{background:rgba(255,213,79,.6);border-radius:1.5pt}`);
+  for (const id of opts.actors ?? []) {
+    const c = opts.actorColors?.[id] || "#ffd54f";
+    const sp = `.b-pp-doc .b-speech[data-speaker="${CSS.escape(id)}"] .b-speech-text`;
+    const name = `.b-pp-doc .b-cat[data-item="${CSS.escape(id)}"]`;
+    if (opts.actorStyle === "underline") {
+      rules.push(`${sp}{text-decoration:underline;text-decoration-color:${c};text-decoration-thickness:2.2pt;text-underline-offset:2pt;text-decoration-skip-ink:none;box-shadow:-5.5pt 0 0 ${c}}`);
+      if (opts.actorMentions) rules.push(`${name}{text-decoration:underline;text-decoration-color:${c};text-decoration-thickness:2.2pt;text-underline-offset:2pt}`);
+    } else {
+      rules.push(`${sp}{background:${c};box-shadow:-3pt 0 0 ${c},-5.5pt 0 0 #c8642c}`);
+      if (opts.actorMentions) rules.push(`${name}{background:${c};border-radius:1.5pt}`);
+    }
+  }
   if (opts.category) rules.push(`.b-pp-doc .b-cat[data-cat="${CSS.escape(opts.category)}"]{background:rgba(255,213,79,.6);border-radius:1.5pt}`);
   return rules.join("\n");
 }
