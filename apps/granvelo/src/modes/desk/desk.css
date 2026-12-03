@@ -42,11 +42,13 @@
 .gv-desk__faders {
   flex-grow: 0;
   flex-shrink: 1;
+  min-width: 0;
   min-height: 140px;
   display: flex;
 }
 .gv-desk__faders > .gv-faders {
   flex: 1;
+  min-width: 0;
 }
 .gv-dstage[data-blind]::after {
   content: "";

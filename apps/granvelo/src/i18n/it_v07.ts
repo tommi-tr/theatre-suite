@@ -19,4 +19,6 @@ export const itV07: Dict = {
   "Show the groups and the Grand Master": "Mostra i gruppi e il Grand Master",
   "Groups and Grand Master": "Gruppi e Grand Master",
   "Groups and Main": "Gruppi e Main",
+  "Axes: hold X, Y or Z while dragging to keep that coordinate still": "Assi: tieni premuto X, Y o Z mentre trascini per tenere ferma quella coordinata",
+  "Hold X, Y or Z while dragging: that coordinate stays still.": "Tieni premuto X, Y o Z mentre trascini: quella coordinata resta ferma.",
 };

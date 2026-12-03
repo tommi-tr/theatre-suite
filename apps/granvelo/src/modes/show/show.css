@@ -390,6 +390,7 @@
 }
 .gv-show__desk > .gv-faders {
   flex: 1;
+  min-width: 0;
 }
 .gv-show__nodesk {
   flex: 1;
