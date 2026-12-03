@@ -744,3 +744,6 @@
   background: var(--border-strong, var(--text-3));
   opacity: 0.6;
 }
+
+/* The phone remote is on. */
+.gv-phone-on { color: var(--go, #3ecf8e); }

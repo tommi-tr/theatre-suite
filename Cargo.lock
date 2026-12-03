@@ -1701,6 +1701,8 @@ name = "granvelo"
 version = "0.6.1"
 dependencies = [
  "dmx-engine",
+ "parking_lot 0.13.0",
+ "qrcode",
  "serde",
  "serde_json",
  "suite-link",
@@ -1709,6 +1711,7 @@ dependencies = [
  "tauri-plugin-clipboard-manager",
  "tauri-plugin-dialog",
  "tauri-plugin-single-instance",
+ "tiny_http",
 ]
 
 [[package]]

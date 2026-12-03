@@ -29,4 +29,25 @@ export const itV07: Dict = {
   "Controller connected (not PlayStation)": "Controller collegato (non PlayStation)",
   "last button {b}": "ultimo tasto {b}",
   "No controller seen: press a button on it.": "Nessun controller visto: premi un tasto.",
+  "Light plot": "Schema luci",
+  "Every light with its number and DMX address, where it is. It follows the show as you change it.": "Ogni luce con il suo numero e il suo indirizzo DMX, dove si trova. Segue lo spettacolo mentre lo cambi.",
+
+  "Phone remote": "Telecomando dal telefono",
+  "The technicians on stage move the lights, read the DMX addresses and see the light plot from their phone. The phone must be on the same Wi-Fi as this computer.":
+    "I tecnici sul palco muovono le luci, leggono gli indirizzi DMX e vedono lo schema luci dal telefono. Il telefono deve essere sullo stesso Wi-Fi di questo computer.",
+  "The faders on the phone move the lights only while Desk or Show is open here, and never with Lock or the emergency on.":
+    "I fader del telefono muovono le luci solo mentre qui è aperto Banco o Show, e mai con il Blocco o l'emergenza attivi.",
+  "The first time, Windows asks to allow Granvelo on private networks: answer Allow.": "La prima volta Windows chiede di consentire Granvelo sulle reti private: rispondi Consenti.",
+  "Nothing leaves your local network.": "Niente esce dalla tua rete locale.",
+  "Available in the installed app.": "Disponibile nell'app installata.",
+  "QR code": "Codice QR",
+  "1 · Scan with the phone camera": "1 · Inquadra con la fotocamera del telefono",
+  "Or type this address in the phone's browser:": "Oppure scrivi questo indirizzo nel browser del telefono:",
+  "Access code": "Codice di accesso",
+  "New code": "Nuovo codice",
+  "Phones that used the old code are disconnected": "I telefoni che usavano il vecchio codice vengono scollegati",
+  "Copy address": "Copia indirizzo",
+  "The phone remote is off. Turn it on to show the QR code.": "Il telecomando dal telefono è spento. Accendilo per vedere il codice QR.",
+
+  "On": "Acceso",
 };

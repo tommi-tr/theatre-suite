@@ -48,6 +48,8 @@ export interface Settings {
   deskMasters: boolean;
   /** PlayStation controller in the Show (in development): ✕ GO, ○ Back, □ Pause. */
   gamepad: boolean;
+  /** The phone remote is on (a page on the local Wi-Fi for the technicians on stage). */
+  phoneEnabled: boolean;
   recentFiles: string[];
 }
 
@@ -71,6 +73,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showSplit: null,
   deskMasters: true,
   gamepad: false,
+  phoneEnabled: false,
   recentFiles: [],
 };
 
@@ -105,6 +108,7 @@ export function normalizeSettings(raw: unknown): Settings {
     showSplit: share(r.showSplit),
     deskMasters: r.deskMasters !== false,
     gamepad: r.gamepad === true,
+    phoneEnabled: r.phoneEnabled === true,
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x): x is string => typeof x === "string").slice(0, 10) : [],
   };
 }

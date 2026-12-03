@@ -222,3 +222,35 @@
     print-color-adjust: exact;
   }
 }
+
+/* ---------- Schema luci (Allestimento) ---------- */
+.gv-plot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 0 4px;
+}
+.gv-plot--empty {
+  align-items: center;
+  justify-content: center;
+}
+.gv-plot__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.gv-plot__sheets.gv-printprev {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+}
+.gv-plot__sheets.gv-printprev .gv-sheet {
+  zoom: var(--gv-plot-zoom, 0.8);
+}
+.gv-plot__sheets.gv-printprev {
+  align-items: safe center;
+}

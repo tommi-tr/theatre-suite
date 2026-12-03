@@ -16,6 +16,7 @@ import { StagePanel } from "./setup/StagePanel";
 import { useSelectedIds } from "./setup/common";
 import { numberClick } from "./setup/LightsList";
 import { useSetup, type SetupCentre } from "./setup/store";
+import { LightPlot } from "../print/LightPlot";
 import "./setup/setup.css";
 
 export { trussName } from "./setup/common";
@@ -52,6 +53,8 @@ export function SetupMode() {
         <StageLine />
         {centre === "stage" ? (
           <StagePanel />
+        ) : centre === "plot" ? (
+          <LightPlot />
         ) : (
           <AddressMap
             doc={doc}
@@ -91,6 +94,7 @@ function StageLine() {
           options={[
             { value: "stage", label: t("Stage") },
             { value: "map", label: t("Address map") },
+            { value: "plot", label: t("Light plot") },
           ]}
         />
         <span className="gv-su-stage__size" title={t("width × depth × height")}>

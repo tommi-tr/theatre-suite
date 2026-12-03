@@ -5,7 +5,7 @@ import type { NumberingState } from "./numbering";
 import type { StageCamera } from "../../stage/types";
 
 /** What the centre of Allestimento shows: the stage, or the map of the 512 DMX addresses. */
-export type SetupCentre = "stage" | "map";
+export type SetupCentre = "stage" | "map" | "plot";
 /** The tools above the stage ("Numera a clic" is a run of its own: `numbering`). */
 export type StageTool = "move" | "aim" | "scenery";
 
