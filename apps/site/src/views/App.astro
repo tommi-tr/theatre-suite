@@ -1,0 +1,102 @@
+---
+import Base from "../layouts/Base.astro";
+import AppLogo from "../components/AppLogo.astro";
+import DownloadTicket from "../components/DownloadTicket.astro";
+import { appText, type AppInfo } from "../lib/apps";
+import { extrasOf, formatDate, installerOf, latestFor } from "../lib/releases";
+import { lp, pick, type Lang } from "../i18n";
+
+const { lang, app } = Astro.props as { lang: Lang; app: AppInfo };
+const text = appText(app, lang);
+const release = latestFor(app.tag);
+const installer = installerOf(release);
+const extras = extrasOf(release);
+const s = pick(
+  lang,
+  {
+    eyebrow: "L'app",
+    ok: "Disponibile",
+    version: "versione",
+    soon: "In arrivo",
+    chrome: "Scarica anche l'estensione per Chrome",
+    manualTag: "Istruzioni",
+    manualTitle: `Come si usa ${app.name}`,
+    manualText: "La guida completa, funzione per funzione.",
+    how: "Come si installa",
+    howText: "Di norma si installa dal launcher Theatre Suite, nella pagina delle app. Se preferisci, puoi scaricare il file qui sopra. Trovi tutti i passi nella",
+    howLink: "guida per iniziare",
+    all: "← Tutte le app",
+  },
+  {
+    eyebrow: "The app",
+    ok: "Available",
+    version: "version",
+    soon: "Coming soon",
+    chrome: "Also download the Chrome extension",
+    manualTag: "Instructions",
+    manualTitle: `How to use ${app.name}`,
+    manualText: "The complete guide, feature by feature.",
+    how: "How to install",
+    howText: "It is normally installed from the Theatre Suite launcher, on the apps page. If you prefer, you can download the file above. You will find all the steps in the",
+    howLink: "getting started guide",
+    all: "← All apps",
+  },
+);
+---
+
+<Base lang={lang} title={app.name} description={`${app.name}: ${text.summary}`} current="compagnia">
+  <div class="wrap wrap--narrow">
+    <div class="pagehead">
+      <div class="eyebrow">{s.eyebrow} · {text.role}</div>
+      <div class="apphead">
+        <AppLogo app={app} size={72} />
+        <h1 class="title">{app.name}</h1>
+      </div>
+      <p class="lead" style={`color: ${app.accent}; font-weight: 500`}>{text.summary}</p>
+      <div class="chips">
+        {
+          installer && release ? (
+            <>
+              <span class="chip chip--ok">{s.ok}</span>
+              <span class="chip">{s.version} {release.version}</span>
+              <span class="chip">{formatDate(release.publishedAt, lang)}</span>
+            </>
+          ) : (
+            <span class="chip">{s.soon}</span>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="prose">
+      {text.about.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+
+    <div class="section" style="padding-top: 40px">
+      <DownloadTicket app={app} lang={lang} />
+      {
+        extras.length > 0 && (
+          <p class="plain" style="margin-top: 16px">
+            {extras.map((extra) => (
+              <a href={extra.url} style="font-size: 15px; font-weight: 500">
+                {extra.name.includes("Chrome") ? s.chrome : extra.name}
+              </a>
+            ))}
+          </p>
+        )
+      }
+    </div>
+
+    <a class="card card--wide" href={lp(lang, `/app/${app.slug}/istruzioni/`)}>
+      <span class="card__tag">{s.manualTag}</span>
+      <span class="card__title">{s.manualTitle}</span>
+      <span class="card__text">{s.manualText}</span>
+    </a>
+
+    <div class="prose">
+      <h2>{s.how}</h2>
+      <p>{s.howText} <a href={lp(lang, "/guide/scarica-e-installa/")}>{s.howLink}</a>.</p>
+      <p><a href={lp(lang, "/#compagnia")} style="font-weight: 600; text-decoration: none">{s.all}</a></p>
+    </div>
+  </div>
+</Base>

@@ -6,7 +6,7 @@ order: 2
 next: il-tuo-primo-spettacolo
 ---
 
-Windows controlla se un programma ha una «firma»: una specie di timbro, a pagamento, che dice chi l'ha creato. Il nostro non ce l'ha ancora, e Windows avvisa per prudenza, come farebbe con chiunque non conosca. Se hai scaricato il programma da questo sito, puoi andare avanti.
+Windows controlla se un programma ha una «firma»: una specie di timbro, a pagamento, che dice chi l'ha creato. Il nostro non ce l'ha ancora, e Windows avvisa per prudenza, come farebbe con chiunque non conosca. Se il file viene da questo sito, puoi andare avanti.
 
 1. **Clicca «Ulteriori informazioni»**
 

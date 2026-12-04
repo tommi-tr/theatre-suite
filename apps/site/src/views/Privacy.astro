@@ -1,0 +1,127 @@
+---
+import Base from "../layouts/Base.astro";
+import { ISSUES_URL, REPO_URL } from "../config";
+import { pick, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = pick(
+  lang,
+  {
+    title: "Privacy e condizioni",
+    desc: "Che cosa fanno e che cosa non fanno le app e questo sito con i tuoi dati.",
+    h1: "I tuoi file restano tuoi.",
+    lead: "Poche regole, scritte in modo semplice.",
+  },
+  {
+    title: "Privacy and terms",
+    desc: "What the apps and this site do and do not do with your data.",
+    h1: "Your files stay yours.",
+    lead: "A few rules, written simply.",
+  },
+);
+---
+
+<Base lang={lang} title={s.title} description={s.desc}>
+  <div class="wrap wrap--narrow">
+    <div class="pagehead">
+      <div class="eyebrow">{s.title}</div>
+      <h1 class="title">{s.h1}</h1>
+      <p class="lead">{s.lead}</p>
+    </div>
+
+    {
+      lang === "it" ? (
+        <div class="plain" style="padding-top: 8px">
+          <h2>Le app</h2>
+          <p>
+            Le app funzionano sul tuo computer, anche senza internet. Non mandano i tuoi file, i tuoi spettacoli o i tuoi dati a
+            nessuno, a meno che tu non lo scelga.
+          </p>
+          <p>
+            L'unica connessione a internet di Theatre Suite serve a vedere quali versioni esistono su GitHub e a scaricarle quando le
+            installi.
+          </p>
+
+          <h2>Collegare app e telefono</h2>
+          <p>
+            Alcune funzioni mettono in contatto due dispositivi: per esempio Diaframma può essere comandata dal telefono, e Cue può
+            parlare con un secondo computer. Questi collegamenti usano solo la <b>rete locale</b> (il Wi-Fi o il cavo di casa o della
+            sala): i dati passano da un dispositivo all'altro senza mai uscire su internet.
+          </p>
+          <p>
+            Sono spenti finché non li attivi tu. La prima volta Windows può chiedere il permesso del firewall: è normale, serve a far
+            arrivare il collegamento e vale solo per la tua rete. Il telefono si abbina con un codice di accesso, quindi chi è sulla
+            stessa rete non può comandare le app senza.
+          </p>
+
+          <h2>Questo sito</h2>
+          <p>
+            Il sito non usa cookie e non ha strumenti di conteggio delle visite: non c'è niente da accettare. È ospitato da Vercel, che
+            come ogni servizio di hosting può registrare in modo tecnico le richieste che riceve. Gli installer si scaricano da GitHub.
+          </p>
+
+          <h2>Segnalazioni</h2>
+          <p>
+            «Segnala un problema» apre una pagina pubblica su <a href={ISSUES_URL}>GitHub</a>. Chiunque può leggerla: non scriverci
+            indirizzi, numeri di telefono o altri dati personali tuoi o di altri.
+          </p>
+
+          <h2>Condizioni d'uso</h2>
+          <p>
+            Le app e il sito si usano gratuitamente. Sono offerti così come sono, senza garanzie: fai sempre una prova prima di una
+            serata e tieni una copia dei tuoi file.
+          </p>
+          <p>
+            Il codice è visibile su <a href={REPO_URL}>GitHub</a>, ma per ora non è concesso in licenza: tutti i diritti restano
+            riservati.
+          </p>
+        </div>
+      ) : (
+        <div class="plain" style="padding-top: 8px">
+          <h2>The apps</h2>
+          <p>
+            The apps work on your computer, even without internet. They do not send your files, your shows or your data to anyone,
+            unless you choose to.
+          </p>
+          <p>
+            The only internet connection of Theatre Suite is used to see which versions exist on GitHub and to download them when you
+            install them.
+          </p>
+
+          <h2>Connecting apps and phone</h2>
+          <p>
+            Some features connect two devices: for example Diaframma can be controlled from your phone, and Cue can talk to a second
+            computer. These connections only use the <b>local network</b> (the Wi-Fi or cable at home or in the theatre): data goes
+            from one device to the other without ever leaving for the internet.
+          </p>
+          <p>
+            They are off until you turn them on. The first time, Windows may ask for firewall permission: this is normal, it lets the
+            connection through and only applies to your network. The phone pairs with an access code, so someone on the same network
+            cannot control the apps without it.
+          </p>
+
+          <h2>This site</h2>
+          <p>
+            The site uses no cookies and has no visit-counting tools: there is nothing to accept. It is hosted by Vercel, which like any
+            hosting service may technically log the requests it receives. Installers are downloaded from GitHub.
+          </p>
+
+          <h2>Reports</h2>
+          <p>
+            "Report a problem" opens a public page on <a href={ISSUES_URL}>GitHub</a>. Anyone can read it: do not write addresses,
+            phone numbers or other personal data of yours or of others in it.
+          </p>
+
+          <h2>Terms of use</h2>
+          <p>
+            The apps and the site are free to use. They are offered as they are, without warranty: always do a test before a show night
+            and keep a copy of your files.
+          </p>
+          <p>
+            The code is visible on <a href={REPO_URL}>GitHub</a>, but for now it is not licensed: all rights remain reserved.
+          </p>
+        </div>
+      )
+    }
+  </div>
+</Base>

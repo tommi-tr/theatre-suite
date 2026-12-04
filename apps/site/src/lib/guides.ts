@@ -1,4 +1,6 @@
-/** The guides are Markdown files in src/content/guide/. The file name is the address. */
+import type { Lang } from "../i18n";
+
+/** The guides are Markdown files in src/content/guide/ (Italian) and src/content/guide/en/ (English). The file name is the address. */
 export interface GuideMeta {
   title: string;
   /** One sentence under the title. */
@@ -13,25 +15,27 @@ export interface GuideMeta {
 
 export interface Guide extends GuideMeta {
   slug: string;
-  // The Markdown component is rendered by Astro; its type is not useful here.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   Content: any;
 }
 
-const modules = import.meta.glob("../content/guide/*.md", { eager: true }) as Record<
-  string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  { frontmatter: GuideMeta; Content: any }
->;
+type Mods = Record<string, { frontmatter: GuideMeta; Content: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-export const guides: Guide[] = Object.entries(modules)
-  .map(([path, mod]) => ({
-    ...mod.frontmatter,
-    slug: path.split("/").pop()!.replace(/\.md$/, ""),
-    Content: mod.Content,
-  }))
-  .sort((a, b) => a.order - b.order);
+const it = import.meta.glob("../content/guide/*.md", { eager: true }) as Mods;
+const en = import.meta.glob("../content/guide/en/*.md", { eager: true }) as Mods;
 
-export function guideBySlug(slug: string): Guide | undefined {
-  return guides.find((g) => g.slug === slug);
+function build(modules: Mods): Guide[] {
+  return Object.entries(modules)
+    .map(([path, mod]) => ({ ...mod.frontmatter, slug: path.split("/").pop()!.replace(/\.md$/, ""), Content: mod.Content }))
+    .sort((a, b) => a.order - b.order);
+}
+
+const all: Record<Lang, Guide[]> = { it: build(it), en: build(en) };
+
+export function guidesFor(lang: Lang): Guide[] {
+  return all[lang];
+}
+
+export function guideBySlug(lang: Lang, slug: string): Guide | undefined {
+  return all[lang].find((g) => g.slug === slug);
 }

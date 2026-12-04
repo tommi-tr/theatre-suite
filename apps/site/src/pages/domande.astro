@@ -1,32 +1,5 @@
 ---
-import Base from "../layouts/Base.astro";
-import { FAQ_GROUPS } from "../lib/faq";
+import View from "../views/Faq.astro";
 ---
 
-<Base title="Domande frequenti" description="Le risposte alle domande più comuni su Theatre Suite." current="domande">
-  <div class="wrap">
-    <div class="pagehead">
-      <div class="eyebrow">Domande dal pubblico</div>
-      <h1 class="title">Domande frequenti.</h1>
-    </div>
-
-    {
-      FAQ_GROUPS.map((group) => (
-        <section class="section faqgroup">
-          <div class="section__head">
-            <h2>{group.title}</h2>
-            {group.intro && <p set:html={group.intro} />}
-          </div>
-          <div class="faq">
-            {group.items.map((item) => (
-              <div class="faq__item">
-                <h3 class="faq__q">{item.q}</h3>
-                <p class="faq__a" set:html={item.a} />
-              </div>
-            ))}
-          </div>
-        </section>
-      ))
-    }
-  </div>
-</Base>
+<View lang="it" />

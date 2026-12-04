@@ -1,8 +1,6 @@
 ---
-import Base from "../../../layouts/Base.astro";
-import AppLogo from "../../../components/AppLogo.astro";
+import View from "../../../views/Manual.astro";
 import { APPS } from "../../../lib/apps";
-import { MANUAL_SECTIONS } from "../../../lib/manual";
 
 export function getStaticPaths() {
   return APPS.map((app) => ({ params: { slug: app.slug }, props: { app } }));
@@ -11,30 +9,4 @@ export function getStaticPaths() {
 const { app } = Astro.props;
 ---
 
-<Base title={`Istruzioni di ${app.name}`} description={`Istruzioni dettagliate di ${app.name}.`} current="guide" indexed={false}>
-  <div class="wrap wrap--narrow">
-    <div class="pagehead">
-      <div class="eyebrow"><a href="/guide/">Guide</a> / Istruzioni</div>
-      <div class="apphead">
-        <AppLogo app={app} size={56} />
-        <h1 class="title">Istruzioni di {app.name}</h1>
-      </div>
-      <p class="lead">La guida completa, funzione per funzione. Arriva con la versione 1.</p>
-    </div>
-
-    <ol class="manual">
-      {
-        MANUAL_SECTIONS.map((section) => (
-          <li class="manual__item">
-            <span class="manual__t">{section}</span>
-            <span class="manual__empty">Vuota per ora</span>
-          </li>
-        ))
-      }
-    </ol>
-
-    <p class="plain" style="margin-top: 32px">
-      <a href={`/app/${app.slug}/`} style="font-weight: 600; text-decoration: none">← {app.name}</a>
-    </p>
-  </div>
-</Base>
+<View lang="it" app={app} />

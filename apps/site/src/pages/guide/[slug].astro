@@ -1,57 +1,12 @@
 ---
-import Base from "../../layouts/Base.astro";
-import { guideBySlug, guides } from "../../lib/guides";
+import View from "../../views/Guide.astro";
+import { guidesFor } from "../../lib/guides";
 
 export function getStaticPaths() {
-  return guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
+  return guidesFor("it").map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
 }
 
 const { guide } = Astro.props;
-const { Content } = guide;
-const next = guide.next ? guideBySlug(guide.next) : undefined;
-const others = guides.filter((g) => g.slug !== guide.slug && g.slug !== next?.slug);
 ---
 
-<Base title={guide.title} description={guide.description} current="guide">
-  <div class="wrap wrap--narrow">
-    <div class="pagehead">
-      <div class="eyebrow"><a href="/guide/">Guide</a> / {guide.section}</div>
-      <h1 class="title">{guide.title}</h1>
-      <p class="lead">{guide.description}</p>
-    </div>
-
-    <div class="prose">
-      <Content />
-    </div>
-
-    <div class="guide-end">
-      {
-        next && (
-          <>
-            <div class="eyebrow">Prossima guida</div>
-            <a class="next" href={`/guide/${next.slug}/`}>
-              <span>{next.title}</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </>
-        )
-      }
-      {
-        others.length > 0 && (
-          <div class="cards" style="padding-top: 8px">
-            {others.map((other) => (
-              <a class="card" href={`/guide/${other.slug}/`}>
-                <span class="card__title">{other.title}</span>
-                <span class="card__text">{other.description}</span>
-              </a>
-            ))}
-            <a class="card" href="/domande/">
-              <span class="card__title">Domande frequenti</span>
-              <span class="card__text">File, aggiornamenti, disinstallazione, problemi.</span>
-            </a>
-          </div>
-        )
-      }
-    </div>
-  </div>
-</Base>
+<View lang="it" guide={guide} />

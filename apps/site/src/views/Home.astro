@@ -1,0 +1,142 @@
+---
+import Base from "../layouts/Base.astro";
+import AppLogo from "../components/AppLogo.astro";
+import DownloadTicket from "../components/DownloadTicket.astro";
+import { APPS, appText } from "../lib/apps";
+import { faqHome } from "../lib/faq";
+import { lp, pick, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = pick(
+  lang,
+  {
+    eyebrow: "Programma di sala",
+    h1: "Cinque programmi, una sola compagnia.",
+    lead: "Suono, copioni, produzione, luci e regia dal vivo, per chi fa teatro amatoriale. Gratuiti, per Windows, e funzionano anche senza internet.",
+    cast: "Personaggi e interpreti",
+    castSub: "Ogni app ha il suo ruolo. Si installano dal launcher, quando servono.",
+    backstage: "Dietro le quinte",
+    guideTag: "Guida",
+    firstSteps: "Primi passi",
+    firstStepsText: "Dall'installazione al primo spettacolo.",
+    firstShow: "Il tuo primo spettacolo",
+    firstShowText: "Crea uno spettacolo e ritrova tutto in un solo posto.",
+    news: "Novità",
+    newsTitle: "Cosa cambia a ogni versione",
+    newsText: "Tutte le versioni pubblicate, app per app.",
+    faq: "Domande dal pubblico",
+    allFaq: "Tutte le domande →",
+    hintTitle: "Il download è partito, ma Windows potrebbe avvisarti",
+    hint1: "Quando apri il file per installarlo, può comparire «Windows ha protetto il PC». Succede perché il programma non ha ancora la «firma» a pagamento: è solo prudenza.",
+    hint2: "Se compare, clicca Ulteriori informazioni, poi Esegui comunque: l'installazione parte.",
+    ok: "Ho capito",
+  },
+  {
+    eyebrow: "Theatre programme",
+    h1: "Five programs, one company.",
+    lead: "Sound, scripts, production, lighting and live show control, for amateur theatre. Free, for Windows, and they work without internet too.",
+    cast: "Cast and characters",
+    castSub: "Every app has its role. They are installed from the launcher, when you need them.",
+    backstage: "Behind the scenes",
+    guideTag: "Guide",
+    firstSteps: "First steps",
+    firstStepsText: "From installing to your first show.",
+    firstShow: "Your first show",
+    firstShowText: "Create a show and find everything in one place.",
+    news: "News",
+    newsTitle: "What changes with every version",
+    newsText: "All published versions, app by app.",
+    faq: "Questions from the audience",
+    allFaq: "All questions →",
+    hintTitle: "The download has started, but Windows may warn you",
+    hint1: "When you open the file to install it, «Windows protected your PC» may appear. It happens because the program does not have the paid “signature” yet: it is only a precaution.",
+    hint2: "If it appears, click More info, then Run anyway: the installation starts.",
+    ok: "Got it",
+  },
+);
+---
+
+<Base lang={lang}>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero__text">
+        <div class="eyebrow">{s.eyebrow}</div>
+        <h1 class="display">{s.h1}</h1>
+        <p class="lead">{s.lead}</p>
+      </div>
+      <div class="hero__ticket">
+        <DownloadTicket popup lang={lang} />
+      </div>
+    </section>
+
+    <section class="section" id="compagnia">
+      <div class="section__head">
+        <h2>{s.cast}</h2>
+        <p>{s.castSub}</p>
+      </div>
+      <ul class="rows">
+        {
+          APPS.map((app) => (
+            <li>
+              <a class="row" href={lp(lang, `/app/${app.slug}/`)}>
+                <AppLogo app={app} size={48} />
+                <span class="row__name">{app.name}</span>
+                <span class="row__role" style={`color: ${app.accent}`}>{appText(app, lang).role}</span>
+                <span class="row__text">{appText(app, lang).summary}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="section">
+      <div class="section__head"><h2>{s.backstage}</h2></div>
+      <div class="cards">
+        <a class="card" href={lp(lang, "/guide/scarica-e-installa/")}>
+          <span class="card__tag">{s.guideTag}</span>
+          <span class="card__title">{s.firstSteps}</span>
+          <span class="card__text">{s.firstStepsText}</span>
+        </a>
+        <a class="card" href={lp(lang, "/guide/il-tuo-primo-spettacolo/")}>
+          <span class="card__tag">{s.guideTag}</span>
+          <span class="card__title">{s.firstShow}</span>
+          <span class="card__text">{s.firstShowText}</span>
+        </a>
+        <a class="card" href={lp(lang, "/novita/")}>
+          <span class="card__tag">{s.news}</span>
+          <span class="card__title">{s.newsTitle}</span>
+          <span class="card__text">{s.newsText}</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section" id="domande">
+      <div class="section__head"><h2>{s.faq}</h2></div>
+      <div class="faq">
+        {
+          faqHome(lang).map((item) => (
+            <div class="faq__item">
+              <h3 class="faq__q">{item.q}</h3>
+              <p class="faq__a" set:html={item.a} />
+            </div>
+          ))
+        }
+      </div>
+      <a class="more" href={lp(lang, "/domande/")}>{s.allFaq}</a>
+    </section>
+  </div>
+
+  <dialog id="win-hint" class="hint" data-pagefind-ignore>
+    <h2 class="hint__t">{s.hintTitle}</h2>
+    <p class="hint__p">{s.hint1}</p>
+    <p class="hint__p hint__p--2">{s.hint2}</p>
+    <form method="dialog"><button class="btn btn--dark">{s.ok}</button></form>
+  </dialog>
+</Base>
+
+<script>
+  document.querySelectorAll("[data-popup]").forEach((link) =>
+    link.addEventListener("click", () => (document.getElementById("win-hint") as HTMLDialogElement | null)?.showModal()),
+  );
+</script>

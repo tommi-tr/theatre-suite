@@ -1,76 +1,12 @@
 ---
-import Base from "../../../layouts/Base.astro";
-import AppLogo from "../../../components/AppLogo.astro";
-import DownloadTicket from "../../../components/DownloadTicket.astro";
+import View from "../../../views/App.astro";
 import { APPS } from "../../../lib/apps";
-import { extrasOf, formatDate, installerOf, latestFor } from "../../../lib/releases";
 
 export function getStaticPaths() {
   return APPS.map((app) => ({ params: { slug: app.slug }, props: { app } }));
 }
 
 const { app } = Astro.props;
-const release = latestFor(app.tag);
-const installer = installerOf(release);
-const extras = extrasOf(release);
 ---
 
-<Base title={app.name} description={`${app.name}: ${app.summary}`} current="compagnia">
-  <div class="wrap wrap--narrow">
-    <div class="pagehead">
-      <div class="eyebrow">L'app · {app.role}</div>
-      <div class="apphead">
-        <AppLogo app={app} size={72} />
-        <h1 class="title">{app.name}</h1>
-      </div>
-      <p class="lead" style={`color: ${app.accent}; font-weight: 500`}>{app.summary}</p>
-      <div class="chips">
-        {
-          installer && release ? (
-            <>
-              <span class="chip chip--ok">Disponibile</span>
-              <span class="chip">versione {release.version}</span>
-              <span class="chip">{formatDate(release.publishedAt)}</span>
-            </>
-          ) : (
-            <span class="chip">In arrivo</span>
-          )
-        }
-      </div>
-    </div>
-
-    <div class="prose">
-      {app.about.map((paragraph) => <p>{paragraph}</p>)}
-    </div>
-
-    <div class="section" style="padding-top: 40px">
-      <DownloadTicket app={app} />
-      {
-        extras.length > 0 && (
-          <p class="plain" style="margin-top: 16px">
-            {extras.map((extra) => (
-              <a href={extra.url} style="font-size: 15px; font-weight: 500">
-                {extra.name.includes("Chrome") ? "Scarica anche l'estensione per Chrome" : extra.name}
-              </a>
-            ))}
-          </p>
-        )
-      }
-    </div>
-
-    <a class="card card--wide" href={`/app/${app.slug}/istruzioni/`}>
-      <span class="card__tag">Istruzioni</span>
-      <span class="card__title">Come si usa {app.name}</span>
-      <span class="card__text">La guida completa, funzione per funzione.</span>
-    </a>
-
-    <div class="prose">
-      <h2>Come si installa</h2>
-      <p>
-        Di norma si installa dal launcher Theatre Suite, nella pagina delle app. Se preferisci, puoi scaricare il file qui sopra. Trovi
-        tutti i passi nella <a href="/guide/scarica-e-installa/">guida per iniziare</a>.
-      </p>
-      <p><a href="/#compagnia" style="font-weight: 600; text-decoration: none">← Tutte le app</a></p>
-    </div>
-  </div>
-</Base>
+<View lang="it" app={app} />

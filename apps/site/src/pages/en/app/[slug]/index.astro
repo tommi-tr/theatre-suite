@@ -1,0 +1,12 @@
+---
+import View from "../../../../views/App.astro";
+import { APPS } from "../../../../lib/apps";
+
+export function getStaticPaths() {
+  return APPS.map((app) => ({ params: { slug: app.slug }, props: { app } }));
+}
+
+const { app } = Astro.props;
+---
+
+<View lang="en" app={app} />

@@ -51,17 +51,14 @@ export function extrasOf(release: Release | undefined): Asset[] {
   return release?.assets.filter((a) => !a.name.toLowerCase().endsWith(".exe")) ?? [];
 }
 
-export function formatSize(bytes: number): string {
+export function formatSize(bytes: number, lang: "it" | "en" = "it"): string {
+  const loc = lang === "en" ? "en-GB" : "it-IT";
   // Non-breaking space: the number and the unit never end up on two lines.
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toLocaleString("it-IT", { maximumFractionDigits: 1 })} MB`;
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toLocaleString(loc, { maximumFractionDigits: 1 })} MB`;
   return `${Math.max(1, Math.round(bytes / 1024)).toLocaleString("it-IT")} KB`;
 }
 
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Rome" });
+export function formatDate(iso: string, lang: "it" | "en" = "it"): string {
+  return new Date(iso).toLocaleDateString(lang === "en" ? "en-GB" : "it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Rome" });
 }
 
-/** "0.4.5" → "0.4": the short number shown on the stub of the download ticket. */
-export function shortVersion(version: string): string {
-  return version.split(".").slice(0, 2).join(".");
-}

@@ -1,0 +1,53 @@
+---
+import Base from "../layouts/Base.astro";
+import { APPS, LAUNCHER } from "../lib/apps";
+import { CHANGES } from "../data/changes";
+import { formatDate, releases } from "../lib/releases";
+import { pick, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const names = new Map([LAUNCHER, ...APPS].map((app) => [app.tag, app.name]));
+const s = pick(
+  lang,
+  {
+    title: "Novità",
+    desc: "Tutte le versioni pubblicate di Theatre Suite e delle sue app.",
+    h1: "Tutte le versioni.",
+    lead: "Cosa cambia da una versione all'altra, app per app. Da ogni riga puoi aprire la pagina del rilascio su GitHub.",
+    open: "Apri su GitHub →",
+  },
+  {
+    title: "News",
+    desc: "All published versions of Theatre Suite and its apps.",
+    h1: "All versions.",
+    lead: "What changes from one version to the next, app by app. From every row you can open the release page on GitHub.",
+    open: "Open on GitHub →",
+  },
+);
+---
+
+<Base lang={lang} title={s.title} description={s.desc} current="novita">
+  <div class="wrap">
+    <div class="pagehead">
+      <div class="eyebrow">{s.title}</div>
+      <h1 class="title">{s.h1}</h1>
+      <p class="lead">{s.lead}</p>
+    </div>
+    <div class="section" style="padding-top: 40px">
+      <ul class="log">
+        {
+          releases.map((release) => (
+            <li>
+              <span class="log__date">{formatDate(release.publishedAt, lang)}</span>
+              <span class="log__name">
+                {names.get(release.app) ?? release.app} {release.version}
+              </span>
+              <span class="log__what">{CHANGES[release.tag]?.[lang]}</span>
+              <a href={release.url}>{s.open}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</Base>
