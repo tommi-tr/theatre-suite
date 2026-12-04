@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { APPS, LAUNCHER } from "../lib/apps";
-import { formatDate, releases, releasesFetchedAt } from "../lib/releases";
+import { formatDate, releases } from "../lib/releases";
 
 const names = new Map([LAUNCHER, ...APPS].map((app) => [app.tag, app.name]));
 ---
@@ -27,13 +27,6 @@ const names = new Map([LAUNCHER, ...APPS].map((app) => [app.tag, app.name]));
           ))
         }
       </ul>
-      {
-        releasesFetchedAt && (
-          <p class="mono" style="font-size: 12px; color: var(--text-3); margin-top: 16px">
-            Elenco letto da GitHub il {formatDate(releasesFetchedAt)}.
-          </p>
-        )
-      }
     </div>
   </div>
 </Base>

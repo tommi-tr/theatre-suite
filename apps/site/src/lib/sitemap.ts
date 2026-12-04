@@ -41,6 +41,7 @@ export const SITE_MAP: MapGroup[] = [
       { href: "/domande/", label: "Domande frequenti" },
       { href: "/cerca/", label: "Cerca" },
       { href: "/privacy/", label: "Privacy e condizioni" },
+      { href: "/mappa/", label: "Mappa del sito" },
     ],
   },
 ];

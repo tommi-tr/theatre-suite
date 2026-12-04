@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { FAQ_GROUPS, FREE } from "../lib/faq";
+import { FAQ_GROUPS } from "../lib/faq";
 ---
 
 <Base title="Domande frequenti" description="Le risposte alle domande più comuni su Theatre Suite." current="domande">
@@ -9,11 +9,6 @@ import { FAQ_GROUPS, FREE } from "../lib/faq";
       <div class="eyebrow">Domande dal pubblico</div>
       <h1 class="title">Domande frequenti.</h1>
     </div>
-
-    <section class="free">
-      <h2 class="free__q">{FREE.q}</h2>
-      <p class="free__a">{FREE.a}</p>
-    </section>
 
     {
       FAQ_GROUPS.map((group) => (

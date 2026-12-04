@@ -18,7 +18,7 @@ import { FAQ_HOME } from "../lib/faq";
         </p>
       </div>
       <div class="hero__ticket">
-        <DownloadTicket />
+        <DownloadTicket popup />
       </div>
     </section>
 
@@ -36,7 +36,6 @@ import { FAQ_HOME } from "../lib/faq";
                 <span class="row__name">{app.name}</span>
                 <span class="row__role" style={`color: ${app.accent}`}>{app.role}</span>
                 <span class="row__text">{app.summary}</span>
-                <span class="row__arrow" aria-hidden="true">→</span>
               </a>
             </li>
           ))
@@ -52,10 +51,10 @@ import { FAQ_HOME } from "../lib/faq";
           <span class="card__title">Primi passi</span>
           <span class="card__text">Dall'installazione al primo spettacolo.</span>
         </a>
-        <a class="card" href="/guide/windows-ha-protetto-il-pc/">
+        <a class="card" href="/guide/il-tuo-primo-spettacolo/">
           <span class="card__tag">Guida</span>
-          <span class="card__title">«Windows ha protetto il PC»</span>
-          <span class="card__text">Perché compare e come procedere.</span>
+          <span class="card__title">Il tuo primo spettacolo</span>
+          <span class="card__text">Crea uno spettacolo e ritrova tutto in un solo posto.</span>
         </a>
         <a class="card" href="/novita/">
           <span class="card__tag">Novità</span>
@@ -80,4 +79,18 @@ import { FAQ_HOME } from "../lib/faq";
       <a class="more" href="/domande/">Tutte le domande →</a>
     </section>
   </div>
+  <dialog id="win-hint" class="hint" data-pagefind-ignore>
+    <h2 class="hint__t">Il download è partito</h2>
+    <p class="hint__p">
+      Aprendo il file Windows potrebbe mostrare «Windows ha protetto il PC». Succede perché il programma non ha ancora la «firma»
+      a pagamento: è solo prudenza. Se lo hai scaricato da qui, clicca <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>.
+    </p>
+    <form method="dialog"><button class="btn btn--dark">Ho capito</button></form>
+  </dialog>
 </Base>
+
+<script>
+  document.querySelectorAll("[data-popup]").forEach((link) =>
+    link.addEventListener("click", () => (document.getElementById("win-hint") as HTMLDialogElement | null)?.showModal()),
+  );
+</script>

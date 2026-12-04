@@ -9,7 +9,6 @@ const everything = [LAUNCHER, ...APPS].map((app) => {
   const release = latestFor(app.tag);
   return { app, release, installer: installerOf(release), extras: extrasOf(release) };
 });
-const withSums = everything.filter((e) => e.installer?.sha256);
 ---
 
 <Base title="Scarica" description="Scarica Theatre Suite per Windows 10 e 11. Da lì installi le altre app." current="scarica">
@@ -25,8 +24,8 @@ const withSums = everything.filter((e) => e.installer?.sha256);
       <div class="callout callout--warn dl-top__note">
         <p class="callout__t">Compare «Windows ha protetto il PC»?</p>
         <p>
-          È normale: per ora l'installer non è firmato. Clicca <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>.{" "}
-          <a href="/guide/windows-ha-protetto-il-pc/">Maggiori dettagli</a>.
+          Windows avvisa per prudenza, perché il programma non ha ancora la «firma» a pagamento. Clicca <b>Ulteriori informazioni</b>, poi{" "}
+          <b>Esegui comunque</b>. <a href="/guide/windows-ha-protetto-il-pc/">Maggiori dettagli</a>.
         </p>
       </div>
     </div>
@@ -57,7 +56,7 @@ const withSums = everything.filter((e) => e.installer?.sha256);
                   </span>
                   {extras.map((extra) => (
                     <a class="row__go" href={extra.url}>
-                      {extra.name.includes("Chrome") ? "Estensione per Chrome" : extra.name}
+                      {extra.name.includes("Chrome") ? "Scarica l'estensione per Chrome" : extra.name}
                     </a>
                   ))}
                   {installer ? (
@@ -74,23 +73,5 @@ const withSums = everything.filter((e) => e.installer?.sha256);
       </div>
     </section>
 
-    {
-      withSums.length > 0 && (
-        <details class="sums">
-          <summary>Impronte dei file (per chi vuole verificare)</summary>
-          <p class="plain" style="font-size: 14px; color: var(--text-2); margin: 0 0 4px;">
-            SHA-256 di ogni installer. <a href="/guide/controlla-il-file/">Come si controllano</a>.
-          </p>
-          <dl>
-            {withSums.map(({ app, installer }) => (
-              <>
-                <dt>{installer!.name}</dt>
-                <dd>{installer!.sha256}</dd>
-              </>
-            ))}
-          </dl>
-        </details>
-      )
-    }
   </div>
 </Base>

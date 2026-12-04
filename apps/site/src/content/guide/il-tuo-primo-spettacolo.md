@@ -1,6 +1,6 @@
 ---
 title: Il tuo primo spettacolo
-description: Come creare uno spettacolo in Theatre Suite e ritrovare in un posto solo tutto ciò che prepari.
+description: Come creare uno spettacolo in Theatre Suite e ritrovare tutto in un solo posto.
 section: Per iniziare
 order: 3
 ---
