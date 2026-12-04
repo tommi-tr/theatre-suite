@@ -1,6 +1,6 @@
 # 10 — Granvelo (luci)
 
-Stato e prossimi passi: `00_indice_e_stato.md`. Specifica approvata dall'utente il 15/11/2026 (chat di definizione); **design approvato il 16/11/2026 (fase D)**. Nessun codice ancora. Identificativo previsto `it.theatresuite.granvelo`, file `.granvelo`, ramo `granvelo-dev`, porta di sviluppo **1423**. Anteprima del design (canvas, 3 pagine): https://claude.ai/artifact/SKcCiWaAjvocz6wt9EEmiN
+Stato e prossimi passi: `00_indice_e_stato.md`. Specifica approvata dall'utente il 15/11/2026 (chat di definizione); **design approvato il 16/11/2026 (fase D)**. **Fasi 0 e 1 fatte il 16/11/2026 (versione 0.2.0 su `granvelo-dev`, build Windows verde); mai provata con un cavo vero.** Specifica, design e note per chi sviluppa sono anche nel repository in `docs/granvelo/`. Identificativo previsto `it.theatresuite.granvelo`, file `.granvelo`, ramo `granvelo-dev`, porta di sviluppo **1423**. Anteprima del design (canvas, 3 pagine): https://claude.ai/artifact/SKcCiWaAjvocz6wt9EEmiN
 
 ## Cos'è
 Software che **sostituisce il banco luci**: il computer comanda le luci tramite un **cavo USB-DMX**. Disegna il palco in 3D con le luci, le comanda con un banco virtuale e manda in scena le memorie durante lo spettacolo.
@@ -108,22 +108,35 @@ Tauri 2 + React + TypeScript, `packages/ui` e `packages/core` come le altre app.
 | Fase | Contenuto | Versione |
 |---|---|---|
 | D | **Design**: **fatta il 16/11/2026** (accento Gelatina, icona Banco, simboli delle luci, Show "Nastro", Blind) | — |
-| 0 | Scheletro `apps/granvelo`, modello e file `.granvelo` formato 1, Impostazioni, accento Gelatina e icona in `packages/ui` e nel launcher (segnaposto "Luci" da petrolio a magenta), CI **Windows** (installer `Granvelo_<v>_x64-setup.exe`, workflow come le altre app) | 0.1.0 |
-| 1 | **Motore DMX** (Pro e Open DMX, riconoscimento, Connetti, ricollegamento, simulatore), identificazione del cavo dell'utente, elenco luci con canali e indirizzi, mappa degli indirizzi, Controllo luci. Prima il rischio hardware | 0.2.0 |
+| 0 | **Fatta il 16/11/2026.** Scheletro `apps/granvelo`, modello e file `.granvelo` formato 1, Impostazioni, accento Gelatina e icona in `packages/ui` e nel launcher (segnaposto "Luci" da petrolio a magenta), CI **Windows** (installer `Granvelo_<v>_x64-setup.exe`, workflow come le altre app) | 0.1.0 |
+| 1 | **Fatta il 16/11/2026** (manca solo la prova con il cavo vero). **Motore DMX** (Pro e Open DMX, riconoscimento, Connetti, ricollegamento, simulatore), identificazione del cavo dell'utente, elenco luci con canali e indirizzi, mappa degli indirizzi, Controllo luci. Prima il rischio hardware | 0.2.0 |
 | 2 | **Allestimento 3D**: palco, americane automatiche, trascinamento, coordinate, simboli per tipo, fascio e orientamento, numerazione a clic, scenografia, dettaglio dell'anteprima (Essenziale/Media, ripiego 2D) | 0.3.0 |
 | 3 | **Banco**: fader per luce, colore, gruppi e Grand Master, memorie, stato, Blind | 0.4.0 |
 | 4 | **Show**: sequenza, transizioni, GO e scorrimento, Lock, Blackout, FTB, Emergenza, banco Esteso/Compatto/Mini, test di affidabilità | 0.5.0 |
 | 5 | Stampe per elettricisti, anteprima Alta e Automatica, rifiniture e prove su computer vecchi | 0.6.0 |
 L'ordine non è vincolante.
 
-## Come si lavora: direttore dei lavori Fable
-Le chat di Granvelo sono condotte da **Claude Fable** come **direttore dei lavori**. Fable non scrive il grosso del codice: pianifica, assegna e controlla, e affida il lavoro ad altri modelli con lo strumento degli agenti (`Agent`, parametro `model`). (La fase D, che non produce codice, è stata fatta in una chat con un altro modello: va bene, non c'era nulla da affidare.)
-1. **Apertura**: l'utente apre una nuova chat nel progetto con il modello Fable e scrive "**Granvelo, fase N**". Fable legge 00 e questo documento (più 02 se si tocca la grafica), clona con `add_repo` (accesso push), crea o riprende il ramo `granvelo-dev` partendo da `cantinella-dev` (o da `main` dopo le unioni).
-2. **Piano**: Fable propone all'utente in poche righe cosa si farà nella fase e come la divide. Per le schermate nuove importanti mostra un'anteprima e aspetta l'ok. Verifica le versioni delle librerie e le comunica.
-3. **Assegnazione** (ogni incarico è autosufficiente: obiettivo, file da toccare, criteri di accettazione, comandi di verifica):
-   - **Opus** (`model: "opus"`): le parti difficili o rischiose, cioè motore DMX Rust, protocolli seriali, crossfade, 3D e anteprima, modello dei dati e formato.
-   - **Sonnet** (`model: "sonnet"`): interfaccia e componenti, impostazioni, stampe, test, dati demo, documentazione.
-   - Lavori indipendenti in parallelo con `isolation: "worktree"`, ciascuno su un ramo proprio (`granvelo/<tema>`), poi uniti da Fable in `granvelo-dev`. Mai due agenti sugli stessi file.
-4. **Controllo**: Fable rilegge ogni consegna, lancia typecheck, test e build, prova l'anteprima `/?demo` (Playwright), rimanda indietro ciò che non va. Per le fasi delicate (1 e 4) fa una revisione con un agente che non ha scritto il codice.
-5. **Chiusura**: nuova versione, push, **build verde su Windows**, "Come provare" per l'utente in parole semplici, aggiornamento di questo documento e della riga in 00, blocco "Decisione".
-Regole di sempre: grafica solo da `packages/ui` (componenti nuovi lì e annotati in 02), niente dati fuori dal computer, nessuna retrocompatibilità dei file prima della pubblicazione, commit in inglese firmati come in 00.
+## Realizzato nelle fasi 0 e 1 (16/11/2026)
+- **Modello** (`apps/granvelo/src/model`): metri, origine al centro del boccascena sul piano del palco (X verso destra vista dalla platea, Y verso il fondo, le luci in sala hanno Y negativa, Z altezza). Il puntamento è un **punto bersaglio**, non pan/tilt. Americane con nome automatico ("1ª americana"…) secondo la profondità, finché non si rinominano.
+- **Memorie**: una sola rappresentazione per documento, **indirizzi** (i 512 valori) oppure **luci** (valori per luce); cambiare scelta converte tutte le memorie, con conferma e annulla. Legame, crossfade predefinito e memoria di emergenza stanno **nel file**, le altre impostazioni nel computer.
+- **Gruppi e Grand Master** scalano in uscita i canali di intensità (il Main, oppure i canali colore se la luce non ha Main); non si salvano nelle memorie. Emergenza senza memoria scelta: Main, rosso, verde, blu e bianco al massimo; le posizioni restano dove sono.
+- **Luce non usata**: tiene i suoi indirizzi (riservati nella mappa, tratteggiati), non manda nulla e non è mai in conflitto. Togliere una luce non rinumera le altre.
+- **Crossfade**: salita per le intensità che crescono, discesa per quelle che calano, gli altri canali con il tempo di salita; teste mobili al buio: se partono spente saltano dopo il ritardo, se finiscono spente saltano alla fine della discesa. Il motore Rust e il modello danno gli stessi numeri (vettori condivisi in `engineVectors.json`).
+- **Motore DMX** (`src-tauri/src/dmx`): thread proprio, nulla prima di "Connetti", **Pro a 40 aggiornamenti al secondo, Open DMX a 30** (un frame occupa 22,6 ms sul cavo), uscita simulata, ricollegamento ogni secondo riconoscendo il cavo (non solo la porta COM), nessun buio mandato alla disconnessione o alla chiusura. **Blackout, Fade to black e Grand Master toccano solo le intensità** (le teste mobili non si muovono). Se il motore ha un errore interno lo dice e riparte senza mandare nulla finché non si preme di nuovo Connetti. `src/store/output.ts` è l'unica porta verso l'uscita per Banco e Show; il Grand Master lo applica il motore (non applicarlo due volte).
+- **Allestimento (senza 3D)**: elenco luci per posizione con selezione multipla, "Aggiungi luce", proprietà (tipo, indirizzo con conflitti spiegati a parole, posizione, fascio, canali riordinabili con "Applica a tutte le luci di questo tipo", "Non usata"), **Numera a clic**, **mappa dei 512 canali** al centro (dove arriverà il palco 3D), misure del palco. La lente dei simboli mostra il colore che la luce sta facendo.
+- **Controllo luci** (pulsante in Allestimento; finestra riusabile dallo Show): una luce alla volta, 100% o 50%, colori di prova per le luci a colori, **Funziona** / **Non va** (segno rosso sulla luce, senza nota: il formato non ha un campo per le note), riepilogo; all'uscita il palco torna com'era.
+- **Launcher 0.4.1**: il segnaposto "Luci" è magenta con l'icona Banco. Nessun'altra integrazione.
+- **Da annotare in 02 alla prossima occasione**: icone nuove in `packages/ui` (`blackout`, `ftb`, `emergency`, `bench`, `stage`, `plug`) e `GRANVELO_LOGO`; ambra della luce #FF8A1F (solo campione); pillola dello stato dell'uscita e fascia rossa "cavo scollegato" (per ora solo di Granvelo).
+
+## Come provare la 0.2.0
+1. GitHub → Actions → "Granvelo · Windows installer" → ultimo run verde → scaricare l'artifact e installare ("Windows ha protetto il PC" → Ulteriori informazioni → Esegui comunque).
+2. **Senza cavo**: aprire Granvelo → "Apri lo spettacolo di prova" (*La locandiera*). In Allestimento: selezionare luci, cambiare un indirizzo fino a creare un conflitto (diventa ambra in elenco, proprietà, mappa e barra in basso), "Aggiungi luce", "Numera a clic", Annulla (Ctrl Z). In alto a sinistra "Connetti" → "Usa l'uscita simulata", poi "Controllo luci". Salvare, chiudere, riaprire con doppio clic sul file `.granvelo`.
+3. **Con il cavo USB-DMX** (e almeno una luce): collegarlo e aspettare un minuto la prima volta (Windows installa il driver). Impostazioni → Uscita DMX → "Aggiorna elenco" → **"Copia i dettagli del cavo"** e incollare il testo nella prossima chat (serve a capire che cavo è).
+4. Controllare che **prima** di premere Connetti le luci non facciano nulla. Premere "Connetti" e annotare cosa scrive: "DMX USB Pro · connesso" oppure "Open DMX · connesso".
+5. Impostazioni → Uscita DMX → "Avvia la prova": i canali si accendono uno alla volta. Se non si accende niente: Tipo di cavo → Pro, Disconnetti, Connetti, riprovare; poi lo stesso con Open DMX. Dire quale funziona.
+6. Con una luce accesa **staccare il cavo**: deve comparire la fascia rossa "Cavo scollegato"; riattaccarlo (anche a un'altra presa USB): entro un paio di secondi torna "connesso" con la stessa luce.
+7. Disconnetti, poi chiudere Granvelo: le luci non devono andare al buio per colpa dell'app (alcune luci si spengono da sole quando manca il segnale: annotarlo).
+8. Solo Open DMX: guardare se le luci sfarfallano durante una prova lunga.
+
+## Regole di sempre
+Grafica solo da `packages/ui` (componenti nuovi lì e annotati in 02), niente dati fuori dal computer, nessuna retrocompatibilità dei file prima della pubblicazione, commit in inglese firmati come in 00.

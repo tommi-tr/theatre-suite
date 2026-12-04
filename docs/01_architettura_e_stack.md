@@ -1,0 +1,60 @@
+# 01 — Architettura e tecnologia
+
+Aggiornato il 20 novembre 2026 (Cue e motori condivisi). Questo documento raccoglie un punto di partenza per ordinare il lavoro. Ciò che c'è scritto si può cambiare quando c'è un buon motivo: basta dirlo e annotare la decisione.
+
+## Struttura della suite
+- Un **launcher** unico (vedi 07): punto d'ingresso, gestisce i progetti di spettacolo, dà accesso ai documenti di tutte le app e installa e aggiorna le app.
+- Una famiglia di **app desktop**, ciascuna un programma a sé, riconoscibile come parte della stessa suite e utilizzabile anche da sola: **Diaframma** (suono), **Bardo** (copioni), **Cantinella** (produzione), **Granvelo** (luci), **Cue** (regia dello spettacolo dal vivo, vedi 13). Altre ne verranno (aiuto regia…).
+- I documenti di uno spettacolo sono collegabili tra loro; come, lo definiamo app per app. Oggi i collegamenti tra app sono facoltativi e a senso unico (vedi 09). **Cue è il primo collegamento forte**: legge i file di Diaframma, Granvelo e Bardo e li manda in scena con gli stessi motori.
+
+## Tecnologia di partenza
+Proposta di base, da confermare quando si inizia una nuova app:
+
+- **Tauri 2**: la "scatola" desktop. Installer piccoli, pochi consumi. Usa il motore web già presente nel sistema (WebView2 su Windows). Lo stesso codice potrà servire per macOS (WebKit) quando ci arriveremo.
+- **React + TypeScript**: per costruire l'interfaccia.
+- Librerie per stile, componenti e icone da scegliere al primo sviluppo, privilegiando quelle moderne, accessibili e che funzionano offline (di norma nessun font o icona caricato da internet).
+
+Se un'app ha esigenze particolari (per esempio audio, video, MIDI, DMX, rete) si valuta caso per caso se lo stack di base basta o serve altro (Diaframma: motore audio in Rust; Granvelo: motore DMX in Rust e three.js; Cue: rete tra due computer, lettore PDF, proiezioni a schermo intero).
+
+**Motori condivisi (deciso il 20/11/2026 con Cue)**: il motore audio di Diaframma e il motore DMX di Granvelo diventano crate Rust condivisi in `crates/` (nomi indicativi `audio-engine` e `dmx-engine`), usati identici da Diaframma, Granvelo e Cue. Una sola implementazione, testata una volta; le app restano utilizzabili da sole.
+
+**Piattaforme**: oggi **solo Windows 10 e 11**, per tutta la suite. macOS è rimandato (15/11/2026): si scrive il codice in modo che non lo precluda (percorsi, nomi di file, niente chiamate Windows fuori dai moduli che servono), ma non si costruiscono né si provano pacchetti macOS.
+
+## Organizzazione del codice: monorepo
+Un unico repository GitHub che contiene launcher, app e parti in comune:
+
+```
+theatre-suite/
+├─ apps/          # launcher + una cartella per ogni app
+├─ crates/        # logica Rust condivisa e testata (theatre-project, launcher-core,
+│                 # suite-link; con Cue anche i motori audio e DMX)
+├─ packages/
+│  ├─ ui/         # identità visiva condivisa: colori, caratteri, componenti
+│  └─ core/       # funzioni condivise: salvataggio, file recenti, lingue,
+│                 # modello del progetto di spettacolo e del suo file indice
+└─ docs/          # specifiche delle app e decisioni
+```
+Vantaggio: una modifica alla grafica, al modello di progetto o a un motore vale subito per tutti.
+
+## Concetti di base
+- Ogni app (launcher compreso) ha un identificativo univoco (es. `it.theatresuite.<nomeapp>`) che non cambia dopo il primo rilascio.
+- Ogni app ha una propria versione (es. 1.0.0, 1.1.0…). Il launcher e le app dichiarano quali versioni del formato di progetto capiscono, così versioni diverse possono convivere.
+- I file salvati dalle app sono leggibili e hanno un numero di versione del formato. **Fino alla prima pubblicazione della suite ogni app legge solo il formato attuale** (regola in 00); **dalla prima pubblicazione** i file restano apribili anche con le versioni successive. Un file può essere un **contenitore zip** con dentro JSON leggibile e allegati (Cue `.tcue`: dati + PDF del copione).
+- Elementi che possono essere collegati tra documenti (scene, battute, cue, memorie…) hanno identificativi stabili, indipendenti da nome, numero e posizione.
+- Interfaccia predisposta per più lingue (almeno italiano e inglese), anche se all'inizio ne usiamo una sola.
+- Funzioni utili da offrire in tutte le app dove hanno senso: salvataggio automatico e recupero dopo un crash, annulla/ripeti, scorciatoie da tastiera, esportazione (PDF/CSV) per condividere con la compagnia.
+
+## Porte di sviluppo (solo per chi sviluppa)
+Quando si lavora a un'app, il suo schermo di prova è servito da un piccolo programma locale che usa un **numero di porta**. Due programmi non possono usare lo stesso numero nello stesso momento. Per poterli avviare insieme ogni app ha il suo numero (l'utente finale non le vede e non le usa: valgono solo in sviluppo):
+
+| App | Porta |
+|---|---|
+| Diaframma | 1420 |
+| Bardo | 1421 |
+| Cantinella | 1422 |
+| Granvelo | 1423 |
+| Launcher | 1424 |
+| Cue | 1425 |
+| prossima app | 1426 |
+
+Il numero sta in `vite.config.ts` e in `src-tauri/tauri.conf.json` (`devUrl`) di ogni app. Una nuova app prende il numero successivo e lo annota qui. (Le porte di rete di Cue tra primario e secondario sono un'altra cosa: si scelgono nella fase 3 e si annotano in 13.)
