@@ -1,6 +1,8 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { guides } from "../../lib/guides";
+import AppLogo from "../../components/AppLogo.astro";
+import { APPS } from "../../lib/apps";
 ---
 
 <Base title="Guide" description="Guide e consigli per installare e usare Theatre Suite." current="guide">
@@ -22,6 +24,24 @@ import { guides } from "../../lib/guides";
           ))
         }
       </div>
+      <div class="section__head" style="margin-top: 56px">
+        <h2>Istruzioni delle app</h2>
+        <p>Una guida dettagliata per ogni app.</p>
+      </div>
+      <ul class="rows">
+        {
+          APPS.map((app) => (
+            <li>
+              <a class="row row--slim" href={`/app/${app.slug}/istruzioni/`}>
+                <AppLogo app={app} size={36} />
+                <span class="row__name row__name--sm">{app.name}</span>
+                <span class="row__role" style={`color: ${app.accent}`}>{app.role}</span>
+                <span class="row__arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
       <a class="more" href="/domande/">Domande frequenti →</a>
     </div>
   </div>

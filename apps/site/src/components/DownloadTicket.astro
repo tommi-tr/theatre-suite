@@ -1,7 +1,7 @@
 ---
 import AppLogo from "./AppLogo.astro";
-import { LAUNCHER, type AppInfo } from "../lib/apps";
-import { formatSize, installerOf, latestFor, shortVersion } from "../lib/releases";
+import { APPS, LAUNCHER, type AppInfo } from "../lib/apps";
+import { formatSize, installerOf, latestFor } from "../lib/releases";
 
 interface Props {
   app?: AppInfo;
@@ -37,8 +37,6 @@ const installer = installerOf(release);
     </div>
   </div>
   <div class="ticket__stub" aria-hidden="true">
-    <span>Platea</span>
-    <strong>{release ? shortVersion(release.version) : "–"}</strong>
-    <span>Posto libero</span>
+    {APPS.map((a) => <span class={a.slug === app.slug ? "is-here" : undefined}><AppLogo app={a} size={40} /></span>)}
   </div>
 </div>

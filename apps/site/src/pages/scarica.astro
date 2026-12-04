@@ -20,9 +20,9 @@ const withSums = everything.filter((e) => e.installer?.sha256);
       <p class="lead">Si parte dal launcher. Da lì installi le altre app, quando ti servono. Per Windows 10 e 11, a 64 bit.</p>
     </div>
 
-    <div class="section" style="padding-top: 40px">
+    <div class="section dl-top">
       <DownloadTicket />
-      <div class="callout callout--warn" style="max-width: 460px">
+      <div class="callout callout--warn dl-top__note">
         <p class="callout__t">Compare «Windows ha protetto il PC»?</p>
         <p>
           È normale: per ora l'installer non è firmato. Clicca <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>.{" "}
@@ -32,47 +32,54 @@ const withSums = everything.filter((e) => e.installer?.sha256);
     </div>
 
     <section class="section">
-      <div class="section__head">
-        <h2>Le singole app</h2>
-        <p>Di norma le installi dal launcher. Se preferisci, puoi scaricarle anche una per una.</p>
+      <div class="via">
+        <div class="via__logos" aria-hidden="true">
+          {APPS.map((app) => <AppLogo app={app} size={44} />)}
+        </div>
+        <h2 class="via__t">Le app si installano dal launcher.</h2>
+        <p class="via__p">
+          Apri Theatre Suite, scegli l'app e premi Installa. Non devi scaricare nient'altro da questa pagina.
+        </p>
       </div>
-      <ul class="rows">
-        {
-          everything
-            .filter((e) => e.app.slug !== "launcher")
-            .map(({ app, release, installer, extras }) => (
-              <li class="row">
-                <AppLogo app={app} size={48} />
-                <span class="row__name">{app.name}</span>
-                <span class="row__role" style={`color: ${app.accent}`}>{app.role}</span>
-                <span class="row__meta">
-                  {installer && release ? `versione ${release.version} · ${formatSize(installer.size)}` : "Non ancora pubblicata"}
-                </span>
-                {extras.map((extra) => (
-                  <a class="row__go" href={extra.url}>
-                    {extra.name.includes("Chrome") ? "Estensione per Chrome" : extra.name}
-                  </a>
-                ))}
-                <span class="row__lead"></span>
-                {installer ? (
-                  <a class="btn btn--line btn--sm" href={installer.url}>
-                    Scarica
-                  </a>
-                ) : (
-                  <span class="btn btn--off btn--sm">In arrivo</span>
-                )}
-              </li>
-            ))
-        }
-      </ul>
+
+      <div class="solo">
+        <h3 class="solo__t">Preferisci scaricare le app una per una?</h3>
+        <ul class="rows">
+          {
+            everything
+              .filter((e) => e.app.slug !== "launcher")
+              .map(({ app, release, installer, extras }) => (
+                <li class="row row--slim">
+                  <AppLogo app={app} size={36} />
+                  <span class="row__name row__name--sm">{app.name}</span>
+                  <span class="row__meta">
+                    {installer && release ? `${release.version} · ${formatSize(installer.size)}` : "Non ancora pubblicata"}
+                  </span>
+                  {extras.map((extra) => (
+                    <a class="row__go" href={extra.url}>
+                      {extra.name.includes("Chrome") ? "Estensione per Chrome" : extra.name}
+                    </a>
+                  ))}
+                  {installer ? (
+                    <a class="row__solo" href={installer.url}>
+                      Scarica solo questa app
+                    </a>
+                  ) : (
+                    <span class="btn btn--off btn--sm">In arrivo</span>
+                  )}
+                </li>
+              ))
+          }
+        </ul>
+      </div>
     </section>
 
     {
       withSums.length > 0 && (
         <details class="sums">
-          <summary>Controlla che il file sia quello giusto</summary>
-          <p class="plain" style="font-size: 15px; color: var(--text-2); margin: 0 0 4px;">
-            Ogni file ha la sua impronta SHA-256. Come confrontarla: <a href="/guide/windows-ha-protetto-il-pc/#controlla-il-file">guida</a>.
+          <summary>Impronte dei file (per chi vuole verificare)</summary>
+          <p class="plain" style="font-size: 14px; color: var(--text-2); margin: 0 0 4px;">
+            SHA-256 di ogni installer. <a href="/guide/controlla-il-file/">Come si controllano</a>.
           </p>
           <dl>
             {withSums.map(({ app, installer }) => (

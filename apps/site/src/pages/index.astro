@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
 import DownloadTicket from "../components/DownloadTicket.astro";
 import { APPS } from "../lib/apps";
-import { FAQ } from "../lib/faq";
+import { FAQ_HOME } from "../lib/faq";
 ---
 
 <Base>
@@ -36,8 +36,7 @@ import { FAQ } from "../lib/faq";
                 <span class="row__name">{app.name}</span>
                 <span class="row__role" style={`color: ${app.accent}`}>{app.role}</span>
                 <span class="row__text">{app.summary}</span>
-                <span class="row__lead"></span>
-                <span class="row__go">Scopri →</span>
+                <span class="row__arrow" aria-hidden="true">→</span>
               </a>
             </li>
           ))
@@ -56,7 +55,7 @@ import { FAQ } from "../lib/faq";
         <a class="card" href="/guide/windows-ha-protetto-il-pc/">
           <span class="card__tag">Guida</span>
           <span class="card__title">«Windows ha protetto il PC»</span>
-          <span class="card__text">Perché compare e come procedere, passo per passo.</span>
+          <span class="card__text">Perché compare e come procedere.</span>
         </a>
         <a class="card" href="/novita/">
           <span class="card__tag">Novità</span>
@@ -70,7 +69,7 @@ import { FAQ } from "../lib/faq";
       <div class="section__head"><h2>Domande dal pubblico</h2></div>
       <div class="faq">
         {
-          FAQ.slice(0, 4).map((item) => (
+          FAQ_HOME.map((item) => (
             <div class="faq__item">
               <h3 class="faq__q">{item.q}</h3>
               <p class="faq__a" set:html={item.a} />

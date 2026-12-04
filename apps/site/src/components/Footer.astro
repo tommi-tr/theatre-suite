@@ -1,15 +1,46 @@
 ---
 import { ISSUES_URL, SITE_VERSION } from "../config";
+import { PAGE_COUNT, SITE_MAP } from "../lib/sitemap";
+
+const here = Astro.url.pathname;
 ---
 
 <footer class="foot">
-  <div class="wrap foot__in">
-    <p>Nessun dato esce dal tuo computer senza una tua scelta.</p>
-    <p class="foot__links">
-      <a href="/novita/">Novità</a>
-      <a href="/privacy/">Privacy e condizioni</a>
-      <a href={ISSUES_URL}>Segnala un problema</a>
-    </p>
-    <p class="foot__ver mono">Sito {SITE_VERSION}</p>
+  <div class="wrap">
+    <nav class="map" aria-label="Mappa del sito">
+      <p class="map__head mono">Mappa del sito · {PAGE_COUNT} pagine</p>
+      <div class="map__cols">
+        {
+          SITE_MAP.map((group) => (
+            <div class="map__col">
+              <p class="map__title">{group.title}</p>
+              <ul>
+                {group.links.map((link) => (
+                  <li>
+                    <a href={link.href} aria-current={link.href === here ? "page" : undefined}>{link.label}</a>
+                    {link.children && (
+                      <ul>
+                        {link.children.map((child) => (
+                          <li>
+                            <a href={child.href} aria-current={child.href === here ? "page" : undefined}>{child.label}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </nav>
+    <div class="foot__in">
+      <p>Nessun dato esce dal tuo computer senza una tua scelta.</p>
+      <p class="foot__links">
+        <a href={ISSUES_URL}>Segnala un problema</a>
+      </p>
+      <p class="foot__ver mono">Sito {SITE_VERSION}</p>
+    </div>
   </div>
 </footer>

@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { FAQ } from "../lib/faq";
+import { FAQ_GROUPS, FREE } from "../lib/faq";
 ---
 
 <Base title="Domande frequenti" description="Le risposte alle domande più comuni su Theatre Suite." current="domande">
@@ -9,17 +9,29 @@ import { FAQ } from "../lib/faq";
       <div class="eyebrow">Domande dal pubblico</div>
       <h1 class="title">Domande frequenti.</h1>
     </div>
-    <div class="section" style="padding-top: 40px">
-      <div class="faq">
-        {
-          FAQ.map((item) => (
-            <div class="faq__item">
-              <h2 class="faq__q">{item.q}</h2>
-              <p class="faq__a" set:html={item.a} />
-            </div>
-          ))
-        }
-      </div>
-    </div>
+
+    <section class="free">
+      <h2 class="free__q">{FREE.q}</h2>
+      <p class="free__a">{FREE.a}</p>
+    </section>
+
+    {
+      FAQ_GROUPS.map((group) => (
+        <section class="section faqgroup">
+          <div class="section__head">
+            <h2>{group.title}</h2>
+            {group.intro && <p set:html={group.intro} />}
+          </div>
+          <div class="faq">
+            {group.items.map((item) => (
+              <div class="faq__item">
+                <h3 class="faq__q">{item.q}</h3>
+                <p class="faq__a" set:html={item.a} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))
+    }
   </div>
 </Base>

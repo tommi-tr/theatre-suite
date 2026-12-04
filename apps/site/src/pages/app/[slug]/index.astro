@@ -1,9 +1,9 @@
 ---
-import Base from "../../layouts/Base.astro";
-import AppLogo from "../../components/AppLogo.astro";
-import DownloadTicket from "../../components/DownloadTicket.astro";
-import { APPS } from "../../lib/apps";
-import { extrasOf, formatDate, installerOf, latestFor } from "../../lib/releases";
+import Base from "../../../layouts/Base.astro";
+import AppLogo from "../../../components/AppLogo.astro";
+import DownloadTicket from "../../../components/DownloadTicket.astro";
+import { APPS } from "../../../lib/apps";
+import { extrasOf, formatDate, installerOf, latestFor } from "../../../lib/releases";
 
 export function getStaticPaths() {
   return APPS.map((app) => ({ params: { slug: app.slug }, props: { app } }));
@@ -57,6 +57,12 @@ const extras = extrasOf(release);
         )
       }
     </div>
+
+    <a class="card card--wide" href={`/app/${app.slug}/istruzioni/`}>
+      <span class="card__tag">Istruzioni</span>
+      <span class="card__title">Come si usa {app.name}</span>
+      <span class="card__text">La guida completa, funzione per funzione.</span>
+    </a>
 
     <div class="prose">
       <h2>Come si installa</h2>
