@@ -1198,3 +1198,8 @@ a.row:hover .row__name {
   font-size: 12px;
   opacity: 0.85;
 }
+
+.title,
+.display {
+  text-wrap: balance;
+}
