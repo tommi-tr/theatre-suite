@@ -15,7 +15,7 @@ next: il-tuo-primo-spettacolo
    Open the file you downloaded and follow the instructions. The installer does not change your other programs.
 
    <div class="callout callout--warn">
-   <p class="callout__t">Does «Windows protected your PC» appear?</p>
+   <p class="callout__t">Does “Windows protected your PC” appear?</p>
    <p>Windows warns as a precaution, because the program does not have the paid "signature" yet. Click <b>More info</b>, then <b>Run anyway</b>.</p>
    </div>
 

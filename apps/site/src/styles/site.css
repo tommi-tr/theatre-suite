@@ -108,6 +108,7 @@ a {
 
 .nav {
   display: flex;
+  align-items: center;
   gap: 8px 24px;
   flex: 1;
   justify-content: flex-end;
@@ -115,7 +116,11 @@ a {
 }
 
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
   font-size: 14px;
+  line-height: 1;
   color: var(--text-2);
 }
 
@@ -274,7 +279,7 @@ a {
 }
 
 .hero__ticket {
-  flex: 1 1 380px;
+  flex: 1 1 440px;
   display: flex;
   justify-content: center;
 }
@@ -285,7 +290,7 @@ a {
   position: relative;
   display: flex;
   width: 100%;
-  max-width: 460px;
+  max-width: 580px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -293,7 +298,7 @@ a {
 }
 
 .ticket {
-  --stub: 108px;
+  --stub: 84px;
 }
 
 .ticket::before,
@@ -363,11 +368,11 @@ a {
   flex: none;
   border-left: 2px dashed var(--border-strong);
   padding: 24px 0;
-  display: grid;
-  grid-template-columns: repeat(2, 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  align-content: center;
-  gap: 12px 14px;
+  gap: 14px;
 }
 
 .ticket__stub span {
@@ -811,12 +816,11 @@ a.card:hover {
   }
 
   .ticket {
-    --stub: 104px;
+    --stub: 68px;
   }
 
   .ticket__stub {
-    grid-template-columns: repeat(2, 30px);
-    gap: 10px 10px;
+    gap: 10px;
   }
 
   .ticket__stub svg {
@@ -1087,7 +1091,8 @@ a.row:hover .row__name {
 .nav__lang {
   border: 1px solid var(--border-strong);
   border-radius: 8px;
-  padding: 2px 9px;
+  height: 28px !important;
+  padding: 0 10px;
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.06em;
@@ -1114,4 +1119,82 @@ a.row:hover .row__name {
   margin-top: 40px;
   font-size: 12px;
   color: var(--text-3);
+}
+
+.ticket__meta {
+  white-space: nowrap;
+}
+
+.log__quote {
+  font-style: italic;
+}
+
+.log__quote span {
+  font-style: normal;
+  color: var(--text-3);
+}
+
+/* Drawn illustration of the Windows warning (guide "Windows ha protetto il PC") */
+.winshot {
+  margin: 14px 0 4px;
+  max-width: 430px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 24px rgba(20, 21, 26, 0.12);
+  background: #1d4e9e;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.winshot__body {
+  padding: 18px 20px 16px;
+}
+
+.winshot__t {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.winshot__p {
+  opacity: 0.92;
+}
+
+.winshot__more {
+  margin-top: 12px;
+  display: inline-block;
+}
+
+.winshot__btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.winshot__btn {
+  padding: 5px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+}
+
+.winshot__btn--main {
+  background: #fff;
+  color: #1d4e9e;
+  font-weight: 600;
+}
+
+.winshot .is-target {
+  outline: 3px solid #ffc533;
+  outline-offset: 3px;
+  border-radius: 4px;
+  text-decoration: underline;
+}
+
+.winshot__note {
+  margin-top: 10px;
+  font-size: 12px;
+  opacity: 0.85;
 }

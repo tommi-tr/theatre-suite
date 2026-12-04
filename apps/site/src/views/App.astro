@@ -22,9 +22,8 @@ const s = pick(
     manualTag: "Istruzioni",
     manualTitle: `Come si usa ${app.name}`,
     manualText: "La guida completa, funzione per funzione.",
-    how: "Come si installa",
-    howText: "Di norma si installa dal launcher Theatre Suite, nella pagina delle app. Se preferisci, puoi scaricare il file qui sopra. Trovi tutti i passi nella",
-    howLink: "guida per iniziare",
+    how: "Di norma si installa dal launcher Theatre Suite, nella pagina delle app. Se preferisci, puoi scaricare il file con il pulsante qui accanto.",
+    howLink: "Tutti i passi nella guida",
     all: "← Tutte le app",
   },
   {
@@ -36,9 +35,8 @@ const s = pick(
     manualTag: "Instructions",
     manualTitle: `How to use ${app.name}`,
     manualText: "The complete guide, feature by feature.",
-    how: "How to install",
-    howText: "It is normally installed from the Theatre Suite launcher, on the apps page. If you prefer, you can download the file above. You will find all the steps in the",
-    howLink: "getting started guide",
+    how: "It is normally installed from the Theatre Suite launcher, on the apps page. If you prefer, you can download the file with the button next to this note.",
+    howLink: "All the steps in the guide",
     all: "← All apps",
   },
 );
@@ -72,11 +70,15 @@ const s = pick(
       {text.about.map((paragraph) => <p>{paragraph}</p>)}
     </div>
 
-    <div class="section" style="padding-top: 40px">
+    <div class="section dl-top" style="padding-top: 40px">
       <DownloadTicket app={app} lang={lang} />
+      <div class="callout callout--info dl-top__note">
+        <p>{s.how}</p>
+        <p><a href={lp(lang, "/guide/scarica-e-installa/")}>{s.howLink}</a></p>
+      </div>
       {
         extras.length > 0 && (
-          <p class="plain" style="margin-top: 16px">
+          <p class="plain" style="flex: 1 1 100%; margin-top: -8px">
             {extras.map((extra) => (
               <a href={extra.url} style="font-size: 15px; font-weight: 500">
                 {extra.name.includes("Chrome") ? s.chrome : extra.name}
@@ -93,10 +95,6 @@ const s = pick(
       <span class="card__text">{s.manualText}</span>
     </a>
 
-    <div class="prose">
-      <h2>{s.how}</h2>
-      <p>{s.howText} <a href={lp(lang, "/guide/scarica-e-installa/")}>{s.howLink}</a>.</p>
-      <p><a href={lp(lang, "/#compagnia")} style="font-weight: 600; text-decoration: none">{s.all}</a></p>
-    </div>
+    <p class="plain" style="margin-top: 32px"><a href={lp(lang, "/#compagnia")} style="font-weight: 600; text-decoration: none">{s.all}</a></p>
   </div>
 </Base>

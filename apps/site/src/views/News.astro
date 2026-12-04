@@ -1,12 +1,23 @@
 ---
 import Base from "../layouts/Base.astro";
 import { APPS, LAUNCHER } from "../lib/apps";
-import { CHANGES } from "../data/changes";
+import { CHANGES, FIRST_RELEASE_QUOTES } from "../data/changes";
 import { formatDate, releases } from "../lib/releases";
 import { pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
 const names = new Map([LAUNCHER, ...APPS].map((app) => [app.tag, app.name]));
+// The oldest release of every app is its first one.
+function vparts(v: string) {
+  return v.split(".").map(Number);
+}
+const firstOf = new Map<string, string>();
+for (const r of releases) {
+  const cur = releases.find((x) => x.tag === firstOf.get(r.app));
+  const a = vparts(r.version);
+  const b = cur ? vparts(cur.version) : undefined;
+  if (!b || a[0] < b[0] || (a[0] === b[0] && (a[1] < b[1] || (a[1] === b[1] && a[2] < b[2])))) firstOf.set(r.app, r.tag);
+}
 const s = pick(
   lang,
   {
@@ -42,7 +53,13 @@ const s = pick(
               <span class="log__name">
                 {names.get(release.app) ?? release.app} {release.version}
               </span>
-              <span class="log__what">{CHANGES[release.tag]?.[lang]}</span>
+              {firstOf.get(release.app) === release.tag && FIRST_RELEASE_QUOTES[release.app] ? (
+                <span class="log__what log__quote">
+                  “{FIRST_RELEASE_QUOTES[release.app].text}” <span>— {FIRST_RELEASE_QUOTES[release.app].by}</span>
+                </span>
+              ) : (
+                <span class="log__what">{CHANGES[release.tag]?.[lang]}</span>
+              )}
               <a href={release.url}>{s.open}</a>
             </li>
           ))

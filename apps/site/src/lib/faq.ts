@@ -41,7 +41,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: "Why is nothing online?",
-            a: "Because during a show the network must not be able to do any harm. The apps work without internet too: no dropped connections, logins or surprise updates while the audience is in. Cue, on two computers, makes them talk only over the local network.",
+            a: "Because during a show the network must not be able to do any harm. The apps work without internet too: no dropped connections, logins or surprise updates while the audience is in. Cue, when you use two computers, makes them talk to each other only over the local network.",
           },
           {
             q: "Does my data go on the internet?",
@@ -56,8 +56,8 @@ export function faqGroups(lang: Lang): FaqGroup[] {
           { q: "Can I use just one app?", a: "Yes. Every app also opens on its own. The launcher is for installing them and finding your shows." },
           { q: "Does it work on Mac and Linux?", a: "For now only on Windows 10 and 11. Mac and Linux are postponed, not excluded." },
           {
-            q: "Windows says \u00abprotected your PC\u00bb. Is that normal?",
-            a: `Yes. Windows checks whether a program has a "signature", a kind of paid stamp saying who made it. Ours does not have one yet, and Windows warns as a precaution. If the file comes from this site, you can go ahead: <a href="${win}">here is how</a>.`,
+            q: "Windows says \u201cWindows protected your PC\u201d. Is that normal?",
+            a: `Yes. Windows checks whether a program has a \u201csignature\u201d, a kind of paid stamp saying who made it. Ours does not have one yet, and Windows warns as a precaution. If the file comes from this site, you can go ahead: <a href="${win}">here is how</a>.`,
           },
         ],
       },
@@ -103,7 +103,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: "Perché non c'è niente online?",
-          a: "Perché durante uno spettacolo la rete non deve poter far danni. Le app funzionano anche senza internet: niente cadute di linea, accessi o aggiornamenti a sorpresa mentre il pubblico è in sala. Cue, su due computer, li fa parlare solo sulla rete locale.",
+          a: "Perché durante uno spettacolo la rete non deve poter far danni. Le app funzionano anche senza internet: niente cadute di linea, accessi o aggiornamenti a sorpresa mentre il pubblico è in sala. Cue, quando usi due computer, li fa comunicare solo sulla rete locale.",
         },
         {
           q: "I miei dati vanno su internet?",

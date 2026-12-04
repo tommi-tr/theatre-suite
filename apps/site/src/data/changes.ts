@@ -12,3 +12,13 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
   "cue-v0.6.1": { it: "Prova di affidabilità nelle Impostazioni e registro della serata.", en: "Reliability test in Settings and a log of the evening." },
   "granvelo-v0.6.1": { it: "Motore DMX condiviso con Cue; si usa come prima.", en: "DMX engine shared with Cue; it works as before." },
 };
+
+/** The first release of every app is greeted with a line from the theatre (all by Shakespeare, in the original English). Key: app tag. */
+export const FIRST_RELEASE_QUOTES: Record<string, { text: string; by: string }> = {
+  launcher: { text: "All the world's a stage.", by: "As You Like It" },
+  diaframma: { text: "If music be the food of love, play on.", by: "Twelfth Night" },
+  bardo: { text: "The play's the thing!", by: "Hamlet" },
+  cantinella: { text: "We few, we happy few, we band of brothers.", by: "Henry V" },
+  granvelo: { text: "O, she doth teach the torches to burn bright!", by: "Romeo and Juliet" },
+  cue: { text: "The readiness is all.", by: "Hamlet" },
+};

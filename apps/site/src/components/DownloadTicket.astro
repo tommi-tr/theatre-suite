@@ -43,6 +43,6 @@ const installer = installerOf(release);
     </div>
   </div>
   <div class="ticket__stub" aria-hidden="true">
-    {[LAUNCHER, ...APPS].map((a) => <span class={app.slug !== "launcher" && a.slug !== app.slug ? "is-dim" : undefined}><AppLogo app={a} size={34} bare /></span>)}
+    {APPS.map((a) => <span class={app.slug !== "launcher" && a.slug !== app.slug ? "is-dim" : undefined}><AppLogo app={a} size={38} bare /></span>)}
   </div>
 </div>
