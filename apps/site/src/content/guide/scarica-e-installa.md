@@ -16,7 +16,7 @@ next: il-tuo-primo-spettacolo
 
    <div class="callout callout--warn">
    <p class="callout__t">Compare «Windows ha protetto il PC»?</p>
-   <p>È normale: per ora l'installer non è firmato. Clicca <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>. <a href="/guide/windows-ha-protetto-il-pc/">Maggiori dettagli</a>.</p>
+   <p>Windows avvisa per prudenza, perché il programma non ha ancora la «firma» a pagamento. Clicca <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>.</p>
    </div>
 
 3. **Apri Theatre Suite**

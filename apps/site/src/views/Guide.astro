@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+import { guideBySlug, guidesFor, type Guide } from "../lib/guides";
+import { lp, pick, type Lang } from "../i18n";
+
+const { lang, guide } = Astro.props as { lang: Lang; guide: Guide };
+const { Content } = guide;
+const next = guide.next ? guideBySlug(lang, guide.next) : undefined;
+const others = guidesFor(lang).filter((g) => g.slug !== guide.slug && g.slug !== next?.slug);
+const s = pick(
+  lang,
+  { guides: "Guide", next: "Prossima guida", faq: "Domande frequenti", faqText: "File, aggiornamenti, disinstallazione, problemi." },
+  { guides: "Guides", next: "Next guide", faq: "Frequently asked questions", faqText: "Files, updates, uninstalling, problems." },
+);
+---
+
+<Base lang={lang} title={guide.title} description={guide.description} current="guide">
+  <div class="wrap wrap--narrow">
+    <div class="pagehead">
+      <div class="eyebrow"><a href={lp(lang, "/guide/")}>{s.guides}</a> / {guide.section}</div>
+      <h1 class="title">{guide.title}</h1>
+      <p class="lead">{guide.description}</p>
+    </div>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <div class="guide-end">
+      {
+        next && (
+          <>
+            <div class="eyebrow">{s.next}</div>
+            <a class="next" href={lp(lang, `/guide/${next.slug}/`)}>
+              <span>{next.title}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </>
+        )
+      }
+      <div class="cards" style="padding-top: 8px">
+        {
+          others.map((other) => (
+            <a class="card" href={lp(lang, `/guide/${other.slug}/`)}>
+              <span class="card__title">{other.title}</span>
+              <span class="card__text">{other.description}</span>
+            </a>
+          ))
+        }
+        <a class="card" href={lp(lang, "/domande/")}>
+          <span class="card__title">{s.faq}</span>
+          <span class="card__text">{s.faqText}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</Base>

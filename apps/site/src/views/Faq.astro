@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import { faqGroups } from "../lib/faq";
+import { pick, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = pick(
+  lang,
+  { eyebrow: "Domande dal pubblico", h1: "Domande frequenti.", title: "Domande frequenti", desc: "Le risposte alle domande più comuni su Theatre Suite." },
+  { eyebrow: "Questions from the audience", h1: "Frequently asked questions.", title: "FAQ", desc: "Answers to the most common questions about Theatre Suite." },
+);
+---
+
+<Base lang={lang} title={s.title} description={s.desc} current="domande">
+  <div class="wrap">
+    <div class="pagehead">
+      <div class="eyebrow">{s.eyebrow}</div>
+      <h1 class="title">{s.h1}</h1>
+    </div>
+
+    {
+      faqGroups(lang).map((group) => (
+        <section class="section faqgroup">
+          <div class="section__head">
+            <h2>{group.title}</h2>
+            {group.intro && <p set:html={group.intro} />}
+          </div>
+          <div class="faq">
+            {group.items.map((item) => (
+              <div class="faq__item">
+                <h3 class="faq__q">{item.q}</h3>
+                <p class="faq__a" set:html={item.a} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>

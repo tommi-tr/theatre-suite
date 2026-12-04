@@ -1,28 +1,5 @@
 ---
-import Base from "../layouts/Base.astro";
+import View from "../views/Search.astro";
 ---
 
-<Base title="Cerca" description="Cerca nelle guide e nelle domande." current="cerca" indexed={false}>
-  <div class="wrap wrap--narrow">
-    <div class="pagehead">
-      <div class="eyebrow">Cerca</div>
-      <h1 class="title">Cerca nel sito.</h1>
-    </div>
-    <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
-    <div id="search"></div>
-    <p id="search-off" class="plain" hidden style="font-size: 15px; color: var(--text-2)">
-      La ricerca funziona solo nel sito costruito (non in <code>pnpm dev</code>): fai <code>pnpm build</code> e <code>pnpm preview</code>.
-    </p>
-    <noscript><p class="plain">La ricerca ha bisogno di JavaScript.</p></noscript>
-    <script is:inline src="/pagefind/pagefind-ui.js"></script>
-    <script is:inline>
-      window.addEventListener("DOMContentLoaded", function () {
-        if (typeof PagefindUI === "undefined") {
-          document.getElementById("search-off").hidden = false;
-          return;
-        }
-        new PagefindUI({ element: "#search", showSubResults: true, showImages: false });
-      });
-    </script>
-  </div>
-</Base>
+<View lang="it" />

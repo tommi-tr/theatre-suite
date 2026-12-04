@@ -2,31 +2,42 @@
 import AppLogo from "./AppLogo.astro";
 import { LAUNCHER } from "../lib/apps";
 import { SITE_NAME } from "../config";
+import { UI, lp, otherPath, type Lang } from "../i18n";
 
 interface Props {
   /** Key of the current section, to mark it in the menu. */
   current?: string;
+  lang?: Lang;
 }
 
-const { current = "" } = Astro.props;
+const { current = "", lang = "it" } = Astro.props;
+const ui = UI[lang];
 const nav = [
-  { key: "compagnia", href: "/#compagnia", label: "La compagnia" },
-  { key: "scarica", href: "/scarica/", label: "Scarica" },
-  { key: "guide", href: "/guide/", label: "Guide" },
-  { key: "domande", href: "/domande/", label: "Domande" },
-  { key: "novita", href: "/novita/", label: "Novità" },
-  { key: "cerca", href: "/cerca/", label: "Cerca" },
+  { key: "compagnia", href: lp(lang, "/#compagnia"), label: ui.nav.compagnia },
+  { key: "scarica", href: lp(lang, "/scarica/"), label: ui.nav.scarica },
+  { key: "guide", href: lp(lang, "/guide/"), label: ui.nav.guide },
+  { key: "domande", href: lp(lang, "/domande/"), label: ui.nav.domande },
+  { key: "novita", href: lp(lang, "/novita/"), label: ui.nav.novita },
 ];
+const switchHref = otherPath(lang, Astro.url.pathname);
 ---
 
 <header class="top">
   <div class="wrap top__in">
-    <a class="brand" href="/">
+    <a class="brand" href={lp(lang, "/")}>
       <AppLogo app={LAUNCHER} size={34} />
       {SITE_NAME}
     </a>
-    <nav class="nav" aria-label="Menu principale">
+    <nav class="nav" aria-label={ui.menu}>
       {nav.map((item) => <a href={item.href} aria-current={item.key === current ? "page" : undefined}>{item.label}</a>)}
+      <a class="nav__search" href={lp(lang, "/cerca/")} aria-current={current === "cerca" ? "page" : undefined}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle>
+          <path d="M15.5 15.5L21 21"></path>
+        </svg>
+        {ui.nav.cerca}
+      </a>
+      <a class="nav__lang" href={switchHref} lang={lang === "it" ? "en" : "it"} hreflang={lang === "it" ? "en" : "it"} title={ui.switchTo}>{ui.switchShort}</a>
     </nav>
   </div>
 </header>

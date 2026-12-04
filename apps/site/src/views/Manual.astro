@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+import AppLogo from "../components/AppLogo.astro";
+import type { AppInfo } from "../lib/apps";
+import { lp, pick, type Lang } from "../i18n";
+
+const { lang, app } = Astro.props as { lang: Lang; app: AppInfo };
+const s = pick(
+  lang,
+  {
+    guides: "Guide",
+    crumb: "Istruzioni",
+    title: `Istruzioni di ${app.name}`,
+    desc: `Istruzioni dettagliate di ${app.name}.`,
+    lead: "La guida completa, funzione per funzione. Arriva con la versione 1.",
+    empty: "Vuota per ora",
+    sections: ["Primi passi", "Le schermate", "Le funzioni, una per una", "Scorciatoie da tastiera", "Consigli per le serate", "Problemi comuni"],
+  },
+  {
+    guides: "Guides",
+    crumb: "Instructions",
+    title: `${app.name} instructions`,
+    desc: `Detailed instructions for ${app.name}.`,
+    lead: "The complete guide, feature by feature. It arrives with version 1.",
+    empty: "Empty for now",
+    sections: ["First steps", "The screens", "The features, one by one", "Keyboard shortcuts", "Tips for show nights", "Common problems"],
+  },
+);
+---
+
+<Base lang={lang} title={s.title} description={s.desc} current="guide" indexed={false}>
+  <div class="wrap wrap--narrow">
+    <div class="pagehead">
+      <div class="eyebrow"><a href={lp(lang, "/guide/")}>{s.guides}</a> / {s.crumb}</div>
+      <div class="apphead">
+        <AppLogo app={app} size={56} />
+        <h1 class="title">{s.title}</h1>
+      </div>
+      <p class="lead">{s.lead}</p>
+    </div>
+
+    <ol class="manual">
+      {
+        s.sections.map((section) => (
+          <li class="manual__item">
+            <span class="manual__t">{section}</span>
+            <span class="manual__empty">{s.empty}</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="plain" style="margin-top: 32px">
+      <a href={lp(lang, `/app/${app.slug}/`)} style="font-weight: 600; text-decoration: none">← {app.name}</a>
+    </p>
+  </div>
+</Base>

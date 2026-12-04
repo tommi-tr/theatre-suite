@@ -1,21 +1,27 @@
 ---
 import AppLogo from "./AppLogo.astro";
-import { LAUNCHER, type AppInfo } from "../lib/apps";
-import { formatSize, installerOf, latestFor, shortVersion } from "../lib/releases";
+import { APPS, LAUNCHER, type AppInfo } from "../lib/apps";
+import { formatSize, installerOf, latestFor } from "../lib/releases";
+import { UI, type Lang } from "../i18n";
 
 interface Props {
   app?: AppInfo;
+  /** Opens the explanation about Windows after the click (home page only). */
+  popup?: boolean;
+  lang?: Lang;
   subtitle?: string;
 }
 
-const { app = LAUNCHER, subtitle = app.slug === "launcher" ? "Il launcher: da qui installi tutto" : app.summary } = Astro.props;
+const { popup = false, lang = "it", app = LAUNCHER } = Astro.props;
+const ui = UI[lang];
+const subtitle = Astro.props.subtitle ?? (app.slug === "launcher" ? ui.launcherSub : lang === "en" ? app.en.summary : app.summary);
 const release = latestFor(app.tag);
 const installer = installerOf(release);
 ---
 
 <div class="ticket">
   <div class="ticket__main">
-    <div class="ticket__kicker">Ingresso libero</div>
+    <div class="ticket__kicker">{ui.kicker}</div>
     <div class="ticket__who">
       <AppLogo app={app} size={52} />
       <div>
@@ -25,20 +31,18 @@ const installer = installerOf(release);
     </div>
     {
       installer ? (
-        <a class="btn btn--dark" href={installer.url}>
-          Scarica per Windows
+        <a class="btn btn--dark" href={installer.url} data-popup={popup ? "" : undefined}>
+          {ui.download}
         </a>
       ) : (
-        <span class="btn btn--off">In arrivo</span>
+        <span class="btn btn--off">{ui.soon}</span>
       )
     }
     <div class="ticket__meta mono">
-      {installer ? `Windows 10 e 11 · versione ${release?.version} · ${formatSize(installer.size)}` : "Non ancora pubblicata"}
+      {installer ? `${ui.metaWin} ${release?.version} · ${formatSize(installer.size, lang)}` : ui.notPublished}
     </div>
   </div>
   <div class="ticket__stub" aria-hidden="true">
-    <span>Platea</span>
-    <strong>{release ? shortVersion(release.version) : "–"}</strong>
-    <span>Posto libero</span>
+    {APPS.map((a) => <span class={app.slug !== "launcher" && a.slug !== app.slug ? "is-dim" : undefined}><AppLogo app={a} size={38} bare /></span>)}
   </div>
 </div>

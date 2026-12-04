@@ -1,7 +1,37 @@
 {
   "repo": "tommi-tr/theatre-suite",
-  "fetchedAt": "2026-12-03T21:56:51.409Z",
+  "fetchedAt": "2026-12-04T13:28:08.922Z",
   "releases": [
+    {
+      "tag": "launcher-v0.4.6",
+      "app": "launcher",
+      "version": "0.4.6",
+      "publishedAt": "2026-12-04T11:52:01Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/launcher-v0.4.6",
+      "assets": [
+        {
+          "name": "Theatre.Suite_0.4.6_x64-setup.exe",
+          "size": 5482952,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/launcher-v0.4.6/Theatre.Suite_0.4.6_x64-setup.exe",
+          "sha256": "4f0cc62a67088b0ce6792fa2bf2bbe0c7683818a8cffda0af8aa1ba7ac3d40b6"
+        }
+      ]
+    },
+    {
+      "tag": "bardo-v0.3.1",
+      "app": "bardo",
+      "version": "0.3.1",
+      "publishedAt": "2026-12-04T11:28:39Z",
+      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/bardo-v0.3.1",
+      "assets": [
+        {
+          "name": "Bardo_0.3.1_x64-setup.exe",
+          "size": 6169512,
+          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/bardo-v0.3.1/Bardo_0.3.1_x64-setup.exe",
+          "sha256": "5ed3d4c27cd6a55748f5af0c8564e24c688b58dc6f88dc5af8b98a4b9a4a1462"
+        }
+      ]
+    },
     {
       "tag": "diaframma-v0.3.2",
       "app": "diaframma",

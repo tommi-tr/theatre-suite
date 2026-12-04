@@ -34,6 +34,8 @@ export interface AppInfo {
   /** Short paragraphs for the page of the app. */
   about: string[];
   logo: LogoSpec;
+  /** English texts. */
+  en: { role: string; summary: string; about: string[] };
 }
 
 export const LAUNCHER: AppInfo = {
@@ -54,6 +56,7 @@ export const LAUNCHER: AppInfo = {
       { d: "M58 72H78", color: "#c2349f" },
     ],
   },
+  en: { role: "The launcher", summary: "Home of your shows: install, update and open everything from here.", about: [] },
 };
 
 export const APPS: AppInfo[] = [
@@ -81,6 +84,7 @@ export const APPS: AppInfo[] = [
         },
       ],
     },
+  en: { role: "Sound", summary: "Music and effects with the right fades.", about: ["You prepare the show's tracks with the waveform, in and out points and markers.", "In the theatre you fire them from the keyboard or the buttons, with fades, pause and headphone preview."] },
   },
   {
     slug: "bardo",
@@ -100,6 +104,7 @@ export const APPS: AppInfo[] = [
         { d: "M41 28H82M41 36H66M41 50H82M41 58H74M41 72H78", color: INK },
       ],
     },
+  en: { role: "Scripts", summary: "Write and lay out the script, with every version kept.", about: ["You write the script with the typographic templates of the theatre and lay it out without leaving the program.", "Every version is kept, and you can export to PDF and DOCX."] },
   },
   {
     slug: "cantinella",
@@ -119,6 +124,7 @@ export const APPS: AppInfo[] = [
         { d: "M35 45L65 21M35 79L65 55", color: "#55627e" },
       ],
     },
+  en: { role: "Production", summary: "Rehearsals, availability, costs and touring.", about: ["You mark who is there at every rehearsal (yes, maybe, no) and the program warns you when someone you need is missing.", "Costs, touring and calendar live in the same place. It works on your computer, without internet."] },
   },
   {
     slug: "granvelo",
@@ -138,6 +144,7 @@ export const APPS: AppInfo[] = [
         { d: "M20 62H36M42 34H58M64 50H80", color: "#c2349f" },
       ],
     },
+  en: { role: "Lighting", summary: "The lighting desk: memories, faders, DMX output.", about: ["You prepare the lighting of the show in memories and send them on stage from the desk or in Show mode.", "With Blind you edit a memory without the stage changing. The DMX output goes through a USB cable."] },
   },
   {
     slug: "cue",
@@ -158,8 +165,13 @@ export const APPS: AppInfo[] = [
       ],
       dot: { cx: 22, cy: 50, r: 10, color: "#77726a" },
     },
+  en: { role: "Live show control", summary: "One GO for lights, audio and video.", about: ["You follow the script in PDF and attach to every point the actions of lights, audio and projections: then a single GO is enough.", "It can work on two computers connected to each other, a main one and a backup."] },
   },
 ];
+
+export function appText(app: AppInfo, lang: "it" | "en") {
+  return lang === "en" ? app.en : { role: app.role, summary: app.summary, about: app.about };
+}
 
 export function appBySlug(slug: string): AppInfo | undefined {
   return APPS.find((a) => a.slug === slug);

@@ -1,28 +1,5 @@
 ---
-import Base from "../../layouts/Base.astro";
-import { guides } from "../../lib/guides";
+import View from "../../views/GuideIndex.astro";
 ---
 
-<Base title="Guide" description="Guide e consigli per installare e usare Theatre Suite." current="guide">
-  <div class="wrap">
-    <div class="pagehead">
-      <div class="eyebrow">Dietro le quinte</div>
-      <h1 class="title">Guide e consigli.</h1>
-      <p class="lead">Poche pagine, scritte per chi fa teatro. Si leggono in pochi minuti.</p>
-    </div>
-    <div class="section" style="padding-top: 40px">
-      <div class="cards">
-        {
-          guides.map((guide) => (
-            <a class="card" href={`/guide/${guide.slug}/`}>
-              <span class="card__tag">{guide.section}</span>
-              <span class="card__title">{guide.title}</span>
-              <span class="card__text">{guide.description}</span>
-            </a>
-          ))
-        }
-      </div>
-      <a class="more" href="/domande/">Domande frequenti →</a>
-    </div>
-  </div>
-</Base>
+<View lang="it" />
