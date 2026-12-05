@@ -1,0 +1,60 @@
+export type Lang = "it" | "en";
+export const LANGS: Lang[] = ["it", "en"];
+
+/** Address of a page in the given language ("/scarica/" → "/en/scarica/"). */
+export function lp(lang: Lang, path: string): string {
+  return lang === "en" ? `/en${path}` : path;
+}
+
+/** The same page in the other language. */
+export function otherPath(lang: Lang, pathname: string): string {
+  return lang === "it" ? `/en${pathname}` : pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+}
+
+export function pick<T>(lang: Lang, it: T, en: T): T {
+  return lang === "it" ? it : en;
+}
+
+/** Shared strings (menu, footer, ticket). Page texts live in the page views. */
+export const UI = {
+  it: {
+    nav: { compagnia: "La compagnia", scarica: "Scarica", guide: "Guide", domande: "Domande", novita: "Novità", cerca: "Cerca" },
+    menu: "Menu principale",
+    skip: "Vai al contenuto",
+    switchTo: "English",
+    switchShort: "EN",
+    footMap: "Mappa del sito",
+    footPrivacy: "Privacy e condizioni",
+    footIssue: "Segnala un problema",
+    copyright: "© 2026 Theatre Suite. Tutti i diritti riservati.",
+    attribution: "Caratteri Geist, di Vercel (licenza SIL OFL). Il sito è ospitato da Vercel, gli installer da GitHub.",
+    defaultDescription: "Le app per portare in scena il tuo spettacolo: suono, copioni, produzione, luci e regia dal vivo. Gratuite, per Windows.",
+    titleTail: "App per il teatro amatoriale",
+    kicker: "Ingresso libero",
+    launcherSub: "Il launcher: da qui installi tutto",
+    download: "Scarica per Windows",
+    soon: "In arrivo",
+    metaWin: "Windows 10 e 11 · versione",
+    notPublished: "Non ancora pubblicata",
+  },
+  en: {
+    nav: { compagnia: "The company", scarica: "Download", guide: "Guides", domande: "FAQ", novita: "News", cerca: "Search" },
+    menu: "Main menu",
+    skip: "Skip to content",
+    switchTo: "Italiano",
+    switchShort: "IT",
+    footMap: "Site map",
+    footPrivacy: "Privacy and terms",
+    footIssue: "Report a problem",
+    copyright: "© 2026 Theatre Suite. All rights reserved.",
+    attribution: "Geist fonts by Vercel (SIL OFL license). The site is hosted by Vercel, the installers by GitHub.",
+    defaultDescription: "Apps to put your show on stage: sound, scripts, production, lighting and live show control. Free, for Windows.",
+    titleTail: "Apps for amateur theatre",
+    kicker: "Free admission",
+    launcherSub: "The launcher: install everything from here",
+    download: "Download for Windows",
+    soon: "Coming soon",
+    metaWin: "Windows 10 and 11 · version",
+    notPublished: "Not published yet",
+  },
+} as const;

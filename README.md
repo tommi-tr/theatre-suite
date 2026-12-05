@@ -9,6 +9,9 @@ and all of them share the same look and the same building blocks.
 | **Diaframma** (`apps/diaframma`) | Sound cues for shows (GO with the space bar) and control of the audio players open on the computer during rehearsals | in development |
 | **Cantinella** (`apps/cantinella`) | Production of a show: rehearsals and availability, budget, departments and contacts, tour, calendar. Local and offline | in development |
 | **Bardo** (`apps/bardo`) | Writing scripts on live pages: speeches, stage directions, acts and scenes, characters and automatic lists; formatting models; PDF, Word, LibreOffice and text export | in development |
+| **Granvelo** (`apps/granvelo`) | Lighting: stage in 3D, memories, show sequence, DMX output through USB-DMX cables | in development |
+| **Cue** (`apps/cue`) | Live show control: cues placed on the script drive lights, sound, images and video; a second computer can run the show too | in development |
+| **Site** (`apps/site`) | Download site, guides and FAQ (static, Italian and English) | not published yet |
 
 ## Repository layout
 
@@ -16,8 +19,8 @@ and all of them share the same look and the same building blocks.
 apps/            one folder per app
 packages/ui      shared visual identity: colours, fonts, icons, components
 packages/core    shared logic: languages, themes, undo/redo, formatting
-crates/          shared Rust code: the show model (`theatre-project`) and launcher logic (`launcher-core`)
-docs/            app specifications and decisions
+crates/          shared Rust code: show model (`theatre-project`), launcher logic (`launcher-core`), audio and DMX engines, `suite-link`
+docs/            specifications, project status (`docs/00_indice_e_stato.md`, read first) and decisions
 ```
 
 ## Requirements for development
@@ -64,5 +67,5 @@ No license has been chosen yet: for now the source is visible but all rights are
 
 Every push builds a Windows installer with GitHub Actions
 (one workflow per app: **Diaframma · Windows installer**, **Bardo · Windows installer**,
-**Launcher · Windows installer**, **Cantinella · Windows installer**). Open the run and
+**Launcher · Windows installer**, **Cantinella · Windows installer**, **Granvelo · Windows installer**, **Cue · Windows installer**). Open the run and
 download the artifact (for example **Diaframma-Windows-installer**).

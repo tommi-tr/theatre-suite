@@ -1,0 +1,73 @@
+---
+import Base from "../layouts/Base.astro";
+import AppLogo from "../components/AppLogo.astro";
+import { APPS, appText } from "../lib/apps";
+import { guidesFor } from "../lib/guides";
+import { lp, pick, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = pick(
+  lang,
+  {
+    title: "Guide",
+    desc: "Guide e consigli per installare e usare Theatre Suite.",
+    eyebrow: "Dietro le quinte",
+    h1: "Guide e consigli.",
+    lead: "Poche pagine, scritte per chi fa teatro. Si leggono in pochi minuti.",
+    manuals: "Istruzioni delle app",
+    manualsSub: "Una guida dettagliata per ogni app.",
+    faq: "Domande frequenti →",
+  },
+  {
+    title: "Guides",
+    desc: "Guides and tips to install and use Theatre Suite.",
+    eyebrow: "Behind the scenes",
+    h1: "Guides and tips.",
+    lead: "A few pages, written for people who do theatre. They take a few minutes to read.",
+    manuals: "App instructions",
+    manualsSub: "A detailed guide for every app.",
+    faq: "Frequently asked questions →",
+  },
+);
+---
+
+<Base lang={lang} title={s.title} description={s.desc} current="guide">
+  <div class="wrap">
+    <div class="pagehead">
+      <div class="eyebrow">{s.eyebrow}</div>
+      <h1 class="title">{s.h1}</h1>
+      <p class="lead">{s.lead}</p>
+    </div>
+    <div class="section" style="padding-top: 40px">
+      <div class="cards">
+        {
+          guidesFor(lang).map((guide) => (
+            <a class="card" href={lp(lang, `/guide/${guide.slug}/`)}>
+              <span class="card__tag">{guide.section}</span>
+              <span class="card__title">{guide.title}</span>
+              <span class="card__text">{guide.description}</span>
+            </a>
+          ))
+        }
+      </div>
+      <div class="section__head" style="margin-top: 56px">
+        <h2>{s.manuals}</h2>
+        <p>{s.manualsSub}</p>
+      </div>
+      <ul class="rows">
+        {
+          APPS.map((app) => (
+            <li>
+              <a class="row row--slim" href={lp(lang, `/app/${app.slug}/istruzioni/`)}>
+                <AppLogo app={app} size={36} />
+                <span class="row__name row__name--sm">{app.name}</span>
+                <span class="row__role" style={`color: ${app.accent}`}>{appText(app, lang).role}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="more" href={lp(lang, "/domande/")}>{s.faq}</a>
+    </div>
+  </div>
+</Base>

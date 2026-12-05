@@ -1,0 +1,23 @@
+---
+import { ISSUES_URL } from "../config";
+import { UI, lp, type Lang } from "../i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "it" } = Astro.props;
+const ui = UI[lang];
+---
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p class="foot__links">
+      <a href={lp(lang, "/mappa/")}>{ui.footMap}</a>
+      <a href={lp(lang, "/privacy/")}>{ui.footPrivacy}</a>
+      <a href={ISSUES_URL}>{ui.footIssue}</a>
+    </p>
+    <p>{ui.copyright}</p>
+    <p class="foot__small">{ui.attribution}</p>
+  </div>
+</footer>

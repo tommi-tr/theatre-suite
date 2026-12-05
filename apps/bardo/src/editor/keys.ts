@@ -1,6 +1,7 @@
 import { baseKeymap, chainCommands, exitCode } from "prosemirror-commands";
 import { redo, undo } from "prosemirror-history";
-import { InputRule, inputRules } from "prosemirror-inputrules";
+import { InputRule, inputRules, undoInputRule } from "prosemirror-inputrules";
+import { autocorrectRules } from "./autocorrect";
 import { keymap } from "prosemirror-keymap";
 import { Fragment, Slice, type ResolvedPos } from "prosemirror-model";
 import { NodeSelection, TextSelection, type Command, type EditorState } from "prosemirror-state";
@@ -167,7 +168,8 @@ export function bardoKeymaps() {
       "Shift-Enter": hardBreak,
       Tab: tab,
       "Shift-Tab": shiftTab,
-      Backspace: speechToDirection,
+      // Right after a correction (quotes, dashes, capitals…), Backspace puts back what was typed.
+      Backspace: chainCommands(undoInputRule, speechToDirection),
       "Mod-z": undo,
       "Mod-y": redo,
       "Shift-Mod-z": redo,
@@ -238,6 +240,7 @@ export function bardoInputRules() {
       replaceRule(/(?:^|[\s{[(<"“«])(')$/, () => "‘"),
       replaceRule(/(')$/, () => "’"),
       closeParen,
+      ...autocorrectRules,
     ],
   });
 }

@@ -1,0 +1,48 @@
+---
+import AppLogo from "./AppLogo.astro";
+import { APPS, LAUNCHER, type AppInfo } from "../lib/apps";
+import { formatSize, installerOf, latestFor } from "../lib/releases";
+import { UI, type Lang } from "../i18n";
+
+interface Props {
+  app?: AppInfo;
+  /** Opens the explanation about Windows after the click (home page only). */
+  popup?: boolean;
+  lang?: Lang;
+  subtitle?: string;
+}
+
+const { popup = false, lang = "it", app = LAUNCHER } = Astro.props;
+const ui = UI[lang];
+const subtitle = Astro.props.subtitle ?? (app.slug === "launcher" ? ui.launcherSub : lang === "en" ? app.en.summary : app.summary);
+const release = latestFor(app.tag);
+const installer = installerOf(release);
+---
+
+<div class="ticket">
+  <div class="ticket__main">
+    <div class="ticket__kicker">{ui.kicker}</div>
+    <div class="ticket__who">
+      <AppLogo app={app} size={52} />
+      <div>
+        <div class="ticket__name">{app.name}</div>
+        <div class="ticket__sub">{subtitle}</div>
+      </div>
+    </div>
+    {
+      installer ? (
+        <a class="btn btn--dark" href={installer.url} data-popup={popup ? "" : undefined}>
+          {ui.download}
+        </a>
+      ) : (
+        <span class="btn btn--off">{ui.soon}</span>
+      )
+    }
+    <div class="ticket__meta mono">
+      {installer ? `${ui.metaWin} ${release?.version} · ${formatSize(installer.size, lang)}` : ui.notPublished}
+    </div>
+  </div>
+  <div class="ticket__stub" aria-hidden="true">
+    {APPS.map((a) => <span class={app.slug !== "launcher" && a.slug !== app.slug ? "is-dim" : undefined}><AppLogo app={a} size={38} bare /></span>)}
+  </div>
+</div>

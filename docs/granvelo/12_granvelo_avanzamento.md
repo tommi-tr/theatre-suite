@@ -1,4 +1,4 @@
-# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.6.0, 17/11/2026)
+# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.6.2)
 
 `10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.6.0**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
 

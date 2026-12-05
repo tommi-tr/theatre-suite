@@ -22,17 +22,6 @@ export function defaultCategories(lang: DocLang): Category[] {
   ];
 }
 
-/** Extra categories offered under "Altre". */
-export function extraCategories(lang: DocLang): Category[] {
-  const it = lang === "it";
-  return [
-    { id: "musica", name: it ? "Musica" : "Music", icon: "music", builtin: false },
-    { id: "effetto", name: it ? "Effetto" : "Effect", icon: "sparkle", builtin: false },
-    { id: "trucco", name: it ? "Trucco" : "Make-up", icon: "brush", builtin: false },
-    { id: "video", name: "Video", icon: "video", builtin: false },
-  ];
-}
-
 export function defaultCastRoles(lang: DocLang): { role: string }[] {
   const it = lang === "it";
   return (it

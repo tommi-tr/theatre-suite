@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useT } from "@theatre-suite/core";
 import { Button, Dialog, Icon, confirmYesNo } from "@theatre-suite/ui";
-import { deleteCharacter, deleteNodeAt, deleteNote, renameCharacter, renameItem, scrollToPos, setNodeAttrs, updateData, notePos } from "../../editor/commands";
+import { deleteCharacter, deleteNodeAt, deleteNote, renameCharacter, renameItem, scrollToPos, setCharacterCue, setNodeAttrs, updateData, notePos } from "../../editor/commands";
 import { getIndex } from "../../editor/plugins";
 import { pageOfPos } from "../../editor/paginate";
 import { DEFAULT_CAST_CONFIG, DEFAULT_CHARACTERS_CONFIG, DEFAULT_TITLE_CONFIG, defaultCastRoles, newId } from "../../model/defaults";
@@ -118,7 +118,7 @@ export function CharactersDialog({ pos, extra }: { pos?: number; extra?: string 
       return { ...dd, characters: list };
     });
   const add = () => {
-    const c: Character = { id: newId("ch"), name: t("New character"), short: "", long: "", actor: "" };
+    const c: Character = { id: newId("ch"), name: t("New character"), short: "", long: "", actor: "", cue: "" };
     updateData(view, (d) => ({ ...d, characters: [...d.characters, c] }));
     setSelected(c.id);
   };
@@ -177,7 +177,10 @@ export function CharactersDialog({ pos, extra }: { pos?: number; extra?: string 
                     <Button variant="ghost" iconOnly icon="arrowUp" aria-label={t("Move up")} disabled={i === 0} style={{ width: 22, height: 22 }} onClick={(e) => (e.stopPropagation(), move(c.id, -1))} />
                     <Button variant="ghost" iconOnly icon="arrowDown" aria-label={t("Move down")} disabled={i === data.characters.length - 1} style={{ width: 22, height: 22 }} onClick={(e) => (e.stopPropagation(), move(c.id, 1))} />
                   </span>
-                  <span className="bd-row__name">{c.name}</span>
+                  <span className="bd-row__name">
+                    {c.name}
+                    {c.cue?.trim() ? <span className="ts-muted" style={{ fontWeight: 400, fontVariantCaps: "normal", letterSpacing: 0 }}> · {c.cue}</span> : null}
+                  </span>
                   <span className="bd-row__desc">{c.short}</span>
                   <span className="ts-muted mono" style={{ fontSize: 11 }}>
                     {stats ? t("{n} sp.", { n: stats.speeches }) : ""}
@@ -193,6 +196,9 @@ export function CharactersDialog({ pos, extra }: { pos?: number; extra?: string 
                         <CommitInput id="ch-short" value={c.short} onCommit={(v) => setChar(c.id, { short: v })} placeholder={t("e.g. king of Denmark")} />
                       </Field>
                     </div>
+                    <Field label={t("Name in the speeches")} htmlFor="ch-cue" help={t("Written before each speech, when different from the full name: “Poirot” for “Hercule Poirot”. Lists and tables keep the full name.")}>
+                      <CommitInput id="ch-cue" value={c.cue ?? ""} onCommit={(v) => setCharacterCue(view, c.id, v)} placeholder={c.name} style={{ maxWidth: 260 }} />
+                    </Field>
                     <Field label={t("Long description")} htmlFor="ch-long">
                       <CommitArea id="ch-long" value={c.long} onCommit={(v) => setChar(c.id, { long: v })} />
                     </Field>

@@ -1,6 +1,6 @@
 import type { DocIndex } from "../model/derive";
 import { buildList, orderedCharacters, type ListBlock, type PageOf } from "../model/lists";
-import type { CastConfig, CharactersConfig, DocData, ListConfig, TitleConfig } from "../model/types";
+import type { CastConfig, CharactersConfig, DocData, ImageConfig, ListConfig, TitleConfig } from "../model/types";
 import { DEFAULT_CAST_CONFIG, DEFAULT_CHARACTERS_CONFIG, DEFAULT_TITLE_CONFIG, defaultListConfig } from "../model/defaults";
 
 /** Words printed in the script (in the script language, not the interface language). */
@@ -28,11 +28,13 @@ function titleHTML(cfg: TitleConfig, data: DocData, screen: boolean): string {
 
 function charactersHTML(cfg: CharactersConfig, data: DocData, index: DocIndex, screen: boolean): string {
   const list = orderedCharacters(data, index, cfg.order);
+  const sep = esc(data.format.lists?.separator ?? ", ");
+  const desc = (text: string) => `<span class="b-li-desc"><span class="b-li-sep">${sep}</span>${esc(text)}</span>`;
   const rows = list.map((c) => {
     const name = `<span class="b-li-name b-char">${esc(c.name)}</span>`;
     if (cfg.show === "name" || (!c.short && !c.long)) return `<p class="b-li">${name}</p>`;
-    if (cfg.show === "short" || !c.long) return `<p class="b-li">${name}${c.short ? `<span class="b-li-desc">, ${esc(c.short)}</span>` : ""}</p>`;
-    return `<p class="b-li b-li--long">${name}${c.short ? `<span class="b-li-desc">, ${esc(c.short)}</span>` : ""}</p><p class="b-li-long">${esc(c.long)}</p>`;
+    if (cfg.show === "short" || !c.long) return `<p class="b-li">${name}${c.short ? desc(c.short) : ""}</p>`;
+    return `<p class="b-li b-li--long">${name}${c.short ? desc(c.short) : ""}</p><p class="b-li-long">${esc(c.long)}</p>`;
   });
   const empty = !list.length && screen ? `<p class="b-li b-ph">${esc(DOC_WORDS[data.lang].noCharacters)}</p>` : "";
   return `<div class="b-auto-list b-auto-chars">${cfg.title ? `<h2 class="b-auto-h">${esc(cfg.title)}</h2>` : ""}${rows.join("")}${empty}</div>`;
@@ -70,6 +72,14 @@ export function listBlocksHTML(blocks: ListBlock[]): string {
     .join("");
 }
 
+function imageHTML(cfg: Partial<ImageConfig>): string {
+  const width = Math.max(5, Math.min(100, Number(cfg.width) || 60));
+  const align = cfg.align === "left" ? "left" : cfg.align === "right" ? "right" : "center";
+  const src = typeof cfg.src === "string" && cfg.src.startsWith("data:image/") ? cfg.src : "";
+  const img = src ? `<img class="b-img__pic" src="${esc(src)}" alt="${esc(cfg.caption ?? "")}" style="width:${width}%" draggable="false">` : `<div class="b-img__missing">?</div>`;
+  return `<figure class="b-img" style="text-align:${align}">${img}${cfg.caption ? `<figcaption class="b-img__cap">${esc(cfg.caption)}</figcaption>` : ""}</figure>`;
+}
+
 /** HTML of an automatic block ("macro"): what Bardo writes by itself. */
 export function renderAuto(kind: string, config: unknown, data: DocData, index: DocIndex, pageOf: PageOf, screen: boolean): string {
   const cfg = (config && typeof config === "object" ? config : {}) as Record<string, unknown>;
@@ -80,6 +90,8 @@ export function renderAuto(kind: string, config: unknown, data: DocData, index: 
       return charactersHTML({ ...DEFAULT_CHARACTERS_CONFIG(data.lang), ...(cfg as Partial<CharactersConfig>) }, data, index, screen);
     case "cast":
       return castHTML({ ...DEFAULT_CAST_CONFIG(data.lang), ...(cfg as Partial<CastConfig>) }, data);
+    case "image":
+      return imageHTML(cfg as Partial<ImageConfig>);
     default: {
       const list: ListConfig = { ...defaultListConfig(data.lang), ...(cfg as Partial<ListConfig>) };
       return `<div class="b-auto-list">${listBlocksHTML(buildList(list, data, index, pageOf))}</div>`;

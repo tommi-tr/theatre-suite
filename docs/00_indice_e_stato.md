@@ -1,0 +1,59 @@
+# 00 — Indice (leggere per primo)
+
+**La repository è l'unica fonte di verità.** Questo file è stabile di proposito: **non contiene versioni, PR, tag né stato
+delle app**, perché cambiano a ogni lavoro e farebbero conflitto fra rami. Si trovano così:
+
+| Cosa | Dove si legge (sempre aggiornato) |
+|---|---|
+| Versione di un'app | `apps/<app>/package.json` |
+| Rilasci e tag | GitHub → Releases, oppure `gh api repos/tommi-tr/theatre-suite/releases` |
+| PR e rami aperti | `gh api repos/tommi-tr/theatre-suite/pulls`, `git branch -r` |
+| Stato di un'app, cosa provare, limiti noti | sezione **"Stato attuale"** in cima alla specifica dell'app (tabella sotto) |
+| Cose da fare dell'utente, problemi aperti trasversali, checklist 1.0 | `docs/da-fare.md` |
+| Decisioni, in ordine di data | `docs/decisions.md` |
+
+Il Progetto Claude (chat normali) legge `main`: un documento su un ramo non unito non gli è visibile.
+
+## Quale documento leggere
+Si apre solo quello che serve.
+
+| Se il lavoro riguarda… | Leggere |
+|---|---|
+| Grafica, colori, componenti, barra del titolo, "Torna al launcher" | `docs/suite/02_design.md` (Granvelo: anche `docs/granvelo/02_design.md`; giro del 16/11: `docs/suite/11_giro_trasversale.md`) |
+| Nuova app, stack, struttura del codice, porte di sviluppo, versioni delle librerie | `docs/suite/01_architettura_e_stack.md` |
+| Installer, permessi, aggiornamenti, rete e firewall | `docs/suite/03_sicurezza_installazione.md` |
+| GitHub, rilasci, licenza, impostazioni del repository | `docs/suite/04_github_e_rilascio.md` |
+| Diaframma (suono) | `docs/diaframma/05_diaframma.md` (+ `ARCHITECTURE.md`, `INSTALL-it.md`) |
+| Launcher, progetti di spettacolo, copie, versioni, feedback | `docs/launcher/07_launcher_e_progetti.md` (+ `ARCHITECTURE.md`) |
+| Bardo (copioni) | `docs/bardo/08_bardo.md` (+ `README.md`) |
+| Cantinella (produzione) | `docs/cantinella/09_cantinella.md` (+ `README.md`) |
+| Granvelo (luci): specifica, hardware, prova del cavo | `docs/granvelo/10_granvelo.md` |
+| Granvelo: cosa c'è, scelte, limiti, come provarlo | `docs/granvelo/12_granvelo_avanzamento.md` (+ `README.md` per gli sviluppatori) |
+| Cue (regia dal vivo, primario e secondario) | `docs/cue/13_cue.md` (+ `WORKPLAN.md`, `FORMAT.md`, `NETWORK.md`, `COME_PROVARE.md`, `README.md`, `design/`) |
+| Sito di download, guide, FAQ, dominio, Vercel | `docs/site/14_sito.md` (+ `apps/site/README.md`) |
+| Istruzioni brevi del Progetto Claude | `docs/suite/istruzioni-progetto-claude-ai.md` |
+
+## Le app
+| App | Identificativo / file | Porta | Spec |
+|---|---|---|---|
+| Diaframma (suono) | `it.theatresuite.diaframma` / `.diaframma` (formato 3) | 1420 | 05 |
+| Bardo (copioni) | `it.theatresuite.bardo` / `.bardo` (1) | 1421 | 08 |
+| Cantinella (produzione) | `it.theatresuite.cantinella` / `.cantinella` (1) | 1422 | 09 |
+| Granvelo (luci) | `it.theatresuite.granvelo` / `.granvelo` (1) | 1423 | 10, 12 |
+| Launcher | `progetto.theatre` | 1424 | 07 |
+| Cue (regia dal vivo) | `it.theatresuite.cue` / `.tcue` (1, zip) | 1425 | 13 |
+| Sito (`apps/site`, Astro) | — (`suite.tomru.it` provvisorio) | 1426 | 14 |
+
+Prossima porta libera: 1427. Cue legge Diaframma 3 e Granvelo 1 tramite `packages/show-files`, e Bardo 1;
+Cantinella legge i copioni di Bardo 1. Il launcher crea i documenti di ogni app nel formato attuale
+(`crates/theatre-project/src/apps.rs`, con test): se un formato cambia, si aggiorna nello stesso giro.
+
+## Regole fisse
+- **Piattaforme**: solo Windows 10 e 11 per tutta la suite. macOS e Linux rimandati: il codice non li preclude, ma non si costruiscono né provano pacchetti.
+- **Formati dei file, finché la suite non è pubblica**: nessuna retrocompatibilità. Ogni app legge solo il formato attuale; se cambia, niente migrazioni (file di prova e dati demo si rifanno) e un formato non riconosciuto si rifiuta con un messaggio chiaro. Eccezione già decisa: Bardo dalla 0.3 è compatibile avanti e indietro (`docs/decisions.md`, 3/12). La prima pubblicazione = quando si invitano utenti veri; **aprire il sito di download (`HIDDEN = false`) equivale alla prima pubblicazione**. Allora il formato attuale diventa la versione 1 pubblica e la retrocompatibilità diventa obbligatoria (`docs/suite/01` e `03`).
+- **Rilasci**: nello stesso repository, tag `<app>-v<versione>` spinto dall'utente **uno alla volta** (con più di 3 insieme GitHub non avvia i workflow; rimedio: Actions → workflow dell'app → "Run workflow" scegliendo il tag). La CI pubblica l'installer.
+- **Nomi di file**: mai due file che differiscono solo per le maiuscole (Windows).
+- Il sito mostra in Novità una riga per versione (`apps/site/src/data/changes.ts`): una nuova a ogni rilascio.
+
+## Come si lavora
+Il flusso completo (rami, commit, PR, documenti, conflitti) è in **`CLAUDE.md`** alla radice.

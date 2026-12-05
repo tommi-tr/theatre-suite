@@ -454,7 +454,9 @@ export function Dialog({
   closeLabel?: string;
 }) {
   const boxRef = useRef<HTMLElement>(null);
-  // The latest onClose, so a new function identity at each render does not re-run the effects below.
+  // The latest onClose, so that the effects below run once: callers often pass a new
+  // function at every render, and re-running them would steal the focus from the field
+  // being typed in after every letter.
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
@@ -468,10 +470,10 @@ export function Dialog({
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, []);
-  // Focus the first control once, when the dialog opens (not again while the user types).
   useEffect(() => {
-    const first = boxRef.current?.querySelector<HTMLElement>("button, input, select, [tabindex='0']");
-    first?.focus();
+    // Focus goes into the window once, when it opens (unless a field asked for it with autoFocus).
+    const box = boxRef.current;
+    if (box && !box.contains(document.activeElement)) box.querySelector<HTMLElement>("button, input, select, textarea, [tabindex='0']")?.focus();
   }, []);
   return (
     <div className="ts-overlay" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>

@@ -5,6 +5,7 @@ import type { Node as PMNode } from "prosemirror-model";
 import { newId } from "../model/defaults";
 import { deriveIndex, type DocIndex } from "../model/derive";
 import { ID_NODES } from "../model/schema";
+import { cueName, type DocData } from "../model/types";
 
 /* ------------------------------------------------------------------ */
 /* Stable ids: every act, scene, speech… keeps a unique id.            */
@@ -27,6 +28,26 @@ export const uniqueIdsPlugin = new Plugin({
       const fresh = newId(PREFIX[node.type.name] ?? "el");
       seen.add(fresh);
       tr = (tr ?? state.tr).setNodeAttribute(pos, "id", fresh);
+    });
+    if (tr) (tr as Transaction).setMeta("addToHistory", false);
+    return tr;
+  },
+});
+
+/* ------------------------------------------------------------------ */
+/* Speech names follow their character (name used in speeches).         */
+/* ------------------------------------------------------------------ */
+
+export const speechNamesPlugin = new Plugin({
+  appendTransaction(trs, _old, state) {
+    if (!trs.some((t) => t.docChanged)) return null;
+    const chars = (state.doc.attrs.data as DocData | null)?.characters ?? [];
+    const names = new Map(chars.map((c) => [c.id, cueName(c)]));
+    let tr: Transaction | null = null;
+    state.doc.forEach((node, pos) => {
+      if (node.type.name !== "speech") return;
+      const want = names.get(node.attrs.speaker as string);
+      if (want !== undefined && node.attrs.name !== want) tr = (tr ?? state.tr).setNodeAttribute(pos, "name", want);
     });
     if (tr) (tr as Transaction).setMeta("addToHistory", false);
     return tr;
@@ -86,9 +107,21 @@ function buildIndexDecorations(doc: PMNode, st: IndexState): DecorationSet {
   const idx = st.index;
   const every = (doc.attrs.data?.format?.options?.lineNumbersEvery as number) || 1;
   const showNums = doc.attrs.data?.format?.options?.lineNumbers !== false;
+  const sceneTitle = doc.attrs.data?.format?.partition?.sceneTitle === false ? "0" : "1";
   for (const p of idx.parts) {
     const node = doc.child(p.idx);
-    decos.push(Decoration.node(p.pos, p.pos + node.nodeSize, { "data-label": p.label, "data-n": String(p.number) }));
+    decos.push(Decoration.node(p.pos, p.pos + node.nodeSize, { "data-label": p.label, "data-n": String(p.number), "data-st": sceneTitle }));
+  }
+  // The first time each entry of a category is named: its own style, when the format asks for one.
+  const cats = (doc.attrs.data?.format?.cats ?? {}) as Record<string, { first?: unknown }>;
+  const items = (doc.attrs.data?.items ?? []) as { id: string; cat: string }[];
+  const chars = (doc.attrs.data?.characters ?? []) as { id: string }[];
+  const catOf = new Map<string, string>([...items.map((i) => [i.id, i.cat] as [string, string]), ...chars.map((c) => [c.id, "personaggio"] as [string, string])]);
+  for (const [id, occ] of idx.occurrences) {
+    const cat = catOf.get(id);
+    const first = occ[0];
+    if (!cat || !cats[cat]?.first || !first?.end) continue;
+    decos.push(Decoration.inline(first.pos, first.end, { class: "b-first", "data-fc": cat }));
   }
   for (const a of idx.autos) {
     const node = doc.child(a.idx);

@@ -1,0 +1,45 @@
+---
+import "@theatre-suite/ui/tokens.css";
+import "../styles/site.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { HIDDEN, SITE_NAME, SITE_URL } from "../config";
+import { UI, otherPath, type Lang } from "../i18n";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Key of the current section in the menu. */
+  current?: string;
+  /** False for pages that must not appear in the search (search page, 404). */
+  indexed?: boolean;
+  lang?: Lang;
+}
+
+const { title, description, current = "", indexed = true, lang = "it" } = Astro.props;
+const ui = UI[lang];
+const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${ui.titleTail}`;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const other = new URL(otherPath(lang, Astro.url.pathname), SITE_URL).href;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description ?? ui.defaultDescription} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" hreflang={lang === "it" ? "en" : "it"} href={other} />
+    {HIDDEN ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui.skip}</a>
+    <Header current={current} lang={lang} />
+    <main id="main" data-pagefind-body={indexed ? "" : undefined}>
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

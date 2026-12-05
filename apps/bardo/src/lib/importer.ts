@@ -38,6 +38,8 @@ export interface ImportReport {
 export interface ImportResult {
   doc: PMNode;
   report: ImportReport;
+  /** The script itself (no title page, no list of characters): what a paste inserts. */
+  body: PMNode[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -96,6 +98,64 @@ export function linesFromDocx(bytes: Uint8Array): SourceLine[] {
     const visible = text.replace(/\s/g, "").length;
     for (const part of text.split("\n")) {
       out.push({ text: part.trim().replace(RE_NUMBER, ""), italic: visible > 0 && italicChars / visible > 0.8, center: jc === "center", bold: visible > 0 && boldChars / visible > 0.8 });
+    }
+  }
+  return out;
+}
+
+/** Paragraphs of HTML copied from Word, LibreOffice or a web page (italics and centring kept). */
+export function linesFromHtml(html: string): SourceLine[] {
+  const dom = new DOMParser().parseFromString(html, "text/html");
+  const out: SourceLine[] = [];
+  const BLOCK = /^(P|H[1-6]|LI|DIV|TD|TH|PRE|BLOCKQUOTE|DT|DD)$/;
+  const styleOf = (el: Element) => (el.getAttribute("style") ?? "").toLowerCase();
+  const isItalic = (el: Element | null): boolean => {
+    for (let e = el; e && e !== dom.body; e = e.parentElement) {
+      if (e.tagName === "I" || e.tagName === "EM") return true;
+      const st = styleOf(e);
+      if (/font-style:\s*normal/.test(st)) return false;
+      if (/font-style:\s*italic/.test(st)) return true;
+    }
+    return false;
+  };
+  const isBold = (el: Element | null): boolean => {
+    for (let e = el; e && e !== dom.body; e = e.parentElement) {
+      if (e.tagName === "B" || e.tagName === "STRONG") return true;
+      const st = styleOf(e);
+      if (/font-weight:\s*(bold|[6-9]00)/.test(st)) return true;
+      if (/font-weight:\s*(normal|[1-4]00)/.test(st)) return false;
+    }
+    return false;
+  };
+  const leafBlocks: Element[] = [];
+  const walk = (el: Element) => {
+    const children = Array.from(el.children);
+    const hasBlock = children.some((c) => BLOCK.test(c.tagName) || c.tagName === "UL" || c.tagName === "OL" || c.tagName === "TABLE" || c.tagName === "TBODY" || c.tagName === "TR");
+    if (BLOCK.test(el.tagName) && !hasBlock) leafBlocks.push(el);
+    else for (const c of children) walk(c);
+  };
+  walk(dom.body);
+  if (!leafBlocks.length) return linesFromText(dom.body.textContent ?? "");
+  for (const el of leafBlocks) {
+    let text = "";
+    let italicChars = 0;
+    let boldChars = 0;
+    const tw = dom.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      if (n.nodeType === 1) {
+        if ((n as Element).tagName === "BR") text += "\n";
+        continue;
+      }
+      const piece = (n.textContent ?? "").replace(/\s+/g, " ");
+      text += piece;
+      const visible = piece.replace(/\s/g, "").length;
+      if (isItalic(n.parentElement)) italicChars += visible;
+      if (isBold(n.parentElement)) boldChars += visible;
+    }
+    const visible = text.replace(/\s/g, "").length;
+    const center = el.getAttribute("align") === "center" || /text-align:\s*center/.test(styleOf(el));
+    for (const part of text.split("\n")) {
+      out.push({ text: part.trim().replace(RE_NUMBER, ""), italic: visible > 0 && italicChars / visible > 0.8, center, bold: visible > 0 && boldChars / visible > 0.8 });
     }
   }
   return out;
@@ -235,8 +295,11 @@ function guessLang(lines: SourceLine[]): DocLang {
   return en > it ? "en" : "it";
 }
 
-/** Builds a Bardo script from the paragraphs of a file. */
-export function importLines(lines: SourceLine[], fallbackTitle = ""): ImportResult {
+/**
+ * Builds a Bardo script from the paragraphs of a file. With `paste`, the text
+ * is a piece of a script: there is no title page and nothing is skipped.
+ */
+export function importLines(lines: SourceLine[], fallbackTitle = "", paste = false): ImportResult {
   const lang = guessLang(lines);
   const data = emptyData(lang);
   const n = schema.nodes;
@@ -261,7 +324,7 @@ export function importLines(lines: SourceLine[], fallbackTitle = ""): ImportResu
 
   const blocks: PMNode[] = [];
   const report: ImportReport = { characters: 0, speeches: 0, directions: 0, acts: 0, scenes: 0, paragraphs: 0, title: "" };
-  let started = false; // the script itself has started (first act, scene or speech)
+  let started = paste; // the script itself has started (first act, scene or speech)
   let inCharList = false;
   let skipping = false;
   let pendingName: { name: string; inline?: string } | null = null;
@@ -270,7 +333,7 @@ export function importLines(lines: SourceLine[], fallbackTitle = ""): ImportResu
 
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
-    const kind = classify(l, lines[i + 1], isChar, i < startIdx);
+    const kind = classify(l, lines[i + 1], isChar, !paste && i < startIdx);
     if (!started && RE_SKIP_SECTION.test(l.text)) {
       skipping = true;
       inCharList = false;
@@ -364,6 +427,10 @@ export function importLines(lines: SourceLine[], fallbackTitle = ""): ImportResu
           const merged: PMNode = sp.type.create(sp.attrs, [...(sp.content.size ? sp.content.content : []), n.hard_break.create(), ...speechContent(kind.text)]);
           blocks[lastSpeech.index] = merged;
           lastSpeech = { node: merged, index: lastSpeech.index };
+        } else if (paste) {
+          // A piece of a script: loose text is a stage direction.
+          blocks.push(n.direction.create({ id: newId("dir") }, [schema.text(kind.text)]));
+          report.directions++;
         } else {
           blocks.push(n.paragraph.create(null, [schema.text(kind.text)]));
           report.paragraphs++;
@@ -395,7 +462,7 @@ export function importLines(lines: SourceLine[], fallbackTitle = ""): ImportResu
   if (!blocks.some((b) => b.type === n.act || b.type === n.scene)) content.push(n.scene.create({ id: newId("scene") }));
   content.push(...blocks);
   if (!blocks.length) content.push(n.direction.create({ id: newId("dir") }));
-  return { doc: n.doc.create({ data }, content), report };
+  return { doc: n.doc.create({ data }, content), report, body: blocks };
 }
 
 /** Reads a file chosen by the user. */

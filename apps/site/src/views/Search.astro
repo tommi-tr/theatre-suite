@@ -1,0 +1,36 @@
+---
+import Base from "../layouts/Base.astro";
+import { pick, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = pick(
+  lang,
+  { title: "Cerca", desc: "Cerca nelle guide e nelle domande.", h1: "Cerca nel sito.", js: "La ricerca ha bisogno di JavaScript." },
+  { title: "Search", desc: "Search the guides and questions.", h1: "Search the site.", js: "Search needs JavaScript." },
+);
+---
+
+<Base lang={lang} title={s.title} description={s.desc} current="cerca" indexed={false}>
+  <div class="wrap wrap--narrow">
+    <div class="pagehead">
+      <div class="eyebrow">{s.title}</div>
+      <h1 class="title">{s.h1}</h1>
+    </div>
+    <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+    <div id="search"></div>
+    <p id="search-off" class="plain" hidden style="font-size: 15px; color: var(--text-2)">
+      La ricerca funziona solo nel sito costruito (non in <code>pnpm dev</code>): fai <code>pnpm build</code> e <code>pnpm preview</code>.
+    </p>
+    <noscript><p class="plain">{s.js}</p></noscript>
+    <script is:inline src="/pagefind/pagefind-ui.js"></script>
+    <script is:inline>
+      window.addEventListener("DOMContentLoaded", function () {
+        if (typeof PagefindUI === "undefined") {
+          document.getElementById("search-off").hidden = false;
+          return;
+        }
+        new PagefindUI({ element: "#search", showSubResults: true, showImages: false });
+      });
+    </script>
+  </div>
+</Base>

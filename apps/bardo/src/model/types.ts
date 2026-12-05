@@ -27,6 +27,16 @@ export interface Character {
   long: string;
   /** Actor or actress playing the part (Cast e troupe). */
   actor: string;
+  /**
+   * Name written before the speeches, when different from the full name
+   * ("Poirot" for "Hercule Poirot"). Empty: the full name.
+   */
+  cue?: string;
+}
+
+/** The name written before the speeches of a character. */
+export function cueName(c: Pick<Character, "name" | "cue">): string {
+  return c.cue?.trim() || c.name;
 }
 
 /** A role of the company (Regia, Luci, Audio…). */
@@ -86,13 +96,43 @@ export interface DocData {
   versionLabel: string;
   format: FormatModel;
   sends: SendRecord[];
+  /** The pages of the last PDF or printed copy, to send later only the pages that changed. */
+  printed?: PrintedPages;
+  /** Spelling: words of this script to leave alone ("Ignore all"). */
+  spellIgnore?: string[];
+}
+
+/** Fingerprint of every page of the last PDF or printed copy. */
+export interface PrintedPages {
+  at: string;
+  version: string;
+  /** One fingerprint per page, in order. */
+  pages: string[];
+}
+
+/** An image placed in the script (an automatic block of kind "image"). */
+export interface ImageConfig {
+  /** data: URL of the picture. */
+  src: string;
+  /** Width in % of the text column. */
+  width: number;
+  align: "left" | "center" | "right";
+  caption: string;
+  /** Natural size in pixels (to keep the proportions in Word and LibreOffice). */
+  w: number;
+  h: number;
+  /**
+   * Always empty: older Bardo versions read an image as an automatic list,
+   * and with nothing to list they show a short note instead of failing.
+   */
+  what: string[];
 }
 
 /** The id of the built-in characters category (its entries are the characters). */
 export const CHARACTER_CAT = "personaggio";
 
 /** Kinds of automatic blocks ("macro") Bardo writes by itself. */
-export type AutoKind = "title" | "characters" | "cast" | "list";
+export type AutoKind = "title" | "characters" | "cast" | "list" | "image";
 
 /** What an automatic list shows (the "Elenco automatico" window). */
 export interface ListConfig {
