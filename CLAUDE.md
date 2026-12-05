@@ -1,0 +1,58 @@
+# Theatre Suite — istruzioni per Claude Code
+
+Famiglia di app desktop per il teatro (Windows 10/11), coordinate da un launcher unico. Repository pubblico
+`tommi-tr/theatre-suite`. Tommaso non è uno sviluppatore: spiega cosa eseguire, dove e cosa dovrebbe vedere.
+
+## Prima di lavorare
+Leggi **`docs/00_indice_e_stato.md`** (indice: quale documento aprire, app, regole fisse). Lo stato di un'app è in cima alla sua specifica; versioni, PR e rilasci si leggono da `package.json` e da `gh`.
+Gli altri documenti si aprono solo se servono. Il codice vince sempre sui documenti: se divergono, correggi il documento.
+
+## Lingua e stile
+- Rispondi in italiano; codice, nomi di file e commit in inglese. Messaggi brevi, solo l'essenziale.
+- Nel resoconto finale non elencare ciò che è andato a buon fine: solo cosa non è riuscito e perché, decisioni prese da solo (una riga di motivo), problemi e rischi, cosa resta (in ordine di priorità).
+- Le scelte ordinarie di grafica e interfaccia le prendi tu, coerenti con la suite. Chiedi prima, con anteprima, solo per modifiche importanti (palette, stile generale, struttura delle schermate, nuove modalità, collegamento tra le app).
+- Nuova app: poche domande mirate, breve specifica, aspetta l'ok prima di scrivere codice.
+
+## Regole del codice
+- Grafica solo da `packages/ui` (`theme.css`, `components.tsx`, `icons.tsx`, `tokens.css`); ogni app aggiunge solo il proprio accento. Un componente usato da due app nasce in `packages/ui` ed è annotato in `docs/suite/02_design.md`.
+- Il modello dello spettacolo e i motori (audio, DMX) stanno in `crates/` / `packages/`, condivisi.
+- Testi: l'inglese è la chiave, l'italiano nel dizionario dell'app; un test controlla che ogni chiave sia tradotta.
+- File dell'utente: formati leggibili e versionati, campi sconosciuti conservati, scritture atomiche. Nessuna retrocompatibilità fino alla prima pubblicazione (vedi 00).
+- Offline, nessun dato fuori dal computer senza scelta esplicita, installazione innocua (per utente, senza amministratore).
+- Mai due file che differiscono solo per le maiuscole (Windows).
+- Prima di scegliere versioni di librerie, controlla quelle attuali e dillo.
+- Ogni consegna cambia la versione dell'app (`package.json`, `src-tauri/Cargo.toml`, `tauri.conf.json`, riga in `Cargo.lock`) e deve avere la build verde su GitHub Actions: dopo ogni push controlla l'esito.
+- Rilasci: li crea la CI dai tag `<app>-v<versione>`, che spinge l'utente uno alla volta. Non creare tag né rilasci, non unire PR senza richiesta.
+- Mai dati veri (messaggi, rubriche, copioni, foto) nella repository pubblica.
+
+## Comandi
+`pnpm install` · `pnpm -r typecheck` · `pnpm --filter <app> exec vitest run` ·
+`cargo test -p suite-link -p launcher-core -p theatre-project -p audio-engine -p dmx-engine -p cue` ·
+anteprima di un'app nel browser: `/?demo` (porte: Diaframma 1420, Bardo 1421, Cantinella 1422, Granvelo 1423, launcher 1424, Cue 1425, sito 1426).
+Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libsoup-3.0-dev librsvg2-dev libudev-dev`.
+
+## Flusso di lavoro
+1. **Ramo**: un ramo per lavoro, partendo da `main` aggiornato (`claude/<tema>` o il ramo assegnato dalla sessione). Niente rami lunghi: si lavora a pezzi che si uniscono presto.
+2. **Commit** in inglese, piccoli, con il messaggio che spiega il perché. Push a ogni fase finita (le chat lunghe non devono perdere lavoro).
+3. **Verifica prima del push**: `pnpm -r typecheck`, test dell'app toccata, anteprima `/?demo` se cambia l'interfaccia. La verifica Windows la fa la CI (10–25 minuti): dopo il push controlla l'esito con `gh api "repos/tommi-tr/theatre-suite/actions/runs?branch=<ramo>"`.
+4. **PR**: la apri solo se Tommaso lo chiede; non si unisce nulla senza richiesta esplicita. Descrizione breve: cosa cambia per chi usa l'app, come provarlo ("Come provare" in parole semplici), cosa non è stato provato (Windows reale, cavo DMX, due PC).
+5. **Rilascio**: lo fa Tommaso con il tag `<app>-v<versione>`, **un tag alla volta**; la CI pubblica l'installer. Non creare tag né rilasci.
+6. **Nuova app nel launcher**: una riga in `crates/theatre-project/src/apps.rs`, una in `apps/launcher/src/lib/apps.ts`, stringhe in `i18n/it.ts`, dati demo in `src/lib/demo.ts`, nuova versione del launcher. **Nel sito**: una voce in `apps/site/src/lib/apps.ts` (logo e testi in italiano e inglese), una in `FIRST_RELEASE_QUOTES`, una riga in `changes.ts`.
+7. **Sito**: `pnpm --filter site build` poi `pnpm --filter site preview` (porta 1426; la ricerca funziona solo sul sito costruito; nella sandbox `NODE_USE_ENV_PROXY=1`). Ogni testo nuovo in italiano e in inglese.
+8. `cargo fmt` mai su tutto il crate, solo sui file toccati.
+
+## Evitare conflitti (regole per tutti i rami)
+- **Cambiano una sola volta per lavoro, in un solo punto**: la versione dell'app (`package.json`, `Cargo.toml`, `tauri.conf.json`, riga in `Cargo.lock`). Due rami che cambiano la stessa app confliggono sempre qui: l'ultimo che unisce risolve tenendo il numero più alto.
+- **`Cargo.lock` e `pnpm-lock.yaml`**: non si modificano a mano. In caso di conflitto si prende la versione di `main` e si rigenera (`cargo metadata` / `pnpm install`), poi si ricontrolla la versione dell'app.
+- **Documenti**: ogni lavoro tocca **solo i file della propria app** (la sezione "Stato attuale" in cima alla specifica e il resto di quel file). `docs/00_indice_e_stato.md` è un indice stabile: non si aggiorna a ogni lavoro (niente versioni, PR o tag lì dentro). Le cose trasversali si aggiungono **in fondo** a `docs/decisions.md` e `docs/da-fare.md`, una riga per voce (due rami che aggiungono righe diverse in fondo non confliggono quasi mai).
+- **Prima di aprire una PR**: `git fetch origin && git merge origin/main` nel ramo, risolvi, riprova typecheck e test. I conflitti restano quasi sempre sui numeri di versione.
+- Due sessioni non lavorano insieme sulla stessa app: se un'altra PR o un altro ramo tocca gli stessi file, fermati e chiedi.
+- Documenti trasversali (`docs/suite/`) e `packages/ui`: modifiche piccole e uniscile subito, perché tutte le app le usano.
+
+## Documentazione: regola di chiusura
+A fine lavoro, **nello stesso ramo del codice**:
+1. aggiorna la sezione **"Stato attuale"** in cima alla specifica dell'app (stato, cosa resta da provare, limiti) e il dettaglio di ciò che è finito, nello stesso file;
+2. aggiungi le decisioni importanti **in fondo** a `docs/decisions.md` (data · app · decisione);
+3. se resta un'azione per Tommaso o un problema trasversale, una riga in `docs/da-fare.md`;
+4. per il sito, aggiungi una riga a `apps/site/src/data/changes.ts` a ogni rilascio.
+Il Progetto Claude per le chat normali legge `main`: i documenti arrivano lì solo dopo l'unione.

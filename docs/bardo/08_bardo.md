@@ -1,65 +1,49 @@
 # 08 — Bardo (scrittura dei copioni)
 
-Stato: **specifica approvata il 9 novembre 2026; prima versione del codice scritta** (branch `bardo-dev`, PR #3). Avanzamento in `09_bardo_avanzamento.md`.
-Anteprima grafica: https://claude.ai/artifact/9ZjUgMZj2fS9WY7dTkfM3V
+## Stato attuale (aggiornare a fine lavoro)
+**Bardo** (`it.theatresuite.bardo`, porta 1421): correttore Hunspell, incolla come copione, immagini, copia per più personaggi con colori, interlinea, margini speculari. Stato al 4/12/2026: rilasciato. **Da provare nell'app installata**: ortografia, elenco dei caratteri installati, PDF delle sole pagine cambiate, copia per attore con più personaggi. Aperto: le esportazioni compaiono nel launcher solo se salvate nella cartella dello spettacolo con il nome proposto; possibile anomalia tra due pagine con battuta vuota (non riprodotta).
 
-## Decisioni del 9 novembre (risposte dell'utente)
-- **Utenti**: autori, registi, compagnie amatoriali e professionisti. Windows 10/11 obbligatorio, macOS sì.
-- **Lavoro**: una persona alla volta; tutto salvato sul computer.
-- **La pagina è un documento modificabile tipo Word**, non un'anteprima PDF tipo Overleaf. I blocchi automatici ("macro": frontespizio, personaggi, cast, elenchi, indici, tabelle) sembrano testo e tabelle normali, ma li scrive Bardo dai dati.
-- **Schede**: modo **A · Finestra** (es. la scheda Personaggi si apre come finestra, non nel foglio).
-- **Identità**: accento **Rame** (#C8642C logo; #A9501F chiaro, #F2955E scuro); icona **A · Battute** in rame.
-- **Formatta**: la scelta del modello sta nella barra in alto a sinistra e apre la finestra **Modelli**: modelli pronti, **Personalizzato** (dopo la prima modifica a un modello) e **Salva come modello** (si aggiunge alla finestra, per tutti i copioni).
-- **Versioni**: restano **dentro il file `.bardo`**, compresse (gzip). Le esportazioni (PDF, Word, LibreOffice, testo, copia Bardo) contengono **solo il testo attuale**: niente confusione per gli attori, file piccoli.
-- **Importazione** da Word (.docx) e testo (.txt) nella prima versione: **algoritmo a regole più un po' di statistica, nessuna AI**, tutto sul computer.
-- **Bardo prima del launcher.**
+
+Stato: sezione "Stato attuale" qui sotto. Specifica approvata il 9/11/2026; versione 0.1.1 del 13/11/2026 (ramo `bardo-dev`, PR #3). Anteprima: https://claude.ai/artifact/9ZjUgMZj2fS9WY7dTkfM3V. Identificativo `it.theatresuite.bardo`. Porta di sviluppo 1421.
+
+## Decisioni di partenza
+- Utenti: autori, registi, compagnie amatoriali e professionisti. **Windows 10/11** (macOS rimandato per tutta la suite, vedi 00). Una persona alla volta, tutto sul computer.
+- **Pagina = documento modificabile tipo Word** (non anteprima PDF). I blocchi automatici ("macro": frontespizio, personaggi, cast, elenchi, indici, tabelle) sembrano testo normale ma li scrive Bardo dai dati.
+- Schede in **finestra** (es. Personaggi). Accento **Rame** (#C8642C logo; #A9501F chiaro, #F2955E scuro); icona "A · Battute" in rame.
+- Versioni **dentro il file `.bardo`** (gzip); le esportazioni contengono solo il testo attuale.
+- Importazione da .docx e .txt con **regole e un po' di statistica, senza AI**, tutto sul computer.
+- Bardo prima del launcher.
 
 ## Cos'è
-Un ambiente per scrivere copioni teatrali **senza preoccuparsi della forma**. Si scrive il testo; impaginazione, numerazioni, elenchi, indici e tabelle si fanno e si aggiornano da soli (la filosofia di LaTeX), ma la pagina si vede sempre com'è stampata (come in Word).
-Esempi: tolgo l'oggetto "pugnale" dal testo → sparisce dall'elenco degli oggetti; nella scheda Personaggi cambio AMLETO in HAMNET → cambia in tutto il copione.
+Si scrive senza preoccuparsi della forma: impaginazione, numerazioni, elenchi, indici e tabelle si aggiornano da soli (filosofia LaTeX), ma la pagina si vede com'è stampata. Esempi: tolgo "pugnale" dal testo → sparisce dall'elenco oggetti; rinomino AMLETO in HAMNET nella scheda Personaggi → cambia ovunque. Tre fasi: **Componi · Formatta · Invia**. Interfaccia italiano (predefinito) o inglese; tema chiaro (predefinito), scuro o sistema; esempi da Shakespeare nella lingua del copione.
 
-In alto: titolo e file. Tre **fasi**: **Componi · Formatta · Invia**.
-Identificativo: `it.theatresuite.bardo`. Interfaccia in italiano (predefinito) o inglese. Tema chiaro (predefinito), scuro o come il sistema. Esempi tratti da Shakespeare nella lingua del copione.
+## Componi
+Tre colonne: **Struttura** (albero trascinabile o **miniature reali delle pagine**, come la barra laterale di PowerPoint; clic = vai alla pagina), **pagina**, **parentesi delle schede** (etichetta + matita → finestra).
+- Schede: Titolo · Personaggi (nome, descrizione breve/lunga, "nel copione mostra", ordine, dati calcolati; rinominare = ovunque) · Cast e troupe · Atto/Quadro · Scena (titolo breve, luogo e tempo stampati, descrizione non stampata, dati calcolati, "in scena senza battute") · Elenco automatico (una finestra per elenchi, indici, sommari, tabelle).
+- Elementi: Battuta, Didascalia, Didascalia in battuta. Tastiera: nome a inizio riga → Tab → battuta; Invio a fine battuta → nuova riga con proposta di chi risponde; Ctrl D didascalia; "(" didascalia in battuta; Maiusc+Invio a capo nel verso.
+- **Scrittura libera (0.1.1)**: Invio su un blocco automatico o su un titolo selezionato = spazio libero dopo di esso; Ctrl+Invio = interruzione di pagina; Ctrl+Maiusc+Invio = riga vuota prima del blocco (per scrivere sopra il frontespizio); Alt+↑/↓ sposta un blocco libero (elenco, paragrafo, interruzione). Un clic nello spazio bianco che resta in fondo a una pagina (prima di una scena a pagina nuova) mette il cursore in fondo al testo sopra, non all'inizio della pagina dopo. Da chiarire con l'utente: cosa manca ancora per "scrivere il frontespizio per conto mio" (la proposta blocchi automatico/libero è stata rifiutata).
+- Barra (ribbon), in ordine: Appunti · **Suddivisione** (Atto, Quadro, Scena) · **Testo** (Battuta, Didascalia, In battuta) · Categorie (Personaggio, Oggetto, Scenografia, Costume, Luce, Suono, Altre; Ctrl 1…6, tasto destro o completamento dalla seconda lettera; "Segna anche le altre N volte") · Inserisci (Elenco, Tabella, Immagine*, Simbolo; **niente Indice**: un indice è un elenco) · Note (Nota, Piè di pagina*) · **Trova** (Trova, Sostituisci) · Revisione (Versione, Suggerimenti*, Ortografia) · Formattazione manuale. Annulla/Ripeti nella barra del titolo; Statistiche, Concentrazione, Segni, Pagine/Continua e zoom nella barra di stato. (*prossima versione)
+- **Pannelli comprimibili**: la barra, la struttura, l'elenco elementi e lo stile di Formatta si nascondono con un tastino (la scelta resta tra una sessione e l'altra); è indipendente da Concentrazione, che toglie tutto.
+- Note di lavoro accanto alla pagina (non stampate); versioni consultabili e ripristinabili.
+- Elenchi: i numeri di pagina sono scritti "pag. 3" (inglese "p. 3").
+- Tasto destro: Taglia · Copia · Incolla · Incolla solo testo │ Segna come ▸ · Togli segno │ Trasforma in ▸ │ Rinomina ovunque… · Mostra dove compare · Apri la scheda │ Aggiungi nota · Inizia una nuova scena qui.
 
-## Fase Componi
-Tre colonne: **Struttura** a sinistra (albero trascinabile o miniature delle pagine), **pagina** al centro, **parentesi delle schede** a destra della pagina (etichetta + matita: clic = si apre la finestra della scheda).
+## Formatta
+Barra: **Modello** (in alto a sinistra → finestra Modelli: Classico predefinito, Contemporaneo, Leggio, Dattiloscritto; **Personalizzato** dopo la prima modifica; **Salva come modello** per tutti i copioni) · Pagina (A4/A5/Letter, margini speculari) · Nomi (sinistra, sopra, nella riga) · Numerazione · Pagine (atto/scena su nuova pagina) · Filigrana.
+Schermata (0.1.1): a sinistra gli **elementi**, accanto la colonna **Stile** dell'elemento scelto (carattere, dimensione, grassetto/corsivo, maiuscoletto, spaziatura, allineamento, spazi, interlinea, colore), poi l'area principale con **una sezione alla volta** (schede): Battute · Atti e scene · Frontespizio ed elenchi · Pagina e margini · Intestazione e piè · Regole tipografiche. Un clic su una parte dell'esempio la seleziona; un clic sullo **spazio tra nome e battuta** o a sinistra di una didascalia fa lampeggiare il controllo che lo regola. Nuovi controlli: **Spazio tra nome e battuta** (mm, `speech.gap`) e **Rientro della didascalia** (mm, `speech.dirIndent`, vuoto = segue la battuta). Spazio prima/dopo del nome appare solo con il nome sopra (con il nome di lato lo spazio tra le battute è nello stile Battuta).
+Predefiniti Classico: A4; Source Serif 4 12 pt, interlinea 1,35; nome a sinistra in maiuscoletto semigrassetto 11,5 pt; battuta rientrata 34 mm adattata al nome più lungo, 3 mm di spazio; didascalie in corsivo; atto su pagina nuova; numero di battuta a margine; intestazione titolo · atto e scena, numero pagina in basso; margini documentazione 25 mm, copione 22/20/25/25 mm.
+Regole tipografiche: niente titolo in fondo pagina, niente righe isolate, didascalia unita alla battuta che segue, battuta divisa con nome ripetuto e "(segue)", sillabazione, virgolette e trattini tipografici.
 
-Schede: **Titolo**, **Personaggi** (nome, descrizione breve e lunga, "nel copione mostra", ordine, dati calcolati; rinominare = rinominare ovunque), **Cast e troupe**, **Atto/Quadro**, **Scena** (titolo breve, luogo e tempo stampati, descrizione non stampata, dati calcolati, "in scena senza battute"), **Elenco automatico**.
-
-Elementi del testo: **Battuta**, **Didascalia**, **Didascalia in battuta** (fra parentesi). Tastiera: nome a inizio riga → Tab → battuta; Invio a fine battuta → nuova riga con il completamento che propone chi risponde; Ctrl D → didascalia; "(" → didascalia in battuta; Maiusc+Invio → a capo nel verso.
-
-Barra (ribbon): Appunti · Testo · Suddivisione (Atto, Quadro, Scena) · Categorie (Personaggio, Oggetto, Scenografia, Costume, Luce, Suono, Altre) · Inserisci (Elenco, Tabella, Indice, Immagine*, Simbolo) · Note (Nota, Piè di pagina*) · Revisione (Versione, Suggerimenti*, Ortografia) · **Formattazione manuale** (cambia la barra; vale solo per il testo selezionato). Annulla/Ripeti e Trova nella barra del titolo; Statistiche, Concentrazione, Segni, Pagine/Continua e zoom nella barra di stato. (* = prossima versione)
-
-Categorie con scorciatoia Ctrl 1…6, tasto destro o completamento; "Segna anche le altre N volte". Completamento dalla seconda lettera con la categoria accanto; Tab sempre, Invio dopo aver scelto, Esc per testo normale.
-
-Elenco automatico: una sola finestra per elenchi, indici, sommari e tabelle (cosa, forma, ordine, raggruppamento, cosa accanto a ogni voce, titolo).
-
-Note di lavoro accanto alla pagina (non stampate). Versione proposta e modificabile; versioni precedenti nel file, consultabili e ripristinabili.
-
-Menu del tasto destro: Taglia · Copia · Incolla · Incolla solo testo │ Segna come ▸ · Togli segno │ Trasforma in ▸ │ Rinomina ovunque… · Mostra dove compare · Apri la scheda │ Aggiungi nota · Inizia una nuova scena qui.
-
-## Fase Formatta
-Barra: **Modello** (in alto a sinistra, apre la finestra Modelli) · Pagina (A4/A5/Letter, margini speculari) · Nomi (sinistra, sopra, nella riga) · Numerazione (primo / I / 1, numeri di battuta) · Pagine (atto/scena su nuova pagina) · Filigrana.
-Schermata: a sinistra gli **elementi** (battute, struttura, frontespizio ed elenchi, categorie); al centro gli **esempi** con Shakespeare (Battute, Atti e scene, Frontespizio ed elenchi, Pagina e margini, Intestazione e piè, Regole tipografiche) cliccabili; a destra lo **stile dell'elemento** (carattere, dimensione, grassetto/corsivo, maiuscoletto, spaziatura, allineamento, spazi, interlinea, colore).
-Modelli pronti: **Classico** (predefinito), **Contemporaneo**, **Leggio**, **Dattiloscritto**.
-
-Predefiniti (Classico): A4; Source Serif 4 12 pt, interlinea 1,35; nome a sinistra in maiuscoletto semigrassetto 11,5 pt; battuta rientrata 34 mm adattata al nome più lungo; didascalie in corsivo; atto su pagina nuova; numero di battuta a margine; intestazione titolo · atto e scena, numero di pagina in basso; margini documentazione 25 mm, copione 22/20/25/25 mm.
-Regole: niente titolo in fondo alla pagina (almeno 3 righe dopo), niente righe isolate, didascalia unita alla battuta che segue, battuta divisa con nome ripetuto e "(segue)", sillabazione, virgolette e trattini tipografici.
-
-## Fase Invia
-1. **Formato**: PDF (predefinito: esattamente le pagine a schermo), Word .docx, LibreOffice .odt (stili con nome "Bardo · Battuta"…, caratteri di sistema), testo .txt, copia .bardo senza versioni vecchie.
-2. **Contenuto**: tutto il copione, **copia per un attore** (battute evidenziate) o **per un reparto** (parole della categoria evidenziate); filigrana: nessuna, BOZZA, nome del destinatario, altro.
-3. **Nome e destinazione**: nome con la versione (es. "Amleto - copione 2.3 - Ofelia.pdf"); salva sul computer · stampa · condividi e cloud (in arrivo).
-Registro degli invii nel file. Anteprima dal vivo delle pagine. Nulla esce dal computer senza una scelta esplicita.
+## Invia
+1. **Formato**: PDF (predefinito, identico allo schermo), Word .docx, LibreOffice .odt (stili "Bardo · Battuta"…), testo .txt, copia .bardo senza versioni vecchie.
+2. **Contenuto**: tutto il copione, copia per un attore (battute evidenziate) o per un reparto (parole della categoria evidenziate); filigrana nessuna/BOZZA/nome destinatario/altro.
+3. **Nome e destinazione**: nome con versione (es. "Amleto - copione 2.3 - Ofelia.pdf"); salva · stampa · condividi e cloud (in arrivo). Registro degli invii nel file; anteprima dal vivo. Nulla esce dal computer senza scelta esplicita.
 
 ## Impostazioni
-Lingua dell'interfaccia · lingua del copione (per documento) · tema · nome dell'autore · ortografia · scorciatoie (elenco) · salvataggio automatico e recupero dopo un crash.
+Lingua interfaccia · lingua del copione (per documento) · tema · autore · ortografia · scorciatoie (elenco; modificabili in futuro) · salvataggio automatico e recupero dopo crash.
 
 ## Bardo nella suite
-Il copione è la fonte naturale della struttura dello spettacolo (atti, quadri, scene, personaggi, battute, voci di categoria) con identificativi stabili. In futuro una voce "Suono" potrà collegarsi a un cue di Diaframma, una "Luce" al banco luci. Bardo funziona sempre anche da solo.
+Il copione è la fonte naturale della struttura dello spettacolo (atti, quadri, scene, personaggi, battute, voci di categoria) con id stabili; in futuro una voce "Suono" può collegarsi a un cue di Diaframma, una "Luce" al banco luci (Granvelo). Funziona sempre anche da solo. **Da fare**: passare `show` alla `TitleBar` (fascia e barra con lo spettacolo) e adottare il pulsante "Torna al launcher" (02, 07).
 
-## Tecnologia (versioni verificate il 9 novembre 2026)
-Tauri 2.12.5 · React 19.3.1 · TypeScript 7.0.2 · Vite 8.3.7 · zustand 5.1.0 · ProseMirror (model 1.25.13, view 1.42.9…) · docx 9.15.3 · fflate 0.8.3 · Source Serif 4 e Courier Prime via @fontsource · vitest 5.1.0.
-- Impaginazione dal vivo con spaziatori invisibili; fogli, intestazioni e piè disegnati dietro il testo.
-- PDF: su Windows WebView2 PrintToPdf (salvataggio diretto); altrove la finestra di stampa del sistema ("Salva come PDF").
-- File `.bardo`: JSON leggibile con numero di versione del formato, dati, testo e versioni precedenti compresse.
+## Tecnologia
+Tauri 2 · React · TypeScript · ProseMirror · docx · fflate · Source Serif 4 e Courier Prime via @fontsource · vitest (versioni in 00). Impaginazione dal vivo con spaziatori invisibili; fogli, intestazioni e piè dietro il testo. Le miniature copiano i blocchi reali di ogni pagina (stesso foglio di stile) e si disegnano solo quando sono visibili. PDF: su Windows WebView2 PrintToPdf (salvataggio diretto). File `.bardo`: JSON leggibile con versione del formato, dati, testo e versioni compresse. Installer Windows per utente, associazione `.bardo`. Verifiche: typecheck, 21 test (modello, esportazioni, importazione), compilazione Rust Linux e Windows, prova in browser con dati finti.
