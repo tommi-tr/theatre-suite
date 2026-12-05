@@ -58,3 +58,6 @@ Quando si lavora a un'app, il suo schermo di prova è servito da un piccolo prog
 | prossima app | 1426 |
 
 Il numero sta in `vite.config.ts` e in `src-tauri/tauri.conf.json` (`devUrl`) di ogni app. Una nuova app prende il numero successivo e lo annota qui. (Le porte di rete di Cue tra primario e secondario sono un'altra cosa: si scelgono nella fase 3 e si annotano in 13.)
+
+## Versioni delle librerie (verificate il 4, 9, 14 e 20/11/2026; il 3/12 solo quelle del sito)
+Tauri 2.12.5 · @tauri-apps/cli e api 2.12.4 · plugin dialog 2.8.4, clipboard-manager 2.5.0, single-instance 2.5.5 · React 19.3.1 · TypeScript 7.0.2 · Vite 8.3.7 · zustand 5.0.16 / 5.1.0 · cpal 0.18.2 · symphonia 0.5.5 · windows 0.62.2 (Granvelo con `Win32_Media`) · pnpm 10.28 · ProseMirror (model 1.25.13, view 1.42.9) · docx 9.15.3 · fflate 0.8.3 · vitest 5.1.0 · jsdom 31.0.0 · @resvg/resvg-js 2.6.2 · ureq 3.5.1 · sha2 0.11.1 · serde 1.0.229 · serde_json 1.0.154 · winreg 0.56.0 · tempfile 3.27.0 · serialport 4.10.1 · three.js 0.187.0 · `zip` 9.8.0 · `pdfjs-dist` 6.5.438 · `pdf-lib` 1.17.1 (solo sviluppo) · `hmac` 0.13.0, `if-addrs` 0.15.0, `getrandom` 0.4.3 · **sito: Astro 7.4.14, Pagefind 1.6.0** (Starlight scartato; `@astrojs/check` non usato perché non supporta TypeScript 7).

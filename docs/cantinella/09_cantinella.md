@@ -1,5 +1,9 @@
 # 09 — Cantinella (produzione)
 
+## Stato attuale (aggiornare a fine lavoro)
+**Cantinella** (`it.theatresuite.cantinella`, porta 1422): completa, tutte le fasi fatte. Stato al 4/12/2026: rilasciata. **Da provare su Windows**: Ctrl V fuori dai campi, stampa, trascinamento nel Piano, date, `.ics` e vCard. Legge i copioni di Bardo formato 1.
+
+
 Specifica di partenza del 13 novembre 2026; aggiornata il 15 novembre 2026 (**versione 0.8.0: tutte le fasi fatte**). Prende il posto dell'app provvisoria "Produzione". Concetti di lavoro, non regole rigide. Ciò che è realizzato è descritto nella sezione "Realizzato"; le idee non ancora fatte sono in "Prossimi passi".
 
 ## Obiettivo

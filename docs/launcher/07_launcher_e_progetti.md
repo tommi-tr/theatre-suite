@@ -1,6 +1,10 @@
 # 07 — Launcher e progetti di spettacolo
 
-Stato e problemi aperti: `00_indice_e_stato.md`. Prima versione 9/11/2026, 0.2.0 il 12/11, 0.3.0 il 13/11/2026 (ramo `launcher-dev`, PR #2), 0.3.1 il 14/11 e **0.3.2 il 15/11** (ramo `cantinella-dev`, PR #4), 0.4.0 il 16/11 (PR #5) e **0.4.2 il 16/11 sera** (PR #6: repository pubblico, rilasci e feedback in `theatre-suite`; la 0.4.1 è su `granvelo-dev`), 0.4.4 il 20/11 (Cue nell'elenco, ramo `cue-dev`) e **0.4.5 il 21/11 (Granvelo nell'elenco, `cue-dev`)**. Note tecniche nel codice: `docs/launcher/ARCHITECTURE.md`. Punto di partenza, non regola rigida. Piattaforma: **solo Windows** (macOS rimandato, vedi 03).
+## Stato attuale (aggiornare a fine lavoro)
+**Launcher** (porta 1424): conosce Diaframma, Bardo, Cantinella, Granvelo e Cue e crea i loro documenti nel formato attuale (`crates/theatre-project/src/apps.rs`, con test). Stato al 4/12/2026: rilasciato. **Da provare su Windows**: rilevamento delle app, installazione silenziosa `/S`, aggiornamento del launcher, "Torna al launcher" (registro, primo piano, Ctrl+Maiusc+L), Windows pulito senza amministratore. Nessun test vitest (solo tipi e test Rust).
+
+
+Stato: sezione "Stato attuale" qui sotto. Prima versione 9/11/2026, 0.2.0 il 12/11, 0.3.0 il 13/11/2026 (ramo `launcher-dev`, PR #2), 0.3.1 il 14/11 e **0.3.2 il 15/11** (ramo `cantinella-dev`, PR #4), 0.4.0 il 16/11 (PR #5) e **0.4.2 il 16/11 sera** (PR #6: repository pubblico, rilasci e feedback in `theatre-suite`; la 0.4.1 è su `granvelo-dev`), 0.4.4 il 20/11 (Cue nell'elenco, ramo `cue-dev`) e **0.4.5 il 21/11 (Granvelo nell'elenco, `cue-dev`)**. Note tecniche nel codice: `docs/launcher/ARCHITECTURE.md`. Punto di partenza, non regola rigida. Piattaforma: **solo Windows** (macOS rimandato, vedi 03).
 
 ## Idea
 Launcher unico (nello spirito dello Start Center di LibreOffice): punto d'ingresso; in alto le **app della suite** (si avviano), sotto gli **spettacoli**; si sceglie lo spettacolo e si vede tutto ciò che la suite ha prodotto per esso; accesso rapido ai documenti di ogni app e creazione di nuovi; prepara la serata; copia uno spettacolo (tournée). Dal 13/11 è anche **il posto da cui si installano e aggiornano le app e il launcher stesso** (pagina "Theatre Suite"). Le app restano programmi separati.

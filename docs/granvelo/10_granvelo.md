@@ -1,6 +1,10 @@
 # 10 — Granvelo (luci)
 
-Stato e prossimi passi: `00_indice_e_stato.md`. Specifica approvata dall'utente il 15/11/2026 (chat di definizione); **design approvato il 16/11/2026 (fase D)**. **Fasi 0 e 1 fatte il 16/11/2026 (versione 0.2.0 su `granvelo-dev`, build Windows verde); mai provata con un cavo vero.** Specifica, design e note per chi sviluppa sono anche nel repository in `docs/granvelo/`. Identificativo previsto `it.theatresuite.granvelo`, file `.granvelo`, ramo `granvelo-dev`, porta di sviluppo **1423**. Anteprima del design (canvas, 3 pagine): https://claude.ai/artifact/SKcCiWaAjvocz6wt9EEmiN
+## Stato attuale (aggiornare a fine lavoro)
+**Granvelo** (`it.theatresuite.granvelo`, porta 1423): completa, formato `.granvelo` 1; motore DMX in `crates/dmx-engine`. Dettaglio di ciò che c'è e come provarlo: `12_granvelo_avanzamento.md`. Stato al 4/12/2026: rilasciata. **Mai provata su Windows reale né con un cavo USB-DMX vero**: prova del cavo più sotto. Lavoro non ancora unito in `main`: ramo `claude/trusting-pasteur-0kw222` (schema luci, telefono, banchi, controller PlayStation).
+
+
+Stato: sezione "Stato attuale" qui sotto. Specifica approvata dall'utente il 15/11/2026 (chat di definizione); **design approvato il 16/11/2026 (fase D)**. **Fasi 0 e 1 fatte il 16/11/2026 (versione 0.2.0 su `granvelo-dev`, build Windows verde); mai provata con un cavo vero.** Specifica, design e note per chi sviluppa sono anche nel repository in `docs/granvelo/`. Identificativo previsto `it.theatresuite.granvelo`, file `.granvelo`, ramo `granvelo-dev`, porta di sviluppo **1423**. Anteprima del design (canvas, 3 pagine): https://claude.ai/artifact/SKcCiWaAjvocz6wt9EEmiN
 
 ## Cos'è
 Software che **sostituisce il banco luci**: il computer comanda le luci tramite un **cavo USB-DMX**. Disegna il palco in 3D con le luci, le comanda con un banco virtuale e manda in scena le memorie durante lo spettacolo.

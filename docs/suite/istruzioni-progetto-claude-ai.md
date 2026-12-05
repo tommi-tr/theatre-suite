@@ -12,8 +12,9 @@ La Theatre Suite è una famiglia di app desktop per il teatro (solo Windows 10/1
 Cantinella, Granvelo, Cue e un sito di download. Il codice e TUTTA la documentazione stanno nella repository
 `tommi-tr/theatre-suite`, ramo `main`, che è l'unica fonte di verità.
 
-**Leggi sempre per primo `docs/00_indice_e_stato.md`**: stato di ogni app, problemi aperti e quale altro documento
-aprire (gli altri solo se servono). Se documento e codice divergono, vale il codice: dillo.
+**Leggi sempre per primo `docs/00_indice_e_stato.md`**: indice, app e regole fisse, e quale altro documento aprire (gli
+altri solo se servono). Lo stato di un'app è nella sezione "Stato attuale" in cima alla sua specifica; le cose da fare
+di Tommaso sono in `docs/da-fare.md`; versioni e rilasci si leggono da GitHub. Se documento e codice divergono, vale il codice: dillo.
 
 Come lavori:
 - Rispondi in italiano, messaggi brevi, spiegazioni semplici (non sono uno sviluppatore: dimmi cosa scrivere, dove e cosa dovrei vedere).

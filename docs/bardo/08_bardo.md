@@ -1,6 +1,10 @@
 # 08 — Bardo (scrittura dei copioni)
 
-Stato e prossimi passi: `00_indice_e_stato.md`. Specifica approvata il 9/11/2026; versione 0.1.1 del 13/11/2026 (ramo `bardo-dev`, PR #3). Anteprima: https://claude.ai/artifact/9ZjUgMZj2fS9WY7dTkfM3V. Identificativo `it.theatresuite.bardo`. Porta di sviluppo 1421.
+## Stato attuale (aggiornare a fine lavoro)
+**Bardo** (`it.theatresuite.bardo`, porta 1421): correttore Hunspell, incolla come copione, immagini, copia per più personaggi con colori, interlinea, margini speculari. Stato al 4/12/2026: rilasciato. **Da provare nell'app installata**: ortografia, elenco dei caratteri installati, PDF delle sole pagine cambiate, copia per attore con più personaggi. Aperto: le esportazioni compaiono nel launcher solo se salvate nella cartella dello spettacolo con il nome proposto; possibile anomalia tra due pagine con battuta vuota (non riprodotta).
+
+
+Stato: sezione "Stato attuale" qui sotto. Specifica approvata il 9/11/2026; versione 0.1.1 del 13/11/2026 (ramo `bardo-dev`, PR #3). Anteprima: https://claude.ai/artifact/9ZjUgMZj2fS9WY7dTkfM3V. Identificativo `it.theatresuite.bardo`. Porta di sviluppo 1421.
 
 ## Decisioni di partenza
 - Utenti: autori, registi, compagnie amatoriali e professionisti. **Windows 10/11** (macOS rimandato per tutta la suite, vedi 00). Una persona alla volta, tutto sul computer.
