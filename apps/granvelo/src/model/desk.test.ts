@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addGroup, applyColor, deskUniverse, emptyValues, hasColorPicker, intensityOf, memoryNumberFree, pickerColor, reconcileValues, removeGroup, renameMemory, saveMemoryValues, saveNewMemory, setGroupLevel, setMemoryNumber, shownUniverse, valuesDiffer, withChannel, withIntensity } from "./desk";
+import { addGroup, applyColor, deskUniverse, emptyValues, hasColorPicker, intensityOf, memoryNumberFree, pickerColor, reconcileValues, removeGroup, renameMemory, saveMemoryValues, saveNewMemory, setGroupLevel, setMemoryNumber, shownUniverse, valuesDiffer, matchingChannel, withChannel, withIntensity, withLinkedChannel } from "./desk";
 import { captureState } from "./memories";
 import { docWith, light } from "./testkit";
 import type { GranveloDoc, Memory } from "./types";
@@ -105,5 +105,19 @@ describe("groups and memories", () => {
     expect(setMemoryNumber(d, "m1", 2)).toBeNull();
     expect(setMemoryNumber(d, "m1", 7)!.memories[0].number).toBe(7);
     expect(renameMemory(d, "m1", " Buio ").memories[0].label).toBe("Buio");
+  });
+});
+
+describe("lights selected together", () => {
+  const rgb = { id: "a", channels: [{ function: "red" as const }, { function: "green" as const }, { function: "blue" as const }] };
+  const p7 = { id: "b", channels: [{ function: "dimmer" as const }, { function: "red" as const }, { function: "green" as const }, { function: "blue" as const }] };
+  const pc = { id: "c", channels: [{ function: "dimmer" as const }] };
+  it("move the same channel together", () => {
+    expect(matchingChannel(rgb, 0, p7)).toBe(1);
+    expect(matchingChannel(rgb, 0, pc)).toBe(-1);
+    const v = withLinkedChannel({}, rgb, 0, 200, [p7, pc]);
+    expect(v.a).toEqual([200, 0, 0]);
+    expect(v.b).toEqual([0, 200, 0, 0]);
+    expect(v.c).toBeUndefined();
   });
 });

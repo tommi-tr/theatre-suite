@@ -36,10 +36,24 @@ export const api = {
   revealInFolder: (path: string) => call<void>("reveal_in_folder", { path }),
   versionsList: (dir: string) => call<VersionEntry[]>("versions_list", { dir }),
   versionDelete: (path: string) => call<void>("version_delete", { path }),
+  phoneEnable: (on: boolean) => call<PhoneInfo>("phone_enable", { on }),
+  phoneInfo: () => call<PhoneInfo>("phone_info"),
+  phoneNewCode: () => call<PhoneInfo>("phone_new_code"),
+  phoneUpdate: (view: string) => call<void>("phone_update", { view }),
+  phonePlot: (html: string) => call<void>("phone_plot", { html }),
   /** Is the launcher installed ("Torna al launcher")? In the browser demo: yes, to see the button. */
   launcherAvailable: () => (isTauri ? call<boolean>("launcher_available") : Promise.resolve(typeof location !== "undefined" && location.search.includes("demo"))),
   openLauncher: (showDir: string) => (isTauri ? call<void>("open_launcher", { showDir }) : Promise.resolve(void console.info("[demo] back to the launcher:", showDir))),
 };
+
+/** The phone remote (see lib/phone.ts and src-tauri/src/remote). */
+export interface PhoneInfo {
+  enabled: boolean;
+  url: string;
+  code: string;
+  qrSvg: string;
+  error: string | null;
+}
 
 /** The app window (a harmless stand-in when the interface runs in a plain browser). */
 export const appWindow: ReturnType<typeof getCurrentWindow> = isTauri

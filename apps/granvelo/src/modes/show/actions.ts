@@ -33,6 +33,12 @@ export function showAction(t: TFunc, action: ShowAction): void {
   if (n) useUi.getState().showToast(noticeText(t, n));
 }
 
+/** "Dall'inizio": the first memory of the sequence is ready again and the clock of the evening restarts at the next GO. */
+export function fromTheTop(t: TFunc) {
+  showAction(t, { type: "restart" });
+  useUi.getState().showToast(t("From the top: the first memory is ready."));
+}
+
 export const go = (t: TFunc) => showAction(t, { type: "go" });
 export const back = (t: TFunc) => showAction(t, { type: "back" });
 export const pause = (t: TFunc) => showAction(t, { type: "pause" });

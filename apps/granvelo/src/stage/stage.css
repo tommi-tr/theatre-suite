@@ -154,3 +154,37 @@
   fill: none;
   stroke-dasharray: none;
 }
+
+/* Axis gizmo in the corner of the 3D stage: turns with the stage; a held axis (X, Y, Z key) is shown locked. */
+.gv-stage3d__gizmo {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(11, 12, 15, 0.55);
+  pointer-events: none;
+  z-index: 2;
+}
+.gv-stage3d__gizmo line {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.gv-stage3d__gizmo text {
+  font: 600 10px var(--font-mono, monospace);
+}
+.gv-stage3d__gizmo [data-axis="x"] line { stroke: #f2484b; }
+.gv-stage3d__gizmo [data-axis="x"] text { fill: #f2484b; }
+.gv-stage3d__gizmo [data-axis="y"] line { stroke: #3dd66a; }
+.gv-stage3d__gizmo [data-axis="y"] text { fill: #3dd66a; }
+.gv-stage3d__gizmo [data-axis="z"] line { stroke: #3d7bff; }
+.gv-stage3d__gizmo [data-axis="z"] text { fill: #3d7bff; }
+.gv-stage3d__gizmo [data-held] line {
+  stroke-width: 4;
+  stroke-dasharray: 2 3;
+}
+.gv-stage3d__gizmo [data-held] text {
+  font-size: 12px;
+  text-decoration: underline;
+}

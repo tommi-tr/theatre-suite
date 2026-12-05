@@ -25,8 +25,8 @@
 
 /* ---------- Stage (front view) ---------- */
 .gv-dstage {
-  flex: 0 0 36%;
-  min-height: 170px;
+  flex: 1 1 0;
+  min-height: 120px;
   position: relative;
   display: flex;
   border-bottom: 1px solid var(--border);
@@ -34,6 +34,21 @@
 }
 .gv-dstage__view {
   flex: 1;
+  min-width: 0;
+}
+.gv-dstage__view--plan {
+  border-left: 1px solid var(--border);
+}
+.gv-desk__faders {
+  flex-grow: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  min-height: 140px;
+  display: flex;
+}
+.gv-desk__faders > .gv-faders {
+  flex: 1;
+  min-width: 0;
 }
 .gv-dstage[data-blind]::after {
   content: "";
@@ -57,7 +72,7 @@
 }
 .gv-dstage__inset {
   position: absolute;
-  right: 12px;
+  left: 12px;
   bottom: 12px;
   z-index: 2;
   width: 168px;
@@ -675,4 +690,59 @@
   line-clamp: 2;
   line-height: 1.15;
   overflow-wrap: anywhere;
+}
+
+/* "Stretto" density: every channel, the least room between them (to see many channels at once). */
+.gv-lcards--narrow {
+  gap: 2px;
+}
+.gv-lcards--narrow .gv-lcard {
+  min-width: 0;
+  padding: 2px 1px 3px;
+  border-radius: 4px;
+}
+.gv-lcards--narrow .gv-lcard__head {
+  justify-content: center;
+  padding: 0;
+}
+.gv-lcards--narrow .gv-lcard__num {
+  font-size: 11px;
+}
+.gv-lcards--narrow .gv-lcard__faders {
+  gap: 0;
+}
+.gv-fader--tight {
+  width: 22px;
+  gap: 1px;
+}
+.gv-fader--tight .gv-fader__val {
+  font-size: 9px;
+  height: 12px;
+  line-height: 12px;
+}
+.gv-fader--tight .gv-fader__track {
+  width: 18px;
+}
+.gv-fader--tight .gv-fader__rail,
+.gv-fader--tight .gv-fader__fill {
+  left: 7px;
+  width: 4px;
+}
+.gv-fader--tight .gv-fader__thumb {
+  left: 1px;
+  width: 16px;
+  height: 8px;
+  margin-bottom: -4px;
+}
+.gv-fader--tight .gv-fader__label,
+.gv-fader--tight .gv-fader__sub {
+  font-size: 8.5px;
+  height: 11px;
+}
+.gv-faders--narrow .gv-masters .gv-fader {
+  width: 30px;
+}
+/* An on/off light: the fill is a block, never a level. */
+.gv-fader[data-onoff] .gv-fader__rail {
+  background: repeating-linear-gradient(to top, var(--surface-3) 0 48%, transparent 48% 52%, var(--surface-3) 52% 100%);
 }

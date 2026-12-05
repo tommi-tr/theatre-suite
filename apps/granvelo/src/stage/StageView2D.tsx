@@ -6,6 +6,7 @@ import { SymbolGlyph } from "../common/symbolGlyph";
 import { facing, project, sceneryOutline, unproject, viewBounds, type Box2, type View2D } from "./geometry";
 import { lightLabel, sceneryOnStage, stageLights, symbolOffset, type StageLight } from "./scene";
 import type { DragAxes, PressInfo, StageDrag, StageHit, StageViewProps } from "./types";
+import { applyLock } from "./axisLock";
 import "./stage.css";
 
 const NONE: readonly string[] = [];
@@ -88,7 +89,8 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
     if (!p) return null;
     const f = d.drag.from;
     const to = { x: f.x + p.x - d.startWorld.x, y: f.y + p.y - d.startWorld.y, z: f.z + p.z - d.startWorld.z };
-    return view === "plan" ? { ...to, z: f.z } : { ...to, y: f.y };
+    // X, Y or Z held: that coordinate stays where it was at the press.
+    return applyLock(view === "plan" ? { ...to, z: f.z } : { ...to, y: f.y }, f);
   };
   const svgPoint = (e: { clientX: number; clientY: number }) => {
     const m = svgRef.current?.getScreenCTM();
@@ -329,7 +331,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
         {ordered.map((l) => {
           const p = P(l.pos);
           const fallback = view === "plan" ? 0 : 180;
-          const rot = facing(l.pos, l.f.aim, view, fallback) + symbolOffset(l.symbol);
+          const rot = l.point ? 0 : facing(l.pos, l.f.aim, view, fallback) + symbolOffset(l.symbol);
           const lens = l.light ? l.light.hue : null;
           return (
             <g key={l.f.id} transform={`translate(${p.x - s / 2} ${p.y - s / 2}) scale(${s / 24})`} data-hit={pickLights ? `light:${l.f.id}` : undefined} className="gv-stage2d__fixture">

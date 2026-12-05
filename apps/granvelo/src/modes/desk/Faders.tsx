@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useT } from "@theatre-suite/core";
 import { Button, Icon } from "@theatre-suite/ui";
 import { FixtureSymbol } from "../../common/FixtureSymbol";
-import { CHANNEL_INFO, channelColor, channelLabel, fixtureType } from "../../model/fixtureTypes";
+import { CHANNEL_INFO, channelColor, channelLabel, fixtureType, isOnOff } from "../../model/fixtureTypes";
 import { intensityOf } from "../../model/desk";
 import { intensityIndexes, valuesOf, visibleLight } from "../../model/universe";
 import type { Fixture, FixtureValues, Group, Id } from "../../model/types";
@@ -14,10 +14,16 @@ import { InlineEdit, cardId } from "./parts";
 /**
  * The fader area of the desk, as props-only components (no stores) so that Banco and Show use the very same ones:
  * - `extended`: a card per light with one fader per channel;
+ * - `narrow` ("Stretto"): every channel of every light, in DMX order, with the least room between them;
  * - `compact`: a narrow card per light with one fader for its intensity;
- * - `mini`: no lights, only the groups and the Grand Master (`Masters`).
+ * - `mini` ("Gruppi"): no lights, only the groups and the Grand Master (`Masters`).
  */
-export type Density = "extended" | "compact" | "mini";
+export type Density = "extended" | "narrow" | "compact" | "mini";
+
+/** Lights in DMX order (the ones without an address at the end, by number): how "Stretto" lists them. */
+export function byAddress(fixtures: readonly Fixture[]): Fixture[] {
+  return [...fixtures].sort((a, b) => (a.address ?? 1e6) - (b.address ?? 1e6) || a.number - b.number);
+}
 
 export type SelectMode = "one" | "add";
 
@@ -41,9 +47,11 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
   const t = useT();
   if (density === "mini") return null;
   const sel = new Set(selection);
+  const list = density === "narrow" ? byAddress(fixtures) : fixtures;
+  const perChannel = density === "extended" || density === "narrow";
   return (
     <div className={`gv-lcards gv-lcards--${density}`} role="group" aria-label={t("Lights")}>
-      {fixtures.map((f) => {
+      {list.map((f) => {
         const row = valuesOf(f, values);
         const type = fixtureType(f.typeId);
         const vis = visibleLight(f, row);
@@ -66,7 +74,7 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
               title={[name, off ? t("not used in this production") : f.address === null ? t("no address") : null].filter(Boolean).join(" · ")}
               onClick={(e) => onSelect(f.id, e.shiftKey || e.ctrlKey || e.metaKey ? "add" : "one")}
             >
-              <FixtureSymbol kind={type.symbol} state={off ? "unused" : "normal"} rotate={symbolRotation(f)} size={density === "compact" ? 18 : 22} lens={lens} />
+              {density !== "narrow" ? <FixtureSymbol kind={type.symbol} state={off ? "unused" : "normal"} rotate={symbolRotation(f)} size={density === "compact" ? 18 : 22} lens={lens} /> : null}
               <span className="gv-lcard__num">{f.number}</span>
               {density === "extended" ? <span className="gv-lcard__name ts-ellipsis">{name}</span> : null}
             </button>
@@ -74,7 +82,7 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
               <div className="gv-lcard__note">{off ? t("not used") : f.address === null ? t("no address") : " "}</div>
             ) : null}
             <div className="gv-lcard__faders">
-              {density === "extended"
+              {perChannel
                 ? f.channels.map((ch, i) => {
                     const lab = channelLabel(ch);
                     const text = lab.custom ? lab.text : t(lab.text);
@@ -85,12 +93,14 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
                         value={row[i]}
                         onChange={(v) => onChannel(f.id, i, v)}
                         label={`${f.number} · ${text}`}
-                        shortLabel={text}
+                        shortLabel={density === "narrow" ? text.slice(0, 3) : text}
                         color={channelColor(ch.function, f.typeId)}
-                        swatch={info.kind === "color" || ch.function === "dimmer"}
+                        swatch={density === "extended" && (info.kind === "color" || ch.function === "dimmer")}
                         sub={f.address === null ? "–" : String(f.address + i)}
                         units={units}
                         disabled={still}
+                        tight={density === "narrow"}
+                        onOff={isOnOff(f) && ch.function === "dimmer"}
                       />
                     );
                   })
@@ -102,11 +112,12 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
                         value={level}
                         onChange={(v) => (first ? onChannel(f.id, 0, v) : onIntensity(f.id, v))}
                         label={`${f.number} · ${name}`}
-                        shortLabel={String(f.number)}
+                        shortLabel=""
                         color={vis.hue ?? "var(--text-2)"}
                         units={units}
                         disabled={still}
                         narrow
+                        onOff={isOnOff(f)}
                       />
                     );
                   })()}
@@ -141,6 +152,7 @@ export function Masters({ groups, grandMaster, density, units, disabled, onGroup
   const t = useT();
   const [renaming, setRenaming] = useState<Id | null>(null);
   const narrow = density !== "extended";
+  const tight = density === "narrow";
   return (
     <div className={`gv-masters gv-masters--${density}`}>
       <div className="gv-masters__groups" role="group" aria-label={t("Groups")}>
@@ -155,6 +167,7 @@ export function Masters({ groups, grandMaster, density, units, disabled, onGroup
               units={units}
               disabled={disabled}
               narrow={narrow}
+              tight={tight}
               resetTo={255}
             />
             <div className="gv-group__tools">

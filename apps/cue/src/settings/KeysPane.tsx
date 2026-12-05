@@ -192,9 +192,9 @@ export function KeysPane() {
         </span>
         <div>
           <div className="ts-set-row__label">
-            {t("Pedal")} · <span className="ts-muted">{t("Coming soon")}</span>
+            {t("PlayStation controller")} · <span className="ts-muted">{t("In development")}</span>
           </div>
-          <div className="ts-field__hint">{t("A pedal that types {key} already works as GO, even while the chat is open. The pedal itself comes later.", { key: PEDAL_CHORD })}</div>
+          <div className="ts-field__hint">{t("GO and the other commands from a PlayStation controller (USB or Bluetooth) are being built. A key that types {key} already works as GO, even while the chat is open.", { key: PEDAL_CHORD })}</div>
         </div>
       </div>
     </>

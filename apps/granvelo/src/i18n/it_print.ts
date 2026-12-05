@@ -41,7 +41,9 @@ export const itPrint: Dict = {
   "Put on stage": "Metti in scena",
   "Put the memory on stage?": "Mettere la memoria in scena?",
   "The faders are up and not saved in any memory. Putting this memory on stage will lose what you set.": "I cursori sono alzati e non sono salvati in nessuna memoria. Mettere questa memoria in scena fa perdere ciò che hai impostato.",
-  "Both": "Tutte e due",
+  "All": "Tutti",
+  "By truss": "Per americane",
+  "By truss: A4 landscape": "Per americane: A4 orizzontale",
   "Key": "Legenda",
   "List": "Elenco",
   "List of lights": "Elenco delle luci",
@@ -54,8 +56,8 @@ export const itPrint: Dict = {
   "Print": "Stampa",
   "Print the plan and the list of lights": "Stampa la pianta e l'elenco delle luci",
   "Print…": "Stampa…",
-  "The plan of the lights seen from above and the list of lights, for the electricians. They print in black on white paper.":
-    "La pianta delle luci vista dall'alto e l'elenco delle luci, per gli elettricisti. Si stampano in nero su carta bianca.",
+  "The plot by truss, the plan of the lights seen from above and the list of lights, for the electricians. They print in black on white paper.":
+    "Lo schema per americane, la pianta delle luci vista dall'alto e l'elenco delle luci, per gli elettricisti. Si stampano in nero su carta bianca.",
   "There are no lights in this show yet.": "In questo spettacolo non ci sono ancora luci.",
   "Under each light: its number, then its DMX address.": "Sotto ogni luce: il suo numero, poi il suo indirizzo DMX.",
   "What to print": "Cosa stampare",

@@ -9,6 +9,7 @@ import { poolOutline, viewBounds } from "./geometry";
 import { MAX_SHADOW_LIGHTS, SpotPool, hazeBeamMaterial, shadowCatcher, type SpotSpec } from "./haze";
 import { lightLabel, sceneryOnStage, stageLights, symbolOffset, type LightLook, type StageLight } from "./scene";
 import type { DragAxes, PressInfo, StageCamera, StageDrag, StageHit, StageViewProps } from "./types";
+import { applyLock, lockedAxes, onAxisLock, type Axis } from "./axisLock";
 import "./stage.css";
 
 /**
@@ -198,6 +199,8 @@ interface Ctx {
   pal: Palette;
   size: { w: number; h: number };
   mode: StageCamera;
+  /** Axes held down (X, Y, Z keys), drawn in the axis gizmo. */
+  axisHeld?: Set<Axis>;
 }
 
 export default function StageView3D(props: StageView3DProps) {
@@ -206,7 +209,21 @@ export default function StageView3D(props: StageView3DProps) {
   const ctxRef = useRef<Ctx | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
-  const dragRef = useRef<{ drag: StageDrag | null; hit: StageHit; info: PressInfo; start: { x: number; y: number }; startWorld: Vec3 | null; moved: boolean; axes: DragAxes; pointer: number; box?: boolean } | null>(null);
+  const dragRef = useRef<{
+    drag: StageDrag | null;
+    hit: StageHit;
+    info: PressInfo;
+    start: { x: number; y: number };
+    startWorld: Vec3 | null;
+    moved: boolean;
+    axes: DragAxes;
+    pointer: number;
+    box?: boolean;
+    /** The point the drag goes on from (the press, or where it was when a held axis changed). */
+    base?: Vec3;
+    last?: Vec3 | null;
+    mouse?: { clientX: number; clientY: number };
+  } | null>(null);
   const [box, setBox] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
 
   // Start three.js once.
@@ -518,7 +535,16 @@ export default function StageView3D(props: StageView3DProps) {
       if (l.light) {
         const { hue, level } = l.light;
         const pool = l.pool;
-        if (high && pool.kind !== "up") spotSpecs.push({ position: pos, target: W(l.f.aim), color: hue, level, beam: l.f.beam.angle });
+        if (l.point) {
+          // A bulb: a glow around it (the floor pool under it is drawn below like any other).
+          const glow = new THREE.Sprite(track(ctx, new THREE.SpriteMaterial({ map: soft ?? texture(ctx, "soft", softCanvas), color: hue, transparent: true, opacity: 0.25 + 0.6 * level, depthWrite: false, blending: THREE.AdditiveBlending })));
+          const gs = 0.5 + 0.9 * level;
+          glow.scale.set(gs, gs, 1);
+          glow.position.copy(pos);
+          glow.renderOrder = 4;
+          G.add(glow);
+        }
+        if (high && pool.kind !== "up" && !l.point) spotSpecs.push({ position: pos, target: W(l.f.aim), color: hue, level, beam: l.f.beam.angle });
         if (pool.kind !== "up") {
           const mat = track(ctx, new THREE.MeshBasicMaterial({ color: hue, map: soft, transparent: true, opacity: medium ? 0.08 + 0.27 * level : 0.12 + 0.3 * level, depthWrite: false, blending: THREE.AdditiveBlending }));
           const disc = new THREE.Mesh(ctx.shared.circle, mat);
@@ -566,7 +592,7 @@ export default function StageView3D(props: StageView3DProps) {
         ctx.pickables.push(sprite);
       }
       G.add(sprite);
-      ctx.facing.push({ sprite, from: pos, to: W(l.f.aim), offset: symbolOffset(l.symbol) });
+      if (!l.point) ctx.facing.push({ sprite, from: pos, to: W(l.f.aim), offset: symbolOffset(l.symbol) });
 
       if (l.selected && !p.compact) {
         // Where it points: a dashed line to the aim and the outline of its pool.
@@ -627,6 +653,43 @@ export default function StageView3D(props: StageView3DProps) {
       f.sprite.material.rotation = (-(deg + f.offset) * Math.PI) / 180;
     }
     ctx.renderer.render(ctx.scene, cam);
+    drawGizmo(ctx);
+  }
+
+  /* ---------------- Axis gizmo ---------------- */
+
+  const gizmoRef = useRef<SVGSVGElement>(null);
+
+  /** The X, Y, Z arrows in the corner, turned like the stage (X left → right, Y towards the back, Z up). */
+  function drawGizmo(ctx: Ctx) {
+    const svg = gizmoRef.current;
+    if (!svg) return;
+    const inv = ctx.camera.quaternion.clone().invert();
+    const held = ctx.axisHeld ?? new Set<Axis>();
+    const axes: [Axis, THREE.Vector3][] = [
+      ["x", new THREE.Vector3(1, 0, 0)],
+      ["y", new THREE.Vector3(0, 0, -1)],
+      ["z", new THREE.Vector3(0, 1, 0)],
+    ];
+    // The farthest first, so the nearest arrow is drawn on top.
+    const turned = axes.map(([a, v]) => [a, v.applyQuaternion(inv)] as const).sort((p, q) => p[1].z - q[1].z);
+    const R = 20;
+    turned.forEach(([a, v], i) => {
+      const g = svg.querySelector<SVGGElement>(`[data-axis="${a}"]`);
+      if (!g) return;
+      svg.appendChild(g);
+      const x = v.x * R;
+      const y = -v.y * R;
+      const line = g.querySelector("line")!;
+      line.setAttribute("x2", x.toFixed(1));
+      line.setAttribute("y2", y.toFixed(1));
+      const text = g.querySelector("text")!;
+      text.setAttribute("x", (x * 1.32).toFixed(1));
+      text.setAttribute("y", (y * 1.32 + 3.5).toFixed(1));
+      g.dataset.held = held.has(a) ? "" : undefined;
+      if (!held.has(a)) delete g.dataset.held;
+      g.style.opacity = String(0.55 + 0.45 * Math.max(0, Math.min(1, (v.z + 1) / 2 + i * 0.001)));
+    });
   }
 
   /* ---------------- Mouse ---------------- */
@@ -653,12 +716,41 @@ export default function StageView3D(props: StageView3DProps) {
     return best;
   }
 
+  /** The axes free to move in perspective while X, Y or Z is held (null = no key held, or an orthographic view). */
+  function freeAxes(): Axis[] | null {
+    const locked = lockedAxes();
+    if (!locked.size || ctxRef.current?.mode !== "perspective") return null;
+    return (["x", "y", "z"] as Axis[]).filter((a) => !locked.has(a));
+  }
+
+  /** The plane of a drag with held axes in perspective: across the held axis, or containing the only free one and facing the camera. */
+  function lockPlane(ctx: Ctx, from: Vec3, free: Axis[]): THREE.Plane | null {
+    const unit: Record<Axis, THREE.Vector3> = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 0, -1), z: new THREE.Vector3(0, 1, 0) };
+    let normal: THREE.Vector3;
+    if (free.length === 2) normal = unit[(["x", "y", "z"] as Axis[]).find((a) => !free.includes(a))!].clone();
+    else if (free.length === 1) {
+      const dir = new THREE.Vector3();
+      ctx.camera.getWorldDirection(dir);
+      const a = unit[free[0]];
+      normal = dir.sub(a.clone().multiplyScalar(dir.dot(a)));
+      if (normal.lengthSq() < 1e-6) return null;
+    } else return null;
+    return new THREE.Plane().setFromNormalAndCoplanarPoint(normal.normalize(), W(from));
+  }
+
   /** The world point under the mouse on the plane of the drag. */
   function planePoint(e: { clientX: number; clientY: number }, from: Vec3, axes: DragAxes): Vec3 | null {
     const ctx = ctxRef.current;
     if (!ctx) return null;
     const rc = raycaster.current;
     rc.setFromCamera(ndc(e), ctx.camera);
+    const free = freeAxes();
+    if (free) {
+      const lp = lockPlane(ctx, from, free);
+      if (!lp || Math.abs(rc.ray.direction.dot(lp.normal)) < 0.04) return null;
+      const o = new THREE.Vector3();
+      return rc.ray.intersectPlane(lp, o) ? fromThree(o) : null;
+    }
     let plane: THREE.Plane;
     if (axes === "xz") plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), from.y);
     else if (axes === "z") {
@@ -707,20 +799,32 @@ export default function StageView3D(props: StageView3DProps) {
     const startWorld = planePoint(e, drag.from, axes);
     e.stopPropagation();
     e.preventDefault();
-    dragRef.current = { drag, hit, info, start: { x: e.clientX, y: e.clientY }, startWorld, moved: false, axes, pointer: e.pointerId };
+    dragRef.current = { drag, hit, info, start: { x: e.clientX, y: e.clientY }, startWorld, moved: false, axes, pointer: e.pointerId, base: drag.from, last: null, mouse: { clientX: e.clientX, clientY: e.clientY } };
     boxRef.current?.setPointerCapture(e.pointerId);
   }
 
   function dragPoint(e: { clientX: number; clientY: number }): Vec3 | null {
     const d = dragRef.current!;
     if (!d.drag || !d.startWorld) return null;
-    const q = planePoint(e, d.drag.from, d.axes);
-    if (!q) return null;
-    const f = d.drag.from;
+    const f = d.base ?? d.drag.from;
+    const q = planePoint(e, f, d.axes);
+    if (!q) return d.last ?? null;
     const to = { x: f.x + q.x - d.startWorld.x, y: f.y + q.y - d.startWorld.y, z: f.z + q.z - d.startWorld.z };
-    if (d.axes === "xy") return { ...to, z: f.z };
-    if (d.axes === "xz") return { ...to, y: f.y };
-    return { x: f.x, y: f.y, z: Math.max(0, to.z) };
+    let out: Vec3;
+    if (freeAxes()) out = to;
+    else if (d.axes === "xy") out = { ...to, z: f.z };
+    else if (d.axes === "xz") out = { ...to, y: f.y };
+    else out = { x: f.x, y: f.y, z: to.z };
+    out = applyLock(out, f);
+    return { ...out, z: Math.max(0, out.z) };
+  }
+
+  /** The axes told to the screen: what a drag with held keys really changes. */
+  function reportedAxes(d: { axes: DragAxes }): DragAxes {
+    const free = freeAxes();
+    if (!free) return d.axes;
+    if (free.length === 1 && free[0] === "z") return "z";
+    return free.includes("z") ? "xz" : "xy";
   }
 
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
@@ -743,8 +847,12 @@ export default function StageView3D(props: StageView3DProps) {
     if (!d.moved && Math.hypot(e.clientX - d.start.x, e.clientY - d.start.y) < 4) return;
     d.moved = true;
     if (!d.drag) return;
+    d.mouse = { clientX: e.clientX, clientY: e.clientY };
     const to = dragPoint(e);
-    if (to) d.drag.move(to, d.axes);
+    if (to) {
+      d.last = to;
+      d.drag.move(to, reportedAxes(d));
+    }
   }
 
   function finish(e: { clientX: number; clientY: number } | null) {
@@ -774,13 +882,30 @@ export default function StageView3D(props: StageView3DProps) {
       return;
     }
     const to = d.drag && e && d.moved ? dragPoint(e) : null;
+    const axes = reportedAxes(d);
     dragRef.current = null;
     if (!d.drag) {
       if (e && !d.moved) propsRef.current.onPress?.({ kind: "empty" }, d.info)?.end(null, "xy");
       return;
     }
-    d.drag.end(to, d.axes);
+    d.drag.end(to, axes);
   }
+
+  // A held axis changes during a drag: go on from where the point is now, on the new plane (no jump).
+  useEffect(
+    () =>
+      onAxisLock(() => {
+        const d = dragRef.current;
+        const ctx = ctxRef.current;
+        if (ctx) ctx.axisHeld = new Set(lockedAxes());
+        if (ctx) invalidate();
+        if (!d?.drag || !d.mouse) return;
+        d.base = d.last ?? d.base ?? d.drag.from;
+        d.startWorld = planePoint(d.mouse, d.base, d.axes) ?? d.startWorld;
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -809,6 +934,17 @@ export default function StageView3D(props: StageView3DProps) {
       onPointerCancel={() => finish(null)}
       onContextMenu={(e) => e.preventDefault()}
     >
+      {!props.compact ? (
+        <svg ref={gizmoRef} className="gv-stage3d__gizmo" viewBox="-32 -32 64 64" aria-hidden>
+          <title>{t("Axes: hold X, Y or Z while dragging to keep that coordinate still")}</title>
+          {(["x", "y", "z"] as Axis[]).map((a) => (
+            <g key={a} data-axis={a}>
+              <line x1="0" y1="0" x2="0" y2="0" />
+              <text textAnchor="middle">{a.toUpperCase()}</text>
+            </g>
+          ))}
+        </svg>
+      ) : null}
       {box ? <div className="gv-stage3d__box" style={{ left: Math.min(box.x0, box.x1), top: Math.min(box.y0, box.y1), width: Math.abs(box.x1 - box.x0), height: Math.abs(box.y1 - box.y0) }} /> : null}
     </div>
   );

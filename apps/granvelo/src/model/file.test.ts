@@ -26,7 +26,7 @@ describe("new document", () => {
     expect(d.title).toBe("Amleto");
     expect(d.stage).toEqual(DEFAULT_STAGE);
     expect(d.fixtures).toEqual([]);
-    expect(d.settings).toEqual({ memoryBinding: "address", defaultCrossfade: 3, emergencyMemoryId: null });
+    expect(d.settings).toEqual({ memoryBinding: "address", defaultCrossfade: 3, emergencyMemoryId: null, emergencyLights: "white" });
     expect(newDocument().id).not.toBe(newDocument().id);
   });
   it("takes the stage size asked for", () => {

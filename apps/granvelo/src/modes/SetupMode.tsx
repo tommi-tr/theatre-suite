@@ -16,6 +16,7 @@ import { StagePanel } from "./setup/StagePanel";
 import { useSelectedIds } from "./setup/common";
 import { numberClick } from "./setup/LightsList";
 import { useSetup, type SetupCentre } from "./setup/store";
+import { LightPlot, PlotJumpBar } from "../print/LightPlot";
 import "./setup/setup.css";
 
 export { trussName } from "./setup/common";
@@ -52,7 +53,11 @@ export function SetupMode() {
         <StageLine />
         {centre === "stage" ? (
           <StagePanel />
+        ) : centre === "plot" ? (
+          <LightPlot />
         ) : (
+          <>
+          <PlotJumpBar />
           <AddressMap
             doc={doc}
             selected={selected}
@@ -63,6 +68,7 @@ export function SetupMode() {
               else ui.setSelection([id], id, id);
             }}
           />
+          </>
         )}
         <NumberingBar />
       </main>
@@ -91,6 +97,7 @@ function StageLine() {
           options={[
             { value: "stage", label: t("Stage") },
             { value: "map", label: t("Address map") },
+            { value: "plot", label: t("Light plot") },
           ]}
         />
         <span className="gv-su-stage__size" title={t("width × depth × height")}>

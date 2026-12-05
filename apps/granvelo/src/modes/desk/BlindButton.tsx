@@ -2,6 +2,8 @@ import { useT } from "@theatre-suite/core";
 import { Button } from "@theatre-suite/ui";
 import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
+import { useSettings } from "../../store/settings";
+import { useUi } from "../../store/ui";
 import { toggleBlind, exitBlindAsk } from "./actions";
 import "./desk.css";
 
@@ -48,5 +50,29 @@ export function BlindBand() {
         {t("Leave Blind")} · Esc
       </Button>
     </div>
+  );
+}
+
+/** The other commands of the Banco in the top bar: the sequence (order and transitions) and showing or hiding groups and Grand Master. */
+export function DeskTools() {
+  const t = useT();
+  const masters = useSettings((s) => s.settings.deskMasters);
+  return (
+    <>
+      <Button variant="ghost" icon="listNum" title={t("Order of the memories and their transitions")} aria-label={t("Sequence")} onClick={() => useUi.getState().openSequence()}>
+        <span className="gv-bl">{t("Sequence")}</span>
+      </Button>
+      <Button
+        variant="ghost"
+        icon="sliders"
+        on={masters}
+        aria-pressed={masters}
+        title={masters ? t("Hide the groups and the Grand Master") : t("Show the groups and the Grand Master")}
+        aria-label={t("Groups and Grand Master")}
+        onClick={() => useSettings.getState().update({ deskMasters: !masters })}
+      >
+        <span className="gv-bl">{t("Groups and Main")}</span>
+      </Button>
+    </>
   );
 }

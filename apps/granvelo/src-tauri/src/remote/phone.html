@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E0F12">
+<title>Granvelo</title>
+<style>
+  :root { --bg:#0E0F12; --bar:#131418; --s1:#18191E; --s2:#202228; --s3:#2A2D35; --bd:#272A31; --bd2:#383C46; --t1:#ECEDF0; --t2:#A7AAB3; --t3:#878B95;
+          --go:#34D17B; --goInk:#04200F; --sb:#FFB224; --sbInk:#2B1B00; --stop:#FF5F5F; --acc:#E86FD8; --pre:#4FA8FF; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--t1); font: 15px/1.35 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--bar); border-bottom: 1px solid var(--bd); }
+  header b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .tabs { margin-left: auto; flex: none; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--bd); border-radius: 8px; background: var(--s1); }
+  .tabs button { border: 0; background: transparent; color: var(--t2); padding: 7px 10px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; }
+  .tabs button[aria-pressed=true] { background: var(--s3); color: var(--t1); }
+  main { padding: 10px 12px 28px; display: flex; flex-direction: column; gap: 10px; }
+  .band { padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+  .band.stop { background: rgba(255,95,95,.14); border: 1px solid var(--stop); color: var(--stop); }
+  .band.warn { background: rgba(255,178,36,.1); border: 1px solid rgba(255,178,36,.7); color: var(--sb); }
+  .band.pre { background: rgba(79,168,255,.1); border: 1px solid rgba(79,168,255,.7); color: var(--pre); }
+  .band.info { background: var(--s1); border: 1px solid var(--bd); color: var(--t2); font-weight: 400; }
+  .card { border: 1px solid var(--bd); background: var(--s1); border-radius: 12px; padding: 10px 12px; }
+  .muted { color: var(--t3); font-size: 12.5px; }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  .kick { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .air { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+  .air .card { padding: 8px 10px; }
+  .air .on { border-color: rgba(52,209,123,.7); } .air .on .kick { color: var(--go); }
+  .air .rd { border-color: rgba(255,178,36,.7); } .air .rd .kick { color: var(--sb); }
+  .air .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btns { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+  .btns button, .big { border-radius: 12px; font: 700 16px system-ui; border: 1px solid var(--bd2); background: var(--s2); color: var(--t1); height: 64px; }
+  .btns .go { background: var(--go); color: var(--goInk); border: 0; font-size: 28px; letter-spacing: .06em; }
+  .btns button:disabled { opacity: .4; }
+  .btns .pa.on { background: var(--sb); color: var(--sbInk); }
+  .light { border: 1px solid var(--bd); background: var(--s1); border-radius: 12px; }
+  .light.unused { opacity: .5; }
+  .lhead { display: flex; align-items: center; gap: 8px; padding: 9px 10px; }
+  .lhead .n { flex: none; min-width: 30px; font: 700 15px ui-monospace, Consolas, monospace; }
+  .lhead .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .lhead .ad { flex: none; color: var(--t3); font: 12px ui-monospace, Consolas, monospace; }
+  .lhead .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #2a2d35; border: 1px solid var(--bd2); }
+  .lhead button { flex: none; width: 36px; height: 30px; border: 1px solid var(--bd); border-radius: 8px; background: var(--s2); color: var(--t2); font-size: 14px; }
+  .chs { padding: 0 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .f { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+  .f .lb { flex: none; width: 74px; font-size: 12px; color: var(--t2); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; }
+  .f .sw { flex: none; width: 9px; height: 9px; border-radius: 2px; }
+  .f output { flex: none; width: 40px; text-align: right; font: 600 13px ui-monospace, Consolas, monospace; }
+  .f .dmx { flex: none; width: 30px; text-align: right; font: 11px ui-monospace, Consolas, monospace; color: var(--t3); }
+  input[type=range] { flex: 1 1 0; width: 0; min-width: 0; height: 34px; accent-color: var(--acc); }
+  input[type=range]:disabled { opacity: .45; }
+  .search { width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--bd); background: var(--s1); color: var(--t1); padding: 0 12px; font: inherit; }
+  h3 { margin: 6px 2px 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--t3); }
+  /* Address map */
+  .map { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+  .cell { aspect-ratio: 1; border-radius: 3px; background: var(--s1); font: 9px ui-monospace, Consolas, monospace; color: var(--t3); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .cell.used { color: #0b0c0f; font-weight: 700; }
+  .cell.first::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #0b0c0f; opacity: .6; }
+  .cell.bad { outline: 2px solid var(--stop); outline-offset: -2px; }
+  .cell.sel { outline: 2px solid #fff; outline-offset: -2px; }
+  #mapinfo { min-height: 44px; }
+  .cell.focus { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #E86FD8; z-index: 1; }
+  .jump { display: flex; gap: 8px; margin-top: 10px; }
+  .jump button { flex: 1; height: 44px; border-radius: 10px; border: 1px solid var(--bd2); background: var(--s2); color: var(--t1); font: 600 14px system-ui; }
+  .jump button.pri { background: #E86FD8; color: #14060f; border: 0; }
+  .fch { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
+  .plot [data-light] { cursor: pointer; }
+  .plot .ph-hit { fill: rgba(232,111,216,.22); stroke: #E86FD8; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+  #list tr[data-light] { cursor: pointer; }
+  #list tr.hit td { background: rgba(232,111,216,.22); }
+  /* Plot */
+  .plot { background: #fff; color: #111; border-radius: 10px; padding: 6px; overflow: auto;
+          --gv-symbol-stroke:#2a2a2a; --gv-lens-off:#fff; --accent:#2a2a2a; --accent-soft:transparent; --sb:#b45309; }
+  .plot svg { width: 100%; height: auto; display: block; }
+  .plot .gv-sheet + .gv-sheet { margin-top: 14px; padding-top: 10px; border-top: 1px solid #ddd; }
+  .plot .gv-sheet--rig svg { min-width: 640px; }
+  .plot .gv-sheet__head, .plot .gv-sheet__legend, .plot aside { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; color: var(--t3); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--bd2); }
+  td { padding: 7px 4px; border-bottom: 1px solid var(--bd); color: var(--t2); }
+  td.n, td.a { font-family: ui-monospace, Consolas, monospace; color: var(--t1); white-space: nowrap; }
+  tr.grp td { color: var(--t1); font-weight: 700; background: var(--s1); }
+  #err { display: none; position: fixed; left: 12px; right: 12px; bottom: 12px; padding: 10px 12px; border-radius: 10px; background: var(--s2); border: 1px solid var(--stop); z-index: 5; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <b id="title">Granvelo</b>
+  <div class="tabs" role="tablist">
+    <button data-tab="desk" aria-pressed="true">Banco</button>
+    <button data-tab="map" aria-pressed="false">DMX</button>
+    <button data-tab="plot" aria-pressed="false">Schema</button>
+  </div>
+</header>
+<main>
+  <div id="bands"></div>
+  <section id="tab-desk">
+    <div id="show" hidden>
+      <div class="air">
+        <div class="card on"><div class="kick" data-t="On air"></div><div class="nm" id="live">–</div></div>
+        <div class="card rd"><div class="kick" data-t="Ready"></div><div class="nm" id="ready">–</div></div>
+      </div>
+      <div class="btns" style="margin-top:8px">
+        <button class="go" id="go">GO</button>
+        <button id="back" data-t="Back"></button>
+        <button class="pa" id="pause" data-t="Pause"></button>
+      </div>
+    </div>
+    <h3 data-t="Lights"></h3>
+    <input class="search" id="q" inputmode="search" autocomplete="off">
+    <div id="lights" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+    <h3 data-t="Groups and Grand Master"></h3>
+    <div class="card" id="masters"></div>
+  </section>
+  <section id="tab-map" hidden>
+    <div class="card" id="mapinfo"></div>
+    <div class="map" id="map"></div>
+  </section>
+  <section id="tab-plot" hidden>
+    <div class="plot" id="plot"></div>
+    <p class="muted" data-t="Tap a light to see its DMX channels."></p>
+    <h3 data-t="List of lights"></h3>
+    <table><thead><tr><th>N.</th><th data-t="Name"></th><th>DMX</th><th data-t="Type"></th></tr></thead><tbody id="list"></tbody></table>
+  </section>
+</main>
+<div id="err"></div>
+<script>
+(() => {
+  const K = new URLSearchParams(location.search).get("k") || "";
+  const IT = {
+    "Tap a light to see its DMX channels.": "Tocca una luce per vedere i suoi canali DMX.",
+    "Back to the light plot": "Torna allo schema", "Show on the light plot": "Vedi nello schema",
+    "DMX channels": "Canali DMX",
+    "On air": "In onda", "Ready": "Pronta", "Back": "Indietro", "Pause": "Pausa", "Go on": "Riprendi", "Lights": "Luci",
+    "Groups and Grand Master": "Gruppi e Grand Master", "List of lights": "Elenco delle luci", "Name": "Nome", "Type": "Tipo",
+    "Search: number or name": "Cerca: numero o nome", "EMERGENCY: the emergency lights are on.": "EMERGENZA: le luci di emergenza sono accese.",
+    "Lock is on on the computer: only GO, Back and Pause work.": "Sul computer è attivo il Lock: funzionano solo GO, Indietro e Pausa.",
+    "Blind on the computer: the faders change memory {m}, not the stage.": "Blind sul computer: i cursori cambiano la memoria {m}, non il palco.",
+    "The stage is dark (Blackout or Fade to black).": "Il palco è al buio (Blackout o Fade to black).",
+    "To move the lights, open Desk or Show on the computer.": "Per muovere le luci apri il Banco o lo Show sul computer.",
+    "The output is not connected: the lights do not change.": "L'uscita non è collegata: le luci non cambiano.",
+    "Simulated output: nothing goes to real lights.": "Uscita simulata: niente va alle luci vere.",
+    "GO, Back and Pause work in the Show.": "GO, Indietro e Pausa funzionano nello Show.",
+    "No show open on the computer.": "Nessuno spettacolo aperto sul computer.",
+    "Granvelo does not answer. Is the computer on the same Wi-Fi?": "Granvelo non risponde. Il computer è sulla stessa Wi-Fi?",
+    "Tap a channel to see which light uses it.": "Tocca un canale per vedere quale luce lo usa.",
+    "Channel {c}: free": "Canale {c}: libero", "Channel {c}": "Canale {c}", "not used": "non usata", "no address": "senza indirizzo",
+    "Nothing yet": "Ancora niente", "Grand Master": "Grand Master", "all channels": "tutti i canali",
+  };
+  let lang = "it";
+  const t = (s, p) => { let x = (lang === "it" && IT[s]) || s; if (p) for (const k in p) x = x.replace(`{${k}}`, p[k]); return x; };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let view = null, rev = -1, tab = "desk", open = new Set(), sel = null, plotAt = 0;
+  // The light chosen on the light plot or on the map (shared by the two tabs), and whether we came from the plot.
+  let focus = null, fromPlot = false, scrollPlot = false, infoKey = "";
+  // A slider the user is moving: the values from the computer wait a moment for it.
+  const touching = new Map();
+  const fmt = (v) => (view && view.units === "percent" ? Math.round((v * 100) / 255) + "%" : String(v));
+
+  function texts() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+    $("q").placeholder = t("Search: number or name");
+  }
+
+  function err(msg) { const e = $("err"); e.textContent = msg || ""; e.style.display = msg ? "block" : "none"; }
+
+  async function cmd(body) {
+    try {
+      const r = await fetch(`/api/cmd?k=${K}`, { method: "POST", body: JSON.stringify(body) });
+      if (!r.ok) throw new Error(String(r.status));
+      err("");
+    } catch { err(t("Granvelo does not answer. Is the computer on the same Wi-Fi?")); }
+  }
+  // At most one fader message every 70 ms per fader; the last value always goes.
+  const pending = new Map();
+  function send(key, body) {
+    touching.set(key, Date.now());
+    if (pending.has(key)) { pending.get(key).body = body; return; }
+    const p = { body };
+    pending.set(key, p);
+    cmd(body);
+    setTimeout(() => { pending.delete(key); if (p.body !== body) cmd(p.body); }, 70);
+  }
+
+  const canMove = () => view && view.deskLive && !view.locked && !view.emergency;
+
+  function slider(key, label, color, value, dmx, onInput) {
+    const row = document.createElement("div");
+    row.className = "f";
+    row.innerHTML = `<span class="lb">${color ? `<span class="sw" style="background:${esc(color)}"></span>` : ""}${esc(label)}</span><input type="range" min="0" max="255" step="1"><output></output>${dmx !== undefined ? `<span class="dmx">${esc(dmx)}</span>` : ""}`;
+    const input = row.querySelector("input");
+    const out = row.querySelector("output");
+    input.value = value;
+    out.textContent = fmt(value);
+    input.disabled = !canMove();
+    input.dataset.key = key;
+    input.addEventListener("input", () => { out.textContent = fmt(+input.value); onInput(+input.value); });
+    return row;
+  }
+
+  function bands() {
+    const b = [];
+    if (!view || !view.open) b.push(["info", t("No show open on the computer.")]);
+    else {
+      if (view.emergency) b.push(["stop", t("EMERGENCY: the emergency lights are on.")]);
+      if (view.locked) b.push(["warn", t("Lock is on on the computer: only GO, Back and Pause work.")]);
+      if (view.blind) b.push(["pre", t("Blind on the computer: the faders change memory {m}, not the stage.", { m: view.blind })]);
+      if (view.dark) b.push(["warn", t("The stage is dark (Blackout or Fade to black).")]);
+      if (!view.deskLive) b.push(["info", t("To move the lights, open Desk or Show on the computer.")]);
+      if (view.output === "off" || view.output === "lost") b.push(["warn", t("The output is not connected: the lights do not change.")]);
+      else if (view.output === "sim") b.push(["info", t("Simulated output: nothing goes to real lights.")]);
+    }
+    $("bands").innerHTML = b.map(([k, x]) => `<div class="band ${k}">${esc(x)}</div>`).join("");
+    $("bands").style.display = b.length ? "flex" : "none";
+    $("bands").style.flexDirection = "column";
+    $("bands").style.gap = "6px";
+  }
+
+  function renderShow() {
+    const s = view && view.show;
+    $("show").hidden = !(view && view.open && view.mode === "show");
+    if (!s) return;
+    $("live").textContent = s.live || t("Nothing yet");
+    $("ready").textContent = s.ready || "–";
+    $("go").disabled = !!view.emergency || !s.ready;
+    $("back").disabled = !!view.emergency;
+    $("pause").disabled = !s.fading;
+    $("pause").classList.toggle("on", !!s.paused);
+    $("pause").textContent = s.paused ? t("Go on") : t("Pause");
+  }
+
+  function lightCard(l) {
+    const box = document.createElement("div");
+    box.className = "light" + (l.unused ? " unused" : "");
+    box.dataset.id = l.id;
+    const isOpen = open.has(l.id);
+    box.innerHTML = `<div class="lhead"><span class="dot" style="${l.lens ? `background:${esc(l.lens)}` : ""}"></span><span class="n">${l.n}</span><span class="nm">${esc(l.name)}</span><span class="ad">${l.unused ? t("not used") : l.addr ? esc(l.addr) : t("no address")}</span><button aria-label="${t("all channels")}">${isOpen ? "▴" : "▾"}</button></div>`;
+    box.querySelector("button").onclick = () => { isOpen ? open.delete(l.id) : open.add(l.id); renderLights(); };
+    const chs = document.createElement("div");
+    chs.className = "chs";
+    if (!isOpen && l.int !== null) chs.appendChild(slider(`in:${l.id}`, l.intLabel, l.intColor, l.int, undefined, (v) => send(`in:${l.id}`, { action: "in", id: l.id, v })));
+    else l.ch.forEach((c, i) => chs.appendChild(slider(`ch:${l.id}:${i}`, c.l, c.c, c.v, c.a ?? "–", (v) => send(`ch:${l.id}:${i}`, { action: "ch", id: l.id, i, v }))));
+    box.appendChild(chs);
+    return box;
+  }
+
+  function renderLights() {
+    const q = $("q").value.trim().toLowerCase();
+    const list = (view && view.lights) || [];
+    const shown = list.filter((l) => !q || String(l.n) === q || l.name.toLowerCase().includes(q));
+    const host = $("lights");
+    host.replaceChildren(...shown.map(lightCard));
+    const m = $("masters");
+    m.replaceChildren();
+    if (view) {
+      for (const g of view.groups) m.appendChild(slider(`g:${g.id}`, g.name, null, g.level, undefined, (v) => send(`g:${g.id}`, { action: "group", id: g.id, v })));
+      m.appendChild(slider("gm", t("Grand Master"), "#E86FD8", view.gm, undefined, (v) => send("gm", { action: "gm", v })));
+    }
+  }
+
+  // Updates the values of the sliders already on screen (no rebuild while a finger is on one).
+  function refreshValues() {
+    const now = Date.now();
+    const byKey = new Map();
+    for (const l of view.lights) {
+      if (l.int !== null) byKey.set(`in:${l.id}`, l.int);
+      l.ch.forEach((c, i) => byKey.set(`ch:${l.id}:${i}`, c.v));
+    }
+    for (const g of view.groups) byKey.set(`g:${g.id}`, g.level);
+    byKey.set("gm", view.gm);
+    document.querySelectorAll("input[type=range]").forEach((input) => {
+      const k = input.dataset.key;
+      input.disabled = !canMove();
+      if (!byKey.has(k) || now - (touching.get(k) || 0) < 1200) return;
+      const v = byKey.get(k);
+      if (+input.value !== v) { input.value = v; input.nextElementSibling.textContent = fmt(v); }
+    });
+    document.querySelectorAll(".light").forEach((el) => {
+      const l = view.lights.find((x) => x.id === el.dataset.id);
+      if (l) el.querySelector(".dot").style.background = l.lens || "";
+    });
+  }
+
+  const HUES = ["#E86FD8", "#4FA8FF", "#34D17B", "#FFB224", "#FF8A5C", "#9B8CFF", "#3FD0C9", "#F2D04B"];
+  function renderMap() {
+    const cells = new Array(512).fill(null);
+    const bad = new Set();
+    (view ? view.lights : []).forEach((l, k) => {
+      if (!l.addr0) return;
+      l.ch.forEach((c, i) => {
+        const ch = l.addr0 + i;
+        if (ch > 512) return;
+        if (cells[ch - 1] && !l.unused) bad.add(ch);
+        if (!cells[ch - 1] || !l.unused) cells[ch - 1] = { l, i, color: HUES[k % HUES.length] };
+      });
+    });
+    const fl = focus && view ? view.lights.find((l) => l.id === focus) : null;
+    const html = [];
+    for (let c = 1; c <= 512; c++) {
+      const x = cells[c - 1];
+      const inFocus = fl && fl.addr0 && c >= fl.addr0 && c < fl.addr0 + fl.ch.length;
+      const cls = ["cell", x ? "used" : "", x && x.i === 0 ? "first" : "", bad.has(c) ? "bad" : "", sel === c ? "sel" : "", inFocus ? "focus" : ""].join(" ");
+      const style = x ? `background:${x.color};${x.l.unused ? "opacity:.45" : ""}` : "";
+      html.push(`<div class="${cls}" data-c="${c}" style="${style}">${x && x.i === 0 ? x.l.n : c}</div>`);
+    }
+    $("map").innerHTML = html.join("");
+    // The card above the map: rebuilt only when what it shows changes (the sliders keep the finger).
+    const key = [sel, focus, fromPlot, fl ? fl.ch.length : 0, fl ? fl.addr : "", lang, view && view.deskLive, view && view.locked].join("|");
+    if (key === infoKey) { refreshValues(); return; }
+    infoKey = key;
+    const x = sel ? cells[sel - 1] : null;
+    const info = $("mapinfo");
+    if (fl) {
+      info.innerHTML = `<b>${fl.n} ${esc(fl.name)}</b><div class="muted">${esc(fl.type)} · ${t("DMX channels")} <span class="mono">${fl.unused ? t("not used") : fl.addr ? esc(fl.addr) : t("no address")}</span>${sel && bad.has(sel) ? " · ⚠" : ""}</div>`;
+      const box = document.createElement("div");
+      box.className = "fch";
+      fl.ch.forEach((c, i) => box.appendChild(slider(`ch:${fl.id}:${i}`, c.l, c.c, c.v, c.a ?? "–", (v) => send(`ch:${fl.id}:${i}`, { action: "ch", id: fl.id, i, v }))));
+      info.appendChild(box);
+      const j = document.createElement("div");
+      j.className = "jump";
+      j.innerHTML = `<button class="${fromPlot ? "pri" : ""}">${fromPlot ? "← " + t("Back to the light plot") : t("Show on the light plot")}</button>`;
+      j.querySelector("button").onclick = () => { scrollPlot = true; goTab("plot"); };
+      info.appendChild(j);
+    } else {
+      info.innerHTML = !sel
+        ? `<span class="muted">${t("Tap a channel to see which light uses it.")}</span>`
+        : x
+          ? `<b class="mono">${t("Channel {c}", { c: sel })}</b> · <b>${x.l.n} ${esc(x.l.name)}</b> · ${esc(x.l.ch[x.i].l)}`
+          : `<b class="mono">${t("Channel {c}: free", { c: sel })}</b>`;
+    }
+  }
+  $("map").addEventListener("click", (e) => {
+    const c = e.target.closest(".cell");
+    if (!c) return;
+    sel = +c.dataset.c;
+    const owner = view ? view.lights.find((l) => l.addr0 && sel >= l.addr0 && sel < l.addr0 + l.ch.length && !l.unused) || view.lights.find((l) => l.addr0 && sel >= l.addr0 && sel < l.addr0 + l.ch.length) : null;
+    focus = owner ? owner.id : null;
+    fromPlot = false;
+    renderMap();
+  });
+
+  /** A light touched on the plot or in its list: its DMX channels, with the way back. */
+  function toChannels(id) {
+    const l = view && view.lights.find((x) => x.id === id);
+    if (!l) return;
+    focus = id;
+    fromPlot = true;
+    sel = l.addr0 || null;
+    goTab("map");
+    window.scrollTo({ top: 0 });
+  }
+  $("plot").addEventListener("click", (e) => { const g = e.target.closest("[data-light]"); if (g) toChannels(g.dataset.light); });
+  $("list").addEventListener("click", (e) => { const r = e.target.closest("tr[data-light]"); if (r) toChannels(r.dataset.light); });
+
+  /** The chosen light highlighted on the plot (and scrolled into view when coming back from the channels). */
+  function markPlot() {
+    document.querySelectorAll("#plot .ph-hit").forEach((x) => x.remove());
+    document.querySelectorAll("#list tr.hit").forEach((x) => x.classList.remove("hit"));
+    if (!focus) return;
+    let firstEl = null;
+    document.querySelectorAll(`#plot [data-light="${CSS.escape(focus)}"]`).forEach((g) => {
+      try {
+        const b = g.getBBox();
+        const pad = Math.max(b.width, b.height) * 0.12;
+        const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        r.setAttribute("class", "ph-hit");
+        r.setAttribute("x", b.x - pad); r.setAttribute("y", b.y - pad);
+        r.setAttribute("width", b.width + 2 * pad); r.setAttribute("height", b.height + 2 * pad);
+        r.setAttribute("rx", pad);
+        g.insertBefore(r, g.firstChild);
+        if (!firstEl) firstEl = g;
+      } catch {}
+    });
+    const row = document.querySelector(`#list tr[data-light="${CSS.escape(focus)}"]`);
+    if (row) row.classList.add("hit");
+    if (scrollPlot && firstEl) { scrollPlot = false; firstEl.scrollIntoView({ block: "center", inline: "center" }); }
+  }
+
+  async function renderPlot() {
+    const rows = [];
+    let last = null;
+    for (const l of (view ? view.lights : [])) {
+      if (l.place !== last) { last = l.place; rows.push(`<tr class="grp"><td colspan="4">${esc(l.place)}</td></tr>`); }
+      rows.push(`<tr data-light="${esc(l.id)}" style="${l.unused ? "opacity:.5" : ""}"><td class="n">${l.n}</td><td>${esc(l.name)}</td><td class="a">${l.addr ? esc(l.addr) : "—"}</td><td>${esc(l.type)}</td></tr>`);
+    }
+    $("list").innerHTML = rows.join("");
+    if (Date.now() - plotAt < 3000 && $("plot").innerHTML) { markPlot(); return; }
+    plotAt = Date.now();
+    try {
+      const r = await fetch(`/api/plot?k=${K}`, { cache: "no-store" });
+      const html = await r.text();
+      $("plot").innerHTML = html;
+    } catch {}
+    markPlot();
+  }
+
+  function render(full) {
+    if (view && view.lang) lang = view.lang;
+    texts();
+    $("title").textContent = view && view.title ? `Granvelo · ${view.title}` : "Granvelo";
+    bands();
+    renderShow();
+    if (tab === "desk") (full ? renderLights() : refreshValues());
+    if (tab === "map") renderMap();
+    if (tab === "plot") renderPlot();
+  }
+
+  let shape = "";
+  async function poll() {
+    try {
+      const r = await fetch(`/api/state?k=${K}&rev=${rev}`, { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json();
+      err("");
+      if (j.rev !== rev && "view" in j) {
+        rev = j.rev;
+        view = j.view;
+        // Rebuild the cards only when the lights themselves change (not their values).
+        const s = view ? JSON.stringify([view.lights.map((l) => [l.id, l.n, l.name, l.addr, l.ch.length, l.unused]), view.groups.map((g) => [g.id, g.name]), view.deskLive, view.locked, view.emergency]) : "";
+        const full = s !== shape;
+        shape = s;
+        render(full);
+      }
+    } catch { err(t("Granvelo does not answer. Is the computer on the same Wi-Fi?")); }
+    setTimeout(poll, 400);
+  }
+
+  function goTab(name) {
+    tab = name;
+    document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tab === name)));
+    for (const k of ["desk", "map", "plot"]) $("tab-" + k).hidden = k !== tab;
+    plotAt = 0;
+    infoKey = "";
+    render(true);
+  }
+  document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { if (b.dataset.tab !== "map") fromPlot = false; goTab(b.dataset.tab); }));
+  $("q").addEventListener("input", () => renderLights());
+  $("go").onclick = () => cmd({ action: "go" });
+  $("back").onclick = () => cmd({ action: "back" });
+  $("pause").onclick = () => cmd({ action: "pause" });
+  texts();
+  poll();
+})();
+</script>
+</body>
+</html>

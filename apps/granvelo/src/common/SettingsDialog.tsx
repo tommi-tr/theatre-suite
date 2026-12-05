@@ -9,6 +9,7 @@ import {
   SettingsFooter,
   SettingsLayout,
   SettingsRow as Row,
+  Switch,
   confirmYesNo,
   type SettingsCategory,
 } from "@theatre-suite/ui";
@@ -26,6 +27,7 @@ import { useMeasure } from "../store/previewDetail";
 import { picturesPerSecond } from "../stage/detail";
 import { DecimalInput } from "./DecimalInput";
 import { ReliabilityPane } from "./ReliabilityPane";
+import { startGamepad, usePad, type PadButton } from "../lib/gamepad";
 
 const TABS: SettingsCategory<SettingsTab>[] = [
   { id: "general", label: "General", icon: "settings" },
@@ -89,6 +91,7 @@ export function SettingsDialog() {
                 ]}
               />
             </Row>
+            <GamepadRow />
           </>
         ) : tab === "dmx" ? (
           <DmxPane />
@@ -380,6 +383,7 @@ function MemoriesPane() {
     );
   }
   const st = doc.settings;
+  const RED_WHITE = "@redWhite";
   const change = (patch: Partial<typeof st>) => useDoc.getState().change((d) => ({ ...d, settings: { ...d.settings, ...patch } }), "settings");
   const switchBinding = async (to: MemoryBinding) => {
     if (to === st.memoryBinding) return;
@@ -448,10 +452,16 @@ function MemoriesPane() {
         <select
           className="ts-select gv-select"
           aria-label={t("Emergency memory")}
-          value={st.emergencyMemoryId ?? ""}
-          onChange={(e) => change({ emergencyMemoryId: e.currentTarget.value || null })}
+          value={st.emergencyMemoryId ?? (st.emergencyLights === "redWhite" ? RED_WHITE : "")}
+          onChange={(e) => {
+            const v = e.currentTarget.value;
+            if (v === RED_WHITE) change({ emergencyMemoryId: null, emergencyLights: "redWhite" });
+            else if (!v) change({ emergencyMemoryId: null, emergencyLights: "white" });
+            else change({ emergencyMemoryId: v });
+          }}
         >
           <option value="">{t("All lights white at full")}</option>
+          <option value={RED_WHITE}>{t("All lights red or white at full (red where they can)")}</option>
           {[...doc.memories]
             .sort((a, b) => a.number - b.number)
             .map((m) => (
@@ -463,5 +473,29 @@ function MemoriesPane() {
       </Row>
       <FtbRow />
     </>
+  );
+}
+
+/** PlayStation controller (in development): on/off and what is connected now. */
+function GamepadRow() {
+  const t = useT();
+  const on = useSettings((x) => x.settings.gamepad);
+  const name = usePad((x) => x.name);
+  const ps = usePad((x) => x.playstation);
+  const last = usePad((x) => x.last);
+  useEffect(() => startGamepad(() => false, () => {}), []);
+  const names: Record<PadButton, string> = { cross: "✕", circle: "○", square: "□", triangle: "△", options: "Options", up: "↑", down: "↓", left: "←", right: "→" };
+  return (
+    <Row
+      label={`${t("PlayStation controller")} · ${t("in development")}`}
+      hint={t("In the Show: ✕ GO, ○ Back, □ Pause. Connect the controller by USB or Bluetooth and press a button so that Windows shows it to Granvelo.")}
+    >
+      <div className="gv-padrow">
+        <Switch checked={on} label={t("PlayStation controller")} onChange={(gamepad) => useSettings.getState().update({ gamepad })} />
+        <span className="ts-muted gv-padrow__state">
+          {name ? `${ps ? t("PlayStation controller connected") : t("Controller connected (not PlayStation)")}${last ? ` · ${t("last button {b}", { b: names[last] })}` : ""}` : t("No controller seen: press a button on it.")}
+        </span>
+      </div>
+    </Row>
   );
 }

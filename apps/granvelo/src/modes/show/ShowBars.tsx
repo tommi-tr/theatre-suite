@@ -9,7 +9,7 @@ import { useSettings, type ShowDesk } from "../../store/settings";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
 import { clock, useNow } from "./Nastro";
-import { back, blackout, emergency, fadeToBlack, go, leaveEmergency, lockedSays, pause, showBlind, toggleLock } from "./actions";
+import { back, blackout, emergency, fadeToBlack, fromTheTop, go, leaveEmergency, lockedSays, pause, showBlind, toggleLock } from "./actions";
 
 /** A button of the Show that never keeps the keyboard focus (Space is GO, it must not "click" it again). */
 const noFocus = (e: React.MouseEvent) => e.preventDefault();
@@ -22,6 +22,7 @@ export function GoBar() {
   const browser = useOutput((s) => s.browser);
   const empty = useDoc((s) => !s.doc || sequenceMemories(s.doc).length === 0);
   const paused = st.fade?.pausedAt != null;
+  const locked = useShow((s) => s.locked);
   const sending = isSending(status);
   const lost = status.link.state === "lost";
   return (
@@ -36,6 +37,15 @@ export function GoBar() {
         </Button>
         <Button icon={paused ? "playF" : "pauseF"} on={paused} onMouseDown={noFocus} disabled={!st.fade} onClick={() => pause(t)} title={`${paused ? t("Go on with the transition") : t("Stop the transition where it is")} · P`}>
           {paused ? t("Go on") : t("Pause")}
+        </Button>
+        <Button
+          icon="reset"
+          onMouseDown={noFocus}
+          disabled={empty || !!st.emergency || locked}
+          onClick={() => fromTheTop(t)}
+          title={t("The first memory becomes ready again and the clock of the evening starts again at the next GO. The stage does not change.")}
+        >
+          {t("From the top")}
         </Button>
       </div>
       <span className="gv-keys gv-gobar__keys">
@@ -65,6 +75,7 @@ export function DeskBar() {
     none: t("The desk is hidden."),
     mini: t("Groups and Grand Master only."),
     compact: t("One fader per light (its intensity)."),
+    narrow: t("Every DMX channel, in address order, close together: many channels at a glance."),
     extended: t("Every channel of every light."),
   };
   return (
@@ -76,8 +87,9 @@ export function DeskBar() {
         onChange={(showDesk) => useSettings.getState().update({ showDesk })}
         options={[
           { value: "none", label: t("None (desk)") },
-          { value: "mini", label: t("Mini") },
+          { value: "mini", label: t("Groups") },
           { value: "compact", label: t("Compact") },
+          { value: "narrow", label: t("Narrow") },
           { value: "extended", label: t("Extended") },
         ]}
       />

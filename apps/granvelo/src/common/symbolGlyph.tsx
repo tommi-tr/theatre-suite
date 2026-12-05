@@ -16,6 +16,7 @@ export const SYMBOL_PATHS: Record<SymbolKind, string> = {
   spot: "M5 18h14v3H5zM7 18V9M17 18V9M7 11h2M15 11h2M11 5h2a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
   bar: "M2 9h20v6H2z",
   strobe: "M3 7h18v10H3zM13 8l-3 4h4l-3 4",
+  bulb: "M12 3a6 6 0 0 0-3.6 10.8V16.5h7.2v-2.7A6 6 0 0 0 12 3zM9.5 19h5M10.5 21.5h3",
   smoke: "M2 9h10v7H2zM12 12h2M16 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M18.5 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 15a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0",
 };
 
@@ -27,6 +28,7 @@ export const BAR_CELLS = "M6 12h.01M10 12h.01M14 12h.01M18 12h.01";
 export const LENS_DISC: Partial<Record<SymbolKind, { cx: number; cy: number; r: number }>> = {
   par: { cx: 12, cy: 12, r: 3.2 },
   wash: { cx: 12, cy: 10.5, r: 2.2 },
+  bulb: { cx: 12, cy: 9, r: 3 },
 };
 
 /**

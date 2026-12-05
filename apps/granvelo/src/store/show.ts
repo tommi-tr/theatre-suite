@@ -56,7 +56,7 @@ export function emergencyUniverse(doc: GranveloDoc, memoryId: string | null, cur
   const m = memoryId ? doc.memories.find((x) => x.id === memoryId) : undefined;
   if (m) return stateUniverse(doc, m.state);
   // Positions, gobos… stay where the desk has them: moving heads do not swing around.
-  return patchValues(doc, emergencyValues(doc, current));
+  return patchValues(doc, emergencyValues(doc, current, doc.settings.emergencyLights));
 }
 
 /**

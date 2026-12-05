@@ -15,7 +15,7 @@ interface SheetProps {
 }
 
 /** The plan seen from above: stage, bars with their names, scenery, every light with its number and address, the measures. */
-export function PlanSheet({ t, lang, title, plan }: SheetProps & { plan: PlanData }) {
+export function PlanSheet({ t, lang, title, plan, hit }: SheetProps & { plan: PlanData; hit?: readonly string[] }) {
   const { box, stage, symbol: s, nameX, trusses, lights, pieces, legend } = plan;
   const w = box.maxX - box.minX;
   const h = box.maxY - box.minY;
@@ -65,7 +65,9 @@ export function PlanSheet({ t, lang, title, plan }: SheetProps & { plan: PlanDat
 
         {/* Lights: the symbol, then the number (bold) and the address under it. */}
         {lights.map((l) => (
-          <g key={l.id}>
+          <g key={l.id} data-light={l.id}>
+            <circle cx={l.x} cy={l.y + s * 0.45} r={s * 1.05} fill="transparent" />
+            {hit?.includes(l.id) ? <circle className="gv-sheet__hit" cx={l.x} cy={l.y + s * 0.45} r={s * 1.15} /> : null}
             <g transform={`translate(${l.x - s / 2} ${l.y - s / 2}) scale(${s / 24})`}>
               <SymbolGlyph kind={l.symbol} state={l.unused ? "unused" : "normal"} rotate={l.rotate} />
             </g>
@@ -114,7 +116,7 @@ export function PlanSheet({ t, lang, title, plan }: SheetProps & { plan: PlanDat
 }
 
 /** The list of lights, grouped by position. */
-export function ListSheet({ t, title, list }: Omit<SheetProps, "lang"> & { list: ListData }) {
+export function ListSheet({ t, title, list, hit }: Omit<SheetProps, "lang"> & { list: ListData; hit?: readonly string[] }) {
   return (
     <section className="gv-sheet gv-sheet--list" aria-label={t("List of lights")}>
       <header className="gv-sheet__head">
@@ -147,7 +149,7 @@ export function ListSheet({ t, title, list }: Omit<SheetProps, "lang"> & { list:
                 </th>
               </tr>
               {g.rows.map((r) => (
-                <tr key={r.id} className={r.unused ? "is-unused" : undefined}>
+                <tr key={r.id} data-light={r.id} className={[r.unused ? "is-unused" : "", hit?.includes(r.id) ? "is-hit" : ""].filter(Boolean).join(" ") || undefined}>
                   <td className="is-num">{r.number}</td>
                   <td>
                     {r.name}

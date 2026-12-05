@@ -11,6 +11,7 @@ import { scrollCardIntoView } from "./parts";
 
 /**
  * The stage seen from the audience, fed with the desk (pools and lens colours follow the faders, groups and Grand Master).
+ * Next to it, the same stage seen from above (plan).
  * In Blind it shows the memory being edited with a blue border ("only you see it") and, in a small green inset, what is
  * really on stage. A click on a light selects it and brings its card into view (Shift adds).
  */
@@ -36,6 +37,7 @@ export function DeskStage() {
     return null;
   };
   const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery]);
+  const scenery = (blindMemory ?? liveMemory)?.scenery ?? "all";
   return (
     <div className="gv-dstage" data-blind={blind ? "" : undefined}>
       <StageView
@@ -44,13 +46,26 @@ export function DeskStage() {
         margin={0.3}
         values={shown}
         selected={selection}
-        scenery={(blindMemory ?? liveMemory)?.scenery ?? "all"}
+        scenery={scenery}
         detail={detail}
         pick={{ lights: true }}
         onPress={onPress}
         onNo3D={() => setNo3D(true)}
         className="gv-dstage__view"
         label={t("Stage seen from the audience")}
+      />
+      <StageView
+        doc={stageDoc}
+        camera="plan"
+        margin={0.3}
+        values={shown}
+        selected={selection}
+        scenery={scenery}
+        detail={detail}
+        pick={{ lights: true }}
+        onPress={onPress}
+        className="gv-dstage__view gv-dstage__view--plan"
+        label={t("Stage seen from above")}
       />
       {blind && real ? (
         <>

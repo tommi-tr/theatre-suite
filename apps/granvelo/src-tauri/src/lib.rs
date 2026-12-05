@@ -3,9 +3,11 @@
 //! The native side keeps files safe (atomic writes, autosave, crash recovery,
 //! versions next to the file), opens the file manager and runs the DMX engine
 //! (`dmx`: its own thread, serial port). The engine sends nothing to any device
-//! until the user presses "Connetti"; nothing leaves the computer.
+//! until the user presses "Connetti". The phone remote (`remote`) is off until the user turns it on and stays on the
+//! local network.
 
 mod dmx;
+mod remote;
 mod storage;
 
 use tauri::{Emitter, Manager};
@@ -49,6 +51,8 @@ pub fn run() {
         .setup(|app| {
             // Started idle: no port is opened until dmx_connect.
             app.manage(dmx::start(app.handle().clone()));
+            // Off until the user turns it on (Settings → Phone).
+            app.manage(remote::Phone::start(app.handle().clone()));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -80,6 +84,11 @@ pub fn run() {
             dmx::dmx_grand_master,
             dmx::dmx_get_status,
             dmx::dmx_test_output,
+            remote::phone_enable,
+            remote::phone_info,
+            remote::phone_new_code,
+            remote::phone_update,
+            remote::phone_plot,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Granvelo");

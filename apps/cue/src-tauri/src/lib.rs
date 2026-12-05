@@ -96,6 +96,17 @@ pub fn run() {
         .manage(net::CueLink::default())
         .manage(projection::Videos::default())
         .manage(ppt::Live::default())
+        // Closing Cue closes the projector output too: a borderless fullscreen window without a taskbar button must
+        // never be left on the second screen with nothing to close it (and keep the process alive).
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                let app = window.app_handle();
+                if let Some(w) = app.get_webview_window(projection::LABEL) {
+                    let _ = w.destroy();
+                }
+                app.exit(0);
+            }
+        })
         .register_uri_scheme_protocol("cuevideo", |ctx, request| {
             let r = projection::serve_video(ctx.app_handle(), request);
             let (parts, body) = r.into_parts();
@@ -211,6 +222,9 @@ pub fn run() {
 
     app.run(|handle, event| {
         if let tauri::RunEvent::Exit = event {
+            if let Some(w) = handle.get_webview_window(projection::LABEL) {
+                let _ = w.destroy();
+            }
             ppt::shutdown(&handle.state::<ppt::Live>());
             audio::shutdown(handle);
             dmx::shutdown(handle);

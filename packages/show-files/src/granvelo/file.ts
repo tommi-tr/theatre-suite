@@ -350,6 +350,8 @@ function readSettings(v: unknown): DocSettings {
     memoryBinding: binding,
     defaultCrossfade: num(o.defaultCrossfade, "settings.defaultCrossfade", { min: 0, max: 3600, def: DEFAULT_DOC_SETTINGS.defaultCrossfade }),
     emergencyMemoryId: o.emergencyMemoryId === null || o.emergencyMemoryId === undefined ? null : id(o.emergencyMemoryId, "settings.emergencyMemoryId"),
+    // Added in Granvelo 0.7 (format 1 unchanged: a file without it reads as before, all white).
+    emergencyLights: o.emergencyLights === "redWhite" ? "redWhite" : "white",
   };
 }
 

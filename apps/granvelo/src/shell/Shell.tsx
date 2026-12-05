@@ -8,9 +8,13 @@ import { addressProblems, channelsInUse } from "../model/addresses";
 import { useDoc } from "../store/doc";
 import { useUi, type Mode } from "../store/ui";
 import { useDesk } from "../store/desk";
-import { BlindButton } from "../modes/desk/BlindButton";
+import { BlindButton, DeskTools } from "../modes/desk/BlindButton";
 import { FileMenu } from "../common/FileMenu";
 import { SettingsDialog } from "../common/SettingsDialog";
+import { PhoneDialog } from "../common/PhoneDialog";
+import { startPhone } from "../lib/phone";
+import { setGroupLevel } from "../model/desk";
+import { back, go, pause } from "../modes/show/actions";
 import { VersionsDialog } from "../common/VersionsDialog";
 import { NewShowDialog } from "../common/NewShowDialog";
 import { AppToast } from "../common/AppToast";
@@ -24,6 +28,7 @@ import { SequenceDialog } from "../modes/show/SequenceDialog";
 import { ShowTools } from "../modes/show/ShowBars";
 import { lockedSays, switchMode } from "../modes/show/actions";
 import { useShow } from "../store/show";
+import { useSettings } from "../store/settings";
 
 /** The print dialog (and react-dom/server) only loads when asked for. */
 const PrintDialog = lazy(() => import("../print/PrintDialog").then((m) => ({ default: m.PrintDialog })));
@@ -70,6 +75,17 @@ export function Shell() {
           }),
         );
         stops.push(startAutosave());
+        stops.push(
+          startPhone({
+            go: () => go(t),
+            back: () => back(t),
+            pause: () => pause(t),
+            setChannel: (id, i, v) => useDesk.getState().setChannel(id, i, v),
+            setIntensity: (id, v) => useDesk.getState().setIntensity(id, v),
+            setGroup: (id, v) => useDoc.getState().change((d) => setGroupLevel(d, id, v), `group:${id}`),
+            setGrandMaster: (v) => useDesk.getState().setGrandMaster(v),
+          }),
+        );
       } else if (location.search.includes("demo")) {
         const { demoDoc, DEMO_SHOW } = await import("../model/demo");
         if (disposed) return;
@@ -221,6 +237,7 @@ export function Shell() {
       </StatusBar>
       {dialog === "settings" ? <SettingsDialog /> : null}
       {dialog === "versions" ? <VersionsDialog /> : null}
+      {dialog === "phone" ? <PhoneDialog /> : null}
       {dialog === "newShow" ? <NewShowDialog /> : null}
       {dialog === "check" && doc ? <CheckDialog /> : null}
       {dialog === "sequence" && doc ? <SequenceDialog /> : null}
@@ -263,8 +280,10 @@ function TopBar({ hasDoc, mode }: { hasDoc: boolean; mode: Mode }) {
         <span />
       )}
       <div className="gv-topbar__side gv-topbar__side--end">
+        {hasDoc && mode === "desk" ? <DeskTools /> : null}
         {hasDoc && mode === "desk" ? <BlindButton /> : null}
         {hasDoc && mode === "show" ? <ShowTools /> : null}
+        <PhoneButton />
         <Button variant="ghost" iconOnly icon="undo" disabled={!canUndo} aria-label={t("Undo")} title={`${t("Undo")} · Ctrl Z`} onClick={undo} />
         <Button variant="ghost" iconOnly icon="redo" disabled={!canRedo} aria-label={t("Redo")} title={`${t("Redo")} · Ctrl Y`} onClick={redo} />
         {/* In Show the commands of the evening need the room: Settings is an icon there. */}
@@ -273,6 +292,27 @@ function TopBar({ hasDoc, mode }: { hasDoc: boolean; mode: Mode }) {
         </Button>
       </div>
     </div>
+  );
+}
+
+/** The phone remote: lit while it is on. */
+function PhoneButton() {
+  const t = useT();
+  const on = useSettings((s) => s.settings.phoneEnabled);
+  const locked = useShow((s) => s.locked);
+  if (!isTauri) return null;
+  return (
+    <Button
+      variant="ghost"
+      iconOnly
+      icon="phone"
+      disabled={locked}
+      aria-pressed={on}
+      className={on ? "gv-phone-on" : undefined}
+      aria-label={t("Phone remote")}
+      title={on ? `${t("Phone remote")} · ${t("On")}` : t("Phone remote")}
+      onClick={() => useUi.getState().openDialog("phone")}
+    />
   );
 }
 

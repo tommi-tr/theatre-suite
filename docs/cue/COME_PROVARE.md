@@ -34,7 +34,7 @@ Cue lavora con i file di Diaframma (suono) e Granvelo (luci). Prima di iniziare 
 3. Stessi passi del punto 2 (senza `--instance`). Controlla il bordo verde e "Connesso · x ms". Stacca il cavo: bordo e pannello rossi "Scollegato da…", il primario continua normalmente; riattacca: torna verde. Tieni premuto **C** sul secondario e stacca il cavo: la prenotazione decade subito e il primario può dare il GO. Se hai il Wi-Fi su entrambi, prova "Wi-Fi di riserva" (ambra "Ora su Wi-Fi di riserva" quando stacchi il cavo).
 
 ## 4. Pedale
-La parte Arduino è rimandata (Impostazioni → Tasti → Pedale: "Prossimamente"). Un qualunque pedale o tastiera che manda **F13** funziona già come GO, anche con il campo della chat attivo.
+Arduino non si aggiunge più: al suo posto c'è "Controller PlayStation · In sviluppo" (Impostazioni → Tasti). Un qualunque pedale o tastiera che manda **F13** funziona già come GO, anche con il campo della chat attivo.
 
 ## 5. Proiettore
 1. Collega il proiettore come **secondo schermo** (Windows: Win P → Estendi).

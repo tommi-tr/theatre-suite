@@ -5,7 +5,7 @@ import type { NumberingState } from "./numbering";
 import type { StageCamera } from "../../stage/types";
 
 /** What the centre of Allestimento shows: the stage, or the map of the 512 DMX addresses. */
-export type SetupCentre = "stage" | "map";
+export type SetupCentre = "stage" | "map" | "plot";
 /** The tools above the stage ("Numera a clic" is a run of its own: `numbering`). */
 export type StageTool = "move" | "aim" | "scenery";
 
@@ -22,6 +22,8 @@ interface SetupStore {
   /** Where the next "Numera a clic" starts, before it is started: asked in a small popover. */
   numberingAsk: boolean;
   centre: SetupCentre;
+  /** The address map was opened from a light on the light plot: it offers the way back. */
+  fromPlot: boolean;
   tool: StageTool;
   camera: StageCamera;
   /** Scenery piece selected with the "Scenografia" tool. */
@@ -29,7 +31,7 @@ interface SetupStore {
   /** Memory whose scenery is shown and edited with the "Scenografia" tool; null = every piece where it was built. */
   sceneryMemoryId: Id | null;
   setAddOpen: (v: boolean) => void;
-  setCentre: (c: SetupCentre) => void;
+  setCentre: (c: SetupCentre, fromPlot?: boolean) => void;
   setTool: (t: StageTool) => void;
   setCamera: (c: StageCamera) => void;
   setSceneryId: (id: Id | null) => void;
@@ -47,12 +49,13 @@ export const useSetup = create<SetupStore>((set) => ({
   numbering: null,
   numberingAsk: false,
   centre: "stage",
+  fromPlot: false,
   tool: "move",
   camera: "perspective",
   sceneryId: null,
   sceneryMemoryId: null,
   setAddOpen: (addOpen) => set({ addOpen }),
-  setCentre: (centre) => set({ centre }),
+  setCentre: (centre, fromPlot = false) => set({ centre, fromPlot }),
   setTool: (tool) => set({ tool }),
   setCamera: (camera) => set({ camera }),
   setSceneryId: (sceneryId) => set({ sceneryId }),

@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { Splitter } from "../common/Splitter";
 import { useT } from "@theatre-suite/core";
 import { useDesk } from "../store/desk";
 import { useSettings } from "../store/settings";
@@ -11,6 +12,7 @@ import { isTyping, questionOpen } from "./desk/parts";
 import { Nastro } from "./show/Nastro";
 import { DeskBar, GoBar, ShowBands, ShowFooter } from "./show/ShowBars";
 import { back, blackout, emergency, fadeToBlack, go, pause, showBlind, toggleLock } from "./show/actions";
+import { startGamepad } from "../lib/gamepad";
 import "./desk/desk.css";
 import "./show/show.css";
 
@@ -23,6 +25,8 @@ export function ShowMode() {
   const t = useT();
   const blind = useDesk((s) => !!s.blind);
   const density = useSettings((s) => s.settings.showDesk);
+  const split = useSettings((s) => s.settings.showSplit);
+  const rootRef = useRef<HTMLDivElement>(null);
   const locked = useShow((s) => s.locked);
   const emergencyOn = useShow((s) => !!s.show.emergency);
 
@@ -34,21 +38,31 @@ export function ShowMode() {
   }, []);
 
   useShowKeys();
+  usePadKeys();
 
   return (
-    <div className="gv-show" data-blind={blind ? "" : undefined} data-locked={locked ? "" : undefined}>
+    <div className="gv-show" ref={rootRef} data-blind={blind ? "" : undefined} data-locked={locked ? "" : undefined} data-split={split !== null && density !== "none" ? "" : undefined}>
       <BlindBand />
       <ShowBands />
       <Nastro />
       <GoBar />
       <DeskBar />
       {density !== "none" ? (
-        <div className="gv-show__desk">
+        <Splitter
+          container={rootRef}
+          value={split ?? 0.5}
+          reset={0.5}
+          onChange={(v) => useSettings.getState().update({ showSplit: v })}
+          max={0.8}
+        />
+      ) : null}
+      {density !== "none" ? (
+        <div className="gv-show__desk" style={split !== null ? { flex: `0 0 ${split * 100}%` } : undefined}>
           <DeskFaders density={density} disabled={locked || emergencyOn} />
         </div>
       ) : (
         <div className="gv-show__nodesk">
-          <p className="gv-empty">{t("The desk is hidden: choose Mini, Compact or Extended to see the faders.")}</p>
+          <p className="gv-empty">{t("The desk is hidden: choose Groups, Compact, Narrow or Extended to see the faders.")}</p>
         </div>
       )}
       <ShowFooter />
@@ -119,4 +133,21 @@ function useShowKeys() {
       window.removeEventListener("keyup", onKeyUp, true);
     };
   }, [t]);
+}
+
+/** The PlayStation controller in the Show (in development, Settings → General): ✕ GO, ○ Back, □ Pause. Not while a dialog is open. */
+function usePadKeys() {
+  const t = useT();
+  useEffect(
+    () =>
+      startGamepad(
+        () => useSettings.getState().settings.gamepad && !useUi.getState().dialog && !questionOpen(),
+        (b) => {
+          if (b === "cross") go(t);
+          else if (b === "circle") back(t);
+          else if (b === "square") pause(t);
+        },
+      ),
+    [t],
+  );
 }

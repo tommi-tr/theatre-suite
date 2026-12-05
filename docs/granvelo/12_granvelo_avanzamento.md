@@ -1,9 +1,20 @@
-# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.6.0, 17/11/2026)
+# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.6.2)
 
 `10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.6.0**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
 
 ## Stato
 **Granvelo 0.6.0**, ramo `granvelo-dev`, PR verso `main` aperta. **Tutte le fasi (D, 0–5) sono fatte.** 306 test verdi, build Windows verde. Formato `.granvelo` **1**, mai cambiato. **Mai provata con un cavo USB-DMX vero né su Windows reale**: è l'unica cosa che manca.
+
+## Novità di dicembre 2026 (ramo `claude/trusting-pasteur-0kw222`, non ancora provate su Windows né con un cavo vero)
+- **Schema luci**: Allestimento → scheda "Schema luci". In più rispetto a prima (pianta ed elenco restano): lo **schema per americane** nello stile di quello della Piccola Ribalta. Ogni americana è una linea con l'etichetta nera a sinistra, il fondo in alto e la sala in basso, il palco tratteggiato. Le luci sono nel loro ordine da sinistra a destra: i PC e i sagomatori hanno il numero dentro, gli altri il tipo sopra; sotto i canali DMX ("31·32·33", "41–56" se sono più di sei). Si stampa (Stampa → Per americane / Pianta / Elenco / Tutti) e si vede anche sul telefono. **Dallo schema ai canali e ritorno**: un clic (o un tocco sul telefono) su una luce dello schema apre la mappa DMX con i suoi canali evidenziati (sul telefono anche i cursori di ogni canale con il suo indirizzo) e il pulsante "Torna allo schema", che riporta alla luce evidenziata. Dalla mappa, toccando un canale, "Vedi nello schema" mostra dove si trova la sua luce. Codice: `src/print/rigData.ts`, `src/print/RigSheet.tsx`.
+- **Telefono** (pulsante col telefono in alto, come in Diaframma): pagina sul Wi-Fi locale (porta 47813, QR e codice di accesso) con Banco (cursori di ogni luce, gruppi, Grand Master, GO / Indietro / Pausa), mappa DMX e schema luci. I cursori muovono le luci solo con Banco o Show aperti, mai con Lock o emergenza. Codice: `src/lib/phone.ts`, `src-tauri/src/remote/`.
+- **Banco**: altezza del banco regolabile (barra trascinabile, anche nello Show), pianta accanto alla vista frontale, pulsante Sequenza, "Gruppi e Main" mostra/nascondi; con più luci selezionate, cambiare un canale in una lo cambia nelle altre (stesso canale per funzione).
+- **Show**: banchi No · Gruppi · Compatto (senza numero sotto il cursore) · Stretto (tutti i canali per indirizzo, spazio minimo) · Esteso; pulsante **Dall'inizio** accanto a GO, Indietro, Pausa.
+- **Sequenza e transizioni**: si riordina trascinando il numero a sinistra; il testo spiega che salita = discesa è un crossfade.
+- **Emergenza**: "Tutte le luci rosse o bianche al massimo" (chi può fare il rosso va rosso, le altre bianco).
+- **Tipi nuovi**: Lampadina dimmerabile (1 canale, sorgente puntiforme in scena) e Lampadina on/off (il cursore va solo a 0 o al massimo).
+- **Palco 3D**: assi X Y Z in un angolo che girano col palco; tenendo premuto X, Y o Z mentre si sposta o si orienta una luce quella coordinata resta ferma.
+- **Controller PlayStation** (in sviluppo, Impostazioni): nello Show ✕ = GO, ○ = Indietro, □ = Pausa.
 
 ## Allestimento (fasi 1, 2 e 5)
 - Elenco luci per posizione, proprietà, indirizzi con conflitti in ambra, **Numera a clic**, mappa dei 512 canali, Controllo luci.

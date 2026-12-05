@@ -1,4 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { Splitter } from "../common/Splitter";
+import { DEFAULT_SETTINGS, useSettings } from "../store/settings";
 import { useT } from "@theatre-suite/core";
 import { useDesk } from "../store/desk";
 import { BlindBand } from "./desk/BlindButton";
@@ -20,6 +22,9 @@ import "./show/show.css";
 export function DeskMode() {
   const t = useT();
   const blind = useDesk((s) => !!s.blind);
+  const split = useSettings((s) => s.settings.deskSplit);
+  const masters = useSettings((s) => s.settings.deskMasters);
+  const mainRef = useRef<HTMLElement>(null);
 
   // The desk owns the output while the show is open: from now on the faders are what the lights do.
   useEffect(() => {
@@ -43,11 +48,14 @@ export function DeskMode() {
 
   return (
     <div className="gv-desk" data-blind={blind ? "" : undefined}>
-      <main className="gv-desk__main">
+      <main className="gv-desk__main" ref={mainRef}>
         <BlindBand />
         <ShowBands where="desk" />
         <DeskStage />
-        <DeskFaders density="extended" editable />
+        <Splitter container={mainRef} value={split} reset={DEFAULT_SETTINGS.deskSplit} onChange={(deskSplit) => useSettings.getState().update({ deskSplit })} />
+        <div className="gv-desk__faders" style={{ flexBasis: `${split * 100}%` }}>
+          <DeskFaders density="extended" editable masters={masters} />
+        </div>
       </main>
       <aside className="gv-desk__side" aria-label={t("Memories")}>
         <OnStageBox />
