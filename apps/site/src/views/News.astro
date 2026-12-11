@@ -3,6 +3,8 @@ import Base from "../layouts/Base.astro";
 import { APPS, LAUNCHER } from "../lib/apps";
 import { CHANGES, FIRST_RELEASE_QUOTES } from "../data/changes";
 import { formatDate, releases } from "../lib/releases";
+import DownloadsNotice from "../components/DownloadsNotice.astro";
+import { DOWNLOADS_ENABLED } from "../config";
 import { pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
@@ -45,9 +47,10 @@ const s = pick(
       <p class="lead">{s.lead}</p>
     </div>
     <div class="section" style="padding-top: 40px">
+      <DownloadsNotice lang={lang} />
       <ul class="log">
         {
-          releases.map((release) => (
+          (DOWNLOADS_ENABLED ? releases : []).map((release) => (
             <li>
               <span class="log__date">{formatDate(release.publishedAt, lang)}</span>
               <span class="log__name">

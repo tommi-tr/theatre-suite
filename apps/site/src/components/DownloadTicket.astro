@@ -2,6 +2,7 @@
 import AppLogo from "./AppLogo.astro";
 import { APPS, LAUNCHER, type AppInfo } from "../lib/apps";
 import { formatSize, installerOf, latestFor } from "../lib/releases";
+import { DOWNLOADS_ENABLED } from "../config";
 import { UI, type Lang } from "../i18n";
 
 interface Props {
@@ -30,7 +31,11 @@ const installer = installerOf(release);
       </div>
     </div>
     {
-      installer ? (
+      !DOWNLOADS_ENABLED ? (
+        <button type="button" class="btn btn--dark btn--inert" aria-disabled="true">
+          {ui.download}
+        </button>
+      ) : installer ? (
         <a class="btn btn--dark" href={installer.url} data-popup={popup ? "" : undefined}>
           {ui.download}
         </a>
@@ -39,7 +44,7 @@ const installer = installerOf(release);
       )
     }
     <div class="ticket__meta mono">
-      {installer ? `${ui.metaWin} ${release?.version} · ${formatSize(installer.size, lang)}` : ui.notPublished}
+      {!DOWNLOADS_ENABLED ? ui.pausedMeta : installer ? `${ui.metaWin} ${release?.version} · ${formatSize(installer.size, lang)}` : ui.notPublished}
     </div>
   </div>
   <div class="ticket__stub" aria-hidden="true">

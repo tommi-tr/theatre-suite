@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
 import DownloadTicket from "../components/DownloadTicket.astro";
+import DownloadsNotice from "../components/DownloadsNotice.astro";
 import { APPS, appText } from "../lib/apps";
 import { faqHome } from "../lib/faq";
 import { lp, pick, type Lang } from "../i18n";
@@ -58,6 +59,7 @@ const s = pick(
 
 <Base lang={lang}>
   <div class="wrap">
+    <DownloadsNotice lang={lang} />
     <section class="hero">
       <div class="hero__text">
         <div class="eyebrow">{s.eyebrow}</div>

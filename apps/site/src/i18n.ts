@@ -36,6 +36,9 @@ export const UI = {
     soon: "In arrivo",
     metaWin: "Windows 10 e 11 · versione",
     notPublished: "Non ancora pubblicata",
+    pausedTitle: "Per ora non ci sono release",
+    pausedText: "I pulsanti di download sono disattivati. Il sito è già aperto: torna a trovarci presto.",
+    pausedMeta: "Download non ancora attivo",
   },
   en: {
     nav: { compagnia: "The company", scarica: "Download", guide: "Guides", domande: "FAQ", novita: "News", cerca: "Search" },
@@ -56,5 +59,8 @@ export const UI = {
     soon: "Coming soon",
     metaWin: "Windows 10 and 11 · version",
     notPublished: "Not published yet",
+    pausedTitle: "There are no releases for now",
+    pausedText: "The download buttons are turned off. The site is already open: come back soon.",
+    pausedMeta: "Download not active yet",
   },
 } as const;
