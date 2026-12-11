@@ -38,3 +38,4 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Giro del 16/11**: in ogni app logo + `Spettacolo / file` è il pulsante "Torna al launcher" (anche Ctrl+Maiusc+L); "Modifiche non salvate" con Annulla · Non salvare · Salva. Dettaglio in 11.
 - Cantinella: 09. Launcher: 07. Diaframma e Bardo: 05 e 08.
 - **Sito**: anteprima di stile (iniziale) https://claude.ai/artifact/MdpVAvZuwTgzdByFessu2G; il sito vero in locale: `pnpm --filter site build` e `preview`, http://localhost:1426/ (italiano) e `/en/`; online, nell'anteprima di Vercel una volta collegato il progetto.
+- **Sito online senza download** (dopo l'unione della PR del sito 0.5.2): Vercel → importare la repo con Root Directory `apps/site`; poi dominio e record DNS (Aruba). Per riaccendere i download: `DOWNLOADS_ENABLED = true` in `apps/site/src/config.ts`. Dettaglio in `docs/site/14_sito.md`.
