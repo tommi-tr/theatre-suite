@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang, useT, type TFunc, type Lang } from "@theatre-suite/core";
 import { Button, StatusLight, type LightState } from "@theatre-suite/ui";
 import { fmtNum } from "../lib/format";
@@ -31,8 +31,8 @@ function findingText(t: TFunc, lang: Lang, f: ReliabilityFinding): string {
       return t("{n} lights have no DMX address: they never light up.", { n: f.lights });
     case "emptyMemory":
       return t("Memory {n} has no light on (all dark). Fine if it is meant to be a blackout.", { n: f.number });
-    case "autoFollowLast":
-      return t("Memory {n} “starts the next one by itself”, but it is the last one: nothing follows.", { n: f.number });
+    case "autoFollowFirst":
+      return t("Memory {n} “starts by itself”, but it is the first one: nothing comes before it, so it waits for GO.", { n: f.number });
     case "longTransition":
       return t("The transition to memory {n} lasts {s} s: check it is what you want.", { n: f.number, s: s(f.seconds) });
     case "slowFrames":
@@ -46,17 +46,28 @@ export function ReliabilityPane() {
   const doc = useDoc((s) => s.doc);
   const [report, setReport] = useState<ReliabilityReport | null>(null);
   const [running, setRunning] = useState(false);
+  const [at, setAt] = useState<Date | null>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
   const start = () => {
     if (!doc) return;
     setRunning(true);
     setReport(null);
+    const began = Date.now();
     // Loaded when asked (it carries the engine simulator); the button shows "Testing…" before the work starts.
+    // The test takes a few milliseconds: "Testing…" stays at least a second, otherwise it only flashes and the test looks broken.
     void import("../model/reliability")
       .then(({ reliabilityTest }) => new Promise<ReliabilityReport>((ok) => setTimeout(() => ok(reliabilityTest(doc)), 30)))
-      .then(setReport)
+      .then((r) => new Promise<ReliabilityReport>((ok) => setTimeout(() => ok(r), Math.max(0, 1200 - (Date.now() - began)))))
+      .then((r) => {
+        setReport(r);
+        setAt(new Date());
+      })
       .catch((e) => console.error("[test]", e))
       .finally(() => setRunning(false));
   };
+  useEffect(() => {
+    if (report) reportRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [report]);
   return (
     <div className="gv-set-note gv-reltest">
       <h3>{t("Reliability test")}</h3>
@@ -66,7 +77,12 @@ export function ReliabilityPane() {
         {running ? t("Testing…") : report ? t("Test again") : t("Start the test")}
       </Button>
       {report ? (
-        <div className="gv-reltest__report" role="status">
+        <div className="gv-reltest__report" role="status" ref={reportRef} data-level={report.level}>
+          {at ? (
+            <p className="gv-reltest__when">
+              {t("Test done at {time}", { time: at.toLocaleTimeString(lang === "it" ? "it-IT" : "en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) })}
+            </p>
+          ) : null}
           <StatusLight
             strong
             state={report.level === "ok" ? "ok" : report.level}

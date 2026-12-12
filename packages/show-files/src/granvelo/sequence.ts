@@ -18,9 +18,28 @@ export function cleanTime(v: unknown, fallback = 0): number {
 }
 
 /** The memories of the sequence, in show order (ids that point nowhere are skipped). */
-export function sequenceMemories(doc: Pick<GranveloDoc, "memories" | "sequence">): Memory[] {
+export function sequenceMemories(doc: Pick<GranveloDoc, "memories" | "sequence" | "skip">): Memory[] {
   const byId = new Map(doc.memories.map((m) => [m.id, m]));
-  return doc.sequence.map((id) => byId.get(id)).filter((m): m is Memory => !!m);
+  const skip = new Set(doc.skip ?? []);
+  return doc.sequence.filter((id) => !skip.has(id)).map((id) => byId.get(id)).filter((m): m is Memory => !!m);
+}
+
+/** True for a memory that keeps its place in the sequence but is skipped by GO. */
+export const isSkipped = (doc: Pick<GranveloDoc, "skip">, id: Id): boolean => !!doc.skip?.includes(id);
+
+/**
+ * The number shown next to each memory of the sequence (1, 2, 3…). Skipped memories count only with
+ * `settings.countSkipped`; without it they have no number (null) and the others are numbered as GO plays them.
+ */
+export function sequencePositions(doc: Pick<GranveloDoc, "sequence" | "skip" | "settings">): Map<Id, number | null> {
+  const out = new Map<Id, number | null>();
+  const skip = new Set(doc.skip ?? []);
+  let n = 0;
+  for (const id of doc.sequence) {
+    if (skip.has(id) && !doc.settings.countSkipped) out.set(id, null);
+    else out.set(id, ++n);
+  }
+  return out;
 }
 
 /** Moves a memory of the sequence by `delta` places (−1 = earlier). Unchanged if it is not in the sequence or at the edge. */
@@ -35,14 +54,19 @@ export function moveInSequence(doc: GranveloDoc, id: Id, delta: number): Granvel
 }
 
 /**
- * Puts a memory in the sequence (at `index`, default at the end) or takes it out. A memory taken out stays in the
- * show (Banco, Blind), it is only skipped by GO.
+ * Puts a memory back in the sequence or takes it out. Taken out, it keeps its place and GO skips it (`skip`), like a
+ * hidden slide; it stays in the show (Banco, Blind). Put back, it plays where it is again. A memory that was never in
+ * the order is added at `index` (default: at the end).
  */
 export function setInSequence(doc: GranveloDoc, id: Id, on: boolean, index?: number): GranveloDoc {
   if (!doc.memories.some((m) => m.id === id)) return doc;
   const has = doc.sequence.includes(id);
-  if (!on) return has ? { ...doc, sequence: doc.sequence.filter((x) => x !== id) } : doc;
-  if (has) return doc;
+  const skip = doc.skip ?? [];
+  if (!on) {
+    if (!has || skip.includes(id)) return doc;
+    return { ...doc, skip: [...skip, id] };
+  }
+  if (has) return skip.includes(id) ? { ...doc, skip: skip.filter((x) => x !== id) } : doc;
   const seq = [...doc.sequence];
   const at = index === undefined ? seq.length : Math.max(0, Math.min(seq.length, Math.round(index)));
   seq.splice(at, 0, id);
@@ -61,7 +85,10 @@ export function setTransition(doc: GranveloDoc, id: Id, patch: Partial<Transitio
     autoFollow: patch.autoFollow === undefined ? cur.autoFollow : !!patch.autoFollow,
     moveInDark: patch.moveInDark === undefined ? cur.moveInDark : !!patch.moveInDark,
   };
-  if (next.fadeIn === cur.fadeIn && next.fadeOut === cur.fadeOut && next.delay === cur.delay && next.autoFollow === cur.autoFollow && next.moveInDark === cur.moveInDark) return doc;
+  const stayLit = patch.stayLit === undefined ? cur.stayLit : [...new Set(patch.stayLit)];
+  if (stayLit && stayLit.length) next.stayLit = stayLit;
+  const sameIds = (a: Id[] = [], b: Id[] = []) => a.length === b.length && a.every((x, i) => x === b[i]);
+  if (next.fadeIn === cur.fadeIn && next.fadeOut === cur.fadeOut && next.delay === cur.delay && next.autoFollow === cur.autoFollow && next.moveInDark === cur.moveInDark && sameIds(next.stayLit, cur.stayLit)) return doc;
   return { ...doc, memories: doc.memories.map((x) => (x.id === id ? { ...x, transition: next } : x)) };
 }
 

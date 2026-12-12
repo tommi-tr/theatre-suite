@@ -282,7 +282,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "bardo"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "fontdb",
  "serde",
@@ -860,7 +860,7 @@ dependencies = [
 
 [[package]]
 name = "cue"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "audio-engine",
  "base64 0.22.1",
@@ -1721,7 +1721,7 @@ dependencies = [
 
 [[package]]
 name = "granvelo"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "dmx-engine",
  "parking_lot 0.13.0",
@@ -2342,7 +2342,7 @@ dependencies = [
 
 [[package]]
 name = "launcher"
-version = "0.4.6"
+version = "0.4.7"
 dependencies = [
  "launcher-core",
  "serde",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addGroup, applyColor, deskUniverse, emptyValues, hasColorPicker, intensityOf, memoryNumberFree, pickerColor, reconcileValues, removeGroup, renameMemory, saveMemoryValues, saveNewMemory, setGroupLevel, setMemoryNumber, shownUniverse, valuesDiffer, matchingChannel, withChannel, withIntensity, withLinkedChannel } from "./desk";
+import { addGroup, applyColor, deskUniverse, emptyValues, hasColorPicker, intensityOf, memoryNumberFree, pickerColor, reconcileValues, removeGroup, renameMemory, setGroupLights, saveMemoryValues, saveNewMemory, setGroupLevel, setMemoryNumber, shownUniverse, valuesDiffer, matchingChannel, withChannel, withIntensity, withLinkedChannel } from "./desk";
 import { captureState } from "./memories";
 import { docWith, light } from "./testkit";
 import type { GranveloDoc, Memory } from "./types";
@@ -76,6 +76,14 @@ describe("groups and memories", () => {
     const { doc: d, id } = addGroup(doc, " Fondale ", ["a1", "zzz", "a1"]);
     expect(d.groups[0]).toMatchObject({ name: "Fondale", fixtureIds: ["a1"], level: 255 });
     expect(removeGroup(d, id).groups).toHaveLength(0);
+  });
+
+  it("puts lights in a group and takes them out, in the order of the show", () => {
+    const { doc: d, id } = addGroup(base(), "G", ["c3"]);
+    const d2 = setGroupLights(d, id, ["a1", "zzz"], true);
+    expect(d2.groups[0].fixtureIds).toEqual(["a1", "c3"]);
+    expect(setGroupLights(d2, id, ["c3"], false).groups[0].fixtureIds).toEqual(["a1"]);
+    expect(setGroupLights(d2, id, ["a1"], true)).toBe(d2);
   });
 
   it("saves over a memory keeping its scenery, label and transition", () => {

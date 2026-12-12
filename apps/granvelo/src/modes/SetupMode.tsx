@@ -15,6 +15,9 @@ import { SceneryPanel } from "./setup/SceneryPanel";
 import { StagePanel } from "./setup/StagePanel";
 import { useSelectedIds } from "./setup/common";
 import { numberClick } from "./setup/LightsList";
+import { deleteLights, duplicateLights } from "./setup/actions";
+import { isTyping, questionOpen } from "./desk/parts";
+import { listOrder } from "../model/ops";
 import { useSetup, type SetupCentre } from "./setup/store";
 import { LightPlot, PlotJumpBar } from "../print/LightPlot";
 import "./setup/setup.css";
@@ -45,6 +48,50 @@ export function SetupMode() {
     },
     [],
   );
+
+  // Keyboard, wherever the focus is in Allestimento (the list handles its own keys first):
+  // Canc deletes, Ctrl D duplicates, Ctrl A selects all, F2 renames, Ins adds, Esc deselects,
+  // M / O / G choose the tool (Sposta, Orienta, scenoGrafia), 1 2 3 choose the centre.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || questionOpen() || isTyping(e.target)) return;
+      const st = useSetup.getState();
+      if (st.addOpen || st.numbering) return;
+      const ui = useUi.getState();
+      const sel = ui.selection;
+      const mod = e.ctrlKey || e.metaKey;
+      const k = e.key;
+      const plain = !mod && !e.altKey && !e.shiftKey;
+      if ((k === "Delete" || k === "Backspace") && !mod && sel.length) {
+        if (st.centre === "stage" && st.tool === "scenery") return;
+        e.preventDefault();
+        void deleteLights(t, sel);
+      } else if (mod && !e.shiftKey && k.toLowerCase() === "d" && sel.length) {
+        e.preventDefault();
+        duplicateLights(t, sel);
+      } else if (mod && !e.shiftKey && k.toLowerCase() === "a") {
+        e.preventDefault();
+        const order = listOrder(useDoc.getState().doc!);
+        ui.setSelection(order, order[order.length - 1] ?? null, order[0] ?? null);
+      } else if (k === "F2" && ui.fixtureId) {
+        e.preventDefault();
+        st.setRenaming(ui.fixtureId);
+      } else if (k === "Insert" || (plain && k === "+")) {
+        e.preventDefault();
+        st.setAddOpen(true);
+      } else if (k === "Escape" && sel.length) {
+        ui.setSelection([]);
+      } else if (plain && st.centre === "stage" && (e.code === "KeyM" || e.code === "KeyO" || e.code === "KeyG")) {
+        e.preventDefault();
+        st.setTool(e.code === "KeyM" ? "move" : e.code === "KeyO" ? "aim" : "scenery");
+      } else if (plain && (e.code === "Digit1" || e.code === "Digit2" || e.code === "Digit3")) {
+        e.preventDefault();
+        st.setCentre(e.code === "Digit1" ? "stage" : e.code === "Digit2" ? "map" : "plot");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [t]);
 
   return (
     <div className="gv-setup gv-su">

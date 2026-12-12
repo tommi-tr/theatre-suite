@@ -202,7 +202,7 @@ const MEMORIES: MemorySpec[] = [
       13: { dim: 160, r: 255, g: 140, b: 30 },
     },
     scenery: SET,
-    transition: { fadeIn: 4, fadeOut: 4, autoFollow: true },
+    transition: { fadeIn: 4, fadeOut: 4 },
   },
   {
     n: 7,
@@ -216,7 +216,7 @@ const MEMORIES: MemorySpec[] = [
       14: { dim: 255, r: 255, g: 60 },
     },
     scenery: SET,
-    transition: { fadeIn: 8, fadeOut: 6, delay: 1 },
+    transition: { fadeIn: 8, fadeOut: 6, delay: 1, autoFollow: true },
   },
   {
     n: 8,

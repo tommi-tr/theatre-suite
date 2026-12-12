@@ -23,7 +23,6 @@ export function DeskMode() {
   const t = useT();
   const blind = useDesk((s) => !!s.blind);
   const split = useSettings((s) => s.settings.deskSplit);
-  const masters = useSettings((s) => s.settings.deskMasters);
   const mainRef = useRef<HTMLElement>(null);
 
   // The desk owns the output while the show is open: from now on the faders are what the lights do.
@@ -54,7 +53,7 @@ export function DeskMode() {
         <DeskStage />
         <Splitter container={mainRef} value={split} reset={DEFAULT_SETTINGS.deskSplit} onChange={(deskSplit) => useSettings.getState().update({ deskSplit })} />
         <div className="gv-desk__faders" style={{ flexBasis: `${split * 100}%` }}>
-          <DeskFaders density="extended" editable masters={masters} />
+          <DeskFaders density="extended" editable />
         </div>
       </main>
       <aside className="gv-desk__side" aria-label={t("Memories")}>

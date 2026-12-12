@@ -15,13 +15,24 @@ import { DEFAULT_LISTS, PAGE_SIZES, PRESETS, withMirror, type Align, type Caps, 
 import { partLabel } from "../model/numbering";
 import { FontSelect } from "../common/FontSelect";
 import { ColorPicker } from "../common/ColorPicker";
-import { setCatStyle, setStyle, updateFormat } from "./formatActions";
+import { applyModel, baseModel, differsFromBase, resetFormat, setCatStyle, setStyle, updateFormat } from "./formatActions";
 
 /* ------------------------------------------------------------------ */
 /* Elements                                                             */
 /* ------------------------------------------------------------------ */
 
-const ELEMENT_GROUPS: { label: string; items: { key: StyleKey; label: string; icon: IconName }[] }[] = [
+/** Parts of the page that are not a text style: they open their section with no style column. */
+const PAGE_KEYS = ["page", "rules"];
+
+const ELEMENT_GROUPS: { label: string; items: { key: string; label: string; icon: IconName }[] }[] = [
+  {
+    label: "Page",
+    items: [
+      { key: "page", label: "Paper size and margins", icon: "margins" },
+      { key: "header", label: "Header and footer", icon: "header" },
+      { key: "rules", label: "Typesetting rules", icon: "sparkle" },
+    ],
+  },
   {
     label: "Speeches",
     items: [
@@ -50,7 +61,6 @@ const ELEMENT_GROUPS: { label: string; items: { key: StyleKey; label: string; ic
       { key: "section", label: "Section title", icon: "header" },
       { key: "list", label: "Lists and indexes", icon: "list" },
       { key: "body", label: "Free text", icon: "pilcrow" },
-      { key: "header", label: "Header and footer", icon: "header" },
     ],
   },
 ];
@@ -399,12 +409,22 @@ function PageSample({ f }: { f: FormatModel }) {
   const box = (m: { top: number; bottom: number; inner: number; outer: number }, dashed: string) => (
     <div className="bd-mini-page__box" style={{ left: m.inner * k, right: m.outer * k, top: m.top * k, bottom: m.bottom * k, borderStyle: dashed }} />
   );
-  return (
+  const swap = (m: { top: number; bottom: number; inner: number; outer: number }) => ({ ...m, inner: m.outer, outer: m.inner });
+  const page = (left: boolean) => (
     <div className="bd-mini-page" style={{ height: size.h * k }}>
-      {box(f.page.script, "solid")}
-      {box(f.page.doc, "dashed")}
+      {box(left ? swap(f.page.script) : f.page.script, "solid")}
+      {box(left ? swap(f.page.doc) : f.page.doc, "dashed")}
     </div>
   );
+  // Two-sided: a left-hand and a right-hand page side by side, like an open book.
+  if (f.page.mirror)
+    return (
+      <div style={{ display: "flex", gap: 2 }}>
+        {page(true)}
+        {page(false)}
+      </div>
+    );
+  return page(false);
 }
 
 /* ------------------------------------------------------------------ */
@@ -423,13 +443,26 @@ function Inspector({ view, data }: { view: EditorView; data: DocData }) {
   const custom = t("Customised");
   const isCat = key.startsWith("cat:");
   const folded = useUi((s) => s.hidden.inspector);
+  if (PAGE_KEYS.includes(key)) return null;
+  const elementPart: Part = isCat
+    ? (f) => ({ cats: { [key.slice(4)]: f.cats[key.slice(4)] } })
+    : key === "speaker"
+      ? (f) => ({ speech: f.speech, styles: pickStyles(f, ["speaker"]) as FormatModel["styles"] })
+      : key === "direction"
+        ? (f) => ({ speech: { ...data.format.speech, dirIndent: f.speech.dirIndent ?? null }, styles: pickStyles(f, ["direction"]) as FormatModel["styles"] })
+        : (f) => ({ styles: pickStyles(f, [key as StyleKey]) as FormatModel["styles"] });
   const head = (
-    <div className="bd-format__head bd-panel-head" style={{ padding: "12px 10px 0 14px" }}>
-      <span>
-        {t("Style of")} · <span style={{ color: "var(--text)", textTransform: "none", letterSpacing: 0, fontSize: 13 }}>{elementLabel(t, key, data)}</span>
-      </span>
-      <FoldButton panel="inspector" side="left" />
-    </div>
+    <>
+      <div className="bd-format__head bd-panel-head" style={{ padding: "12px 10px 0 14px" }}>
+        <span>
+          {t("Style of")} · <span style={{ color: "var(--text)", textTransform: "none", letterSpacing: 0, fontSize: 13 }}>{elementLabel(t, key, data)}</span>
+        </span>
+        <FoldButton panel="inspector" side="left" />
+      </div>
+      <div style={{ padding: "6px 14px 0" }}>
+        <ResetButton view={view} f={data.format} part={elementPart} label={t("Restore the style of the model")} />
+      </div>
+    </>
   );
   if (folded) return <FoldRail panel="inspector" side="left" label={t("Style")} />;
   if (isCat) {
@@ -621,8 +654,8 @@ function FormatRibbon({ view, data }: { view: EditorView; data: DocData }) {
           ))}
         </div>
         <div className="bd-rgroup__row">
-          <RB icon="margins" pressed={f.page.mirror} onClick={() => up((x) => withMirror(x, !x.page.mirror))} title={t("Inner and outer margins swap on left-hand pages, for printing on both sides")}>
-            {t("Mirrored margins")}
+          <RB icon="margins" pressed={f.page.mirror} onClick={() => up((x) => withMirror(x, !x.page.mirror))} title={t("Left-hand and right-hand pages mirror each other: margins, header and footer, as in a book")}>
+            {t("Two-sided")}
           </RB>
         </div>
       </RGroup>
@@ -710,7 +743,57 @@ function FormatRibbon({ view, data }: { view: EditorView; data: DocData }) {
 /* Cards                                                                */
 /* ------------------------------------------------------------------ */
 
-function Card({ title, sub, icon, wide, children }: { title: string; sub?: string; icon: IconName; wide?: boolean; children: ReactNode }) {
+/** Which part of the format a reset button puts back as in the model. */
+type Part = (f: FormatModel) => Partial<FormatModel>;
+
+const pickStyles = (f: FormatModel, keys: StyleKey[]) => Object.fromEntries(keys.map((k) => [k, f.styles[k]]));
+
+/** What each section of Formatta resets ("Ripristina predefiniti"). */
+const TAB_PARTS: Record<FormatTab, Part> = {
+  speeches: (f) => ({ speech: f.speech, cats: f.cats, styles: pickStyles(f, ["speaker", "speech", "inline", "direction", "number"]) as FormatModel["styles"] }),
+  parts: (f) => ({ partition: { ...f.partition, keepLines: 0 }, styles: pickStyles(f, ["act", "tableau", "scene", "place"]) as FormatModel["styles"] }),
+  title: (f) => ({ lists: f.lists, styles: pickStyles(f, ["title", "subtitle", "credits", "section", "list", "body"]) as FormatModel["styles"] }),
+  page: (f) => ({ page: f.page }),
+  header: (f) => ({ header: f.header, footer: f.footer, styles: pickStyles(f, ["header"]) as FormatModel["styles"] }),
+  rules: (f) => ({ options: f.options, partition: { keepLines: f.partition.keepLines } as FormatModel["partition"] }),
+};
+
+/** Copies a part of `from` into `into` (styles and partition key by key, so the rest is kept). */
+function mergePart(into: FormatModel, from: FormatModel, part: Part): FormatModel {
+  const p = part(from);
+  const next: FormatModel = { ...into };
+  for (const [k, v] of Object.entries(p) as [keyof FormatModel, unknown][]) {
+    if (k === "styles") next.styles = { ...into.styles, ...(v as FormatModel["styles"]) };
+    else if (k === "partition") {
+      const pv = { ...(v as FormatModel["partition"]) } as Partial<FormatModel["partition"]>;
+      // keepLines belongs to the rules section: the acts and scenes section leaves it alone.
+      if (part === TAB_PARTS.parts) delete pv.keepLines;
+      next.partition = { ...into.partition, ...pv };
+    } else (next as unknown as Record<string, unknown>)[k] = structuredClone(v);
+  }
+  return next;
+}
+
+/** "Ripristina predefiniti": puts a part of the format back as in the model it started from. */
+function ResetButton({ view, f, part, label }: { view: EditorView; f: FormatModel; part: Part; label?: string }) {
+  const t = useT();
+  const userModels = useSettings((s) => s.settings.userModels);
+  const changed = differsFromBase(f, userModels, part);
+  const base = baseModel(f, userModels);
+  return (
+    <Button
+      variant="sm"
+      disabled={!changed}
+      title={changed ? t("Back to the values of the model “{name}”", { name: base.name }) : t("Already as in the model “{name}”", { name: base.name })}
+      onClick={() => resetFormat(view, userModels, (cur, b) => mergePart(cur, b, part), t("Customised"))}
+    >
+      <Icon name="undo" size={13} />
+      {label ?? t("Restore defaults")}
+    </Button>
+  );
+}
+
+function Card({ title, sub, icon, wide, children, reset }: { title: string; sub?: string; icon: IconName; wide?: boolean; children: ReactNode; reset?: ReactNode }) {
   return (
     <section className={`bd-card${wide ? " bd-card--wide" : ""}`}>
       <div className="bd-card__head">
@@ -719,6 +802,7 @@ function Card({ title, sub, icon, wide, children }: { title: string; sub?: strin
           {title}
         </span>
         {sub ? <span className="bd-card__sub">{sub}</span> : null}
+        {reset}
       </div>
       {children}
     </section>
@@ -761,9 +845,9 @@ function HeaderEditor({ view, f, which }: { view: EditorView; f: FormatModel; wh
     <div>
       <div className="bd-flabel">{which === "header" ? t("Header") : t("Footer")}</div>
       <div className="bd-hf-row">
-        <Select label={t("Left")} value={hf.left} options={opts} onChange={(v) => set("left", v)} />
+        <Select label={f.page.mirror ? t("Inner") : t("Left")} value={hf.left} options={opts} onChange={(v) => set("left", v)} />
         <Select label={t("Centre")} value={hf.center} options={opts} onChange={(v) => set("center", v)} />
-        <Select label={t("Right")} value={hf.right} options={opts} onChange={(v) => set("right", v)} />
+        <Select label={f.page.mirror ? t("Outer") : t("Right")} value={hf.right} options={opts} onChange={(v) => set("right", v)} />
       </div>
     </div>
   );
@@ -891,6 +975,19 @@ function RulesCard({ view, f }: { view: EditorView; f: FormatModel }) {
   );
 }
 
+/** Puts the whole format back as in its model; the watermark of the script is kept. */
+function RestoreAll({ view, f }: { view: EditorView; f: FormatModel }) {
+  const t = useT();
+  const userModels = useSettings((s) => s.settings.userModels);
+  const base = baseModel(f, userModels);
+  return (
+    <Button variant="sm" title={t("Back to the model “{name}”, as it is", { name: base.name })} onClick={() => applyModel(view, base)}>
+      <Icon name="undo" size={13} />
+      {t("Restore the whole model")}
+    </Button>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Phase                                                                */
 /* ------------------------------------------------------------------ */
@@ -910,6 +1007,8 @@ function tabOf(key: string): FormatTab {
   if (["act", "tableau", "scene", "place"].includes(key)) return "parts";
   if (["title", "subtitle", "credits", "section", "list", "body"].includes(key)) return "title";
   if (key === "header") return "header";
+  if (key === "page") return "page";
+  if (key === "rules") return "rules";
   return "speeches";
 }
 
@@ -928,6 +1027,14 @@ export function FormatPhase() {
     const ui = useUi.getState();
     ui.setFormatElement(key);
     ui.setFormatTab(tabOf(key));
+  };
+  /** A section tab selects an element of that section, so the list on the left always shows where you are. */
+  const pickTab = (tab: FormatTab) => {
+    const ui = useUi.getState();
+    ui.setFormatTab(tab);
+    if (tabOf(sel) === tab) return;
+    const first = { speeches: "speaker", parts: "act", title: "title", page: "page", header: "header", rules: "rules" }[tab];
+    ui.setFormatElement(first);
   };
   return (
     <>
@@ -969,7 +1076,7 @@ export function FormatPhase() {
         <main className="bd-format__main">
           <div className="bd-format-tabs" role="tablist" aria-label={t("Sections")}>
             {TABS.map((x) => (
-              <button key={x.key} type="button" role="tab" className="bd-format-tab" aria-selected={tab === x.key} onClick={() => useUi.getState().setFormatTab(x.key)}>
+              <button key={x.key} type="button" role="tab" className="bd-format-tab" aria-selected={tab === x.key} onClick={() => pickTab(x.key)}>
                 <Icon name={x.icon} size={14} />
                 {t(x.label)}
               </button>
@@ -977,29 +1084,29 @@ export function FormatPhase() {
           </div>
           <div className="bd-format__grid bd-format__grid--one">
             {tab === "speeches" ? (
-              <Card wide icon="speech" title={t("Speeches")} sub={t("Click any part of the example to change its style")}>
+              <Card wide icon="speech" title={t("Speeches")} sub={t("Click any part of the example to change its style")} reset={<ResetButton view={view} f={f} part={TAB_PARTS.speeches} />}>
                 <SpeechSample data={data} />
               </Card>
             ) : null}
             {tab === "parts" ? (
-              <Card wide icon="frame" title={t("Acts and scenes")} sub={t("Click any part of the example to change its style")}>
+              <Card wide icon="frame" title={t("Acts and scenes")} sub={t("Click any part of the example to change its style")} reset={<ResetButton view={view} f={f} part={TAB_PARTS.parts} />}>
                 <PartitionSample data={data} />
                 <PartsCard view={view} data={data} />
               </Card>
             ) : null}
             {tab === "title" ? (
-              <Card wide icon="title" title={t("Title page and lists")} sub={t("Click any part of the example to change its style")}>
+              <Card wide icon="title" title={t("Title page and lists")} sub={t("Click any part of the example to change its style")} reset={<ResetButton view={view} f={f} part={TAB_PARTS.title} />}>
                 <TitleSample data={data} />
                 <ListsCard view={view} f={f} />
               </Card>
             ) : null}
             {tab === "page" ? (
-              <Card wide icon="margins" title={t("Page and margins")} sub={`${f.page.size} · ${size.w} × ${size.h} mm`}>
+              <Card wide icon="margins" title={t("Page and margins")} sub={`${f.page.size} · ${size.w} × ${size.h} mm`} reset={<ResetButton view={view} f={f} part={TAB_PARTS.page} />}>
                 <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
                   <PageSample f={f} />
                   <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1, minWidth: 0 }}>
                     <Check checked={f.page.mirror} onChange={(v) => updateFormat(view, (x) => withMirror(x, v), t("Customised"))}>
-                      {t("Mirrored margins, for printing on both sides: different margins on left-hand and right-hand pages")}
+                      {t("Two-sided, for printing on both sides: left-hand pages mirror right-hand ones (inner and outer margins, header and footer), as in a book")}
                     </Check>
                     <MarginsEditor view={view} f={f} zone="script" label={t("Script pages")} />
                     <MarginsEditor view={view} f={f} zone="doc" label={t("Title page and lists (dashed)")} />
@@ -1008,8 +1115,9 @@ export function FormatPhase() {
               </Card>
             ) : null}
             {tab === "header" ? (
-              <Card wide icon="header" title={t("Header and footer")} sub={pages && !pages.continuous ? t("{n} pages", { n: pages.pages.length }) : undefined}>
+              <Card wide icon="header" title={t("Header and footer")} sub={pages && !pages.continuous ? t("{n} pages", { n: pages.pages.length }) : undefined} reset={<ResetButton view={view} f={f} part={TAB_PARTS.header} />}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {f.page.mirror ? <div className="bd-help" style={{ marginTop: 0 }}>{t("Two-sided pages: on left-hand pages the inner and outer fields swap sides, as in a book.")}</div> : null}
                   <HeaderEditor view={view} f={f} which="header" />
                   <Check checked={f.header.onDocPages} onChange={(v) => updateFormat(view, (x) => ({ ...x, header: { ...x.header, onDocPages: v } }), t("Customised"))}>
                     {t("Also on the title page and lists")}
@@ -1022,7 +1130,7 @@ export function FormatPhase() {
               </Card>
             ) : null}
             {tab === "rules" ? (
-              <Card wide icon="sparkle" title={t("Typesetting rules")} sub={t("Bardo applies them while you write")}>
+              <Card wide icon="sparkle" title={t("Typesetting rules")} sub={t("Bardo applies them while you write")} reset={<ResetButton view={view} f={f} part={TAB_PARTS.rules} />}>
                 <RulesCard view={view} f={f} />
               </Card>
             ) : null}
@@ -1037,6 +1145,7 @@ export function FormatPhase() {
           <span>{pages && !pages.continuous ? t("{n} pages", { n: pages.pages.length }) : t("Continuous view")}</span>
           <span style={{ flex: 1 }} />
           <span className="ts-muted">{t("Changes apply to the whole script. Ctrl Z undoes them.")}</span>
+          {f.custom ? <RestoreAll view={view} f={f} /> : null}
         </div>
       </StatusBar>
     </>

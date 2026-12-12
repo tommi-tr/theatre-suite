@@ -199,7 +199,8 @@ export interface SceneryPlacement {
 /**
  * How the stage goes to this memory (see crossfade.ts):
  * channels that rise take `fadeIn` seconds, channels that fall take `fadeOut`, both start after `delay`.
- * `autoFollow`: at the end of the transition the next memory of the sequence starts by itself.
+ * `autoFollow` ("Parte da sola"): this memory starts by itself, without GO, when the transition to the memory before it in
+ * the sequence ends (its `delay` is the wait).
  * `moveInDark`: moving heads that are dark change position (and colour, gobo…) while dark instead of in view.
  */
 export interface Transition {
@@ -208,6 +209,11 @@ export interface Transition {
   delay: number;
   autoFollow: boolean;
   moveInDark: boolean;
+  /**
+   * With `moveInDark`: moving heads (fixture ids) that stay lit and move in view; every other moving head that has to
+   * move goes dark first. Missing = none.
+   */
+  stayLit?: Id[];
 }
 
 export interface Memory {
@@ -233,6 +239,8 @@ export interface DocSettings {
    * red at full, all the others white at full.
    */
   emergencyLights: EmergencyLights;
+  /** The positions in the sequence count the skipped memories too (true) or only those GO plays (false, default). */
+  countSkipped?: boolean;
 }
 
 export type EmergencyLights = "white" | "redWhite";
@@ -248,6 +256,11 @@ export interface GranveloDoc {
   memories: Memory[];
   /** Memory ids in show order (a memory may be left out of the sequence; none appears twice). */
   sequence: Id[];
+  /**
+   * Memories of `sequence` that GO skips: they keep their place in the order (like hidden slides), so putting one
+   * back returns it where it was. Missing = none.
+   */
+  skip?: Id[];
   settings: DocSettings;
   /** Unknown top-level keys read from the file, written back unchanged. */
   extra: Record<string, unknown>;

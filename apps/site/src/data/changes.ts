@@ -4,6 +4,10 @@
  * a line simply shows none. Key: the release tag.
  */
 export const CHANGES: Record<string, { it: string; en: string }> = {
+  "bardo-v0.3.2": { it: "Pagine fronte-retro con intestazioni speculari, ripristino dei predefiniti in Formatta e barra Componi più ordinata.", en: "Two-sided pages with mirrored headers, restore defaults in Format and a tidier Compose ribbon." },
+  "launcher-v0.4.7": { it: "Aggiorna tutto con un clic; la scelta di una vecchia versione sta in Tutte le versioni.", en: "Update everything in one click; choosing an old version lives in All versions." },
+  "granvelo-v0.6.3": { it: "Blind sulla memoria in scena, teste mobili che si spostano al buio, memorie saltate, gruppi più facili, tasti in Allestimento.", en: "Blind on the memory on stage, moving heads that move in the dark, skipped memories, easier groups, keys in Setup." },
+  "cue-v0.6.3": { it: "Puntino dei GO sul testo, GO spostabili trascinandoli, clic su un GO passato per ripartire da lì.", en: "GO dots on the text, GOs moved by dragging, click a past GO to start again from there." },
   "launcher-v0.4.6": { it: "Allineato alle ultime versioni delle app, senza cambiamenti visibili.", en: "Aligned with the latest app versions, no visible changes." },
   "bardo-v0.3.1": { it: "Copia per più personaggi, colori di evidenziazione e interlinea a mano.", en: "Copy for several characters, highlight colours and manual line spacing." },
   "diaframma-v0.3.2": { it: "Motore audio rinnovato dietro le quinte; si usa come prima.", en: "Audio engine rebuilt behind the scenes; it works as before." },

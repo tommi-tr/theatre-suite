@@ -13,6 +13,7 @@ import { Timeline } from "../timeline/Timeline";
 import { AutoScrollPill, usePeekTarget } from "../show/ShowParts";
 import { LinkPanel } from "../show/LinkPanel";
 import { RemotePointer } from "../show/RemotePointer";
+import { GoMarks } from "./GoMarks";
 import { anchorAtPoint, anchorHere, anchorTop, scriptLive, useScriptView } from "./view";
 import { isItemDrag, readItemDrop } from "../prepare/drag";
 import { addItemAt } from "../prepare/actions";
@@ -134,7 +135,10 @@ export function ScriptStage({ mode, left, right }: { mode: "show" | "prepare"; l
         <div ref={workRef} className="cue-stage__work" onDragOver={onDragOver} onDrop={(e) => void onDrop(e)}>
           <div className="cue-stage__script" style={{ width: scriptPx }}>
             {status === "ready" ? (
-              <ScriptView onNoteKey={mode === "prepare" ? () => void addNoteHere() : undefined} />
+              <ScriptView
+                onNoteKey={mode === "prepare" ? () => void addNoteHere() : undefined}
+                overlay={<GoMarks mode={mode} selectedGoId={mode === "prepare" ? selectedGoId : null} onSelectGo={mode === "prepare" ? selectGo : undefined} />}
+              />
             ) : status === "loading" ? (
               <div className="cue-script-empty">
                 <span className="ts-muted">{t("Opening the script…")}</span>

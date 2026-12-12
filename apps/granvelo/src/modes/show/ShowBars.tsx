@@ -9,6 +9,7 @@ import { useSettings, type ShowDesk } from "../../store/settings";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
 import { clock, useNow } from "./Nastro";
+import { MastersToggles } from "../desk/BlindButton";
 import { back, blackout, emergency, fadeToBlack, fromTheTop, go, leaveEmergency, lockedSays, pause, showBlind, toggleLock } from "./actions";
 
 /** A button of the Show that never keeps the keyboard focus (Space is GO, it must not "click" it again). */
@@ -94,6 +95,11 @@ export function DeskBar() {
         ]}
       />
       <span className="gv-deskbar__hint ts-ellipsis">{hint[value]}</span>
+      {value !== "none" && value !== "mini" ? (
+        <span className="gv-deskbar__masters">
+          <MastersToggles small />
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -109,19 +115,22 @@ export function ShowBands({ where = "show" }: { where?: "show" | "desk" }) {
   const ftbSeconds = useSettings((s) => s.settings.ftbSeconds);
   if (st.emergency)
     return (
-      <div className="gv-showband gv-showband--stop" role="alert">
-        <Icon name="emergency" size={16} />
-        <strong>{t("EMERGENCY")}</strong>
-        <span className="ts-ellipsis">{t("The emergency lights are on. GO, Back, Blackout and Fade to black wait.")}</span>
-        <span className="ts-spacer" />
-        <Button variant="sm" icon="reset" onMouseDown={noFocus} onClick={() => leaveEmergency(t)}>
+      <div className="gv-showband gv-showband--stop gv-showband--big" role="alert">
+        <div className="gv-showband__line">
+          <Icon name="emergency" size={16} />
+          <strong>{t("EMERGENCY")}</strong>
+          <span className="ts-ellipsis">{t("The emergency lights are on. GO, Back, Blackout and Fade to black wait.")}</span>
+        </div>
+        <button type="button" className="gv-showband__answer" onMouseDown={noFocus} onClick={() => leaveEmergency(t)}>
+          <Icon name="reset" size={20} />
           {t("Back to the show")}
-        </Button>
+        </button>
       </div>
     );
   if (st.blackout || st.ftb)
     return (
-      <div className="gv-showband gv-showband--warn" role="status">
+      <div className="gv-showband gv-showband--warn gv-showband--big" role="status">
+        <div className="gv-showband__line">
         <Icon name={st.blackout ? "blackout" : "ftb"} size={16} />
         <strong>{st.blackout ? "BLACKOUT" : "FADE TO BLACK"}</strong>
         <span className="ts-ellipsis">
@@ -131,10 +140,11 @@ export function ShowBands({ where = "show" }: { where?: "show" | "desk" }) {
               ? t("The stage is dark. GO still works underneath. Press B to bring the lights back.")
               : t("The stage goes dark in {s} s. Press F to bring the lights back.", { s: fmtNum(ftbSeconds, lang, 1) })}
         </span>
-        <span className="ts-spacer" />
-        <Button variant="sm" icon="bulb" onMouseDown={noFocus} onClick={() => (st.blackout ? blackout(t) : fadeToBlack(t))}>
-          {t("Bring the lights back")}
-        </Button>
+        </div>
+        <button type="button" className="gv-showband__answer" onMouseDown={noFocus} onClick={() => (st.blackout ? blackout(t) : fadeToBlack(t))}>
+          <Icon name="bulb" size={20} />
+          {t("Bring the lights back")} · {st.blackout ? "B" : "F"}
+        </button>
       </div>
     );
   return null;
@@ -197,13 +207,14 @@ export function ShowTools() {
       </Button>
       <Button
         variant="ghost"
-        iconOnly
         icon="bulb"
         disabled={locked}
         aria-label={t("Light check")}
         title={t("Light check: turn on the lights one at a time and note the ones that do not work")}
         onClick={() => !lockedSays(t) && useUi.getState().openDialog("check")}
-      />
+      >
+        {locked ? null : <span className="gv-bl">{t("Light check")}</span>}
+      </Button>
       <Button
         variant="ghost"
         icon="eyeOff"

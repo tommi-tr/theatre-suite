@@ -24,6 +24,7 @@ import { SetupMode } from "../modes/SetupMode";
 import { DeskMode } from "../modes/DeskMode";
 import { ShowMode } from "../modes/ShowMode";
 import { CheckDialog } from "../modes/check/CheckDialog";
+import { GroupsDialog } from "../modes/desk/GroupsDialog";
 import { SequenceDialog } from "../modes/show/SequenceDialog";
 import { ShowTools } from "../modes/show/ShowBars";
 import { lockedSays, switchMode } from "../modes/show/actions";
@@ -241,6 +242,7 @@ export function Shell() {
       {dialog === "newShow" ? <NewShowDialog /> : null}
       {dialog === "check" && doc ? <CheckDialog /> : null}
       {dialog === "sequence" && doc ? <SequenceDialog /> : null}
+      {dialog === "groups" && doc ? <GroupsDialog /> : null}
       {dialog === "print" && doc ? (
         <Suspense fallback={null}>
           <PrintDialog />

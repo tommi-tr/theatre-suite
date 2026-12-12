@@ -97,7 +97,6 @@ describe("desk store", () => {
   it("Blind sends nothing to the output, edits the other memory, and leaving sends the stage again", () => {
     desk().loadMemory("m1");
     setUniverse.mockClear();
-    expect(desk().startBlind("m1")).toBe("same");
     expect(desk().startBlind("m2")).toBe("ok");
     desk().setChannel("b2", 0, 33);
     desk().setColor(["b2"], "#FF0000");
@@ -112,6 +111,23 @@ describe("desk store", () => {
     expect(desk().modified).toBe(false);
     desk().exitBlind();
     expect(lastUniverse()[0]).toBe(100);
+  });
+
+  it("Blind works on the memory on stage too: the stage keeps it as it was until it is brought on stage", () => {
+    const fadeTo = vi.fn(async (_p: unknown) => {});
+    useOutput.setState({ fadeTo } as never);
+    desk().loadMemory("m1");
+    setUniverse.mockClear();
+    expect(desk().startBlind("m1")).toBe("ok");
+    desk().setChannel("a1", 0, 50);
+    expect(desk().save()).toBe(true);
+    desk().exitBlind();
+    expect(desk().values.a1).toEqual([100]); // the stage did not change
+    expect(desk().modified).toBe(true); // …and now differs from the memory
+    desk().bringLive("m1");
+    expect(desk().values.a1).toEqual([50]);
+    expect(desk().modified).toBe(false);
+    expect(fadeTo).toHaveBeenCalledTimes(1);
   });
 
   it("undo and redo cover fader moves (coalesced) and memory loads, then fall through to the document", () => {

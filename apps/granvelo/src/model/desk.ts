@@ -176,6 +176,21 @@ export function renameGroup(doc: GranveloDoc, id: Id, name: string): GranveloDoc
   return { ...doc, groups: doc.groups.map((g) => (g.id === id ? { ...g, name: name.trim() } : g)) };
 }
 
+/** Puts lights into a group or takes them out (`on`), keeping the order of the lights in the show. */
+export function setGroupLights(doc: GranveloDoc, id: Id, fixtureIds: readonly Id[], on: boolean): GranveloDoc {
+  const g = doc.groups.find((x) => x.id === id);
+  if (!g) return doc;
+  const change = new Set(fixtureIds);
+  const now = new Set(g.fixtureIds);
+  for (const f of change) {
+    if (on) now.add(f);
+    else now.delete(f);
+  }
+  const next = doc.fixtures.map((f) => f.id).filter((f) => now.has(f));
+  if (next.length === g.fixtureIds.length && next.every((f, i) => f === g.fixtureIds[i])) return doc;
+  return { ...doc, groups: doc.groups.map((x) => (x.id === id ? { ...x, fixtureIds: next } : x)) };
+}
+
 export function removeGroup(doc: GranveloDoc, id: Id): GranveloDoc {
   return { ...doc, groups: doc.groups.filter((g) => g.id !== id) };
 }

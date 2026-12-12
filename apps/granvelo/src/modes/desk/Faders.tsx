@@ -145,16 +145,23 @@ export interface MastersProps {
   canCreate?: boolean;
   onRename?: (id: Id, name: string) => void;
   onDelete?: (id: Id) => void;
+  /** Show the group faders (default yes). */
+  showGroups?: boolean;
+  /** Show the Grand Master (default yes). */
+  showMain?: boolean;
+  /** Opens the table of the groups (which lights in which group). */
+  onEditGroups?: () => void;
 }
 
 /** The group faders and the Grand Master. */
-export function Masters({ groups, grandMaster, density, units, disabled, onGroupLevel, onGrandMaster, onSelectGroup, onCreate, canCreate, onRename, onDelete }: MastersProps) {
+export function Masters({ groups, grandMaster, density, units, disabled, onGroupLevel, onGrandMaster, onSelectGroup, onCreate, canCreate, onRename, onDelete, showGroups = true, showMain = true, onEditGroups }: MastersProps) {
   const t = useT();
   const [renaming, setRenaming] = useState<Id | null>(null);
   const narrow = density !== "extended";
   const tight = density === "narrow";
   return (
     <div className={`gv-masters gv-masters--${density}`}>
+      {showGroups ? (
       <div className="gv-masters__groups" role="group" aria-label={t("Groups")}>
         {groups.map((g) => (
           <div key={g.id} className="gv-group">
@@ -204,13 +211,16 @@ export function Masters({ groups, grandMaster, density, units, disabled, onGroup
             </div>
           </div>
         ))}
-        {onCreate ? (
+        {onCreate || onEditGroups ? (
           <div className="gv-group gv-group--new">
-            <Button variant="ghost" iconOnly icon="plus" disabled={!canCreate} aria-label={t("Make a group from the selected lights")} title={canCreate ? t("Make a group from the selected lights") : t("Select some lights first")} onClick={onCreate} />
+            {onCreate ? <Button variant="ghost" iconOnly icon="plus" disabled={!canCreate} aria-label={t("Make a group from the selected lights")} title={canCreate ? t("Make a group from the selected lights") : t("Select some lights first")} onClick={onCreate} /> : null}
+            {onEditGroups ? <Button variant="ghost" iconOnly icon="pencil" aria-label={t("Choose the lights of each group")} title={t("Choose the lights of each group")} onClick={onEditGroups} /> : null}
           </div>
         ) : null}
         {!groups.length && !onCreate ? <p className="gv-empty">{t("No groups.")}</p> : null}
       </div>
+      ) : null}
+      {showMain ? (
       <div className="gv-masters__gm">
         <Fader
           value={grandMaster}
@@ -224,6 +234,7 @@ export function Masters({ groups, grandMaster, density, units, disabled, onGroup
           resetTo={255}
         />
       </div>
+      ) : null}
     </div>
   );
 }

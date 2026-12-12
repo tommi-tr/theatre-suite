@@ -71,8 +71,13 @@ interface DeskStore {
   save: () => boolean;
   /** "Salva come nuova": false when the number is taken or not a positive integer. */
   saveAsNew: (number: number, label: string) => boolean;
-  /** Starts Blind on a memory: "same" when it is the one on stage, "missing" if it does not exist. */
-  startBlind: (id: Id) => "ok" | "same" | "missing";
+  /**
+   * Starts Blind on a memory, also the one on stage: the stage keeps what it has until Blind ends
+   * ("missing" if the memory does not exist).
+   */
+  startBlind: (id: Id) => "ok" | "missing";
+  /** Puts a memory on stage as it is saved now, in the default crossfade (after changing it in Blind). */
+  bringLive: (id: Id) => void;
   /** Leaves Blind (changes not saved are lost: the interface asks first). */
   exitBlind: () => void;
   /**
@@ -264,10 +269,21 @@ export const useDesk = create<DeskStore>((set, get) => {
       const doc = useDoc.getState().doc;
       const m = doc?.memories.find((x) => x.id === id);
       if (!doc || !m) return "missing";
-      if (id === get().liveMemoryId) return "same";
       clearHistory();
       set({ blind: { memoryId: id, values: memoryValues(doc, m), modified: false }, cursorId: id, ...flags() });
       return "ok";
+    },
+    bringLive: (id) => {
+      const doc = useDoc.getState().doc;
+      const m = doc?.memories.find((x) => x.id === id);
+      if (!doc || !m || get().blind) return;
+      record();
+      const values = memoryValues(doc, m);
+      set({ values, liveMemoryId: id, cursorId: id, modified: false, ...flags() });
+      const s = get();
+      if (!s.active) return;
+      const time = Math.max(0, doc.settings.defaultCrossfade);
+      useOutput.getState().fadeTo(fadePayload(doc, deskUniverse(doc, values), { fadeIn: time, fadeOut: time, delay: 0, moveInDark: false }))?.catch?.(report);
     },
     exitBlind: () => {
       if (!get().blind) return;

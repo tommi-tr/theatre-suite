@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@theatre-suite/core";
 import { Button, Icon, Kbd } from "@theatre-suite/ui";
 import { useSettings } from "../store/settings";
@@ -57,13 +57,15 @@ const isTyping = (t: EventTarget | null) => !!(t as HTMLElement | null)?.closest
 export interface ScriptViewProps {
   /** Prepara: K adds a note. */
   onNoteKey?: () => void;
+  /** Drawn over the pages, scrolling with them (the dots of the GOs). */
+  overlay?: ReactNode;
 }
 
 /**
  * The script: pages of the PDF one under the other, scrolled continuously. Only the visible pages (± 1) are in
  * the page; zoom keeps the point under focus; Ctrl held = peek (13_cue.md, "Il copione").
  */
-export function ScriptView({ onNoteKey }: ScriptViewProps) {
+export function ScriptView({ onNoteKey, overlay }: ScriptViewProps) {
   const t = useT();
   const doc = useScriptDoc((s) => s.doc);
   const docKey = useScriptDoc((s) => s.key) ?? "";
@@ -403,6 +405,7 @@ export function ScriptView({ onNoteKey }: ScriptViewProps) {
                 />
               );
             })}
+            {overlay}
             {peek?.visible ? (
               <div className="cue-script__here" style={{ top: peekLineTop }}>
                 <span>{t("you were here")}</span>

@@ -21,6 +21,7 @@ import {
   trussesInOrder,
   updateFixtures,
 } from "../../model/ops";
+import { addGroup, setGroupLights } from "../../model/desk";
 import type { Fixture, FixtureTypeId, GranveloDoc, Id } from "../../model/types";
 import { fmtAddress } from "../../lib/format";
 import { useDoc } from "../../store/doc";
@@ -40,8 +41,12 @@ function useEdit() {
   };
 }
 
+type PropsTab = "light" | "place" | "channels" | "groups";
+
 export function Properties() {
   const t = useT();
+  // The tab stays the same when the selection changes: going light by light through the channels is easy.
+  const [tab, setTab] = useState<PropsTab>("light");
   const doc = useDoc((s) => s.doc)!;
   const ids = useSelectedIds();
   const scroller = useRef<HTMLElement>(null);
@@ -53,7 +58,7 @@ export function Properties() {
   const fixtures = useMemo(() => ids.map((id) => doc.fixtures.find((f) => f.id === id)).filter((f): f is Fixture => !!f), [doc, ids]);
   return (
     <aside ref={scroller} className="gv-props gv-su-props" aria-label={t("Properties of the light")}>
-      {fixtures.length === 0 ? <NoSelection count={doc.fixtures.length} /> : <Body key={fixtures.length === 1 ? fixtures[0].id : "many"} fixtures={fixtures} doc={doc} />}
+      {fixtures.length === 0 ? <NoSelection count={doc.fixtures.length} /> : <Body key={fixtures.length === 1 ? fixtures[0].id : "many"} fixtures={fixtures} doc={doc} tab={tab} onTab={setTab} />}
     </aside>
   );
 }
@@ -87,7 +92,7 @@ function NoSelection({ count }: { count: number }) {
   );
 }
 
-function Body({ fixtures, doc }: { fixtures: Fixture[]; doc: GranveloDoc }) {
+function Body({ fixtures, doc, tab, onTab }: { fixtures: Fixture[]; doc: GranveloDoc; tab: PropsTab; onTab: (tab: PropsTab) => void }) {
   const t = useT();
   const edit = useEdit();
   const ids = fixtures.map((f) => f.id);
@@ -138,6 +143,23 @@ function Body({ fixtures, doc }: { fixtures: Fixture[]; doc: GranveloDoc }) {
         </div>
       ) : null}
 
+      <div className="gv-su-tabs">
+        <Segmented<PropsTab>
+          small
+          ariaLabel={t("Properties of the light")}
+          value={tab}
+          onChange={onTab}
+          options={[
+            { value: "light", label: t("The light") },
+            { value: "place", label: t("Position") },
+            { value: "channels", label: t("Channels") },
+            { value: "groups", label: t("Groups") },
+          ]}
+        />
+      </div>
+
+      {tab === "light" ? (
+      <>
       <Section title={t("This light")}>
         <div className="gv-su-grid2">
           <label className="gv-su-f gv-su-f--wide">
@@ -183,6 +205,20 @@ function Body({ fixtures, doc }: { fixtures: Fixture[]; doc: GranveloDoc }) {
         {one ? <AddressOne f={one} doc={doc} edit={edit} /> : <AddressMany fixtures={fixtures} doc={doc} edit={edit} problemCount={fixtures.filter((f) => problems.conflicts.has(f.id) || problems.outOfRange.has(f.id)).length} />}
       </Section>
 
+      <Section title={t("In this production")}>
+        <div className="gv-su-switch">
+          <Switch checked={unusedAll} label={t("Not used in this production")} onChange={(v) => edit((d) => setUnused(d, ids, v))} />
+          <div>
+            <div className="gv-su-switch__title">{t("Not used in this production")}</div>
+            <div className="gv-su-switch__text">{t("It stays in the drawing, in grey, and keeps its addresses, but sends nothing.")}</div>
+          </div>
+        </div>
+      </Section>
+      </>
+      ) : null}
+
+      {tab === "place" ? (
+      <>
       <Section title={t("Position")}>
         <PositionFields fixtures={fixtures} doc={doc} edit={edit} />
       </Section>
@@ -212,19 +248,16 @@ function Body({ fixtures, doc }: { fixtures: Fixture[]; doc: GranveloDoc }) {
         </div>
       </Section>
 
+      </>
+      ) : null}
+
+      {tab === "channels" ? (
       <Section title={t("Channels")}>
         {one ? <ChannelsEditor f={one} /> : <p className="gv-su-hint">{t("Select a single light to see and change the order and function of its channels.")}</p>}
       </Section>
+      ) : null}
 
-      <Section title={t("In this production")}>
-        <div className="gv-su-switch">
-          <Switch checked={unusedAll} label={t("Not used in this production")} onChange={(v) => edit((d) => setUnused(d, ids, v))} />
-          <div>
-            <div className="gv-su-switch__title">{t("Not used in this production")}</div>
-            <div className="gv-su-switch__text">{t("It stays in the drawing, in grey, and keeps its addresses, but sends nothing.")}</div>
-          </div>
-        </div>
-      </Section>
+      {tab === "groups" ? <GroupsSection fixtures={fixtures} doc={doc} edit={edit} /> : null}
 
       <div className="gv-su-foot">
         <Button variant="sm" icon="duplicate" onClick={() => duplicateLights(t, ids)}>
@@ -235,6 +268,47 @@ function Body({ fixtures, doc }: { fixtures: Fixture[]; doc: GranveloDoc }) {
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Which groups the selected lights are in: a tick per group, half when only some of them are in it. */
+function GroupsSection({ fixtures, doc, edit }: { fixtures: Fixture[]; doc: GranveloDoc; edit: Edit }) {
+  const t = useT();
+  const ids = fixtures.map((f) => f.id);
+  return (
+    <Section title={t("Groups")} hint={t("The groups are the faders that move many lights together on the Banco. A light can be in more than one group.")}>
+      {doc.groups.length === 0 ? <p className="gv-su-hint">{t("No groups yet.")}</p> : null}
+      <ul className="gv-su-groups">
+        {doc.groups.map((g) => {
+          const n = ids.filter((id) => g.fixtureIds.includes(id)).length;
+          const all = n === ids.length;
+          return (
+            <li key={g.id}>
+              <label className="gv-su-groups__row">
+                <input
+                  type="checkbox"
+                  checked={all}
+                  ref={(el) => {
+                    if (el) el.indeterminate = n > 0 && !all;
+                  }}
+                  onChange={() => edit((d) => setGroupLights(d, g.id, ids, !all))}
+                />
+                <span className="ts-ellipsis">{g.name}</span>
+                <span className="gv-su-groups__count">{n > 0 && !all ? t("{n} of {m}", { n, m: ids.length }) : t("{n} lights", { n: g.fixtureIds.length })}</span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="gv-su-groups__foot">
+        <Button variant="sm" icon="plus" onClick={() => edit((d) => addGroup(d, t("Group {n}", { n: d.groups.length + 1 }), ids).doc)}>
+          {fixtures.length === 1 ? t("New group with this light") : t("New group with these lights")}
+        </Button>
+        <Button variant="sm" icon="sliders" onClick={() => useUi.getState().openDialog("groups")}>
+          {t("All the groups")}
+        </Button>
+      </div>
+    </Section>
   );
 }
 

@@ -22,7 +22,7 @@ function makeDoc(): GranveloDoc {
   const d = docWith([light("a1", "pc", 1), light("b2", "parRgb", 5)]);
   return {
     ...d,
-    memories: [mem(d, "m1", 1, { a1: [100], b2: [0, 0, 0] }, true), mem(d, "m2", 2, { a1: [0], b2: [200, 100, 50] }), mem(d, "m3", 3, { a1: [10], b2: [0, 0, 0] })],
+    memories: [mem(d, "m1", 1, { a1: [100], b2: [0, 0, 0] }), mem(d, "m2", 2, { a1: [0], b2: [200, 100, 50] }, true), mem(d, "m3", 3, { a1: [10], b2: [0, 0, 0] })],
     sequence: ["m1", "m2", "m3"],
     groups: [{ id: "g", name: "G", fixtureIds: ["a1"], level: 128 }],
   };

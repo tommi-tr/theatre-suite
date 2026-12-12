@@ -26,7 +26,7 @@ while you type, numbers acts and scenes, and keeps lists and indexes up to date.
   its style for the whole script. Fonts: Bardo's own or any installed on the
   computer. Scene numbering and word ("Scena settima", "Scena 7", "Scena VII",
   "Sc. 7"), printing of the scene title, layout of lists (inline or in
-  columns), mirrored margins (ribbon "Pagina", or the "Pagina e margini" card):
+  columns), two-sided pages, i.e. mirrored margins and headers (ribbon "Pagina" → "Fronte-retro", or the "Pagina e margini" card):
   on even pages margins and header/footer fields swap. Turning mirrored
   margins on with equal margins widens the inner one by 5 mm, otherwise
   nothing would change on the page; a soft shadow marks the binding side.

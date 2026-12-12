@@ -45,8 +45,8 @@ export const cleanTransition = (tr: Pick<EngineTransition, "fadeIn" | "fadeOut" 
 const plainTransition = (tr: Pick<Transition, "fadeIn" | "fadeOut" | "delay" | "moveInDark">): EngineTransition => cleanTransition(tr);
 
 /** What each of the 512 channels is, for the engine. */
-export function engineLayout(doc: Pick<GranveloDoc, "fixtures">): EngineLayout {
-  const l = fadeLayout(doc);
+export function engineLayout(doc: Pick<GranveloDoc, "fixtures">, stayLit: readonly string[] = []): EngineLayout {
+  const l = fadeLayout(doc, stayLit);
   return { intensity: Array.from(l.intensity), mover: Array.from(l.mover), moverIntensity: l.moverIntensity.map((c) => [...c]) };
 }
 
@@ -67,10 +67,10 @@ export function memoryTarget(doc: Pick<GranveloDoc, "fixtures" | "groups">, memo
 }
 
 /** The `fadeTo` payload: from whatever is on stage now to `target` with `transition`. */
-export function fadePayload(doc: Pick<GranveloDoc, "fixtures">, target: ArrayLike<number>, transition: Pick<Transition, "fadeIn" | "fadeOut" | "delay" | "moveInDark">): FadePayload {
+export function fadePayload(doc: Pick<GranveloDoc, "fixtures">, target: ArrayLike<number>, transition: Pick<Transition, "fadeIn" | "fadeOut" | "delay" | "moveInDark" | "stayLit">): FadePayload {
   const t = new Array<number>(UNIVERSE_SIZE).fill(0);
   for (let i = 0; i < Math.min(UNIVERSE_SIZE, target.length); i++) t[i] = Number.isFinite(target[i]) ? Math.max(0, Math.min(255, Math.round(target[i]))) : 0;
-  return { target: t, transition: plainTransition(transition), layout: engineLayout(doc) };
+  return { target: t, transition: plainTransition(transition), layout: engineLayout(doc, transition.moveInDark ? (transition.stayLit ?? []) : []) };
 }
 
 /** GO to a memory: its values (groups applied) with its own transition. */

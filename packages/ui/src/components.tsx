@@ -177,6 +177,21 @@ const wheelFns = new WeakMap<HTMLElement, WheelFn>();
 let wheelAcc = 0;
 let wheelEl: HTMLElement | null = null;
 let wheelInstalled = false;
+let touchpadUntil = 0;
+
+/**
+ * A touchpad scrolls the content "naturally" on Windows: fingers moving down send
+ * a negative deltaY, which on a fader would push it up, against the fingers. A
+ * mouse wheel sends multiples of 120 in `wheelDeltaY`; anything else is a touchpad
+ * (kept for a moment, so one gesture does not change its mind half way).
+ */
+export function isTouchpadWheel(e: { deltaY: number; deltaMode: number; wheelDeltaY?: number }, now = Date.now()): boolean {
+  if (e.deltaMode !== 0) return false;
+  const legacy = e.wheelDeltaY;
+  const touch = typeof legacy === "number" && legacy !== 0 ? Math.abs(legacy) % 120 !== 0 : Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY / 4);
+  if (touch) touchpadUntil = now + 400;
+  return touch || now < touchpadUntil;
+}
 
 /**
  * Makes the mouse wheel move a fader just by passing over it (no click needed),
@@ -202,8 +217,10 @@ export function registerWheel(el: HTMLElement | null, fn: WheelFn) {
         wheelEl = el;
         wheelAcc = 0;
       }
-      // A mouse notch is ~100 px; touchpads send many small deltas.
-      wheelAcc += e.deltaY;
+      // A mouse notch is ~100 px; touchpads send many small deltas. With a touchpad the
+      // fader follows the fingers (fingers up = fader up), with a wheel it goes up when rolled up.
+      const touch = isTouchpadWheel(e as WheelEvent & { wheelDeltaY?: number });
+      wheelAcc += touch ? -e.deltaY : e.deltaY;
       const unit = Math.abs(e.deltaY) >= 50 ? Math.abs(e.deltaY) : 50;
       while (Math.abs(wheelAcc) >= unit * 0.99) {
         const dir = wheelAcc < 0 ? 1 : -1;

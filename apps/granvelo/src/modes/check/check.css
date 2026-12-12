@@ -431,12 +431,6 @@
   border-radius: var(--r-lg);
   background: var(--surface-2);
 }
-.gv-chk-sum[data-kind="broken"] {
-  border-color: var(--stop);
-}
-.gv-chk-sum[data-kind="unchecked"] {
-  border-style: dashed;
-}
 .gv-chk-sum__title {
   margin: 0 0 6px;
   display: flex;
@@ -444,14 +438,27 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
+  color: var(--text-2);
 }
-.gv-chk-sum[data-kind="broken"] .gv-chk-sum__title {
+.gv-chk-sum[data-lit][data-kind="broken"] {
+  border-color: var(--stop);
+  background: var(--stop-soft);
+}
+.gv-chk-sum[data-lit][data-kind="ok"] {
+  border-color: var(--go-line);
+  background: var(--go-soft);
+}
+.gv-chk-sum[data-lit][data-kind="unchecked"] {
+  border-color: var(--sb-line);
+  background: var(--sb-soft);
+}
+.gv-chk-sum[data-lit][data-kind="broken"] .gv-chk-sum__title {
   color: var(--stop);
 }
-.gv-chk-sum[data-kind="ok"] .gv-chk-sum__title {
+.gv-chk-sum[data-lit][data-kind="ok"] .gv-chk-sum__title {
   color: var(--go);
 }
-.gv-chk-sum[data-kind="unchecked"] .gv-chk-sum__title {
+.gv-chk-sum[data-lit][data-kind="unchecked"] .gv-chk-sum__title {
   color: var(--sb);
 }
 .gv-chk-sum ul {

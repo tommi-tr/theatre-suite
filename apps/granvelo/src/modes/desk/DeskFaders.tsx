@@ -28,10 +28,13 @@ function linkedTo(id: string): string[] {
  * (groups + Grand Master only). Banco uses `extended`; Show the three. `editable` adds the group tools; `disabled`
  * (Show: Lock, emergency) keeps every fader still.
  */
-export function DeskFaders({ density, editable = false, disabled = false, masters = true }: { density: Density; editable?: boolean; disabled?: boolean; masters?: boolean }) {
+export function DeskFaders({ density, editable = false, disabled = false }: { density: Density; editable?: boolean; disabled?: boolean }) {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
   const units = useSettings((s) => s.settings.units);
+  // "Gruppi" is the desk of the groups and the Grand Master: there both are always shown.
+  const showGroups = useSettings((s) => s.settings.deskGroups) || density === "mini";
+  const showMain = useSettings((s) => s.settings.deskMain) || density === "mini";
   const selection = useUi((s) => s.selection);
   const values = useDesk((s) => (s.blind ? s.blind.values : s.values));
   const gm = useDesk((s) => s.grandMaster);
@@ -55,8 +58,10 @@ export function DeskFaders({ density, editable = false, disabled = false, master
           />
         </div>
       ) : null}
-      {masters || density === "mini" ? (
+      {showGroups || showMain ? (
       <Masters
+        showGroups={showGroups}
+        showMain={showMain}
         groups={doc.groups}
         grandMaster={gm}
         density={density}
@@ -71,6 +76,7 @@ export function DeskFaders({ density, editable = false, disabled = false, master
           scrollCardIntoView(g.fixtureIds[0]);
         }}
         onCreate={editable ? () => createGroupFromSelection(t) : undefined}
+        onEditGroups={editable ? () => useUi.getState().openDialog("groups") : undefined}
         canCreate={selection.length > 0}
         onRename={editable ? renameGroupTo : undefined}
         onDelete={editable ? (id) => void deleteGroupAsk(t, id) : undefined}

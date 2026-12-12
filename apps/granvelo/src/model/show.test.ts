@@ -125,7 +125,7 @@ describe("show: Indietro", () => {
   });
 
   it("never starts the next memory by itself", () => {
-    const seq = [mem("m1", { autoFollow: true }), mem("m2", { autoFollow: true }), mem("m3")];
+    const seq = [mem("m1"), mem("m2", { autoFollow: true }), mem("m3", { autoFollow: true })];
     // m1 auto-follows into m2 (at 2 s), which auto-follows into m3 (at 4 s); Indietro at 5 s goes back to m2 only.
     const r = run([[0, { type: "go" }], [2000, { type: "tick" }], [4000, { type: "tick" }], [5000, { type: "back" }], [20000, { type: "tick" }]], seq);
     expect(fades(r.effects)).toEqual(["m1", "m2", "m3", "m2"]);
@@ -160,11 +160,12 @@ describe("show: Pausa", () => {
 });
 
 describe("show: parte da sola", () => {
-  const seq = [mem("m1", { autoFollow: true, fadeIn: 1, fadeOut: 1 }), mem("m2", { fadeIn: 3, fadeOut: 3 }), mem("m3")];
+  // "Parte da sola" is ticked on the memory that starts by itself (m2), after the one before it (m1).
+  const seq = [mem("m1", { fadeIn: 1, fadeOut: 1 }), mem("m2", { fadeIn: 3, fadeOut: 3, autoFollow: true }), mem("m3", { autoFollow: true })];
 
   it("starts the ready memory by itself at the exact end of the transition", () => {
     const r = run([[0, { type: "go" }], [1300, { type: "tick" }]], seq);
-    expect(fades(r.effects)).toEqual(["m1", "m2"]);
+    expect(fades(r.effects)).toEqual(["m1", "m2"]); // m3 waits for the end of m2 (at 4 s)
     expect(r.state.liveId).toBe("m2");
     expect(r.state.fade?.startedAt).toBe(1000);
     expect(fadeProgress(r.state.fade, 1300)).toBeCloseTo(0.1);
@@ -187,12 +188,12 @@ describe("show: parte da sola", () => {
   });
 
   it("goes to the memory chosen as ready", () => {
-    const r = run([[0, { type: "go" }], [500, { type: "setReady", id: "m3" }], [1000, { type: "tick" }]], seq);
+    const r = run([[0, { type: "go" }], [500, { type: "setReady", id: "m3" }], [1000, { type: "tick" }]], seq); // m3 starts by itself too
     expect(fades(r.effects)).toEqual(["m1", "m3"]);
   });
 
   it("follows the memory as it is now: unticked during its transition, nothing starts by itself", () => {
-    const off = [mem("m1", { autoFollow: false, fadeIn: 1, fadeOut: 1 }), seq[1], seq[2]];
+    const off = [seq[0], mem("m2", { fadeIn: 3, fadeOut: 3, autoFollow: false }), seq[2]];
     let r = run([[0, { type: "go" }]], seq);
     const s = showReduce(r.state, { type: "tick" }, ctx(1500, off));
     expect(fades(s.effects)).toEqual([]);

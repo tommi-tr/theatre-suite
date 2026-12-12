@@ -18,7 +18,14 @@ export type DialogState =
   | { kind: "openAll"; report: OpenAllReport }
   | { kind: "forget"; node: ShowNode }
   | { kind: "feedback"; app?: string }
-  | { kind: "install"; app: string; version: string };
+  | { kind: "install"; app: string; version: string }
+  | { kind: "installAll"; items: QueuedInstall[] };
+
+/** An update waiting its turn ("Aggiorna tutto"). */
+export interface QueuedInstall {
+  app: string;
+  version: string;
+}
 
 interface Store {
   settings: Settings | null;
@@ -29,6 +36,8 @@ interface Store {
   checking: boolean;
   /** An installation in progress (one at a time). */
   installing: InstallProgress | null;
+  /** Updates still waiting their turn after the one in progress. */
+  queue: QueuedInstall[];
   dialog: DialogState;
   toast: { message: string; kind: "info" | "error" } | null;
   /** Bumped when cover images change, so cards reload them. */
@@ -46,6 +55,8 @@ interface Store {
   checkUpdates: () => Promise<void>;
   refreshApps: () => Promise<void>;
   install: (app: string, version: string) => Promise<void>;
+  /** Installs these one after the other; Theatre Suite itself goes last, since it restarts. */
+  installAll: (items: QueuedInstall[]) => Promise<void>;
   hold: (app: string, keep: boolean) => Promise<void>;
   bumpCovers: () => void;
 }
@@ -58,6 +69,7 @@ export const useStore = create<Store>((set, get) => ({
   apps: null,
   checking: false,
   installing: null,
+  queue: [],
   dialog: null,
   toast: null,
   coverStamp: 0,
@@ -159,6 +171,21 @@ export const useStore = create<Store>((set, get) => ({
       get().showToast(errorText(e), "error");
     } finally {
       set({ installing: null });
+    }
+  },
+
+  installAll: async (items) => {
+    if (get().installing || get().queue.length) return;
+    const ordered = [...items.filter((i) => i.app !== "launcher"), ...items.filter((i) => i.app === "launcher")];
+    set({ queue: ordered });
+    try {
+      while (get().queue.length) {
+        const [next, ...rest] = get().queue;
+        set({ queue: rest });
+        await get().install(next.app, next.version);
+      }
+    } finally {
+      set({ queue: [] });
     }
   },
 

@@ -3,8 +3,9 @@ import { useLang, useT } from "@theatre-suite/core";
 import { Button, Dialog, Icon, Switch } from "@theatre-suite/ui";
 import { DecimalInput } from "../../common/DecimalInput";
 import { fmtNum } from "../../lib/format";
-import { MAX_TRANSITION, moveInSequence, sequenceMemories, setInSequence, setTransition } from "../../model/sequence";
-import type { Memory, Transition } from "../../model/types";
+import { MAX_TRANSITION, moveInSequence, sequencePositions, setInSequence, setTransition } from "../../model/sequence";
+import { isMover } from "../../model/universe";
+import type { Fixture, Memory, Transition } from "../../model/types";
 import { useDoc } from "../../store/doc";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
@@ -23,7 +24,11 @@ export function SequenceDialog() {
   const focusId = useUi((s) => s.sequenceFocusId);
   const liveId = useShow((s) => s.show.liveId);
   const readyId = useShow((s) => s.show.readyId);
-  const seq = useMemo(() => sequenceMemories(doc), [doc]);
+  // Every memory of the order, the skipped ones too (they keep their place, GO jumps over them).
+  const seq = useMemo(() => doc.sequence.map((id) => doc.memories.find((m) => m.id === id)).filter((m): m is Memory => !!m), [doc]);
+  const skip = useMemo(() => new Set(doc.skip ?? []), [doc]);
+  const positions = useMemo(() => sequencePositions(doc), [doc]);
+  const movers = useMemo(() => doc.fixtures.filter((f) => !f.unused && isMover(f)).sort((a, b) => a.number - b.number), [doc]);
   const out = useMemo(() => doc.memories.filter((m) => !doc.sequence.includes(m.id)).sort((a, b) => a.number - b.number), [doc]);
   const close = () => useUi.getState().closeDialog();
   const change = (recipe: Parameters<ReturnType<typeof useDoc.getState>["change"]>[0], key?: string) => useDoc.getState().change(recipe, key);
@@ -88,6 +93,16 @@ export function SequenceDialog() {
           >
             {t("From the top")}
           </Button>
+          {skip.size ? (
+            <label className="gv-seq__count">
+              <Switch
+                checked={!!doc.settings.countSkipped}
+                label={t("Count the skipped memories in the numbering")}
+                onChange={(v) => change((d) => ({ ...d, settings: { ...d.settings, countSkipped: v || undefined } }))}
+              />
+              <span>{t("Count the skipped memories in the numbering")}</span>
+            </label>
+          ) : null}
           <span className="ts-spacer" />
           <Button variant="primary" onClick={close}>
             {t("Done")}
@@ -114,6 +129,7 @@ export function SequenceDialog() {
               id={`gv-seq-${m.id}`}
               className="gv-seq__row"
               data-live={m.id === liveId ? "" : undefined}
+              data-skipped={skip.has(m.id) ? "" : undefined}
               data-ready={m.id === readyId ? "" : undefined}
               data-focus={m.id === focusId ? "" : undefined}
               data-dragged={drag?.id === m.id ? "" : undefined}
@@ -128,10 +144,11 @@ export function SequenceDialog() {
                 onPointerCancel={() => setDrag(null)}
               >
                 <Icon name="grip" size={11} />
-                {i + 1}
+                {positions.get(m.id) ?? "–"}
               </span>
               <span className="gv-seq__name ts-ellipsis" title={name(m)}>
                 <b>{m.number}</b> {name(m)}
+                {skip.has(m.id) ? <span className="gv-seq__tag">{t("skipped")}</span> : null}
                 {m.id === liveId ? <span className="gv-seq__tag gv-seq__tag--live">{t("on air")}</span> : m.id === readyId ? <span className="gv-seq__tag gv-seq__tag--ready">{t("ready")}</span> : null}
                 {m.transition.fadeIn === m.transition.fadeOut ? (
                   <span className="gv-seq__xf" title={t("Up and Down are the same: a crossfade")}>
@@ -143,7 +160,7 @@ export function SequenceDialog() {
               <DecimalInput value={m.transition.fadeOut} min={0} max={MAX_TRANSITION} decimals={1} unit="s" label={t("Down (seconds) for memory {n}", { n: m.number })} onChange={(v) => set(m, { fadeOut: v }, "out")} />
               <DecimalInput value={m.transition.delay} min={0} max={MAX_TRANSITION} decimals={1} unit="s" label={t("Delay (seconds) for memory {n}", { n: m.number })} onChange={(v) => set(m, { delay: v }, "delay")} />
               <span className="gv-seq__sw">
-                <Switch checked={m.transition.autoFollow} label={t("Starts by itself: at the end, the next memory starts without GO")} onChange={(v) => set(m, { autoFollow: v }, "auto")} />
+                <Switch checked={m.transition.autoFollow} label={t("Starts by itself: when the memory before it has finished, this one starts without GO (the delay is the wait)")} onChange={(v) => set(m, { autoFollow: v }, "auto")} />
               </span>
               <span className="gv-seq__sw">
                 <Switch checked={m.transition.moveInDark} label={t("Moving heads change position only while they are dark")} onChange={(v) => set(m, { moveInDark: v }, "dark")} />
@@ -151,14 +168,19 @@ export function SequenceDialog() {
               <span className="gv-seq__tools">
                 <Button variant="ghost" iconOnly icon="arrowUp" disabled={i === 0} aria-label={t("Earlier in the show")} title={t("Earlier in the show")} onClick={() => change((d) => moveInSequence(d, m.id, -1))} />
                 <Button variant="ghost" iconOnly icon="arrowDown" disabled={i === seq.length - 1} aria-label={t("Later in the show")} title={t("Later in the show")} onClick={() => change((d) => moveInSequence(d, m.id, 1))} />
-                <Button variant="ghost" iconOnly icon="eyeOff" aria-label={t("Leave it out of the sequence")} title={t("Leave it out of the sequence (it stays in the show)")} onClick={() => change((d) => setInSequence(d, m.id, false))} />
+                {skip.has(m.id) ? (
+                  <Button variant="ghost" iconOnly icon="eye" aria-label={t("Play it again")} title={t("Play it again: GO no longer skips it")} onClick={() => change((d) => setInSequence(d, m.id, true))} />
+                ) : (
+                  <Button variant="ghost" iconOnly icon="eyeOff" aria-label={t("Skip it")} title={t("Skip it: it keeps its place, GO jumps over it (it stays in the show)")} onClick={() => change((d) => setInSequence(d, m.id, false))} />
+                )}
               </span>
+              {m.transition.moveInDark && movers.length ? <StayLit m={m} movers={movers} onChange={(ids) => set(m, { stayLit: ids }, "stay")} /> : null}
             </li>
           ))}
         </ol>
         {out.length ? (
           <>
-            <div className="gv-seq__outhead">{t("Not in the sequence (GO skips them)")}</div>
+            <div className="gv-seq__outhead">{t("Not in the order of the show")}</div>
             <ul className="gv-seq__out">
               {out.map((m) => (
                 <li key={m.id} id={`gv-seq-${m.id}`}>
@@ -178,5 +200,22 @@ export function SequenceDialog() {
         </p>
       </div>
     </Dialog>
+  );
+}
+
+/** With "moving heads in the dark": which heads stay lit and move in view (the others go dark to move). */
+function StayLit({ m, movers, onChange }: { m: Memory; movers: Fixture[]; onChange: (ids: string[]) => void }) {
+  const t = useT();
+  const stay = new Set(m.transition.stayLit ?? []);
+  const toggle = (id: string) => onChange(stay.has(id) ? [...stay].filter((x) => x !== id) : [...stay, id]);
+  return (
+    <div className="gv-seq__stay">
+      <span className="ts-muted">{t("Moving heads that stay lit and move in view (the others go dark, move, come back):")}</span>
+      {movers.map((f) => (
+        <button key={f.id} type="button" className="gv-seq__chip" aria-pressed={stay.has(f.id)} onClick={() => toggle(f.id)}>
+          <b>{f.number}</b> {f.name}
+        </button>
+      ))}
+    </div>
   );
 }

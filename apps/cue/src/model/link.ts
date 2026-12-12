@@ -239,8 +239,6 @@ export function refusalText(reason: string | null | undefined, t: TFunc): string
       return t("Emergency is on: press “Back to the show” first.");
     case "start":
       return t("No GO has been given yet: there is nothing to go back to.");
-    case "past":
-      return t("This GO has already been given: use Back (Backspace) to go back.");
     default:
       return t("Request not recognised");
   }

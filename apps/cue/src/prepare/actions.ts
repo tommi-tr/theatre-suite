@@ -3,6 +3,7 @@ import {
   addGo,
   dropAction,
   removeAction,
+  moveGo,
   removeGo,
   setAuto,
   setGivenBy,
@@ -105,6 +106,14 @@ export function deleteGo(goId: string): void {
   // Its speed zone goes with it.
   useDoc.getState().change((s) => (s.speedZones.some((z) => z.fromGoId === goId) ? { ...s, speedZones: s.speedZones.filter((z) => z.fromGoId !== goId) } : s));
   if (useUi.getState().selectedGoId === goId) useUi.getState().selectGo(null);
+}
+
+/** A GO dragged to another point of the script (its dot): the speed zone that starts from it moves with it. */
+export function moveGoTo(goId: string, anchor: GoAnchor): void {
+  useDoc.getState().change((s) => {
+    const next = withGos(s, moveGo(gosOf(s), goId, anchor));
+    return { ...next, speedZones: next.speedZones.map((z) => (z.fromGoId === goId ? { ...z, from: { ...anchor } } : z)) };
+  });
 }
 
 export const deleteAction = (goId: string, actionId: string): void => editGos((gos) => removeAction(gos, goId, actionId));

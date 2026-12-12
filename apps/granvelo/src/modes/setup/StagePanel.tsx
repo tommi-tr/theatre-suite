@@ -303,6 +303,7 @@ export function StagePanel() {
           {hint}
           {cam === "perspective" ? <span className="gv-su-stagehint__nav"> {t("Mouse: left turns, right moves, wheel zooms.")}</span> : null}
           {tool === "move" || tool === "aim" ? <span className="gv-su-stagehint__nav"> {t("Hold X, Y or Z while dragging: that coordinate stays still.")}</span> : null}
+          <span className="gv-su-stagehint__nav"> {t("Keys: Del deletes, Ctrl D duplicates, Ins adds, M O G change tool, 1 2 3 stage / map / plot.")}</span>
         </p>
       </div>
     </section>

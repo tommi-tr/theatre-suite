@@ -23,8 +23,9 @@ import type { Id, Memory, Transition } from "./types";
  * - **Indietro** goes to the memory before the one on air, with that memory's times (never "parte da sola"); the one
  *   that was on air becomes ready again. On the first memory it does nothing.
  * - **Pausa** stops the running transition where it is; pressed again it goes on. With nothing moving it does nothing.
- * - **Parte da sola**: when the transition to a memory with `autoFollow` ends (pauses excluded), the ready memory gets
- *   a GO by itself, timed from the exact end (no drift along a chain). Held while in emergency.
+ * - **Parte da sola**: a memory with `autoFollow` gets a GO by itself when the transition to the memory before it ends
+ *   (pauses excluded), timed from the exact end (no drift along a chain); its own delay is the wait. Held while in
+ *   emergency.
  * - **Blackout** / **Fade to black** act on the output master only (intensity channels); GO, Indietro and Pausa go on
  *   underneath. Both are refused during the emergency.
  * - **Emergenza** needs two presses within `EMERGENCY_WINDOW_MS`: the first arms it, the second fires it. Leaving it
@@ -158,7 +159,7 @@ function start(s: ShowState, seq: readonly Memory[], m: Memory, at: number, back
   effects.push({ kind: "fade", memoryId: m.id, transition: m.transition });
   return {
     ...s,
-    fade: { fromId: s.liveId, toId: m.id, startedAt: at, pausedAt: null, pausedMs: 0, durationMs: durationMs(m.transition), autoFollow: !back && m.transition.autoFollow, back },
+    fade: { fromId: s.liveId, toId: m.id, startedAt: at, pausedAt: null, pausedMs: 0, durationMs: durationMs(m.transition), autoFollow: !back && !!seq.find((x) => x.id === nextAfter(seq, m.id))?.transition.autoFollow, back },
     liveId: m.id,
     liveSince: at,
     startedAt: s.startedAt ?? at,
@@ -174,11 +175,10 @@ function settle(s: ShowState, ctx: ShowContext, effects: ShowEffect[]): ShowStat
     if (f.pausedAt !== null || fadeElapsed(f, ctx.now) < f.durationMs) break;
     const endAt = f.startedAt + f.pausedMs + f.durationMs;
     s = { ...s, fade: null };
-    // The memory as it is now: "parte da sola" unticked during its transition stops the chain (and ticked, starts it).
-    const follows = !f.back && !!ctx.sequence.find((m) => m.id === f.toId)?.transition.autoFollow;
-    if (!follows || s.emergency) break;
+    // The ready memory as it is now: "parte da sola" unticked during the transition stops the chain (and ticked, starts it).
     const next = ctx.sequence.find((m) => m.id === s.readyId);
-    if (!next) break;
+    const follows = !f.back && !!next?.transition.autoFollow;
+    if (!follows || s.emergency || !next) break;
     s = start(s, ctx.sequence, next, endAt, false, effects);
   }
   return s;

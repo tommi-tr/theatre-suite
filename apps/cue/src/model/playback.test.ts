@@ -170,13 +170,26 @@ describe("click", () => {
     expect(go(r.state, gos, solo).fired).toEqual(["g4"]);
   });
 
-  it("does nothing on the standby or on a past GO", () => {
+  it("does nothing on the standby or on an unknown GO", () => {
     const gos = show();
     const s = run(gos, 2);
     expect(click(s, gos, "g3").refused).toBe("alreadyStandby");
-    expect(click(s, gos, "g1").refused).toBe("past");
-    expect(click(s, gos, "g2").refused).toBe("past");
     expect(click(s, gos, "zz").refused).toBe("unknownGo");
+  });
+
+  it("a GO already given becomes standby: the show starts again from there", () => {
+    const gos = show();
+    const s = run(gos, 3);
+    const r = click(s, gos, "g1");
+    expect(r.commands).toEqual([]);
+    expect(r.state.standbyId).toBe("g1");
+    expect(goViews(r.state, gos, "solo").map((v) => v.status)).toEqual(["standby", "past", "last", "future", "future"]);
+    const g1 = go(r.state, gos, solo);
+    expect(g1.fired).toEqual(["g1"]);
+    expect(g1.state.standbyId).toBe("g2");
+    expect(go(g1.state, gos, solo).fired).toEqual(["g2"]);
+    // The last GO given can be given again.
+    expect(click(s, gos, "g3").state.standbyId).toBe("g3");
   });
 
   it("shows past, last, standby and future", () => {

@@ -24,17 +24,18 @@ describe("reliability test", () => {
     expect(r.frames).toBe(0);
   });
 
-  it("reports memories with no light, values out of range, and 'starts by itself' on the last memory", () => {
+  it("reports memories with no light, values out of range, and 'starts by itself' on the first memory", () => {
     const doc = demoDoc();
     const first = doc.memories.find((m) => m.id === doc.sequence[0])!;
     const last = doc.sequence[doc.sequence.length - 1];
     const dark = { binding: "address" as const, dmx: new Array<number>(512).fill(0) };
     const bad = { binding: "address" as const, dmx: [...new Array<number>(511).fill(0), 300] };
     let d: GranveloDoc = { ...doc, memories: doc.memories.map((m) => (m.id === first.id ? { ...m, state: dark } : m.id === doc.sequence[1] ? { ...m, state: bad } : m)) };
-    d = setTransition(d, last, { autoFollow: true, fadeIn: 90 });
+    d = setTransition(d, last, { fadeIn: 90 });
+    d = setTransition(d, doc.sequence[0], { autoFollow: true });
     const r = reliabilityTest(d);
     const k = r.findings.map((f) => f.kind);
-    expect(k).toEqual(expect.arrayContaining(["emptyMemory", "badValues", "autoFollowLast", "longTransition"]));
+    expect(k).toEqual(expect.arrayContaining(["emptyMemory", "badValues", "autoFollowFirst", "longTransition"]));
     expect(r.level).toBe("stop");
   });
 

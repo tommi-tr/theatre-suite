@@ -349,7 +349,7 @@ const GoButton = memo(function GoButton({ row, go, number, view, width, selected
   ]
     .filter(Boolean)
     .join(" ");
-  const title = [go.label ? `${n}` : `GO ${n}`, go.note ?? "", status === "future" ? t("Click: make it the standby") : ""].filter(Boolean).join(" · ");
+  const title = [go.label ? `${n}` : `GO ${n}`, go.note ?? "", status === "future" ? t("Click: make it the standby") : status === "past" || status === "last" ? t("Click: start again from here (it becomes the standby)") : ""].filter(Boolean).join(" · ");
   return (
     <button
       type="button"

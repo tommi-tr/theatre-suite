@@ -177,7 +177,7 @@ const MemoryRow = memo(function MemoryRow({ doc, m, live, blind, cursor, dirty, 
             ) : blind ? (
               <span className="gv-mrow__tag gv-mrow__tag--blind">{t("in Blind")}</span>
             ) : null}
-            {seqIndex < 0 ? <span className="gv-mrow__tag">{t("not in the sequence")}</span> : null}
+            {seqIndex < 0 ? <span className="gv-mrow__tag">{t("not in the sequence")}</span> : doc.skip?.includes(m.id) ? <span className="gv-mrow__tag">{t("skipped by GO")}</span> : null}
             {meta}
           </span>
         </span>

@@ -9,6 +9,6 @@ export function transitionParts(t: TFunc, lang: Lang, tr: Transition): { main: s
   const extra: string[] = [];
   if (tr.delay > 0) extra.push(t("delay {s} s", { s: s(tr.delay) }));
   if (tr.moveInDark) extra.push(t("moving heads move in the dark"));
-  if (tr.autoFollow) extra.push(t("the next one starts by itself"));
+  if (tr.autoFollow) extra.push(t("starts by itself"));
   return { main, extra };
 }

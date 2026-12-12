@@ -44,8 +44,10 @@ export interface Settings {
   deskSplit: number;
   /** Share (0–1) of the Show's height taken by the desk; null = all the room left under the strip. */
   showSplit: number | null;
-  /** Banco: the groups and the Grand Master are shown next to the faders. */
-  deskMasters: boolean;
+  /** Banco and Show: the group faders are shown next to the lights (not in the "Gruppi" desk, which is only them). */
+  deskGroups: boolean;
+  /** Banco and Show: the Grand Master ("Main") is shown next to the lights. */
+  deskMain: boolean;
   /** PlayStation controller in the Show (in development): ✕ GO, ○ Back, □ Pause. */
   gamepad: boolean;
   /** The phone remote is on (a page on the local Wi-Fi for the technicians on stage). */
@@ -71,7 +73,8 @@ export const DEFAULT_SETTINGS: Settings = {
   showDesk: "compact",
   deskSplit: 0.62,
   showSplit: null,
-  deskMasters: true,
+  deskGroups: true,
+  deskMain: true,
   gamepad: false,
   phoneEnabled: false,
   recentFiles: [],
@@ -106,7 +109,8 @@ export function normalizeSettings(raw: unknown): Settings {
     showDesk: pick<ShowDesk>(r.showDesk, ["none", "mini", "compact", "narrow", "extended"], "compact"),
     deskSplit: share(r.deskSplit) ?? DEFAULT_SETTINGS.deskSplit,
     showSplit: share(r.showSplit),
-    deskMasters: r.deskMasters !== false,
+    deskGroups: r.deskGroups !== false,
+    deskMain: r.deskMain !== false,
     gamepad: r.gamepad === true,
     phoneEnabled: r.phoneEnabled === true,
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x): x is string => typeof x === "string").slice(0, 10) : [],
