@@ -31,8 +31,8 @@ function findingText(t: TFunc, lang: Lang, f: ReliabilityFinding): string {
       return t("{n} lights have no DMX address: they never light up.", { n: f.lights });
     case "emptyMemory":
       return t("Memory {n} has no light on (all dark). Fine if it is meant to be a blackout.", { n: f.number });
-    case "autoFollowLast":
-      return t("Memory {n} “starts the next one by itself”, but it is the last one: nothing follows.", { n: f.number });
+    case "autoFollowFirst":
+      return t("Memory {n} “starts by itself”, but it is the first one: nothing comes before it, so it waits for GO.", { n: f.number });
     case "longTransition":
       return t("The transition to memory {n} lasts {s} s: check it is what you want.", { n: f.number, s: s(f.seconds) });
     case "slowFrames":

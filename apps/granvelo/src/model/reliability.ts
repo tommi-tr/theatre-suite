@@ -30,7 +30,7 @@ export type ReliabilityFinding =
   | { kind: "outOfRange"; level: "warn"; lights: number }
   | { kind: "noAddress"; level: "warn"; lights: number }
   | { kind: "emptyMemory"; level: "warn"; number: number }
-  | { kind: "autoFollowLast"; level: "warn"; number: number }
+  | { kind: "autoFollowFirst"; level: "warn"; number: number }
   | { kind: "longTransition"; level: "warn"; number: number; seconds: number }
   | { kind: "slowFrames"; level: "warn"; maxMs: number };
 
@@ -92,7 +92,7 @@ export function reliabilityTest(doc: GranveloDoc, clock: () => number = defaultC
     const expected = transitionDuration(m.transition);
     showSeconds += expected;
     if (expected > LONG_TRANSITION) findings.push({ kind: "longTransition", level: "warn", number: m.number, seconds: expected });
-    if (m.transition.autoFollow && i === seq.length - 1) findings.push({ kind: "autoFollowLast", level: "warn", number: m.number });
+    if (m.transition.autoFollow && i === 0) findings.push({ kind: "autoFollowFirst", level: "warn", number: m.number });
 
     const payload = memoryFadePayload(doc, m);
     core.fadeTo(payload.target, payload.transition, payload.layout);

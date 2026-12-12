@@ -1,6 +1,6 @@
 import type { TFunc } from "@theatre-suite/core";
 import { confirmSave, confirmYesNo } from "@theatre-suite/ui";
-import { addGroup, removeGroup, renameGroup } from "../../model/desk";
+import { addGroup, removeGroup, renameGroup, valuesDiffer } from "../../model/desk";
 import { memoryNumberFree, renameMemory, setMemoryNumber } from "../../model/desk";
 import { hasRaisedFaders } from "../../model/deskRaised";
 import { removeMemory } from "../../model/ops";
@@ -100,6 +100,19 @@ export async function exitBlindAsk(t: TFunc): Promise<void> {
     if (choice === "save") useDesk.getState().save();
   }
   useDesk.getState().exitBlind();
+  // Blind on the memory on stage: the stage did not change. If the memory now differs from what is on stage, ask.
+  const d = useDesk.getState();
+  const doc = useDoc.getState().doc;
+  const m = doc?.memories.find((x) => x.id === b.memoryId);
+  if (!doc || !m || d.liveMemoryId !== b.memoryId || !valuesDiffer(doc, d.values, m)) return;
+  const bring = await confirmYesNo({
+    title: t("Bring the changes on stage?"),
+    message: t("Memory {name} is on stage and you changed it in Blind. The stage still shows it as it was: bring the changes on stage now, in the default crossfade?", { name: nameOf(t, b.memoryId) }),
+    confirm: t("Bring on stage"),
+    cancel: t("Leave the stage as it is"),
+    close: t("Close"),
+  });
+  if (bring) useDesk.getState().bringLive(b.memoryId);
 }
 
 /** Starts Blind on a memory (or the one selected in the list), or leaves it. */
@@ -116,8 +129,7 @@ export async function toggleBlind(t: TFunc, id?: Id): Promise<void> {
     return;
   }
   const r = d.startBlind(target);
-  if (r === "same") ui.showToast(t("That memory is already on stage. Choose another one for Blind."));
-  else if (r === "missing") ui.showToast(t("Choose the memory to change in Blind: use the Blind button next to its name in the list."));
+  if (r === "missing") ui.showToast(t("Choose the memory to change in Blind: use the Blind button next to its name in the list."));
 }
 
 /** Deletes a memory after asking. */

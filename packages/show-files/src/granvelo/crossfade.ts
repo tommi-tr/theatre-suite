@@ -24,7 +24,11 @@ import { UNIVERSE_SIZE, type GranveloDoc, type Transition } from "./types";
  *      (it moves before it lights up, unseen);
  *    - lit at the start and dark at the end: they stay at `from` until `delay + fadeOut` (it has faded out),
  *      then jump to `to`;
- *    - lit at both ends: rule 2 (it moves in view, there is no dark moment).
+ *    - lit at both ends and moving (some non-intensity channel changes): it **dips** — its intensity goes to 0 in the
+ *      first half of the transition (`delay` … `delay + T/2`, T = max(fadeIn, fadeOut)), the other channels jump to
+ *      `to` at `delay + T/2`, then the intensity rises to `to` in the second half. The transition keeps its length.
+ *      A head left out of the layout's moving heads (`stayLit` in the memory) simply moves in view (rule 2);
+ *    - lit at both ends and not moving: rule 2.
  *    A moving head without intensity channels is never "dark".
  * The transition is complete at `delay + max(fadeIn, fadeOut)`; then the result equals `to`.
  */
@@ -48,7 +52,7 @@ export function layoutOf(spec: { intensity: number[]; mover?: number[]; moverInt
 }
 
 /** The layout of the 512 channels of a document (used lights only; unused and unpatched channels are intensity). */
-export function fadeLayout(doc: Pick<GranveloDoc, "fixtures">): FadeLayout {
+export function fadeLayout(doc: Pick<GranveloDoc, "fixtures">, stayLit: readonly string[] = []): FadeLayout {
   const intensity = new Uint8Array(UNIVERSE_SIZE).fill(1);
   const mover = new Int16Array(UNIVERSE_SIZE).fill(-1);
   const moverIntensity: number[][] = [];
@@ -67,7 +71,7 @@ export function fadeLayout(doc: Pick<GranveloDoc, "fixtures">): FadeLayout {
   for (let i = 0; i < UNIVERSE_SIZE; i++) intensity[i] = claimed[i] ? isIntensity[i] : 1;
   // Second pass: moving heads (the first light claiming a channel wins in a conflict).
   for (const f of doc.fixtures) {
-    if (f.unused || !isMover(f)) continue;
+    if (f.unused || !isMover(f) || stayLit.includes(f.id)) continue;
     const chans = occupiedChannels(f);
     const inten = new Set(intensityIndexes(f));
     const m = moverIntensity.length;
@@ -108,9 +112,18 @@ export function crossfadeAt(from: ArrayLike<number>, to: ArrayLike<number>, t: n
   const fadeOut = Math.max(0, tr.fadeOut);
   const darkFrom = layout.moverIntensity.map((chs) => isDark(from, chs));
   const darkTo = layout.moverIntensity.map((chs) => isDark(to, chs));
+  const dips = dippingHeads(from, to, tr, layout, darkFrom, darkTo);
+  const half = Math.max(fadeIn, fadeOut) / 2;
   for (let ch = 0; ch < n; ch++) {
     const a = from[ch];
     const b = to[ch];
+    const d = dips.intensityOf[ch];
+    if (d >= 0) {
+      // Intensity of a dipping head: down to 0 in the first half, up to `to` in the second.
+      if (t < delay + half) out[ch] = Math.floor(a * (1 - progress(t, delay, half)) + 0.5);
+      else out[ch] = Math.floor(b * progress(t, delay + half, half) + 0.5);
+      continue;
+    }
     if (a === b) {
       out[ch] = a;
       continue;
@@ -125,10 +138,40 @@ export function crossfadeAt(from: ArrayLike<number>, to: ArrayLike<number>, t: n
         out[ch] = t >= delay + fadeOut ? b : a;
         continue;
       }
+      if (dips.heads[m]) {
+        out[ch] = t >= delay + half ? b : a;
+        continue;
+      }
     }
     const duration = layout.intensity[ch] === 1 ? (b > a ? fadeIn : fadeOut) : fadeIn;
     const p = progress(t, delay, duration);
     out[ch] = Math.floor(a + (b - a) * p + 0.5);
   }
   return out;
+}
+
+/**
+ * Moving heads that dip (rule 5): lit at both ends, with `moveInDark`, and moving. `intensityOf[ch]` is the head whose
+ * intensity channel `ch` is, when that head dips (−1 otherwise).
+ */
+export function dippingHeads(
+  from: ArrayLike<number>,
+  to: ArrayLike<number>,
+  tr: Pick<Transition, "moveInDark">,
+  layout: FadeLayout,
+  darkFrom: boolean[],
+  darkTo: boolean[],
+): { heads: boolean[]; intensityOf: Int16Array } {
+  const n = Math.min(from.length, to.length, layout.mover.length);
+  const heads = layout.moverIntensity.map(() => false);
+  const intensityOf = new Int16Array(from.length).fill(-1);
+  if (!tr.moveInDark) return { heads, intensityOf };
+  for (let ch = 0; ch < n; ch++) {
+    const m = layout.mover[ch];
+    if (m >= 0 && layout.intensity[ch] === 0 && from[ch] !== to[ch] && !darkFrom[m] && !darkTo[m] && layout.moverIntensity[m].length > 0 && layout.moverIntensity[m].every((c) => c < from.length)) heads[m] = true;
+  }
+  heads.forEach((on, m) => {
+    if (on) for (const c of layout.moverIntensity[m]) if (c < intensityOf.length) intensityOf[c] = m;
+  });
+  return { heads, intensityOf };
 }

@@ -48,7 +48,6 @@ export const itDesk: Dict = {
   "Select some lights first": "Prima seleziona qualche luce",
   "Select the lights of this group": "Seleziona le luci di questo gruppo",
   "Stay in Blind": "Resta in Blind",
-  "That memory is already on stage. Choose another one for Blind.": "Quella memoria è già in scena. Scegline un'altra per Blind.",
   "The changes you made to the faders will be lost.": "Le modifiche fatte ai cursori andranno perse.",
   "The group {name} will be deleted. The lights stay as they are.": "Il gruppo {name} sarà eliminato. Le luci restano come sono.",
   "The memory on stage ({name}) was changed and not saved. Save it before going to the other one?":

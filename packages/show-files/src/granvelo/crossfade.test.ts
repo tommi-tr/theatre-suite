@@ -114,15 +114,28 @@ export const VECTORS: Vector[] = [
     ],
   },
   {
-    name: "move in dark: lit at both ends, it moves in view with the fade-in time",
+    name: "move in dark: lit at both ends and moving, it dips in the same time",
     layout: MOVER,
     from: [255, 0, 0, 0, 0],
     to: [128, 200, 100, 0, 0],
     transition: { fadeIn: 4, fadeOut: 2, moveInDark: true },
     samples: [
-      [1, [192, 50, 25, 0, 0]],
-      [2, [128, 100, 50, 0, 0]],
+      [1, [128, 0, 0, 0, 0]],
+      [1.999, [0, 0, 0, 0, 0]],
+      [2, [0, 200, 100, 0, 0]],
+      [3, [64, 200, 100, 0, 0]],
       [4, [128, 200, 100, 0, 0]],
+    ],
+  },
+  {
+    name: "move in dark: lit at both ends and still, it only fades",
+    layout: MOVER,
+    from: [255, 50, 50, 0, 0],
+    to: [128, 50, 50, 0, 0],
+    transition: { fadeIn: 4, fadeOut: 2, moveInDark: true },
+    samples: [
+      [1, [192, 50, 50, 0, 0]],
+      [2, [128, 50, 50, 0, 0]],
     ],
   },
   {
@@ -186,5 +199,15 @@ describe("fade layout of a document", () => {
     expect(l.moverIntensity).toEqual([[14]]);
     expect(Array.from(l.mover.slice(9, 20))).toEqual([0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0]);
     expect(l.mover[0]).toBe(-1);
+  });
+});
+
+describe("moving heads that stay lit", () => {
+  it("a head in `stayLit` is not a moving head in the layout, so it moves in view", async () => {
+    const { fadeLayout } = await import("./crossfade");
+    const { docWith, light } = await import("./testkit");
+    const d = docWith([light("h", "spotMover", 1)]);
+    expect(fadeLayout(d).moverIntensity.length).toBe(1);
+    expect(fadeLayout(d, ["h"]).moverIntensity.length).toBe(0);
   });
 });

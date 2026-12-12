@@ -179,6 +179,7 @@ export function removeMemory(doc: GranveloDoc, id: Id): GranveloDoc {
     ...doc,
     memories: doc.memories.filter((m) => m.id !== id),
     sequence: doc.sequence.filter((x) => x !== id),
+    ...(doc.skip ? { skip: doc.skip.filter((x) => x !== id) } : {}),
     settings: doc.settings.emergencyMemoryId === id ? { ...doc.settings, emergencyMemoryId: null } : doc.settings,
   };
 }

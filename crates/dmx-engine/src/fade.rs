@@ -9,7 +9,9 @@
 //! 4. Value = floor(from + (to − from) × p + 0.5), in f64 like JavaScript.
 //! 5. Move in dark, for the non-intensity channels of a moving head: dark at the start →
 //!    they jump to `to` at `delay`; lit at the start and dark at the end → they stay at
-//!    `from` until `delay + fade_out`, then jump; lit at both ends → rule 2.
+//!    `from` until `delay + fade_out`, then jump; lit at both ends and moving → it dips: intensity
+//!    to 0 in the first half of T = max(fade_in, fade_out), the other channels jump at
+//!    `delay + T/2`, intensity back up in the second half; lit at both ends, not moving → rule 2.
 //!
 //! The transition is complete at `delay + max(fade_in, fade_out)`.
 
@@ -143,9 +145,22 @@ pub fn crossfade_into(
     let fade_in = Transition::clean(tr.fade_in);
     let fade_out = Transition::clean(tr.fade_out);
     let n = from.len().min(to.len()).min(out.len());
+    let half = fade_in.max(fade_out) / 2.0;
+    let (dips, intensity_of) = dipping_heads(from, to, tr, layout, dark_from, dark_to);
     for ch in 0..n {
         let a = from[ch];
         let b = to[ch];
+        if let Some(&d) = intensity_of.get(ch) {
+            if d >= 0 {
+                let v = if t < delay + half {
+                    a as f64 * (1.0 - progress(t, delay, half)) + 0.5
+                } else {
+                    b as f64 * progress(t, delay + half, half) + 0.5
+                };
+                out[ch] = v.floor().clamp(0.0, 255.0) as u8;
+                continue;
+            }
+        }
         if a == b {
             out[ch] = a;
             continue;
@@ -161,6 +176,10 @@ pub fn crossfade_into(
                     out[ch] = if t >= delay + fade_out { b } else { a };
                     continue;
                 }
+                if dips.get(m).copied().unwrap_or(false) {
+                    out[ch] = if t >= delay + half { b } else { a };
+                    continue;
+                }
             }
         }
         let duration = if intensity {
@@ -172,6 +191,48 @@ pub fn crossfade_into(
         let (a, b) = (a as f64, b as f64);
         out[ch] = (a + (b - a) * p + 0.5).floor().clamp(0.0, 255.0) as u8;
     }
+}
+
+/// Moving heads that dip (lit at both ends, `move_in_dark`, moving), and for each channel the
+/// head whose intensity channel it is when that head dips (−1 otherwise). As `dippingHeads` in crossfade.ts.
+pub fn dipping_heads(
+    from: &[u8],
+    to: &[u8],
+    tr: &Transition,
+    layout: &Layout,
+    dark_from: &[bool],
+    dark_to: &[bool],
+) -> (Vec<bool>, Vec<i16>) {
+    let mut heads = vec![false; layout.mover_intensity.len()];
+    let mut intensity_of = vec![-1i16; from.len()];
+    if !tr.move_in_dark {
+        return (heads, intensity_of);
+    }
+    let n = from.len().min(to.len());
+    for ch in 0..n {
+        if layout.is_intensity(ch) || from[ch] == to[ch] {
+            continue;
+        }
+        if let Some(m) = layout.mover_of(ch) {
+            if !dark_from.get(m).copied().unwrap_or(false)
+                && !dark_to.get(m).copied().unwrap_or(false)
+                && !layout.mover_intensity[m].is_empty()
+                && layout.mover_intensity[m].iter().all(|&c| (c as usize) < from.len())
+            {
+                heads[m] = true;
+            }
+        }
+    }
+    for (m, on) in heads.iter().enumerate() {
+        if *on {
+            for &c in &layout.mover_intensity[m] {
+                if (c as usize) < intensity_of.len() {
+                    intensity_of[c as usize] = m as i16;
+                }
+            }
+        }
+    }
+    (heads, intensity_of)
 }
 
 /// Convenience form (tests): the state `t` seconds after the start.
@@ -339,9 +400,37 @@ mod tests {
     }
 
     #[test]
-    fn move_in_dark_lit_at_both_ends_it_moves_in_view_with_the_fade_in_time() {
+    fn move_in_dark_lit_at_both_ends_and_moving_it_dips_in_the_same_time() {
         check(
             &mover(),
+            &[255, 0, 0, 0, 0],
+            &[128, 200, 100, 0, 0],
+            &tr(4.0, 2.0, 0.0, true),
+            &[
+                (1.0, &[128, 0, 0, 0, 0]),
+                (1.999, &[0, 0, 0, 0, 0]),
+                (2.0, &[0, 200, 100, 0, 0]),
+                (3.0, &[64, 200, 100, 0, 0]),
+                (4.0, &[128, 200, 100, 0, 0]),
+            ],
+        );
+    }
+
+    #[test]
+    fn move_in_dark_lit_at_both_ends_and_still_it_only_fades() {
+        check(
+            &mover(),
+            &[255, 50, 50, 0, 0],
+            &[128, 50, 50, 0, 0],
+            &tr(4.0, 2.0, 0.0, true),
+            &[(1.0, &[192, 50, 50, 0, 0]), (2.0, &[128, 50, 50, 0, 0])],
+        );
+    }
+
+    #[test]
+    fn a_head_left_out_of_the_movers_stays_lit_and_moves_in_view() {
+        check(
+            &lay(&[1, 0, 0, 1, 1]),
             &[255, 0, 0, 0, 0],
             &[128, 200, 100, 0, 0],
             &tr(4.0, 2.0, 0.0, true),

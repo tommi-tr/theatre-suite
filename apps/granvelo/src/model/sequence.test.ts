@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanTime, moveInSequence, sequenceMemories, setCrossfade, setInSequence, setTransition } from "./sequence";
+import { cleanTime, isSkipped, moveInSequence, sequenceMemories, sequencePositions, setCrossfade, setInSequence, setTransition } from "./sequence";
 import { demoDoc } from "./demo";
 
 describe("sequence", () => {
@@ -16,17 +16,33 @@ describe("sequence", () => {
     expect(moveInSequence(doc, "nope", 1)).toBe(doc);
   });
 
-  it("takes a memory out of the sequence and puts it back", () => {
+  it("takes a memory out of the sequence (it keeps its place, GO skips it) and puts it back where it was", () => {
     const doc = demoDoc();
     const id = doc.sequence[2];
     const out = setInSequence(doc, id, false);
-    expect(out.sequence).not.toContain(id);
+    expect(out.sequence).toEqual(doc.sequence);
+    expect(out.skip).toEqual([id]);
+    expect(isSkipped(out, id)).toBe(true);
     expect(out.memories).toHaveLength(doc.memories.length);
-    expect(sequenceMemories(out).map((m) => m.id)).toEqual(out.sequence);
-    expect(setInSequence(out, id, true, 2).sequence).toEqual(doc.sequence);
-    expect(setInSequence(out, id, true).sequence.at(-1)).toBe(id);
+    expect(sequenceMemories(out).map((m) => m.id)).toEqual(doc.sequence.filter((x) => x !== id));
+    const back = setInSequence(out, id, true);
+    expect(back.sequence).toEqual(doc.sequence);
+    expect(back.skip).toEqual([]);
     expect(setInSequence(doc, id, true)).toBe(doc);
     expect(setInSequence(doc, "nope", true)).toBe(doc);
+    // A memory that was never in the order is added at the end (or at `index`).
+    const none = { ...doc, sequence: doc.sequence.filter((x) => x !== id) };
+    expect(setInSequence(none, id, true).sequence.at(-1)).toBe(id);
+    expect(setInSequence(none, id, true, 2).sequence).toEqual(doc.sequence);
+  });
+
+  it("numbers the sequence with or without the skipped memories", () => {
+    const doc = setInSequence(demoDoc(), demoDoc().sequence[1], false);
+    const [a, b, c] = doc.sequence;
+    const played = sequencePositions(doc);
+    expect([played.get(a), played.get(b), played.get(c)]).toEqual([1, null, 2]);
+    const all = sequencePositions({ ...doc, settings: { ...doc.settings, countSkipped: true } });
+    expect([all.get(a), all.get(b), all.get(c)]).toEqual([1, 2, 3]);
   });
 
   it("edits a transition with clean times", () => {

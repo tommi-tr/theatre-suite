@@ -220,7 +220,6 @@ export const it: Dict = {
   "lights": "luci",
   "moving heads move in the dark": "teste mobili al buio",
   "not saved yet": "non ancora salvato",
-  "the next one starts by itself": "la successiva parte da sola",
   "width × depth × height": "larghezza × profondità × altezza",
   "{name} is no longer there: removed from the list.": "{name} non c'è più: tolto dall'elenco.",
   "{n} channels": "{n} canali",

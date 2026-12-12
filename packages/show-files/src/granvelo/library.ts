@@ -1,6 +1,7 @@
 import { transitionDuration } from "./crossfade";
 import { fadeToArgs, memoryFadePayload } from "./enginePayload";
 import { parse } from "./file";
+import { sequenceMemories } from "./sequence";
 import { fixtureType, type SymbolKind } from "./fixtureTypes";
 import { litCount, memoriesInOrder, stateUniverse } from "./memories";
 import { lightPosition, lightValues, sceneryOnStage } from "./stage";
@@ -25,9 +26,9 @@ export interface MemorySummary {
   transition: Transition;
   /** Seconds from GO to the end of the transition (delay + the longer fade). */
   durationSec: number;
-  /** "Parte da sola": at the end of its transition the next memory of the sequence starts by itself. */
+  /** The memory after it in the sequence starts by itself ("parte da sola") when this one has finished. */
   autoFollow: boolean;
-  /** It starts by itself: the memory before it in the sequence has "parte da sola". */
+  /** It starts by itself ("parte da sola"): when the memory before it has finished, without GO. */
   startsByItself: boolean;
   /** How many used lights give light in it. */
   litCount: number;
@@ -37,11 +38,12 @@ export interface MemorySummary {
 
 /** The memories in show order (the sequence first, then the others by number), as summaries. */
 export function listMemories(doc: GranveloDoc): MemorySummary[] {
-  const seqIndex = new Map(doc.sequence.map((id, i) => [id, i]));
-  const byId = new Map(doc.memories.map((m) => [m.id, m]));
+  // The order GO plays: skipped memories (`doc.skip`) are not part of it.
+  const played = sequenceMemories(doc);
+  const seqIndex = new Map(played.map((m, i) => [m.id, i]));
   return memoriesInOrder(doc).map((m) => {
     const i = seqIndex.get(m.id);
-    const before = i !== undefined && i > 0 ? byId.get(doc.sequence[i - 1]) : undefined;
+    const after = i !== undefined ? played[i + 1] : undefined;
     return {
       id: m.id,
       number: m.number,
@@ -50,8 +52,8 @@ export function listMemories(doc: GranveloDoc): MemorySummary[] {
       sequenceIndex: i ?? null,
       transition: { ...m.transition },
       durationSec: transitionDuration(m.transition),
-      autoFollow: m.transition.autoFollow,
-      startsByItself: !!before?.transition.autoFollow,
+      autoFollow: !!after?.transition.autoFollow,
+      startsByItself: i !== undefined && i > 0 && m.transition.autoFollow,
       litCount: litCount(doc, m.state),
       emergency: doc.settings.emergencyMemoryId === m.id,
     };

@@ -64,7 +64,7 @@ export class GranveloFileError extends Error {
 }
 
 const HEADER_KEYS = ["app", "format", "savedWith", "savedAt"];
-const DOC_KEYS = ["id", "title", "stage", "trusses", "fixtures", "scenery", "groups", "memories", "sequence", "settings"];
+const DOC_KEYS = ["id", "title", "stage", "trusses", "fixtures", "scenery", "groups", "memories", "sequence", "skip", "settings"];
 const KNOWN_KEYS = new Set([...HEADER_KEYS, ...DOC_KEYS]);
 
 /** A new, empty show. */
@@ -108,6 +108,7 @@ export function serialize(doc: GranveloDoc, app: { name: string; version: string
     groups: doc.groups,
     memories: doc.memories,
     sequence: doc.sequence,
+    ...(doc.skip?.length ? { skip: doc.skip } : {}),
     settings: doc.settings,
     ...doc.extra,
   };
@@ -319,6 +320,7 @@ function readTransition(v: unknown, path: string, def: number): Transition {
     delay: secs(o.delay, `${path}.delay`, 0),
     autoFollow: bool(o.autoFollow, `${path}.autoFollow`, false),
     moveInDark: bool(o.moveInDark, `${path}.moveInDark`, false),
+    ...(o.stayLit === undefined ? {} : { stayLit: arr(o.stayLit, `${path}.stayLit`).map((x, i) => id(x, `${path}.stayLit[${i}]`)) }),
   };
 }
 
@@ -352,6 +354,7 @@ function readSettings(v: unknown): DocSettings {
     emergencyMemoryId: o.emergencyMemoryId === null || o.emergencyMemoryId === undefined ? null : id(o.emergencyMemoryId, "settings.emergencyMemoryId"),
     // Added in Granvelo 0.7 (format 1 unchanged: a file without it reads as before, all white).
     emergencyLights: o.emergencyLights === "redWhite" ? "redWhite" : "white",
+    ...(o.countSkipped === true ? { countSkipped: true } : {}),
   };
 }
 
@@ -388,6 +391,7 @@ export function parse(text: string): GranveloDoc {
   unique(memories, (m) => m.number, "memories", "memories with number");
   const memoryIds = new Set(memories.map((m) => m.id));
   const sequence = [...new Set(arr(v.sequence, "sequence").map((x, i) => id(x, `sequence[${i}]`)))].filter((x) => memoryIds.has(x));
+  const skip = [...new Set(arr(v.skip, "skip").map((x, i) => id(x, `skip[${i}]`)))].filter((x) => sequence.includes(x));
   if (settings.emergencyMemoryId && !memoryIds.has(settings.emergencyMemoryId)) settings.emergencyMemoryId = null;
 
   const extra: Record<string, unknown> = {};
@@ -402,6 +406,7 @@ export function parse(text: string): GranveloDoc {
     groups,
     memories,
     sequence,
+    ...(skip.length ? { skip } : {}),
     settings,
     extra,
   };
