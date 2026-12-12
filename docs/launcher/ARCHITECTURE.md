@@ -41,7 +41,7 @@ Installers are published as releases of the public code repository `tommi-tr/the
   installed again offline) and run: apps with `/S` (silent, per-user NSIS; closes the app if open),
   the launcher itself with its normal windows, after which the launcher exits.
 - **Older versions**: every published version can be installed (Tauri NSIS allows downgrades).
-- **Keep this version** (`settings.held`: app → version): no update is offered for that app while
+- **Use an old version** (formerly "Keep this version", inside "All versions"; `settings.held`: app → version): no update is offered for that app while
   the installed version is that one.
 - Publishing: pushing a tag `<app>-v<version>` makes the workflow of that app build the installer and
   publish the release in this same repository (built-in `GITHUB_TOKEN`, no secret needed).

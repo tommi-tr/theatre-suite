@@ -34,7 +34,12 @@ export function SuiteScreen() {
   const settings = useStore((s) => s.settings)!;
   const { go, checkUpdates, saveSettings, setDialog } = useStore.getState();
   const everyApp = apps ? [apps.launcher, ...apps.apps] : [];
+  const updates = everyApp.flatMap((a) =>
+    a.installed && a.status.state === "available" && a.versions.some((v) => v.version === (a.status as { latest: string }).latest && v.installable) ? [{ app: a.id, version: a.status.latest }] : [],
+  );
   const waiting = everyApp.filter((a) => a.status.state === "available").length;
+  const installing = useStore((s) => s.installing);
+  const queue = useStore((s) => s.queue);
   const me = apps?.launcher.installed?.version ?? "";
   const self = useAppControls(LAUNCHER_DEF, apps?.launcher ?? null);
 
@@ -82,7 +87,12 @@ export function SuiteScreen() {
             </span>
           </div>
           <div className="ln-store-hero__actions">
-            <Button variant="primary" icon="download" disabled={checking} onClick={() => void checkUpdates()}>
+            {updates.length > 1 || queue.length > 0 ? (
+              <Button variant="primary" icon="download" disabled={!!installing || checking} onClick={() => setDialog({ kind: "installAll", items: updates })}>
+                {queue.length > 0 ? plural(t, queue.length, "1 more update waiting", "{n} more updates waiting") : t("Update everything ({n})", { n: updates.length })}
+              </Button>
+            ) : null}
+            <Button variant={updates.length > 1 || queue.length > 0 ? undefined : "primary"} icon="sync" disabled={checking || !!installing} onClick={() => void checkUpdates()}>
               {checking ? t("Checking…") : t("Check now")}
             </Button>
             <label className="ln-weekly">
@@ -160,6 +170,7 @@ function useAppControls(def: AppDef, status: AppStatus | null) {
   const st = status?.status ?? { state: "notInstalled" as const };
   const newest = status?.versions.find((v) => v.installable) ?? null;
   const busyHere = installing?.app === def.id;
+  const queued = useStore((s) => s.queue.some((q) => q.app === def.id));
   const busyElsewhere = !!installing && !busyHere;
   const soon = def.soon && !installed;
   const ask = (version: string) => setDialog({ kind: "install", app: def.id, version });
@@ -172,6 +183,7 @@ function useAppControls(def: AppDef, status: AppStatus | null) {
 
   let action: ReactNode = null;
   if (busyHere && installing) action = <ProgressLine p={installing} />;
+  else if (queued) action = <span className="ln-chip">{t("Waiting to update")}</span>;
   else if (soon || !status) action = null;
   else if (st.state === "available" && status.versions.some((v) => v.version === st.latest && v.installable))
     action = <Button variant="primary" icon="download" disabled={busyElsewhere} onClick={() => ask(st.latest)}>{t("Update to {v}", { v: st.latest })}</Button>;
@@ -186,7 +198,7 @@ function useAppControls(def: AppDef, status: AppStatus | null) {
 
 type AppControls = ReturnType<typeof useAppControls>;
 
-/** "All versions" (with install of any of them) and "Keep this version". */
+/** "All versions": install any of them, or stay on an old one ("Usa una vecchia versione"). */
 function VersionsPanel({ def, status, ctl }: { def: AppDef; status: AppStatus; ctl: AppControls }) {
   const t = useT();
   const lang = useLang();
@@ -202,16 +214,18 @@ function VersionsPanel({ def, status, ctl }: { def: AppDef; status: AppStatus; c
           <Icon name={open ? "chevDown" : "chevRight"} size={12} />
           {status.versions.length > 0 ? plural(t, status.versions.length, "1 version", "All versions ({n})") : t("Versions")}
         </button>
-        <span className="ln-grow" />
-        {canKeep ? (
-          <label className="ln-keep" title={t("Useful before a show: the version you have stays as it is, until you choose otherwise.")}>
-            <Switch checked={!!status.held} onChange={(v) => void hold(def.id, v)} label={t("Keep this version")} />
-            <span>{t("Keep this version")}</span>
-          </label>
-        ) : null}
       </div>
       {open ? (
         <div className="ln-versions">
+          {canKeep ? (
+            <label className="ln-keep" title={t("Useful before a show: the version you have stays as it is, until you choose otherwise.")}>
+              <Switch checked={!!status.held} onChange={(v) => void hold(def.id, v)} label={t("Use an old version")} />
+              <span>
+                {t("Use an old version")}
+                <small className="ln-dim">{t("Install the one you want below: no update is proposed until you turn this off.")}</small>
+              </span>
+            </label>
+          ) : null}
           {status.versions.length === 0 ? (
             <p className="ln-dim ln-small">{t("Press “Check now” to see the versions available.")}</p>
           ) : (

@@ -611,3 +611,7 @@ h1, h2, h3, p { margin: 0; }
 .ln-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--text-2); cursor: pointer; }
 .ln-check input { margin-top: 2px; }
 .ln-info { margin: -6px 0 0; padding: 8px 10px; font-size: 11.5px; line-height: 1.5; color: var(--text-3); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); white-space: pre-wrap; }
+.ln-versions > .ln-keep { align-items: flex-start; margin-bottom: 8px; padding: 8px 10px; border-radius: var(--r-md); border: 1px dashed var(--border-strong); }
+.ln-versions > .ln-keep > span { display: flex; flex-direction: column; gap: 2px; font-weight: 600; color: var(--text); }
+.ln-versions > .ln-keep small { font-weight: 400; font-size: 11.5px; line-height: 1.4; }
+.ln-queue-list { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
