@@ -1079,3 +1079,60 @@
   color: var(--sb);
   border-color: var(--sb-line);
 }
+
+/* Properties: tabs and groups. */
+.gv-su-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 4px -2px 2px;
+  padding: 6px 2px;
+  background: var(--bar);
+}
+.gv-su-tabs .ts-seg {
+  width: 100%;
+}
+.gv-su-tabs .ts-seg__btn {
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+  justify-content: center;
+}
+.gv-su-groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gv-su-groups__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--r-md, 6px);
+  cursor: pointer;
+}
+.gv-su-groups__row:hover {
+  background: var(--surface-2);
+}
+.gv-su-groups__row input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.gv-su-groups__row .ts-ellipsis {
+  flex: 1;
+}
+.gv-su-groups__count {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.gv-su-groups__foot {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

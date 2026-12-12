@@ -34,4 +34,11 @@ export const itV08: Dict = {
   "Take the selected lights out of this group": "Togli da questo gruppo le luci selezionate",
   "Tick the lights of each group. A light can be in more than one group. The group fader scales the lights in it.": "Spunta le luci di ogni gruppo. Una luce può stare in più gruppi. Il fader del gruppo regola le luci che contiene.",
   "{light} in {group}": "{light} in {group}",
+  "All the groups": "Tutti i gruppi",
+  "New group with these lights": "Nuovo gruppo con queste luci",
+  "New group with this light": "Nuovo gruppo con questa luce",
+  "No groups yet.": "Ancora nessun gruppo.",
+  "The groups are the faders that move many lights together on the Banco. A light can be in more than one group.": "I gruppi sono i fader che muovono insieme più luci nel Banco. Una luce può stare in più gruppi.",
+  "The light": "Luce",
+  "{n} of {m}": "{n} su {m}",
 };
