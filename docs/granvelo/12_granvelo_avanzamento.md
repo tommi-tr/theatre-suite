@@ -1,9 +1,22 @@
-# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.6.2)
+# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.6.3)
 
 `10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.6.0**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
 
 ## Stato
-**Granvelo 0.6.0**, ramo `granvelo-dev`, PR verso `main` aperta. **Tutte le fasi (D, 0–5) sono fatte.** 306 test verdi, build Windows verde. Formato `.granvelo` **1**, mai cambiato. **Mai provata con un cavo USB-DMX vero né su Windows reale**: è l'unica cosa che manca.
+**Granvelo 0.6.3** (novità qui sotto). Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 306 test verdi, build Windows verde. Formato `.granvelo` **1**, mai cambiato. **Mai provata con un cavo USB-DMX vero né su Windows reale**: è l'unica cosa che manca.
+
+## Novità della 0.6.3 (12/12/2026, ramo `claude/stoic-ritchie-523zxm`; provate solo nell'anteprima del browser)
+- **Fader con il touchpad**: il fader segue le dita (prima era invertito). Il mouse resta com'era. Regola in `packages/ui` (`isTouchpadWheel`), vale per tutte le app.
+- **Tasti in Allestimento**: Canc/Backspace elimina le luci selezionate, Ctrl D duplica, Ctrl A tutte, F2 rinomina, Ins o + aggiunge, Esc deseleziona, M/O/G strumenti (Sposta, Orienta, Scenografia), 1/2/3 Palco/Mappa/Schema. Suggerimento sotto il palco.
+- **Proprietà della luce a schede** (Luce · Posizione · Canali · Gruppi): la scheda resta la stessa passando da una luce all'altra. La scheda Gruppi spunta in quali gruppi stanno le luci selezionate.
+- **Gruppi**: finestra "Gruppi" (matita accanto ai fader dei gruppi) con una tabella luci × gruppi, nomi modificabili, metti/togli le luci selezionate, tutte/nessuna, elimina. Nel Banco e nello Show **Gruppi** e **Main** si mostrano e nascondono separatamente.
+- **Blind** parte anche sulla memoria in scena: il palco non cambia; all'uscita, se la memoria è cambiata, chiede "Portare le modifiche in scena?" (dissolvenza con il crossfade predefinito).
+- **Teste mobili al buio**: con "Muovi al buio" una testa mobile accesa prima e dopo **si abbassa, si sposta e risale** (prima metà del tempo giù, posizioni a metà, seconda metà su; durata invariata). Nella finestra Sequenza, per ogni transizione, si scelgono le teste che **restano accese** e si muovono a vista. Stessa regola nel motore Rust e in TypeScript (vettori condivisi).
+- **Memorie saltate**: togliere una memoria dalla sequenza non la sposta più in fondo: resta al suo posto, segnata "saltata", e il GO la salta (come una diapositiva nascosta). Switch "Conta le saltate nella numerazione" nella finestra Sequenza. Campi nuovi del file: `skip` (id saltati) e `settings.countSkipped`.
+- **"Parte da sola"** cambia significato: si spunta sulla memoria che parte senza GO quando la precedente è finita (prima si spuntava sulla precedente). Anche Cue legge così.
+- **Show**: con Emergenza, Blackout o Fade to black la fascia in alto ha al centro un grande pulsante rosso per tornare allo spettacolo. Il pulsante del Controllo luci ha la scritta.
+- **Controllo luci**: nel riepilogo si colora solo il riquadro che dice qualcosa (rosso con guasti, giallo con luci non controllate, verde se funzionano tutte).
+- **Test di affidabilità**: resta su "Test in corso…" almeno un secondo, poi mostra il rapporto con l'ora e il bordo del colore dell'esito (prima durava pochi millisecondi e sembrava non partire).
 
 ## Novità di dicembre 2026 (ramo `claude/trusting-pasteur-0kw222`, non ancora provate su Windows né con un cavo vero)
 - **Schema luci**: Allestimento → scheda "Schema luci". In più rispetto a prima (pianta ed elenco restano): lo **schema per americane** nello stile di quello della Piccola Ribalta. Ogni americana è una linea con l'etichetta nera a sinistra, il fondo in alto e la sala in basso, il palco tratteggiato. Le luci sono nel loro ordine da sinistra a destra: i PC e i sagomatori hanno il numero dentro, gli altri il tipo sopra; sotto i canali DMX ("31·32·33", "41–56" se sono più di sei). Si stampa (Stampa → Per americane / Pianta / Elenco / Tutti) e si vede anche sul telefono. **Dallo schema ai canali e ritorno**: un clic (o un tocco sul telefono) su una luce dello schema apre la mappa DMX con i suoi canali evidenziati (sul telefono anche i cursori di ogni canale con il suo indirizzo) e il pulsante "Torna allo schema", che riporta alla luce evidenziata. Dalla mappa, toccando un canale, "Vedi nello schema" mostra dove si trova la sua luce. Codice: `src/print/rigData.ts`, `src/print/RigSheet.tsx`.

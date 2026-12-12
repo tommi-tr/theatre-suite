@@ -1,7 +1,7 @@
 # 13 — Cue (regia dello spettacolo dal vivo)
 
 ## Stato attuale (aggiornare a fine lavoro)
-**Cue** (`it.theatresuite.cue`, file `.tcue`, porta 1425): fasi 0–5 e revisione fatte; avanzamento più sotto. Stato al 4/12/2026: pronta per il test globale (`COME_PROVARE.md`). **Mai provata su Windows reale né con due PC.** Rimandati: Bardo come sorgente del copione, riscrittura delle modifiche della serata nei file di Diaframma e Granvelo, suono di prova dell'audio, PAKE per l'abbinamento. Il pedale Arduino è sostituito dal controller PlayStation (ramo `claude/trusting-pasteur-0kw222`, non unito).
+**Cue** (`it.theatresuite.cue`, file `.tcue`, porta 1425): fasi 0–5 e revisione fatte; avanzamento più sotto. Stato al 12/12/2026 (**0.6.3**): pronta per il test globale (`COME_PROVARE.md`); nella 0.6.3 i GO hanno il puntino sul testo, si spostano trascinandolo in Prepara, un clic su un GO già dato lo rimette in standby, "parte da sola" segue il nuovo significato di Granvelo (la memoria che parte da sola è quella spuntata) e le memorie saltate da Granvelo non entrano nell'ordine. **Mai provata su Windows reale né con due PC.** Rimandati: Bardo come sorgente del copione, riscrittura delle modifiche della serata nei file di Diaframma e Granvelo, suono di prova dell'audio, PAKE per l'abbinamento. Il pedale Arduino è sostituito dal controller PlayStation (ramo `claude/trusting-pasteur-0kw222`, non unito).
 
 
 Stato: sezione "Stato attuale" qui sotto. **Specifica approvata dall'utente il 20/11/2026** (chat di definizione del 19–20/11). **Design approvato il 20/11/2026 notte** (chat "Cue, fase D"; anteprima: https://claude.ai/artifact/TGUypUrghdLRvYDD167BME). Sviluppata nella chat "Cue, sviluppo" (fasi 0–5) e rivista nella chat "Cue, revisione prima del test globale" (**0.6.2**, vedi "Avanzamento"). Identificativo `it.theatresuite.cue`, file **`.tcue`**, ramo `cue-dev`, porta di sviluppo **1425**, documenti di sviluppo nel repository in `docs/cue/` (`13_cue.md` copia di lavoro della specifica, `WORKPLAN.md` piano tecnico, `FORMAT.md` formato del file, `NETWORK.md` la rete, `COME_PROVARE.md` il test globale, `README.md` come avviare e provare, `design/` anteprima e immagini di riferimento). Il nome "Cue" vale anche in italiano. Bozza dell'interfaccia disegnata dall'utente (foto nella chat del 20/11), descritta in "Schermata Show". Modelli grafici in `02_design.md` ("Modelli nati con Cue"); sicurezza in 03; launcher in 07.
@@ -22,7 +22,7 @@ Il motore audio di Diaframma e il motore DMX di Granvelo sono in crate condivisi
 Impostazioni nella solita finestra a categorie (Generali, Copione, Tasti, Collegamento, Uscite, Proiezioni, Test, Informazioni).
 
 ## Schermata Show (dalla bozza dell'utente)
-- **Copione a sinistra.** Un **puntino** a margine segna in modo univoco il punto di ogni GO.
+- **Copione a sinistra.** Un **puntino sul testo**, nel punto scelto, segna in modo univoco il punto di ogni GO; da lì una linea orizzontale arriva al bordo del copione (sottile e grigia, verde/ambra per l'ultimo GO dato e lo standby) e prosegue nella linea del tempo (0.6.3). In Prepara il puntino **si trascina** per spostare il GO: l'ancora si riprende dal testo sotto il puntino e la zona di velocità del GO lo segue.
 - Da ogni puntino una **linea** (dritta, smussata quando serve) porta al **pulsante del GO**. Se due GO sono vicini i pulsanti non si sovrappongono: si scostano e la linea si curva.
 - Pulsanti: **grigio** = GO passato; **verde** = ultimo GO dato; **ambra** = **standby** (parte al prossimo GO); neutro = futuri.
 - Dal pulsante le linee proseguono verso le **colonne Luci · Audio · Video** (anteprima della memoria come in Granvelo, nome della traccia come in Diaframma, miniatura dell'immagine o del video).
@@ -35,7 +35,7 @@ Impostazioni nella solita finestra a categorie (Generali, Copione, Tasti, Colleg
 - **Barra in basso**: a sinistra running time e "GO n di N"; a destra i comandi a scritta con il tasto (`KeyCommand` in `packages/ui`): Pausa P, Piazzato Q, Tappo T, Blackout B, Fade to black F, Emergenza E E in rosso.
 - **Bordo dello schermo** spesso (6 px) nel colore della connessione (vedi "Primario e secondario"), solo quando c'è un secondario collegato.
 - **Niente riquadri riassuntivi** che mescolano suoni, luci e immagini: le colonne bastano.
-- Il GO si dà con **Spazio** o con il **pedale**. Un clic su un pulsante futuro lo rende standby (come l'attenzione di Diaframma); un clic sullo standby **non** lo lancia.
+- Il GO si dà con **Spazio** o con il **pedale**. Un clic su un pulsante (o sul suo puntino) lo rende standby (come l'attenzione di Diaframma); un clic sullo standby **non** lo lancia. Dalla 0.6.3 vale anche per un **GO già dato**: diventa lo standby e lo spettacolo riparte da lì (il GO successivo lo lancia, poi i seguenti).
 
 ## Il copione
 - **Un solo PDF per file** (copione o partitura), oppure un copione di Bardo. Mai modificabile in Cue: per cambiarlo si apre Bardo.

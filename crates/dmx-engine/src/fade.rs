@@ -217,7 +217,9 @@ pub fn dipping_heads(
             if !dark_from.get(m).copied().unwrap_or(false)
                 && !dark_to.get(m).copied().unwrap_or(false)
                 && !layout.mover_intensity[m].is_empty()
-                && layout.mover_intensity[m].iter().all(|&c| (c as usize) < from.len())
+                && layout.mover_intensity[m]
+                    .iter()
+                    .all(|&c| (c as usize) < from.len())
             {
                 heads[m] = true;
             }

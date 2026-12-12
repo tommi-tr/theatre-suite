@@ -95,7 +95,6 @@ export type Refusal =
   | "notStandby"
   | "notAuto"
   | "start"
-  | "past"
   | "alreadyStandby"
   | "unknownGo";
 
@@ -273,13 +272,15 @@ export function fireAuto(state: PlaybackState, gos: readonly Go[], goId: string,
   return fire(state, list, g, ctx.lookup);
 }
 
-/** A click on a GO button: a future GO becomes standby (never fires). */
+/**
+ * A click on a GO button: that GO becomes standby (never fires). Also a GO already given: the show starts again
+ * from there (the next GO fires it, then the ones after it), as when an actor goes back a few lines.
+ */
 export function click(state: PlaybackState, gos: readonly Go[], goId: string): StepResult {
   const list = sortGos(gos);
   const i = indexOf(list, goId);
   if (i < 0) return nothing(state, "unknownGo");
   if (goId === state.standbyId) return nothing(state, "alreadyStandby");
-  if (i <= indexOf(list, state.lastGoId)) return nothing(state, "past");
   return { state: { ...state, standbyId: goId }, commands: [], fired: [], skipped: [] };
 }
 

@@ -60,7 +60,6 @@ export const itShow: Dict = {
   "The sound did not answer: check the audio output (status bar).": "Il suono non ha risposto: controlla l'uscita audio (barra in basso).",
   "The stage goes dark. Press F to bring the lights back.": "Il palco va al buio. Premi F per riaccendere.",
   "The stage is dark. GO still works underneath. Press B to bring the lights back.": "Il palco è al buio. Sotto il GO funziona. Premi B per riaccendere.",
-  "This GO has already been given: use Back (Backspace) to go back.": "Questo GO è già stato dato: usa Indietro (Backspace) per tornare.",
   "This GO is given by the primary.": "Questo GO lo dà il primario.",
   "This GO is given by the secondary.": "Questo GO lo dà il secondario.",
   "This show has no GOs yet: create them in Prepare by dragging memories and tracks onto the script.": "Questo spettacolo non ha ancora GO: creali in Prepara trascinando memorie e tracce sul copione.",
@@ -73,4 +72,6 @@ export const itShow: Dict = {
   "starts by itself": "parte da sola",
   "starts by itself…": "parte da sola…",
   "to GO {n}": "al GO {n}",
+  "Click: start again from here (it becomes the standby)": "Clic: riparti da qui (diventa lo standby)",
+  "Drag to move this GO on the script": "Trascina per spostare questo GO sul copione",
 };

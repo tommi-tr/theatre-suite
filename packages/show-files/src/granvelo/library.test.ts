@@ -79,8 +79,10 @@ describe("reading a .granvelo file for another app", () => {
     expect(() => parse(JSON.stringify(raw))).toThrowError(/memories\[0\]\.id/);
   });
 
-  it("marks the memory that starts by itself after a memory with 'parte da sola'", () => {
-    const doc = { ...show(), sequence: ["m-a", "m-b"] };
+  it("marks the memory with 'parte da sola' (it starts by itself) and the one before it", () => {
+    const base = show();
+    const memories = base.memories.map((m) => ({ ...m, transition: { ...m.transition, autoFollow: m.id === "m-b" } }));
+    const doc = { ...base, memories, sequence: ["m-a", "m-b"] };
     const list = listMemories(doc);
     expect(list.map((m) => [m.id, m.autoFollow, m.startsByItself])).toEqual([
       ["m-a", true, false],

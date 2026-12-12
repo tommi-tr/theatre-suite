@@ -6,7 +6,7 @@ import type { GoAnchor } from "../model/gos";
 import { useDoc } from "../store/doc";
 import { useLibrary } from "../store/library";
 import { useUi } from "../store/ui";
-import { acknowledgeSource, addItemAt, addStop, changeAuto, changeGoSpeed, changeGivenBy, changeLevel, changeTimes, deleteAction, deleteGo, gosOf, linkSource, newGoHere, removeSource, sourceUsage } from "./actions";
+import { acknowledgeSource, addItemAt, addStop, changeAuto, changeGoSpeed, changeGivenBy, changeLevel, changeTimes, deleteAction, deleteGo, gosOf, linkSource, moveGoTo, newGoHere, removeSource, sourceUsage } from "./actions";
 
 const at = (page: number, y: number): GoAnchor => ({ page, y, quote: "", before: "", after: "" });
 let n = 0;
@@ -114,6 +114,15 @@ describe("the selected GO", () => {
     expect(gosOf(s).some((g) => g.id === "go02")).toBe(false);
     expect(s.speedZones).toHaveLength(0);
     expect(useUi.getState().selectedGoId).toBeNull();
+  });
+
+  it("moves a GO to another point of the script, with its speed zone", () => {
+    changeGoSpeed("go02", 0.6);
+    const to = { ...at(9, 0.4), x: 0.3 };
+    moveGoTo("go02", to);
+    const s = useDoc.getState().show!;
+    expect(gosOf(s).find((g) => g.id === "go02")!.anchor).toEqual(to);
+    expect(s.speedZones[0].from).toEqual(to);
   });
 
   it("sets and clears a speed from a GO (one zone per GO)", () => {

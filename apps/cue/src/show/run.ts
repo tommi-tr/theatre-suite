@@ -142,8 +142,6 @@ export function refusalText(t: TFunc, r: Refusal): string {
       return t("This GO is given by the primary.");
     case "start":
       return t("No GO has been given yet: there is nothing to go back to.");
-    case "past":
-      return t("This GO has already been given: use Back (Backspace) to go back.");
     default:
       return "";
   }

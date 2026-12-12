@@ -1149,3 +1149,23 @@
     width: 176px;
   }
 }
+
+/* GOs on the script: dot at the point in the text, line to the edge (script/GoMarks.tsx). */
+.cue-gomarks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+.cue-gomark__hit {
+  pointer-events: all;
+  cursor: pointer;
+}
+.cue-gomarks[data-mode="prepare"] .cue-gomark__hit {
+  cursor: grab;
+}
+.cue-gomarks[data-mode="prepare"] .cue-gomark__hit:active {
+  cursor: grabbing;
+}
