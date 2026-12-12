@@ -307,8 +307,9 @@ function Note({ children, icon, tone }: { children: ReactNode; icon: "alert" | "
 export function Summary({ plan, summary, onGo, onRestart, onExit }: { plan: CheckPlan; summary: RunSummary; onGo: (index: number) => void; onRestart: () => void; onExit: () => void }) {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
-  const col = (ids: Id[], kind: "broken" | "ok" | "unchecked", title: string, icon: "x" | "check" | "alert", empty: string) => (
-    <section className="gv-chk-sum" data-kind={kind}>
+  const col = (ids: Id[], kind: "broken" | "ok" | "unchecked", title: string, icon: "x" | "check" | "alert", empty: string, lit: boolean) => (
+    // Only the box that tells something is coloured: red with faults, yellow with lights to check, green when all work.
+    <section className="gv-chk-sum" data-kind={kind} data-lit={lit || undefined}>
       <h4 className="gv-chk-sum__title">
         <Icon name={icon} size={14} strokeWidth={2.4} />
         {title}
@@ -345,9 +346,9 @@ export function Summary({ plan, summary, onGo, onRestart, onExit }: { plan: Chec
           <>
             <p className="gv-chk-lead">{t("All the lights are off now. Pick one to see it again.")}</p>
             <div className="gv-chk-sums">
-              {col(summary.broken, "broken", nBroken === 1 ? t("1 does not work") : t("{n} do not work", { n: nBroken }), "x", t("None: all the lights you checked work."))}
-              {col(summary.ok, "ok", nOk === 1 ? t("1 works") : t("{n} work", { n: nOk }), "check", t("None yet."))}
-              {col(summary.unchecked, "unchecked", nUnchecked === 1 ? t("1 not checked") : t("{n} not checked", { n: nUnchecked }), "alert", t("None: you checked them all."))}
+              {col(summary.broken, "broken", nBroken === 1 ? t("1 does not work") : t("{n} do not work", { n: nBroken }), "x", t("None: all the lights you checked work."), nBroken > 0)}
+              {col(summary.ok, "ok", nOk === 1 ? t("1 works") : t("{n} work", { n: nOk }), "check", t("None yet."), nOk > 0 && nBroken === 0 && nUnchecked === 0)}
+              {col(summary.unchecked, "unchecked", nUnchecked === 1 ? t("1 not checked") : t("{n} not checked", { n: nUnchecked }), "alert", t("None: you checked them all."), nUnchecked > 0)}
             </div>
             {summary.broken.length > 0 ? <p className="gv-chk-hint">{t("The lights that do not work stay marked in the list of Setup. To remove the mark, open the light’s properties.")}</p> : null}
           </>

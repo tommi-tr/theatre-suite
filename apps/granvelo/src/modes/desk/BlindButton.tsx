@@ -53,26 +53,46 @@ export function BlindBand() {
   );
 }
 
+/** Two switches: the group faders and the Grand Master ("Main"), each shown or hidden on its own (Banco and Show). */
+export function MastersToggles({ small = false }: { small?: boolean }) {
+  const t = useT();
+  const groups = useSettings((s) => s.settings.deskGroups);
+  const main = useSettings((s) => s.settings.deskMain);
+  return (
+    <>
+      <Button
+        variant={small ? "sm" : "ghost"}
+        icon="sliders"
+        on={groups}
+        aria-pressed={groups}
+        title={groups ? t("Hide the group faders") : t("Show the group faders")}
+        onClick={() => useSettings.getState().update({ deskGroups: !groups })}
+      >
+        <span className="gv-bl">{t("Groups")}</span>
+      </Button>
+      <Button
+        variant={small ? "sm" : "ghost"}
+        icon="sun"
+        on={main}
+        aria-pressed={main}
+        title={main ? t("Hide the Grand Master") : t("Show the Grand Master")}
+        onClick={() => useSettings.getState().update({ deskMain: !main })}
+      >
+        <span className="gv-bl">{t("Main")}</span>
+      </Button>
+    </>
+  );
+}
+
 /** The other commands of the Banco in the top bar: the sequence (order and transitions) and showing or hiding groups and Grand Master. */
 export function DeskTools() {
   const t = useT();
-  const masters = useSettings((s) => s.settings.deskMasters);
   return (
     <>
       <Button variant="ghost" icon="listNum" title={t("Order of the memories and their transitions")} aria-label={t("Sequence")} onClick={() => useUi.getState().openSequence()}>
         <span className="gv-bl">{t("Sequence")}</span>
       </Button>
-      <Button
-        variant="ghost"
-        icon="sliders"
-        on={masters}
-        aria-pressed={masters}
-        title={masters ? t("Hide the groups and the Grand Master") : t("Show the groups and the Grand Master")}
-        aria-label={t("Groups and Grand Master")}
-        onClick={() => useSettings.getState().update({ deskMasters: !masters })}
-      >
-        <span className="gv-bl">{t("Groups and Main")}</span>
-      </Button>
+      <MastersToggles />
     </>
   );
 }
