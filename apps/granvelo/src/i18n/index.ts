@@ -9,9 +9,10 @@ import { itDesk } from "./it_desk";
 import { itShow } from "./it_show";
 import { itPrint } from "./it_print";
 import { itV07 } from "./it_v07";
+import { itV08 } from "./it_v08";
 
 /** The Italian dictionaries, one per group of parts. A text must mean the same everywhere it is used. */
-export const IT_PARTS: Dict[] = [it, itSetup, itDmx, itCheck, itStage, itDesk, itShow, itPrint, itV07];
+export const IT_PARTS: Dict[] = [it, itSetup, itDmx, itCheck, itStage, itDesk, itShow, itPrint, itV07, itV08];
 
 /** Keys are the English texts: English needs only the few keys with a context (see en.ts). */
 export const DICTS: Record<Lang, Dict> = { en, it: Object.assign({}, ...IT_PARTS) };
