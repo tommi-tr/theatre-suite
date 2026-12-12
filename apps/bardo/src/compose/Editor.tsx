@@ -65,8 +65,8 @@ function PageLayer({ p, data, index, x, y }: { p: Pagination; data: DocData; ind
         const showHeader = page.zone === "script" || f.header.onDocPages;
         const showFooter = page.index > 0 || f.footer.onFirstPage;
         const left = page.left;
-        // Mirrored pages: on left-hand (even) pages, left and right fields swap, as in a book.
-        const swap = f.page.mirror && (page.index + 1) % 2 === 0;
+        // Two-sided pages: on left-hand (even) pages, inner and outer fields swap, as in a book.
+        const swap = f.page.mirror && page.number % 2 === 0;
         const hd = swap ? { left: f.header.right, center: f.header.center, right: f.header.left } : f.header;
         const ft = swap ? { left: f.footer.right, center: f.footer.center, right: f.footer.left } : f.footer;
         const contentLeft = -left;
@@ -88,7 +88,7 @@ function PageLayer({ p, data, index, x, y }: { p: Pagination; data: DocData; ind
               </div>
             ) : null}
             {f.watermark ? <div className="b-sheet__wm">{f.watermark}</div> : null}
-            {f.page.mirror ? <div className={`b-sheet__gutter b-sheet__gutter--${(page.index + 1) % 2 === 0 ? "right" : "left"}`} /> : null}
+            {f.page.mirror ? <div className={`b-sheet__gutter b-sheet__gutter--${page.number % 2 === 0 ? "right" : "left"}`} /> : null}
           </div>
         );
       })}

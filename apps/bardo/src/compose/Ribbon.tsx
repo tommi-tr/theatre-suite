@@ -106,15 +106,15 @@ export function ComposeRibbon() {
   return (
     <div className="bd-ribbon" role="toolbar" aria-label={t("Compose tools")}>
       <RGroup label={t("Clipboard")}>
-        <RBig icon="clipboard" onClick={() => paste(view, t, false)}>
-          {t("Paste")}
-        </RBig>
         <RCol>
           <RB icon="scissors" onClick={() => copyCut(view, true)} title="Ctrl X">
             {t("Cut")}
           </RB>
           <RB icon="copy" onClick={() => copyCut(view, false)} title="Ctrl C">
             {t("Copy")}
+          </RB>
+          <RB icon="clipboard" onClick={() => paste(view, t, false)} title="Ctrl V">
+            {t("Paste")}
           </RB>
         </RCol>
       </RGroup>
@@ -217,19 +217,17 @@ export function ComposeRibbon() {
           <RB icon="table" onClick={() => ui.openDialog("autolist", undefined, "presence")}>
             {t("Table")}
           </RB>
-        </RCol>
-        <RCol>
           <RB icon="image" onClick={() => insertImage(view, t("Choose an image")).catch(() => ui.showToast(t("This image could not be read."), "error"))}>
             {t("Image")}
           </RB>
-          <div className="bd-accents" role="group" aria-label={t("Accented capitals")}>
-            {["È", "É", "À", "Ì", "Ò", "Ù"].map((ch) => (
-              <button key={ch} type="button" className="bd-accent" title={t("Insert {c}", { c: ch })} onMouseDown={(e) => e.preventDefault()} onClick={() => insertTextAtCursor(view, ch)}>
-                {ch}
-              </button>
-            ))}
-          </div>
         </RCol>
+        <div className="bd-accents" role="group" aria-label={t("Accented capitals")}>
+          {["À", "È", "É", "Ì", "Ò", "Ù"].map((ch) => (
+            <button key={ch} type="button" className="bd-accent" title={t("Insert {c}", { c: ch })} onMouseDown={(e) => e.preventDefault()} onClick={() => insertTextAtCursor(view, ch)}>
+              {ch}
+            </button>
+          ))}
+        </div>
       </RGroup>
       <Sep />
       <RGroup label={t("Notes")}>
