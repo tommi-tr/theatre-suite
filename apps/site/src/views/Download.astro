@@ -2,6 +2,8 @@
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
 import DownloadTicket from "../components/DownloadTicket.astro";
+import DownloadsNotice from "../components/DownloadsNotice.astro";
+import { DOWNLOADS_ENABLED } from "../config";
 import { APPS, LAUNCHER } from "../lib/apps";
 import { extrasOf, formatSize, installerOf, latestFor } from "../lib/releases";
 import { lp, pick, type Lang } from "../i18n";
@@ -28,6 +30,7 @@ const s = pick(
     viaP: "Apri Theatre Suite, scegli l'app e premi Installa. Non devi scaricare nient'altro da questa pagina.",
     soloT: "Preferisci scaricare le app una per una?",
     notYet: "Non ancora pubblicata",
+    paused: "Download non ancora attivo",
     chrome: "Scarica l'estensione per Chrome",
     only: "Scarica solo questa app",
     soon: "In arrivo",
@@ -47,6 +50,7 @@ const s = pick(
     viaP: "Open Theatre Suite, choose the app and press Install. You do not need to download anything else from this page.",
     soloT: "Prefer to download the apps one by one?",
     notYet: "Not published yet",
+    paused: "Download not active yet",
     chrome: "Download the Chrome extension",
     only: "Download only this app",
     soon: "Coming soon",
@@ -60,6 +64,7 @@ const s = pick(
       <div class="eyebrow">{s.title}</div>
       <h1 class="title">{s.h1}</h1>
       <p class="lead">{s.lead}</p>
+      <DownloadsNotice lang={lang} />
     </div>
 
     <div class="section dl-top">
@@ -93,14 +98,19 @@ const s = pick(
                   <AppLogo app={app} size={36} />
                   <span class="row__name row__name--sm">{app.name}</span>
                   <span class="row__meta">
-                    {installer && release ? `${release.version} · ${formatSize(installer.size, lang)}` : s.notYet}
+                    {!DOWNLOADS_ENABLED ? s.paused : installer && release ? `${release.version} · ${formatSize(installer.size, lang)}` : s.notYet}
                   </span>
-                  {extras.map((extra) => (
-                    <a class="row__go" href={extra.url}>
-                      {extra.name.includes("Chrome") ? s.chrome : extra.name}
-                    </a>
-                  ))}
-                  {installer ? (
+                  {DOWNLOADS_ENABLED &&
+                    extras.map((extra) => (
+                      <a class="row__go" href={extra.url}>
+                        {extra.name.includes("Chrome") ? s.chrome : extra.name}
+                      </a>
+                    ))}
+                  {!DOWNLOADS_ENABLED ? (
+                    <button type="button" class="row__solo btn--inert" aria-disabled="true">
+                      {s.only}
+                    </button>
+                  ) : installer ? (
                     <a class="row__solo" href={installer.url}>
                       {s.only}
                     </a>

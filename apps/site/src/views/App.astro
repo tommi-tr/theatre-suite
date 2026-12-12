@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
 import DownloadTicket from "../components/DownloadTicket.astro";
+import { DOWNLOADS_ENABLED } from "../config";
 import { appText, type AppInfo } from "../lib/apps";
 import { extrasOf, formatDate, installerOf, latestFor } from "../lib/releases";
 import { lp, pick, type Lang } from "../i18n";
@@ -53,7 +54,7 @@ const s = pick(
       <p class="lead" style={`color: ${app.accent}; font-weight: 500`}>{text.summary}</p>
       <div class="chips">
         {
-          installer && release ? (
+          DOWNLOADS_ENABLED && installer && release ? (
             <>
               <span class="chip chip--ok">{s.ok}</span>
               <span class="chip">{s.version} {release.version}</span>
@@ -77,7 +78,7 @@ const s = pick(
         <p><a href={lp(lang, "/guide/scarica-e-installa/")}>{s.howLink}</a></p>
       </div>
       {
-        extras.length > 0 && (
+        DOWNLOADS_ENABLED && extras.length > 0 && (
           <p class="plain" style="flex: 1 1 100%; margin-top: -8px">
             {extras.map((extra) => (
               <a href={extra.url} style="font-size: 15px; font-weight: 500">

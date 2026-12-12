@@ -1,0 +1,20 @@
+---
+import { DOWNLOADS_ENABLED } from "../config";
+import { UI, type Lang } from "../i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "it" } = Astro.props;
+const ui = UI[lang];
+---
+
+{
+  !DOWNLOADS_ENABLED && (
+    <div class="callout callout--warn downloads-notice" role="status">
+      <p class="callout__t">{ui.pausedTitle}</p>
+      <p>{ui.pausedText}</p>
+    </div>
+  )
+}
