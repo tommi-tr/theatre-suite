@@ -10,7 +10,7 @@ mod storage;
 
 use tauri::{Emitter, Manager};
 
-/// Folder with the sounds that come with Diaframma (launchpad).
+/// Folder with the sounds that come with Diaframma (the chime of Test output).
 #[tauri::command]
 fn builtin_sounds_dir(app: tauri::AppHandle) -> Option<String> {
     let dir = app.path().resource_dir().ok()?.join("sounds");
@@ -60,10 +60,10 @@ pub fn run() {
         .setup(|app| {
             let engine = audio::start(app.handle(), "engine-state", false, audio::model::Config::default());
             app.manage(engine);
-            // The internal player and the launchpad: GO just plays, nothing else is touched.
+            // The internal player and the test chime: GO just plays, nothing else is touched.
             let simple = audio::model::Config { steps: false, auto_advance: false, others_on_go: audio::model::OthersOnGo::Keep, ..Default::default() };
             app.manage(audio::Player(audio::start(app.handle(), "player-state", true, audio::model::Config { others_on_go: audio::model::OthersOnGo::Stop, ..simple })));
-            app.manage(audio::Pads(audio::start(app.handle(), "pads-state", true, simple)));
+            app.manage(audio::Chime(audio::start(app.handle(), "chime-state", true, simple)));
             let journal = storage::data_dir(app.handle()).map(|d| d.join("rehearsal-journal.json")).unwrap_or_default();
             app.manage(rehearsal::Rehearsal::start(journal));
             app.manage(remote::ext::ExtBridge::start());
@@ -111,12 +111,10 @@ pub fn run() {
             audio::player_set_speed,
             audio::player_set_device,
             audio::player_state,
-            audio::pads_sync,
-            audio::pads_play,
-            audio::pads_stop,
-            audio::pads_stop_all,
-            audio::pads_set_device,
-            audio::pads_state,
+            audio::chime_sync,
+            audio::chime_play,
+            audio::chime_stop_all,
+            audio::chime_set_device,
             rehearsal::rh_snapshot,
             rehearsal::rh_media,
             rehearsal::rh_set_volume,
@@ -144,8 +142,8 @@ pub fn run() {
             if let Some(player) = handle.try_state::<audio::Player>() {
                 player.0.shutdown();
             }
-            if let Some(pads) = handle.try_state::<audio::Pads>() {
-                pads.0.shutdown();
+            if let Some(chime) = handle.try_state::<audio::Chime>() {
+                chime.0.shutdown();
             }
             // Put volumes and outputs of other programs back as they were.
             if let Some(rh) = handle.try_state::<rehearsal::Rehearsal>() {

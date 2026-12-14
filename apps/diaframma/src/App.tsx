@@ -7,7 +7,6 @@ import { api, appWindow, isTauri, onEngineState, onEvent } from "./lib/api";
 import { confirmDiscard, flushAutosave, newDocConfirm, openDocDialog, openDocPath, restoreAutosave, saveDoc, startAutosave } from "./lib/files";
 import { startEngineSync } from "./lib/engineSync";
 import { startRemoteSync } from "./lib/remote";
-import { launchpadClaims, startLaunchpad } from "./lib/launchpad";
 import { startFileMonitor } from "./lib/fileMonitor";
 import { LOGO } from "./lib/logo";
 import { APP_NAME } from "./lib/version";
@@ -16,7 +15,6 @@ import { useDoc } from "./state/doc";
 import { useUi } from "./state/ui";
 import { ShowMode } from "./show/ShowMode";
 import { RehearsalMode } from "./rehearsal/RehearsalMode";
-import { LaunchpadMode } from "./common/Launchpad";
 import { SettingsDialog } from "./common/SettingsDialog";
 import { GuideDialog } from "./common/GuideDialog";
 import { PhoneDialog } from "./common/PhoneDialog";
@@ -50,7 +48,6 @@ function Shell() {
   const filePath = useDoc((s) => s.filePath);
   const dirty = useDoc((s) => s.dirty);
   const phoneOn = useSettings((s) => s.settings.phoneEnabled);
-  const launchpadOn = useSettings((s) => s.settings.launchpadOn);
   const [maximized, setMaximized] = useState(false);
 
   // The show this cue list belongs to (the launcher's index next to the file), for the title bar.
@@ -101,7 +98,6 @@ function Shell() {
       stops.push(startAutosave());
       stops.push(startEngineSync());
       stops.push(startRemoteSync());
-      stops.push(startLaunchpad());
       stops.push(startFileMonitor());
       const un1 = await onEngineState((live) => useDoc.getState().setLive(live));
       const un2 = await onEvent<string>("open-file", async (path) => {
@@ -144,8 +140,6 @@ function Shell() {
   const onKey = useCallback(
     (e: KeyboardEvent) => {
       if (useUi.getState().dialog) return;
-      // A key that belongs to the launchpad is not an app shortcut.
-      if (launchpadClaims(e)) return;
       const k = e.key.toLowerCase();
       if (e.ctrlKey && k === "s") {
         e.preventDefault();
@@ -192,7 +186,6 @@ function Shell() {
             options={[
               { value: "show", label: t("Show"), icon: "curtain" },
               { value: "rehearsal", label: t("Rehearsal"), icon: "headphones" },
-              { value: "launchpad", label: launchpadOn ? `${t("Launchpad")} ●` : t("Launchpad"), icon: "grid" },
             ]}
           />
         }
@@ -243,7 +236,7 @@ function Shell() {
           </Button>
         </div>
       ) : null}
-      {mode === "show" ? <ShowMode /> : mode === "rehearsal" ? <RehearsalMode /> : <LaunchpadMode />}
+      {mode === "rehearsal" ? <RehearsalMode /> : <ShowMode />}
       {dialog === "settings" ? <SettingsDialog onClose={() => ui.closeDialog()} /> : null}
       {dialog === "guide" ? <GuideDialog onClose={() => ui.closeDialog()} /> : null}
       {dialog === "phone" ? <PhoneDialog onClose={() => ui.closeDialog()} /> : null}

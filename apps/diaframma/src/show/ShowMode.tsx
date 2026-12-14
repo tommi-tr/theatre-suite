@@ -3,7 +3,7 @@ import { formatTime, useT } from "@theatre-suite/core";
 import { Button, HoldButton, Icon, Kbd, StatusBar } from "@theatre-suite/ui";
 import { api, appWindow } from "../lib/api";
 import { openDocDialog, pickAudioFiles } from "../lib/files";
-import { launchpadClaims, stopEverything } from "../lib/launchpad";
+import { stopEverything } from "../lib/chime";
 import { effectiveOut, frontVoice, numbering, trackDuration, useDoc } from "../state/doc";
 import { useSettings } from "../state/settings";
 import { useUi } from "../state/ui";
@@ -78,7 +78,6 @@ export function ShowMode() {
         if (!e.repeat) api.engineGo().catch((err) => useUi.getState().showToast(String(err), "error"));
         return;
       }
-      if (launchpadClaims(e)) return;
       if (k === "Escape") {
         // An open menu closes first; it must never trigger Stop all.
         if (document.querySelector(".df-menu")) return;

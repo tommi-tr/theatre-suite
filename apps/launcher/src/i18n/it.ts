@@ -120,8 +120,8 @@ export const it: Dict = {
   "No version published": "Nessuna versione pubblicata",
   "The program you are using now: it keeps your shows together and starts the other apps.":
     "Il programma che stai usando: tiene insieme i tuoi spettacoli e avvia le altre app.",
-  "Plays the sound of a show: music and effects on cue, with entrances, exits, loops and a launchpad.":
-    "Suona l'audio dello spettacolo: musiche ed effetti a cue, con entrate, uscite, loop e un launchpad.",
+  "Plays the sound of a show: music and effects on cue, with entrances, exits and loops, and controls the players open on the computer.":
+    "Suona l'audio dello spettacolo: musiche ed effetti a cue, con entrate, uscite e loop, e comanda i lettori aperti sul computer.",
   "Writes and keeps the script: scenes, characters and lines, with export to PDF and Word.":
     "Scrive e conserva il copione: scene, personaggi e battute, con esportazione in PDF e Word.",
   "The lighting desk: draw the stage and its lights, then play the memories through a USB-DMX cable.": "Il banco luci: disegna il palco e i proiettori, poi suona le memorie con un cavo USB-DMX.",

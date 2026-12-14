@@ -24,7 +24,7 @@ export function GuideDialog({ onClose }: { onClose: () => void }) {
       icon="book"
       onClose={onClose}
       width={640}
-      description={t("Diaframma has three modes: Show, to play your cue list; Rehearsal, to control the players open on this computer; Launchpad, sounds on the keys of the keyboard.")}
+      description={t("Diaframma has two modes: Show, to play your cue list; Rehearsal, to control the players open on this computer.")}
       footer={
         <>
           <span className="ts-spacer" />
@@ -46,10 +46,8 @@ export function GuideDialog({ onClose }: { onClose: () => void }) {
         <p>{t("GO always starts the attention track, with its Entry if it has one. The track that was on air leaves with its own Exit: Fade out fades it, Crossfade crosses it with the new one, Next cuts it. A track without an Exit does what Settings says (a quick fade, by default). If the track on air has Crossfade or Next, the attention track starts by itself when it ends: the box turns green and says it starts by itself. Loop keeps a track repeating until the next GO. While everything is paused (P), GO resumes.")}</p>
         <h3>{t("Editing a track")}</h3>
         <p>{t("Open a track with the arrow on the left. Under the faders (equalizer, volume, pan) press Edit: in the big window each group (start and end cut, volume curve, loop cut, pan) can be changed on its own, reset, ignored or hidden. Hidden or ignored, it keeps its settings.")}</p>
-        <h3>{t("Launchpad")}</h3>
-        <p>{t("Open the Launchpad screen: drag a sound from the list onto a key of the drawn keyboard. Hold Ctrl to see the second level of the keys. Click a key to change its sound: how it plays (while held, to the end, press again to stop), loop and volume. Turn on Launchpad active to keep the keys working also in Show and Rehearsal mode.")}</p>
         <h3>{t("Rehearsal mode")}</h3>
-        <p>{t("See the players open on this computer (Spotify, browser, media player…), pause or skip them, and drag the dot under each one onto an output: LIVE is heard by everyone, PRE-LISTEN only by you.")}</p>
+        <p>{t("See the players open on this computer (Spotify, browser, media player…), pause or skip them, and choose where each one plays: in the Output list of the source, or by dragging the dot under it onto an output. LIVE is heard by everyone, PRE-LISTEN only by you.")}</p>
         <h3>{t("Phone and Chrome (optional)")}</h3>
         <p>{t("Phone: press the Phone button, turn it on and scan the QR code with a phone on the same Wi-Fi. It shows the same things as the computer. Chrome: download the extension from Settings → Connections and turn it on to control each tab separately. Both stay off until you turn them on.")}</p>
         <h3>{t("Is my cue list reliable?")}</h3>

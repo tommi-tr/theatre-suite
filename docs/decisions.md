@@ -45,3 +45,5 @@
 2026-12-12 · Cue · Il puntino del GO sta sul testo nel punto scelto e si trascina in Prepara; un clic su un GO già dato lo rimette in standby e lo spettacolo riparte da lì.
 2026-12-12 · Launcher · "Aggiorna tutto" mette in coda gli aggiornamenti delle app installate e li fa uno alla volta, il launcher per ultimo; "Usa una vecchia versione" è dentro "Tutte le versioni".
 2026-12-12 · Bardo · "Margini speculari" diventa "Fronte-retro": anche intestazione e piè di pagina si specchiano sulle pagine pari, come in LaTeX (twoside).
+2026-12-14 · Diaframma · Tolto il Launchpad (modalità, impostazioni, suoni standard); resta solo il rintocco di Test uscita, su un piccolo motore suo.
+2026-12-14 · Diaframma · In Prove il registro delle modifiche (uscita e volume dei programmi, volume delle uscite) si riapplica solo alla chiusura o dopo un crash, non più a ogni aggiornamento: era il motivo per cui l'uscita scelta tornava indietro. Ogni sorgente ha anche l'elenco Uscita, oltre al pallino da trascinare.

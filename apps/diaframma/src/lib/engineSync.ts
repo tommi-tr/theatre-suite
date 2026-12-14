@@ -45,7 +45,7 @@ export function startEngineSync(): () => void {
       push();
       if (deviceChanged) {
         api.engineSetDevice(s.settings.outputDevice).catch((e) => console.error(e));
-        api.padsSetDevice(s.settings.outputDevice).catch(() => {});
+        if (isTauri) api.chimeSetDevice(s.settings.outputDevice).catch(() => {});
       }
     }
   });

@@ -84,13 +84,11 @@ export const api = {
   playerSetDevice: (name: string | null) => call<void>("player_set_device", { name }),
   playerState: () => call<LiveState>("player_state"),
 
-  // Launchpad
-  padsSync: (tracks: EngineTrack[], config: EngineConfig) => call<void>("pads_sync", { tracks, config }),
-  padsPlay: (trackId: string) => call<void>("pads_play", { trackId }),
-  padsStop: (trackId: string, fadeSec: number) => call<void>("pads_stop", { trackId, fadeSec }),
-  padsStopAll: () => call<void>("pads_stop_all"),
-  padsSetDevice: (name: string | null) => call<void>("pads_set_device", { name }),
-  padsState: () => call<LiveState>("pads_state"),
+  // The chime of Test output
+  chimeSync: (tracks: EngineTrack[], config: EngineConfig) => call<void>("chime_sync", { tracks, config }),
+  chimePlay: (trackId: string) => call<void>("chime_play", { trackId }),
+  chimeStopAll: () => call<void>("chime_stop_all"),
+  chimeSetDevice: (name: string | null) => call<void>("chime_set_device", { name }),
 
   // Connections (off until the user turns them on)
   extEnable: (on: boolean) => call<void>("ext_enable", { on }),

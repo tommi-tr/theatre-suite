@@ -5,7 +5,8 @@
  */
 export const CHANGES: Record<string, { it: string; en: string }> = {
   "bardo-v0.3.2": { it: "Pagine fronte-retro con intestazioni speculari, ripristino dei predefiniti in Formatta e barra Componi più ordinata.", en: "Two-sided pages with mirrored headers, restore defaults in Format and a tidier Compose ribbon." },
-  "launcher-v0.4.7": { it: "Aggiorna tutto con un clic; la scelta di una vecchia versione sta in Tutte le versioni.", en: "Update everything in one click; choosing an old version lives in All versions." },
+  "launcher-v0.4.8": { it: "Aggiorna tutto con un clic; la scelta di una vecchia versione sta in Tutte le versioni.", en: "Update everything in one click; choosing an old version lives in All versions." },
+  "diaframma-v0.3.3": { it: "In Prove l'uscita scelta resta (prima tornava indietro da sola) e ogni sorgente ha il suo elenco Uscita; tolto il Launchpad.", en: "In Rehearsal the chosen output stays (it used to jump back by itself) and every source has its own Output list; the Launchpad is gone." },
   "granvelo-v0.6.3": { it: "Blind sulla memoria in scena, teste mobili che si spostano al buio, memorie saltate, gruppi più facili, tasti in Allestimento.", en: "Blind on the memory on stage, moving heads that move in the dark, skipped memories, easier groups, keys in Setup." },
   "cue-v0.6.3": { it: "Puntino dei GO sul testo, GO spostabili trascinandoli, clic su un GO passato per ripartire da lì.", en: "GO dots on the text, GOs moved by dragging, click a past GO to start again from there." },
   "launcher-v0.4.6": { it: "Allineato alle ultime versioni delle app, senza cambiamenti visibili.", en: "Aligned with the latest app versions, no visible changes." },

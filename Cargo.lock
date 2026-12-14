@@ -973,7 +973,7 @@ dependencies = [
 
 [[package]]
 name = "diaframma"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "audio-engine",
  "log",
@@ -2342,7 +2342,7 @@ dependencies = [
 
 [[package]]
 name = "launcher"
-version = "0.4.7"
+version = "0.4.8"
 dependencies = [
  "launcher-core",
  "serde",

@@ -3,7 +3,7 @@
 //! All COM / WinRT objects live on one worker thread (they are not `Send`).
 //! The rest of the app talks to it through a channel.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::c_void;
 use std::path::PathBuf;
 use std::sync::mpsc;
@@ -117,6 +117,10 @@ struct Worker {
     policy: Option<PolicyConfig>,
     journal_path: PathBuf,
     journal: HashMap<String, JournalEntry>,
+    /// Journal keys to put back now: the ones left by a previous run (crash) and, when Diaframma closes,
+    /// all of them. A change made during this run is NOT put back while Diaframma is open: before this,
+    /// every snapshot (once a second) undid the output and the volume just chosen.
+    due: HashSet<String>,
     thumbs: HashMap<String, Option<String>>,
     sources: Vec<(Source, Option<MediaSession>)>,
     own_pid: u32,
@@ -136,13 +140,14 @@ fn worker(rx: mpsc::Receiver<Cmd>, journal_path: PathBuf) {
         media: MediaManager::RequestAsync().ok().and_then(|op| op.join().ok()),
         policy: PolicyConfig::new(),
         journal_path,
+        due: journal.keys().cloned().collect(),
         journal,
         thumbs: HashMap::new(),
         sources: Vec::new(),
         own_pid: std::process::id(),
     };
     // Something left from a previous session (crash)? Put it back now if possible.
-    if !w.journal.is_empty() {
+    if !w.due.is_empty() {
         w.restore_pending();
     }
     let mut last_retry = std::time::Instant::now();
@@ -163,13 +168,14 @@ fn worker(rx: mpsc::Receiver<Cmd>, journal_path: PathBuf) {
             Ok(Cmd::PauseAll) => w.pause_all(),
             Ok(Cmd::OutputVolume(id, v)) => w.set_output_volume(&id, v),
             Ok(Cmd::Restore(r)) => {
+                w.due = w.journal.keys().cloned().collect();
                 w.restore_pending();
                 let _ = r.send(());
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {}
             Err(mpsc::RecvTimeoutError::Disconnected) => break,
         }
-        if !w.journal.is_empty() && last_retry.elapsed() > Duration::from_secs(30) {
+        if !w.due.is_empty() && last_retry.elapsed() > Duration::from_secs(30) {
             last_retry = std::time::Instant::now();
             // Retry entries whose program (or output) was away: they are restored when it is back.
             w.restore_pending();
@@ -334,7 +340,7 @@ impl Worker {
 
     /// Puts output volumes back (journal entries "dev:<id>").
     fn restore_devices(&mut self) {
-        let keys: Vec<String> = self.journal.keys().filter(|k| k.starts_with("dev:")).cloned().collect();
+        let keys: Vec<String> = self.due.iter().filter(|k| k.starts_with("dev:") && self.journal.contains_key(*k)).cloned().collect();
         if keys.is_empty() {
             return;
         }
@@ -353,6 +359,7 @@ impl Worker {
         if !done.is_empty() {
             for k in done {
                 self.journal.remove(&k);
+                self.due.remove(&k);
             }
             self.save_journal();
         }
@@ -388,7 +395,7 @@ impl Worker {
             }
         }
         // Restore journal entries for programs that are running again.
-        let pending: Vec<String> = self.journal.keys().cloned().collect();
+        let pending: Vec<String> = self.due.iter().filter(|k| !k.starts_with("dev:") && self.journal.contains_key(*k)).cloned().collect();
         let mut restored = Vec::new();
         for exe in pending {
             let pids: Vec<u32> = out.iter().filter(|s| s.exe == exe).map(|s| s.pid).collect();
@@ -407,7 +414,7 @@ impl Worker {
                 }
                 if let (Some(route), Some(p)) = (e.route.clone(), &self.policy) {
                     for pid in &pids {
-                        p.set(*pid, route.as_deref());
+                        let _ = p.set(*pid, route.as_deref());
                     }
                 }
                 restored.push(exe);
@@ -416,6 +423,7 @@ impl Worker {
         if !restored.is_empty() {
             for e in restored {
                 self.journal.remove(&e);
+                self.due.remove(&e);
             }
             self.save_journal();
         }
@@ -592,7 +600,7 @@ impl Worker {
             routing_available: self.policy.is_some(),
             sources: sources.iter().map(|(s, _)| s.clone()).collect(),
             outputs,
-            pending_restore: self.journal.len(),
+            pending_restore: self.due.len(),
         };
         self.sources = sources;
         snap
@@ -642,6 +650,8 @@ impl Worker {
     }
 
     fn remember(&mut self, exe: &str, f: impl FnOnce(&mut JournalEntry)) {
+        // Changed again by hand: what it was before stays in the journal for the closing, not now.
+        self.due.remove(exe);
         let e = self.journal.entry(exe.to_string()).or_insert_with(|| JournalEntry { exe: exe.to_string(), volume: None, route: None });
         f(e);
         self.save_journal();
@@ -681,13 +691,37 @@ impl Worker {
         if src.pids.is_empty() {
             return Err(format!("{} is not making any sound yet: start it, then try again", src.app));
         }
-        let Some(p) = &self.policy else { return Err("Choosing the output of each program is not available on this version of Windows".into()) };
-        let before = p.get(src.pids[0]);
-        for pid in &src.pids {
-            p.set(*pid, output.as_deref());
+        if self.policy.is_none() {
+            return Err("Choosing the output of each program is not available on this version of Windows".into());
         }
+        // Every process of the program that has an audio session (Chrome and Spotify play from a helper process).
+        let mut pids = src.pids.clone();
+        if !src.exe.is_empty() {
+            for s in self.sessions() {
+                if s.exe == src.exe && !pids.contains(&s.pid) {
+                    pids.push(s.pid);
+                }
+            }
+        }
+        let before = self.policy.as_ref().and_then(|p| p.get(src.pids[0]));
         if !self.journal.get(&src.exe).map(|e| e.route.is_some()).unwrap_or(false) {
             self.remember(&src.exe, |e| e.route = Some(before));
+        } else {
+            self.due.remove(&src.exe);
+        }
+        let p = self.policy.as_ref().expect("checked above");
+        let mut moved = 0;
+        let mut last_err = None;
+        for pid in &pids {
+            match p.set(*pid, output.as_deref()) {
+                Ok(()) => moved += 1,
+                Err(e) => last_err = Some(e),
+            }
+        }
+        if moved == 0 {
+            if let Some(e) = last_err {
+                return Err(format!("Windows did not move {} to that output (code 0x{:08X})", src.app, e.0 as u32));
+            }
         }
         Ok(())
     }
@@ -816,7 +850,8 @@ impl PolicyConfig {
         unsafe { *(self.iface as *const *const usize) }
     }
     /// Sets (or with None, resets) the output of a process, for both console and multimedia roles.
-    fn set(&self, pid: u32, device_id: Option<&str>) {
+    /// Err with the Windows code when Windows refuses it.
+    fn set(&self, pid: u32, device_id: Option<&str>) -> Result<(), HRESULT> {
         let _ = &self.obj;
         unsafe {
             let f: SetFn = std::mem::transmute(*self.vtable().add(25));
@@ -825,9 +860,16 @@ impl PolicyConfig {
                 Some(h) => std::mem::transmute_copy(h),
                 None => std::ptr::null_mut(),
             };
-            let _ = f(self.iface, pid, eRender.0, eConsole.0, raw);
-            let _ = f(self.iface, pid, eRender.0, eMultimedia.0, raw);
+            let a = f(self.iface, pid, eRender.0, eConsole.0, raw);
+            let b = f(self.iface, pid, eRender.0, eMultimedia.0, raw);
             drop(h);
+            if a.is_err() {
+                return Err(a);
+            }
+            if b.is_err() {
+                return Err(b);
+            }
+            Ok(())
         }
     }
     /// The output chosen for a process, or None if it follows the Windows default.

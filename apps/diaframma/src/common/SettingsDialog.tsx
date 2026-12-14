@@ -6,8 +6,7 @@ import { APP_VERSION } from "../lib/version";
 import { useSettings, DEFAULT_SETTINGS, type Settings } from "../state/settings";
 import { matchVolumes, useDoc } from "../state/doc";
 import { useUi } from "../state/ui";
-import { testOutput } from "../lib/launchpad";
-import { restoreStandardPads } from "./Launchpad";
+import { testOutput } from "../lib/chime";
 import { TestDialog } from "./TestDialog";
 import type { OthersOnGo } from "../state/types";
 
@@ -46,13 +45,12 @@ function Seconds({ value, onChange, label }: { value: number; onChange: (v: numb
   );
 }
 
-type Tab = "general" | "show" | "rehearsal" | "launchpad" | "connections" | "test" | "about";
+type Tab = "general" | "show" | "rehearsal" | "connections" | "test" | "about";
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: "general", label: "General", icon: "settings" },
   { id: "show", label: "Show", icon: "curtain" },
   { id: "rehearsal", label: "Rehearsal", icon: "headphones" },
-  { id: "launchpad", label: "Launchpad", icon: "grid" },
   { id: "connections", label: "Connections", icon: "wifi" },
   { id: "test", label: "Test", icon: "check" },
   { id: "about", label: "About", icon: "info" },
@@ -251,19 +249,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               <Row label={t("Automatic output choice")} hint={t("Every program stays on the output chosen in Diaframma, even when Windows changes its default output. Everything goes back as it was when Diaframma closes.")}>
                 <Switch checked={s.pinOutputs} onChange={(v) => set({ pinOutputs: v })} label={t("Automatic output choice")} />
               </Row>
-            ) : null}
-
-            {tab === "launchpad" ? (
-              <>
-                <Row label={t("Launchpad active")} hint={t("On: the keys of the launchpad also play in Show and Rehearsal mode.")}>
-                  <Switch checked={s.launchpadOn} onChange={(v) => set({ launchpadOn: v })} label={t("Launchpad active")} />
-                </Row>
-                <Row label={t("Standard sounds")} hint={t("Puts back the sounds that come with Diaframma (your own sounds stay).")}>
-                  <Button variant="sm" icon="reset" onClick={() => (restoreStandardPads(), useUi.getState().showToast(t("Standard sounds are back.")))}>
-                    {t("Put them back")}
-                  </Button>
-                </Row>
-              </>
             ) : null}
 
             {tab === "connections" ? (
