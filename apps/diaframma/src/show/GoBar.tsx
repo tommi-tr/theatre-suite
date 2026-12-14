@@ -1,7 +1,7 @@
 import { formatTime, useT } from "@theatre-suite/core";
 import { Icon, NumberField, Range } from "@theatre-suite/ui";
 import { api } from "../lib/api";
-import { stopEverything } from "../lib/launchpad";
+import { stopEverything } from "../lib/chime";
 import { useUi } from "../state/ui";
 import { effectiveOut, trackDuration, useDoc } from "../state/doc";
 import { useSettings } from "../state/settings";

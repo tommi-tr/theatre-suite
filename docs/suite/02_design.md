@@ -72,7 +72,7 @@ Restano dentro Cantinella (servono a lei sola): piantina dei posti, schede trasc
 - **Finestre di modifica con gruppi in colonne** e per ogni gruppo gli stessi quattro comandi (Modifica, Reset, Ignora, Mostra/Nascondi): solo il gruppo in modifica è attivo, gli altri sono bloccati. Un gruppo nascosto lo è **ovunque** (anche nella finestra di modifica) e, finché è nascosto, non si modifica.
 - **Stato in verde/ambra/rosso/blu** su schede e riquadri (es. riquadro "attenzione" verde quando parte da sola), sempre accompagnato da testo o simbolo.
 - Pulsante di una cosa nascosta: "Show" (opposto di "Hide"); parole di teatro comuni (Pause, Stop, Fade in, GO) restano in inglese anche nell'interfaccia italiana.
-- **Tastiera disegnata** (Launchpad): tasti con due livelli, il secondo in una fascia colorata con l'accento dell'app.
+- **Tastiera disegnata** (Launchpad): tasti con due livelli, il secondo in una fascia colorata con l'accento dell'app. Non più usata: il Launchpad è stato tolto da Diaframma il 14/12/2026.
 
 **Modelli nati con Diaframma 0.2.1** (13/11/2026):
 - **Righe senza linee di separazione**: le colonne di una riga si distinguono con etichette e spazio, non con filetti sottili (che davano un'impressione incoerente). Vale per ogni riga a colonne nelle app.

@@ -22,7 +22,7 @@ export const APPS: AppDef[] = [
     id: "diaframma",
     name: "Diaframma",
     role: "Sound",
-    about: "Plays the sound of a show: music and effects on cue, with entrances, exits, loops and a launchpad.",
+    about: "Plays the sound of a show: music and effects on cue, with entrances, exits and loops, and controls the players open on the computer.",
     soon: false,
     canCreate: true,
     accent: { dark: "#8e80ff", light: "#5442e0" },

@@ -4,7 +4,6 @@ import { formatTime, useT } from "@theatre-suite/core";
 import { Button, Icon, Kbd, NumberField, Range, StatusBar, Switch, VFader, type IconName } from "@theatre-suite/ui";
 import { api, isTauri, type ExtTabs, type RhOutput, type RhSnapshot, type RhSource } from "../lib/api";
 import { pickAudioFiles } from "../lib/files";
-import { launchpadClaims } from "../lib/launchpad";
 import { INTERNAL, addFavorite, mediaAction, mergeSources, pauseAllSources, tabIdOf } from "../lib/rhModel";
 import { useSettings } from "../state/settings";
 import { startPlayerEvents, usePlayer } from "../state/player";
@@ -182,7 +181,6 @@ export function RehearsalMode() {
       if (useUi.getState().dialog || useUi.getState().mode !== "rehearsal") return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-      if (launchpadClaims(e)) return;
       if (e.code === "KeyP" && !e.ctrlKey && !e.altKey && !e.repeat) {
         e.preventDefault();
         pauseAll();
@@ -382,6 +380,9 @@ export function RehearsalMode() {
                   onSeek={s.id === INTERNAL ? (sec) => usePlayer.getState().seek(sec) : undefined}
                   onStartDrag={(e) => startDrag(s.id, e)}
                   dragging={dragFrom?.id === s.id}
+                  outputs={connected}
+                  output={outputFor(s)}
+                  onRoute={(o) => route(s, o)}
                 />
               ))}
             </div>
@@ -495,6 +496,9 @@ function SourceCard({
   onSeek,
   onStartDrag,
   dragging,
+  outputs,
+  output,
+  onRoute,
 }: {
   s: RhSource;
   t: T;
@@ -506,6 +510,9 @@ function SourceCard({
   onSeek?: (sec: number) => void;
   onStartDrag: (e: React.PointerEvent<HTMLElement>) => void;
   dragging: boolean;
+  outputs: RhOutput[];
+  output: RhOutput | null;
+  onRoute: (o: RhOutput) => void;
 }) {
   const progress = s.durationSec && s.positionSec !== null ? Math.min(100, (s.positionSec / s.durationSec) * 100) : null;
   const speedOk = s.canSpeed;
@@ -610,6 +617,27 @@ function SourceCard({
         <button type="button" className="df-srcrow__reset" disabled={!speedOk || Math.round(speed * 100) === 100} onClick={() => onSpeed(1)} title={t("Back to 100%")}>
           100
         </button>
+      </div>
+      <div className="df-srcrow">
+        <Icon name="speaker" size={13} />
+        <span className="df-srcrow__label">{t("Output")}</span>
+        <select
+          className="ts-select df-srcrow__select"
+          aria-label={t("Output of {name}", { name: s.app })}
+          value={output?.id ?? ""}
+          disabled={!outputs.length}
+          onChange={(e) => {
+            const o = outputs.find((x) => x.id === e.currentTarget.value);
+            if (o) onRoute(o);
+          }}
+        >
+          {output ? null : <option value="">—</option>}
+          {outputs.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
+        </select>
       </div>
       <button
         type="button"

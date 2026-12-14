@@ -1,7 +1,7 @@
 //! Diaframma's audio: the Tauri commands over the shared engine (`crates/audio-engine`).
 //!
 //! Three independent engines run in the app: Show mode (`engine-state`), the internal player
-//! of Rehearsal mode (`player-state`) and the launchpad (`pads-state`). Each sends its live
+//! of Rehearsal mode (`player-state`) and the test chime (`chime-state`). Each sends its live
 //! state through a sink that forwards it to the interface as a Tauri event.
 
 use std::sync::Arc;
@@ -153,38 +153,28 @@ pub fn player_state(p: tauri::State<'_, Player>) -> LiveState {
     p.0.live_state()
 }
 
-// ---------------- Launchpad ----------------
+// ---------------- Test sound ----------------
 //
-// A third engine: pads play on top of everything, each on its own.
+// A third engine, only for the soft chime of "Test output" (Settings): it plays on top of everything.
 
-pub struct Pads(pub Engine);
+pub struct Chime(pub Engine);
 
 #[tauri::command]
-pub fn pads_sync(p: tauri::State<'_, Pads>, tracks: Vec<TrackParams>, config: Config) {
+pub fn chime_sync(p: tauri::State<'_, Chime>, tracks: Vec<TrackParams>, config: Config) {
     p.0.sync(tracks, config);
 }
 
 #[tauri::command]
-pub fn pads_play(p: tauri::State<'_, Pads>, track_id: String) -> Result<(), String> {
+pub fn chime_play(p: tauri::State<'_, Chime>, track_id: String) -> Result<(), String> {
     p.0.play_now(&track_id)
 }
 
 #[tauri::command]
-pub fn pads_stop(p: tauri::State<'_, Pads>, track_id: String, fade_sec: f64) {
-    p.0.stop_track(&track_id, fade_sec);
-}
-
-#[tauri::command]
-pub fn pads_stop_all(p: tauri::State<'_, Pads>) {
+pub fn chime_stop_all(p: tauri::State<'_, Chime>) {
     p.0.stop_all(false);
 }
 
 #[tauri::command]
-pub fn pads_set_device(p: tauri::State<'_, Pads>, name: Option<String>) {
+pub fn chime_set_device(p: tauri::State<'_, Chime>, name: Option<String>) {
     p.0.set_device(name);
-}
-
-#[tauri::command]
-pub fn pads_state(p: tauri::State<'_, Pads>) -> LiveState {
-    p.0.live_state()
 }

@@ -185,7 +185,7 @@ fn run(st: Arc<Mutex<State>>, app: AppHandle) {
                     }
                     "stopall" => {
                         engine.stop_all(false);
-                        app.state::<crate::audio::Pads>().0.stop_all(false);
+                        app.state::<crate::audio::Chime>().0.stop_all(false);
                         Ok(())
                     }
                     // Rehearsal commands go through the app, which knows the Chrome tabs and Diaframma's own player too.
