@@ -1,7 +1,7 @@
 # 05 — Diaframma (gestione del sonoro)
 
 ## Stato attuale (aggiornare a fine lavoro)
-**Diaframma** (`it.theatresuite.diaframma`, porta 1420): motore audio in `crates/audio-engine`; estensione Chrome allegata al rilascio. Stato al 14/12/2026 (**0.3.3**): rilasciata; **prova su Windows ancora da fare** (estensione Chrome compresa). Nella 0.3.3: tolto il Launchpad; in Prove l'uscita scelta non torna più indietro da sola (vedi "Modalità Prove") e ogni sorgente ha l'elenco Uscita. Limiti noti: VLC solo con scorciatoie predefinite; MP3/AAC ~15 ms; linea del pallino sopra "USCITE"; nessun test vitest (solo tipi e test Rust). **0.3.4** (18/12/2026, non ancora rilasciata): solo manutenzione, nessun cambiamento visibile (Tauri 2.13 e librerie aggiornate, codice inutilizzato tolto).
+**Diaframma** (`it.theatresuite.diaframma`, porta 1420): motore audio in `crates/audio-engine`; estensione Chrome allegata al rilascio. Stato al 14/12/2026 (**0.3.3**): rilasciata; **prova su Windows ancora da fare** (estensione Chrome compresa). Nella 0.3.3: tolto il Launchpad; in Prove l'uscita scelta non torna più indietro da sola (vedi "Modalità Prove") e ogni sorgente ha l'elenco Uscita. Limiti noti: VLC solo con scorciatoie predefinite; MP3/AAC ~15 ms; linea del pallino sopra "USCITE"; nessun test vitest (solo tipi e test Rust). **0.3.4** (18/12/2026, non ancora rilasciata): Tauri 2.13 e librerie aggiornate, codice e traduzioni inutilizzati tolti; l'estensione Chrome (0.2.0) passa alla porta 47814 perché la 47811 è di Cue: **va reinstallata**; il codice del telefono è nuovo a ogni accensione.
 
 
 Stato: sezione "Stato attuale" qui sotto. Specifica approvata il 4/11/2026, aggiornata alla **versione 0.2.2** (13/11/2026): la 0.2.1 porta righe ridisegnate, marcatori, versioni, conferme e test uscita; la 0.2.2 è la pulizia della retrocompatibilità. Repository `tommi-tr/theatre-suite`, ramo `diaframma-dev`.
@@ -70,7 +70,7 @@ La scaletta `.diaframma` è un documento del progetto di spettacolo (vedi 07): i
 Tecnica: controlli multimediali Windows (GSMTC), volume per programma WASAPI (ISimpleAudioVolume), uscite IAudioEndpointVolume, uscita per programma con IAudioPolicyConfig (non documentata, come EarTrumpet, con registro delle modifiche), WMP con WM_APPCOMMAND. **Estensione Chrome** facoltativa (Manifest V3, parla solo con Diaframma sullo stesso computer); senza, il browser conta come un solo lettore.
 
 ## Telefono
-Pagina web servita da Diaframma sul Wi-Fi locale (QR con codice di accesso; spenta finché non attivata; firewall alla prima volta; porta 47812). Lingua automatica (it/en).
+Pagina web servita da Diaframma sul Wi-Fi locale (QR con codice di accesso; spenta finché non attivata; firewall alla prima volta; porta 47812; codice nuovo a ogni accensione). Il ponte per l'estensione Chrome usa la porta 47814 (fino alla 0.3.3 era 47811, la stessa di Cue). Lingua automatica (it/en).
 - **Spettacolo**: traccia in onda; Pause e Stop grandi affiancati; volume Main a tutta larghezza; una sola attenzione (verde "STARTS BY ITSELF"); GO verde grande. Rispetta il Lock.
 - **Prove**: Pause all, volume Main, sorgenti, volume delle uscite, preferiti. L'elenco delle sorgenti è quello unito calcolato dal computer e spinto al telefono; i comandi passano dagli stessi gestori del computer.
 
