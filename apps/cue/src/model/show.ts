@@ -162,8 +162,6 @@ export interface CueShow {
   savedWith?: { app: string; version: string };
 }
 
-export const DEFAULT_LAYOUT: Layout = { scriptWidth: null, audioBoxHeights: {} };
-export const DEFAULT_PROJECTION: Projection = { blank: { kind: "black" }, screen: null, items: [] };
 export const DEFAULT_SHOW_SETTINGS: ShowSettings = { autoScrollSpeed: 1, ftbSeconds: 3 };
 
 export type ShowFileProblem = "not-json" | "not-cue" | "newer" | "damaged";

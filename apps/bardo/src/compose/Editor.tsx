@@ -12,7 +12,6 @@ import { fontStack, formatCss, headerText } from "../format/css";
 import { getData } from "../model/defaults";
 import type { DocIndex } from "../model/derive";
 import type { DocData } from "../model/types";
-import { getIndex } from "../editor/plugins";
 import { insertAuto, notePos } from "../editor/commands";
 import { pasteScript } from "../editor/pasteScript";
 import { setSpellOptions, spellErrorAt } from "../editor/spell";
@@ -331,13 +330,4 @@ export function Editor() {
       {view ? <ContextMenu view={view} /> : null}
     </div>
   );
-}
-
-/** Index and position of the caret, for the status bar. */
-export function caretInfo(view: EditorView | null) {
-  if (!view) return null;
-  const st = view.state;
-  const index = getIndex(st);
-  const pos = st.selection.from;
-  return { index, pos };
 }

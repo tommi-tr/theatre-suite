@@ -222,9 +222,6 @@ export function spellErrors(state: EditorState): SpellError[] {
     .map((d) => ({ from: d.from, to: d.to, word: state.doc.textBetween(d.from, d.to) }));
 }
 
-/** Is spelling on and working? */
-export const spellOn = () => options.enabled && spellAvailable();
-
 /** "Ignore all": the word is left alone in this script (kept in the file). */
 export function ignoreAll(view: EditorView, word: string) {
   const data = getData(view.state.doc);

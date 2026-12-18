@@ -5,8 +5,6 @@ import type { StageDetail } from "./types";
  * The richest preview ("Alta") is drawn for a short while; its typical time per picture decides.
  */
 
-export const DETAIL_LEVELS: readonly StageDetail[] = ["essential", "medium", "high"];
-
 /** Up to this time per picture (ms) the richest preview is smooth (about 55 pictures a second). */
 export const HIGH_MAX_MS = 18;
 /** Up to this time the middle level is smooth (about 25 a second); slower than that, the plainest one. */

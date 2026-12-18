@@ -15,13 +15,6 @@ export async function pickImage(title: string): Promise<string | null> {
   return typeof r === "string" ? r : null;
 }
 
-/** Asks for a program file (an app's executable). */
-export async function pickProgram(title: string): Promise<string | null> {
-  if (!isTauri) return null;
-  const r = await open({ multiple: false, title });
-  return typeof r === "string" ? r : null;
-}
-
 /** Opens a web address (https) or a new e-mail (mailto) in the person's own browser or mail program. Nothing else. */
 export async function openLink(url: string): Promise<void> {
   if (!/^(https:\/\/|mailto:)/i.test(url)) return;

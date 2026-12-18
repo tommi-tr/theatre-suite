@@ -95,9 +95,3 @@ export function startScriptSync(): () => void {
     if (s.show?.script !== prev.show?.script || s.loadRev !== prev.loadRev) void sync();
   });
 }
-
-/** Loads again (after an error, or when the file was saved somewhere else). */
-export function reloadScript() {
-  useScriptDoc.setState({ key: null });
-  void sync();
-}

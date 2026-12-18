@@ -1032,13 +1032,11 @@ impl Shared {
                 }
             }
         }
-        if role == Role::Primary {
-            if let Some(s) = &inner.pending {
-                if now.ms.saturating_sub(s.created_ms) > 10_000 {
+        if role == Role::Primary
+            && let Some(s) = &inner.pending
+                && now.ms.saturating_sub(s.created_ms) > 10_000 {
                     inner.pending = None;
                 }
-            }
-        }
         if inner.session.is_some() && inner.connected && now.ms.saturating_sub(inner.last_hb_ms) >= HEARTBEAT_MS {
             self.heartbeat(inner, out, now);
         }
@@ -1078,11 +1076,10 @@ impl Shared {
         }
         let manual = addr::parse_manual(inner.stored.manual_peer.as_deref());
         let mut t = addr::discovery_targets(&self.cfg.discovery_ports, manual, self.cfg.allow_loopback, &inner.broadcasts);
-        if let Some(f) = &inner.found {
-            if !t.contains(&f.addr) {
+        if let Some(f) = &inner.found
+            && !t.contains(&f.addr) {
                 t.insert(0, f.addr);
             }
-        }
         t
     }
 

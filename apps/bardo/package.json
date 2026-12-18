@@ -1,6 +1,6 @@
 {
   "name": "bardo",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,36 +12,36 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@fontsource/courier-prime": "5.3.0",
-    "@fontsource/source-serif-4": "5.3.1",
-    "@tauri-apps/api": "2.12.4",
+    "@fontsource/courier-prime": "5.3.1",
+    "@fontsource/source-serif-4": "5.3.2",
+    "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-clipboard-manager": "2.5.0",
-    "@tauri-apps/plugin-dialog": "2.8.4",
+    "@tauri-apps/plugin-dialog": "2.9.0",
     "@theatre-suite/core": "workspace:*",
     "@theatre-suite/ui": "workspace:*",
-    "docx": "9.15.3",
-    "fflate": "0.8.3",
+    "docx": "9.18.0",
+    "fflate": "0.8.4",
     "prosemirror-commands": "1.7.2",
-    "prosemirror-history": "1.5.1",
-    "prosemirror-inputrules": "1.5.1",
+    "prosemirror-history": "1.5.3",
+    "prosemirror-inputrules": "1.7.0",
     "prosemirror-keymap": "1.2.3",
     "prosemirror-model": "1.25.13",
     "prosemirror-state": "1.4.4",
-    "prosemirror-transform": "1.12.5",
-    "prosemirror-view": "1.42.9",
+    "prosemirror-transform": "1.13.0",
+    "prosemirror-view": "1.44.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zustand": "5.1.0"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "@tauri-apps/cli": "2.12.4",
-    "@types/react": "19.3.0",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
-    "jsdom": "31.0.0",
-    "typescript": "7.0.2",
-    "vite": "8.3.7",
-    "vitest": "5.1.0"
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.3.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
   }
 }

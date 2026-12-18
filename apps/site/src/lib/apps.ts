@@ -172,7 +172,3 @@ export const APPS: AppInfo[] = [
 export function appText(app: AppInfo, lang: "it" | "en") {
   return lang === "en" ? app.en : { role: app.role, summary: app.summary, about: app.about };
 }
-
-export function appBySlug(slug: string): AppInfo | undefined {
-  return APPS.find((a) => a.slug === slug);
-}

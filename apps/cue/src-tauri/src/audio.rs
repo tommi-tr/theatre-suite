@@ -81,11 +81,10 @@ fn engine(app: &AppHandle) -> Engine {
 
 /// Stops every sound and the engine's voices (app exit). Nothing if it never started.
 pub fn shutdown(app: &AppHandle) {
-    if let Some(state) = app.try_state::<CueAudio>() {
-        if let Some(e) = state.0.lock().unwrap_or_else(PoisonError::into_inner).take() {
+    if let Some(state) = app.try_state::<CueAudio>()
+        && let Some(e) = state.0.lock().unwrap_or_else(PoisonError::into_inner).take() {
             e.shutdown();
         }
-    }
 }
 
 // ---------------- Tauri commands ----------------

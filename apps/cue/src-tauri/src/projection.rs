@@ -90,11 +90,10 @@ pub fn proj_open(app: AppHandle, monitor: Option<usize>, windowed: bool) -> Resu
     {
         b = b.additional_browser_args(crate::BROWSER_ARGS);
     }
-    if crate::instance() >= 2 {
-        if let Ok(base) = app.path().app_local_data_dir() {
+    if crate::instance() >= 2
+        && let Ok(base) = app.path().app_local_data_dir() {
             b = b.data_directory(crate::storage::instance_dir(&base, crate::instance()).join("webview"));
         }
-    }
     let win = b.build().map_err(|e| e.to_string())?;
     if !windowed {
         let m = monitor.and_then(|i| monitors.get(i)).ok_or("no-monitor")?;

@@ -59,12 +59,11 @@ impl Health {
 
     /// A heartbeat number `n` arrived at `now_ms`; `rtt_ms` if it echoed one of ours; `peer_lost` from its payload.
     pub fn on_heartbeat(&mut self, now_ms: u64, n: u64, rtt_ms: Option<f64>, peer_lost: u32) {
-        if let Some(last) = self.last_hb_n {
-            if n > last + 1 {
+        if let Some(last) = self.last_hb_n
+            && n > last + 1 {
                 let gap = (n - last - 1).min(1000) as u32;
                 self.losses.push_back((now_ms, gap));
             }
-        }
         if self.last_hb_n.is_none_or(|l| n > l) {
             self.last_hb_n = Some(n);
         }

@@ -519,8 +519,3 @@ export function ManualRibbon() {
     </div>
   );
 }
-
-export function useBlockType() {
-  const state = useDoc((s) => s.state);
-  return state ? currentBlock(state)?.node.type.name ?? null : null;
-}

@@ -85,8 +85,6 @@ export type Keymap = Record<KeyAction, string[]>;
 
 /** The pedal: always GO, in every keymap. */
 export const PEDAL_CHORD = "F13";
-/** Ctrl held alone is the peek at the script (not a key of the keymap, not changeable). */
-export const PEEK_KEY = "Ctrl";
 
 export const DEFAULT_KEYMAP: Keymap = {
   go: ["Space"],
