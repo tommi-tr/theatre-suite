@@ -23,5 +23,10 @@
     "cue:dev": "pnpm --filter cue tauri dev",
     "cue:build": "pnpm --filter cue tauri build",
     "cue:test": "pnpm --filter cue test"
+  },
+  "pnpm": {
+    "overrides": {
+      "css-what@<8.1.0": "^8.1.0"
+    }
   }
 }
