@@ -11,6 +11,8 @@ pub fn fetch_text(url: &str, max_bytes: u64) -> Result<String> {
     }
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(15)))
+        .https_only(true)
+        .max_redirects(5)
         .build()
         .into();
     let mut resp = agent
@@ -32,21 +34,26 @@ pub fn fetch_text(url: &str, max_bytes: u64) -> Result<String> {
 }
 
 /// Downloads a file (an installer) to `dest`, only from github.com over https.
-/// It is written next to `dest` first and renamed only when complete and, if `sha256` is
-/// given, only when it matches. `progress(received, total)` is called while it arrives.
+/// It is written next to `dest` first and renamed only when complete and matching `sha256`.
+/// `progress(received, total)` is called while it arrives.
 pub fn download(
     url: &str,
     dest: &Path,
     max_bytes: u64,
-    sha256: Option<&str>,
+    sha256: &str,
     mut progress: impl FnMut(u64, u64),
 ) -> Result<()> {
     if !url.starts_with("https://github.com/") {
         return Err("Installers are downloaded only from github.com".into());
     }
+    // ureq's body timeout is a budget for the whole file, not a pause between reads: 60 s (as before) made a
+    // 15 MB installer fail on a theatre Wi-Fi under 2 Mbit/s. 15 minutes covers slow links. Redirects stay on https.
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_connect(Some(Duration::from_secs(20)))
-        .timeout_recv_body(Some(Duration::from_secs(60)))
+        .timeout_recv_response(Some(Duration::from_secs(30)))
+        .timeout_recv_body(Some(Duration::from_secs(15 * 60)))
+        .https_only(true)
+        .max_redirects(5)
         .build()
         .into();
     let mut resp = agent
@@ -89,11 +96,9 @@ pub fn download(
         }
         out.sync_all()
             .map_err(|e| format!("Cannot write the download: {e}"))?;
-        if let Some(expected) = sha256 {
-            let got = hex(&hasher.finalize());
-            if !got.eq_ignore_ascii_case(expected) {
-                return Err("The downloaded file is damaged (check failed): try again".into());
-            }
+        let got = hex(&hasher.finalize());
+        if !got.eq_ignore_ascii_case(sha256) {
+            return Err("The downloaded file is damaged (check failed): try again".into());
         }
         Ok(())
     })();
@@ -140,7 +145,7 @@ mod tests {
                 "https://example.com/x.exe",
                 &d.path().join("x.exe"),
                 10,
-                None,
+                "",
                 |_, _| {}
             )
             .is_err()
@@ -150,7 +155,7 @@ mod tests {
                 "http://github.com/x.exe",
                 &d.path().join("x.exe"),
                 10,
-                None,
+                "",
                 |_, _| {}
             )
             .is_err()

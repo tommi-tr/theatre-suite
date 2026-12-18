@@ -93,11 +93,29 @@ pub fn sources_for(source: &UpdateSource) -> Vec<UpdateSource> {
     list
 }
 
+/// An installer is offered only if it comes from the releases of the repository that was asked (not a link to any
+/// other GitHub repository) and GitHub gives its SHA-256: the installers are not signed, so the checksum is what
+/// proves the file is the one published. Releases without it stay visible but cannot be installed.
+fn keep_verifiable_installers(all: &mut HashMap<String, Vec<Release>>, repo: &str) {
+    let prefix = format!("https://github.com/{repo}/releases/download/").to_ascii_lowercase();
+    for r in all.values_mut().flatten() {
+        let ok = r
+            .installer
+            .as_ref()
+            .is_some_and(|i| i.sha256.is_some() && i.url.to_ascii_lowercase().starts_with(&prefix));
+        if !ok {
+            r.installer = None;
+        }
+    }
+}
+
 fn check_one(source: &UpdateSource) -> Result<HashMap<String, Vec<Release>>> {
     let url = url_for(source)?;
     let text = fetch_text(&url, 8 * 1024 * 1024)?;
     if source.kind == "github" {
-        parse_github_all(&text).map_err(|e| e.to_string())
+        let mut all = parse_github_all(&text).map_err(|e| e.to_string())?;
+        keep_verifiable_installers(&mut all, source.value.trim());
+        Ok(all)
     } else {
         let m = parse_manifest(&text).map_err(|e| e.to_string())?;
         Ok(m.into_iter()
@@ -135,7 +153,9 @@ pub fn check(source: &UpdateSource) -> Result<HashMap<String, Vec<Release>>> {
     let mut merged: HashMap<String, Vec<Release>> = HashMap::new();
     let mut first_error: Option<String> = None;
     let mut answered = false;
-    for src in sources_for(source) {
+    // The official releases go in first, so that for the same version their installer is the one kept
+    // (`sort_releases` keeps the first of equal versions); the error reported is the one of the chosen source.
+    for src in sources_for(source).into_iter().rev() {
         match check_one(&src) {
             Ok(found) => {
                 answered = true;
@@ -144,7 +164,7 @@ pub fn check(source: &UpdateSource) -> Result<HashMap<String, Vec<Release>>> {
                 }
             }
             Err(e) => {
-                first_error.get_or_insert(e);
+                first_error = Some(e);
             }
         }
     }
@@ -178,6 +198,44 @@ pub fn run(source: &UpdateSource, cache_file: &Path) -> Cache {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use theatre_project::updates::Installer;
+
+    #[test]
+    fn only_checked_installers_of_the_asked_repository() {
+        let rel = |url: &str, sha: Option<&str>| Release {
+            version: "1.0.0".into(),
+            url: String::new(),
+            notes: String::new(),
+            published: String::new(),
+            installer: Some(Installer {
+                url: url.into(),
+                name: "x.exe".into(),
+                size: 1,
+                sha256: sha.map(String::from),
+            }),
+        };
+        let h = Some("ab");
+        let mut all = HashMap::from([(
+            "cue".to_string(),
+            vec![
+                rel(
+                    "https://github.com/Tommi-TR/Theatre-Suite/releases/download/cue-v1.0.0/x.exe",
+                    h,
+                ),
+                rel(
+                    "https://github.com/evil/repo/releases/download/cue-v1.0.0/x.exe",
+                    h,
+                ),
+                rel(
+                    "https://github.com/tommi-tr/theatre-suite/releases/download/cue-v1.0.0/x.exe",
+                    None,
+                ),
+            ],
+        )]);
+        keep_verifiable_installers(&mut all, "tommi-tr/theatre-suite");
+        let kept: Vec<bool> = all["cue"].iter().map(|r| r.installer.is_some()).collect();
+        assert_eq!(kept, [true, false, false]);
+    }
 
     #[test]
     fn weekly_rule() {

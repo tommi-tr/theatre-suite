@@ -80,8 +80,13 @@ fn settings_load(ctx: State<Ctx>) -> Result<Settings> {
 }
 
 #[tauri::command(async)]
-fn settings_save(ctx: State<Ctx>, settings: Settings) -> Result<()> {
+fn settings_save(ctx: State<Ctx>, mut settings: Settings) -> Result<()> {
     let _g = ctx.lock.lock().map_err(|_| "Internal error".to_string())?;
+    // The interface never edits these two: the programs the launcher starts and where installers come from
+    // stay as they are on disk (programs change only through `app_path_set`, which checks them).
+    let disk = Settings::load(&ctx.settings);
+    settings.app_paths = disk.app_paths;
+    settings.update_source = disk.update_source;
     settings.save(&ctx.settings)
 }
 
@@ -265,7 +270,7 @@ fn project_get(path: String) -> Result<ProjectView> {
     let exists = project
         .documents
         .iter()
-        .map(|d| (d.id.clone(), ready::document_path(dir, d).is_file()))
+        .map(|d| (d.id.clone(), ready::document_path(dir, d).is_some_and(|f| f.is_file())))
         .collect();
     let readiness = ready::check(dir, &project);
     let exports = exports::bardo_exports(dir, &project);
@@ -359,7 +364,7 @@ fn document_remove(path: String, doc_id: String) -> Result<()> {
         .iter()
         .find(|d| d.id == doc_id)
         .ok_or("Document not found")?;
-    if ready::document_path(dir, doc).is_file() {
+    if ready::document_path(dir, doc).is_some_and(|f| f.is_file()) {
         return Err("The file is still in the show folder: delete or move it there first".into());
     }
     manifest::remove_document(&mut p, &doc_id);
@@ -370,10 +375,13 @@ fn document_remove(path: String, doc_id: String) -> Result<()> {
 #[tauri::command(async)]
 fn file_open(app: AppHandle, path: String, rel: String) -> Result<()> {
     let dir = Path::new(&path);
-    if rel.split(['/', '\\']).any(|c| c == "..") {
+    // Only plain paths inside the show folder, and only the kinds of file the interface lists (exports).
+    let allowed = Path::new(&rel)
+        .extension()
+        .is_some_and(|e| exports::EXPORT_EXTENSIONS.iter().any(|x| e.eq_ignore_ascii_case(x)));
+    let Some(file) = manifest::inside(dir, &rel).filter(|_| allowed) else {
         return Err("Invalid path".into());
-    }
-    let file = dir.join(rel.replace('/', std::path::MAIN_SEPARATOR_STR));
+    };
     if !file.is_file() {
         return Err(format!("MISSING:{rel}"));
     }
@@ -398,10 +406,9 @@ fn document_open(ctx: State<Ctx>, path: String, doc_id: String) -> Result<()> {
         .ok_or("Document not found")?;
     let app = app_by_id(&doc.app).ok_or("Unknown app")?;
     let program = program_for(&ctx, app).ok_or_else(|| format!("NOT_INSTALLED:{}", app.name))?;
-    let file = ready::document_path(dir, doc);
-    if !file.is_file() {
-        return Err(format!("MISSING:{}", doc.path));
-    }
+    let file = ready::document_path(dir, doc)
+        .filter(|f| f.is_file())
+        .ok_or_else(|| format!("MISSING:{}", doc.path))?;
     launch::open_with(Path::new(&program), &file)
 }
 
@@ -437,7 +444,7 @@ fn cover_get(path: String) -> Option<String> {
     let dir = Path::new(&path);
     let p = manifest::load(dir).ok()?;
     let img = p.cover.image?;
-    covers::data_url(&covers::image_path(dir, &img)).ok()
+    covers::data_url(&covers::image_path(dir, &img)?).ok()
 }
 
 /// Reads any image the user picked, to preview it before it is resized and stored.
@@ -701,6 +708,14 @@ fn app_path_set(ctx: State<Ctx>, app_id: String, program: Option<String>) -> Res
     let mut st = Settings::load(&ctx.settings);
     match program.filter(|p| !p.is_empty()) {
         Some(p) => {
+            // Only an existing program (.exe) of a known app: this path is started by the launcher.
+            let path = Path::new(&p);
+            let is_exe = path
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("exe"));
+            if app_by_id(&app_id).is_none() || !is_exe || !path.is_file() {
+                return Err("Choose the program of the app (a .exe file)".into());
+            }
             st.app_paths.insert(app_id, p);
         }
         None => {

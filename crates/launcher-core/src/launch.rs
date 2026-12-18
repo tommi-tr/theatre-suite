@@ -84,7 +84,7 @@ pub fn open_all(
             report.skipped.push(skip("notNeeded", name.to_string()));
             continue;
         }
-        let path = document_path(dir, doc);
+        let path = document_path(dir, doc).unwrap_or_default();
         if !path.is_file() {
             report.skipped.push(skip("missing", doc.path.clone()));
             continue;

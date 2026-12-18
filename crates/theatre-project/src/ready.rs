@@ -37,8 +37,9 @@ pub struct Report {
     pub ready: bool,
 }
 
-pub fn document_path(dir: &Path, doc: &Document) -> PathBuf {
-    dir.join(doc.path.replace('/', std::path::MAIN_SEPARATOR_STR))
+/// The document's file, or None when its path in the index points outside the show folder.
+pub fn document_path(dir: &Path, doc: &Document) -> Option<PathBuf> {
+    manifest::inside(dir, &doc.path)
 }
 
 pub fn check(dir: &Path, project: &Project) -> Report {
@@ -50,7 +51,7 @@ pub fn check(dir: &Path, project: &Project) -> Report {
         .filter(|d| d.phase == Some(Phase::Show))
     {
         count += 1;
-        let path = document_path(dir, doc);
+        let path = document_path(dir, doc).unwrap_or_default();
         let mk = |kind| Issue {
             doc_id: doc.id.clone(),
             doc_title: doc.title.clone(),

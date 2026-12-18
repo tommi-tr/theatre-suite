@@ -278,6 +278,8 @@ export const it: Dict = {
   "The installed version is not known": "Non si sa quale versione è installata",
   "The file is still in the show folder: delete or move it there first": "Il file è ancora nella cartella dello spettacolo: prima eliminalo o spostalo da lì",
   "Installers are downloaded only from github.com": "Gli installer si scaricano solo da github.com",
+  "This version cannot be verified, so it is not installed": "Questa versione non si può verificare, quindi non viene installata",
+  "Choose the program of the app (a .exe file)": "Scegli il programma dell'app (un file .exe)",
   "Each app that is open will be closed before its update: save your work first.": "Ogni app aperta viene chiusa prima del suo aggiornamento: salva prima il lavoro.",
   "Each app that is open will be closed before its update: save your work first. Theatre Suite updates last, then opens again by itself.": "Ogni app aperta viene chiusa prima del suo aggiornamento: salva prima il lavoro. Theatre Suite si aggiorna per ultima, poi si riapre da sola.",
   "Install the one you want below: no update is proposed until you turn this off.": "Installa qui sotto quella che vuoi: nessun aggiornamento viene proposto finché non lo spegni.",

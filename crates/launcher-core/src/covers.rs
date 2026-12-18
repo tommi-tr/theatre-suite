@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 use theatre_project::manifest::{self, atomic_write};
 
 const MAX_READ: u64 = 25 * 1024 * 1024;
+/// The file the launcher stores the cover in, inside the show folder.
+const COVER_NAME: &str = "copertina.jpg";
 
 fn mime(path: &Path) -> &'static str {
     match path.extension().map(|e| e.to_string_lossy().to_lowercase()).as_deref() {
@@ -32,7 +34,7 @@ pub fn set_image(dir: &Path, jpeg_base64: &str, color: Option<String>) -> Result
         return Err("The cover is too large".into());
     }
     let mut project = manifest::load(dir).map_err(|e| e.to_string())?;
-    let name = "copertina.jpg";
+    let name = COVER_NAME;
     atomic_write(&dir.join(name), &bytes).map_err(|e| e.to_string())?;
     project.cover.image = Some(name.to_string());
     if color.is_some() {
@@ -45,14 +47,18 @@ pub fn set_image(dir: &Path, jpeg_base64: &str, color: Option<String>) -> Result
 /// Removes the cover image (the colour stays).
 pub fn clear_image(dir: &Path) -> Result<()> {
     let mut project = manifest::load(dir).map_err(|e| e.to_string())?;
-    if let Some(img) = project.cover.image.take() {
-        let _ = std::fs::remove_file(dir.join(img));
+    // Only the cover the launcher itself stored is deleted, whatever the index says.
+    if let Some(img) = project.cover.image.take()
+        && img.eq_ignore_ascii_case(COVER_NAME)
+    {
+        let _ = std::fs::remove_file(dir.join(COVER_NAME));
     }
     manifest::save(dir, &project).map_err(|e| e.to_string())
 }
 
-pub fn image_path(dir: &Path, rel: &str) -> PathBuf {
-    dir.join(rel)
+/// The cover image inside the show folder, or None when the index points outside it.
+pub fn image_path(dir: &Path, rel: &str) -> Option<PathBuf> {
+    manifest::inside(dir, rel)
 }
 
 #[cfg(test)]
