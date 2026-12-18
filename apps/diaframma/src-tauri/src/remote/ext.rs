@@ -93,6 +93,8 @@ fn run(st: Arc<Mutex<State>>) {
     }
 }
 
+// The handshake callback signature (and its large error type) is fixed by tungstenite.
+#[allow(clippy::result_large_err)]
 fn serve(stream: TcpStream, st: &Arc<Mutex<State>>) {
     let _ = stream.set_nonblocking(false);
     let _ = stream.set_read_timeout(Some(Duration::from_millis(100)));

@@ -569,10 +569,13 @@ impl Engine {
         let live = self.live_state();
         let st = self.inner.state.lock();
         let mut numbers = HashMap::new();
-        let mut n = st.config.number_from;
-        for t in st.tracks.iter().filter(|t| !t.hidden) {
+        for (t, n) in st
+            .tracks
+            .iter()
+            .filter(|t| !t.hidden)
+            .zip(st.config.number_from..)
+        {
             numbers.insert(t.id.clone(), n);
-            n += 1;
         }
         let name = |id: &str| -> String {
             st.track(id)
@@ -654,7 +657,7 @@ impl Engine {
     pub fn shutdown(&self) {
         let mut st = self.inner.state.lock();
         let mut all: Vec<Voice> = st.voices.drain(..).collect();
-        all.extend(st.prepared.drain(..));
+        all.append(&mut st.prepared);
         for v in all {
             v.h.ctl.stop.store(true, Ordering::Relaxed);
         }
@@ -715,7 +718,7 @@ fn open_stream(inner: &Arc<Inner>, wanted: Option<&str>) -> Result<cpal::Stream,
                 at_end_fired: v.at_end_fired,
             })
             .collect();
-        old.extend(st.prepared.drain(..));
+        old.append(&mut st.prepared);
         for v in old {
             v.h.ctl.stop.store(true, Ordering::Relaxed);
             st.graveyard.push(v);

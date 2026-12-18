@@ -150,8 +150,8 @@ impl Ctx<'_> {
 
 fn release(st: &mut State) {
     let mut all: Vec<Voice> = st.voices.drain(..).collect();
-    all.extend(st.prepared.drain(..));
-    all.extend(st.graveyard.drain(..));
+    all.append(&mut st.prepared);
+    all.append(&mut st.graveyard);
     for v in all {
         v.h.ctl
             .stop
@@ -182,10 +182,12 @@ fn run_once(
     };
     let mut numbers = HashMap::new();
     let mut names = HashMap::new();
-    let mut n = config.number_from;
-    for t in tracks.iter().filter(|t| !t.hidden) {
+    for (t, n) in tracks
+        .iter()
+        .filter(|t| !t.hidden)
+        .zip(config.number_from..)
+    {
         numbers.insert(t.id.clone(), n);
-        n += 1;
         if let Some(p) = &t.path {
             names.insert(
                 t.id.clone(),

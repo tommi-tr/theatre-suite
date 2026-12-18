@@ -6,6 +6,7 @@
 //! 2. Otherwise the standby track starts. The track in front leaves by its Exit
 //!    (Fade out · Crossfade · Next = cut); with no Exit it follows the general setting,
 //!    like any other track that is still playing.
+//!
 //! At the end of a track: no Exit → it stops; Fade out → it fades before the end;
 //! Crossfade → the standby track starts, crossfading; Next → the standby track starts
 //! exactly at the end. A track with Loop on repeats until GO.
@@ -449,6 +450,8 @@ pub fn started(st: &mut State, id: &str, v: Voice) {
 }
 
 /// What a GO is going to do (decided under the lock, carried out by the engine).
+// Built once per GO and consumed at once: boxing the large variant would only add an allocation.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, PartialEq)]
 pub enum GoPlan {
     Nothing,

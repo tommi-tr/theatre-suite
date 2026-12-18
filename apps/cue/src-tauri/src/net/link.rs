@@ -844,10 +844,9 @@ impl Shared {
                     }
                     if pending.chan == "req" {
                         let op = pending.body.get("op").cloned().unwrap_or(Value::Null);
-                        if op.get("kind").and_then(Value::as_str) == Some("available") || op.get("kind").and_then(Value::as_str) == Some("unavailable") {
-                            if ok {
-                                inner.peer_available = op.get("kind").and_then(Value::as_str) == Some("available");
-                            }
+                        let kind = op.get("kind").and_then(Value::as_str);
+                        if ok && matches!(kind, Some("available" | "unavailable")) {
+                            inner.peer_available = kind == Some("available");
                         }
                     }
                 }

@@ -193,7 +193,7 @@ pub fn tree(registry: &Registry) -> Vec<Node> {
         Node { summary: s.clone(), children: kids.into_iter().map(|c| build(c, all, depth + 1)).collect() }
     }
     let mut roots: Vec<&Summary> = summaries.iter().filter(|s| !is_child(s)).collect();
-    roots.sort_by(|a, b| b.last_opened.max(b.updated).cmp(&a.last_opened.max(a.updated)));
+    roots.sort_by_key(|s| std::cmp::Reverse(s.last_opened.max(s.updated)));
     roots.into_iter().map(|s| build(s, &summaries, 0)).collect()
 }
 

@@ -67,6 +67,7 @@ pub struct Snapshot {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, Default)]
+#[cfg_attr(not(windows), allow(dead_code))] // used only by the Windows backend
 pub struct JournalEntry {
     pub exe: String,
     pub volume: Option<f32>,
