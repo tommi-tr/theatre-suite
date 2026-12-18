@@ -6,7 +6,6 @@
 //! through the same code as the buttons on screen (Lock, Blind and the emergency are respected there). Nothing leaves
 //! the local network.
 
-use std::io::Read;
 use std::net::UdpSocket;
 use std::sync::Arc;
 use std::thread;
@@ -15,7 +14,7 @@ use std::time::Duration;
 use parking_lot::Mutex;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
-use tiny_http::{Header, Method, Response, Server};
+use phone_server::{Request, Response, code_ok};
 
 pub const PORT: u16 = 47813;
 const PAGE: &str = include_str!("phone.html");
@@ -67,16 +66,6 @@ fn local_ip() -> String {
         .unwrap_or_else(|_| "127.0.0.1".into())
 }
 
-/// Does the query carry `k=<code>`?
-pub fn code_ok(query: &str, code: &str) -> bool {
-    !code.is_empty() && query.split('&').any(|kv| kv == format!("k={code}"))
-}
-
-/// The value of `name` in a query string.
-fn query_value<'a>(query: &'a str, name: &str) -> Option<&'a str> {
-    query.split('&').find_map(|kv| kv.strip_prefix(name).and_then(|r| r.strip_prefix('=')))
-}
-
 impl Phone {
     pub fn start(app: AppHandle) -> Self {
         let p = Phone::default();
@@ -102,70 +91,40 @@ impl Phone {
     }
 }
 
-type Resp = Response<std::io::Cursor<Vec<u8>>>;
-
-fn with_type(r: Resp, ty: &str) -> Resp {
-    r.with_header(Header::from_bytes(&b"Content-Type"[..], ty.as_bytes()).unwrap())
-        .with_header(Header::from_bytes(&b"Cache-Control"[..], &b"no-store"[..]).unwrap())
-}
-
 fn run(st: Arc<Mutex<State>>, app: AppHandle) {
-    let mut server: Option<Server> = None;
-    loop {
-        if !st.lock().enabled {
-            server = None;
-            thread::sleep(Duration::from_millis(300));
-            continue;
-        }
-        if server.is_none() {
-            match Server::http(("0.0.0.0", PORT)) {
-                Ok(s) => {
-                    st.lock().error = None;
-                    server = Some(s);
-                }
-                Err(e) => {
-                    st.lock().error = Some(format!("Port {PORT} is busy: {e}"));
-                    thread::sleep(Duration::from_secs(2));
-                    continue;
-                }
+    let handler = {
+        let st = st.clone();
+        move |req: &Request| -> Response {
+            let code = st.lock().code.clone();
+            if !code_ok(&req.query, &code) {
+                return Response::text(403, "Granvelo: wrong or missing access code. Scan the QR code again.");
             }
-        }
-        let Ok(Some(mut req)) = server.as_ref().unwrap().recv_timeout(Duration::from_millis(250)) else { continue };
-        let url = req.url().to_string();
-        let (path, query) = url.split_once('?').unwrap_or((&url, ""));
-        let code = st.lock().code.clone();
-        if !code_ok(query, &code) {
-            let _ = req.respond(Response::from_string("Granvelo: wrong or missing access code. Scan the QR code again.").with_status_code(403));
-            continue;
-        }
-        let resp = match (req.method(), path) {
-            (Method::Get, "/") => with_type(Response::from_string(PAGE), "text/html; charset=utf-8"),
-            (Method::Get, "/api/state") => {
-                let s = st.lock();
-                let since = query_value(query, "rev").and_then(|v| v.parse::<u64>().ok());
-                if since == Some(s.rev) {
-                    with_type(Response::from_string(format!("{{\"rev\":{}}}", s.rev)), "application/json; charset=utf-8")
-                } else {
-                    let view = if s.view.is_empty() { "null" } else { s.view.as_str() };
-                    with_type(Response::from_string(format!("{{\"rev\":{},\"view\":{}}}", s.rev, view)), "application/json; charset=utf-8")
+            match (req.method.as_str(), req.path.as_str()) {
+                ("GET", "/") => Response::html(PAGE),
+                ("GET", "/api/state") => {
+                    let s = st.lock();
+                    let since = req.query_value("rev").and_then(|v| v.parse::<u64>().ok());
+                    if since == Some(s.rev) {
+                        Response::json(format!("{{\"rev\":{}}}", s.rev))
+                    } else {
+                        let view = if s.view.is_empty() { "null" } else { s.view.as_str() };
+                        Response::json(format!("{{\"rev\":{},\"view\":{}}}", s.rev, view))
+                    }
                 }
-            }
-            (Method::Get, "/api/plot") => with_type(Response::from_string(st.lock().plot.clone()), "text/html; charset=utf-8"),
-            (Method::Post, "/api/cmd") => {
-                let mut body = String::new();
-                let _ = req.as_reader().take(4096).read_to_string(&mut body);
-                match serde_json::from_str::<serde_json::Value>(&body) {
+                ("GET", "/api/plot") => Response::html(st.lock().plot.clone()),
+                ("POST", "/api/cmd") => match serde_json::from_slice::<serde_json::Value>(&req.body) {
                     Ok(v) if v.get("action").and_then(|a| a.as_str()).is_some() => {
                         let _ = app.emit("phone-cmd", v);
-                        with_type(Response::from_string("{\"ok\":true}"), "application/json")
+                        Response::json("{\"ok\":true}")
                     }
-                    _ => with_type(Response::from_string("{\"ok\":false}"), "application/json").with_status_code(400),
-                }
+                    _ => Response::json("{\"ok\":false}").with_status(400),
+                },
+                _ => Response::not_found(),
             }
-            _ => Response::from_string("Not found").with_status_code(404),
-        };
-        let _ = req.respond(resp);
-    }
+        }
+    };
+    let (on, err) = (st.clone(), st);
+    phone_server::run(PORT, move || on.lock().enabled, move |e| err.lock().error = e, Arc::new(handler))
 }
 
 // ---------------- Tauri commands ----------------
@@ -221,7 +180,6 @@ mod tests {
         assert!(code_ok("rev=3&k=ABCD2345", "ABCD2345"));
         assert!(!code_ok("k=ABCD234", "ABCD2345"));
         assert!(!code_ok("", ""));
-        assert_eq!(query_value("k=A&rev=12", "rev"), Some("12"));
         assert_eq!(random_code(8).len(), 8);
     }
 }

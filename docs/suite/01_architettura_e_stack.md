@@ -18,6 +18,8 @@ Se un'app ha esigenze particolari (per esempio audio, video, MIDI, DMX, rete) si
 
 **Motori condivisi (deciso il 20/11/2026 con Cue)**: il motore audio di Diaframma e il motore DMX di Granvelo diventano crate Rust condivisi in `crates/` (nomi indicativi `audio-engine` e `dmx-engine`), usati identici da Diaframma, Granvelo e Cue. Una sola implementazione, testata una volta; le app restano utilizzabili da sole.
 
+**Server dei telefoni (18/12/2026)**: `crates/phone-server`, solo libreria standard, usato da Diaframma e Granvelo per la pagina del telefono: al massimo 16 richieste insieme, 5 s per richiesta, solo indirizzi della rete locale, richieste piccole, una richiesta per connessione. Sostituisce `tiny_http`.
+
 **Piattaforme**: oggi **solo Windows 10 e 11**, per tutta la suite. macOS è rimandato (15/11/2026): si scrive il codice in modo che non lo precluda (percorsi, nomi di file, niente chiamate Windows fuori dai moduli che servono), ma non si costruiscono né si provano pacchetti macOS.
 
 ## Organizzazione del codice: monorepo

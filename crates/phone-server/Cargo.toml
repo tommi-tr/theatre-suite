@@ -1,0 +1,9 @@
+[package]
+name = "phone-server"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+description = "Tiny HTTP server for the phone remotes of the suite: bounded connections, timeouts, local addresses only."
+
+[dependencies]

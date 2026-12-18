@@ -6,8 +6,8 @@
 export const CHANGES: Record<string, { it: string; en: string }> = {
   "launcher-v0.4.9": { it: "Più sicuro: installa solo versioni verificate e non apre file fuori dalla cartella dello spettacolo; scaricamenti lenti non si interrompono più.", en: "Safer: installs only verified versions and opens no file outside the show folder; slow downloads no longer stop halfway." },
   "cue-v0.6.4": { it: "Abbinamento fra due computer più sicuro e invio dello spettacolo solo al computer abbinato.", en: "Safer pairing between two computers; the show is sent only to the paired computer." },
-  "diaframma-v0.3.4": { it: "L'estensione Chrome usa una porta sua (va reinstallata) e funziona anche con Cue aperta; codice del telefono nuovo a ogni accensione.", en: "The Chrome extension uses its own port (reinstall it) and works with Cue open too; a new phone code every time it is turned on." },
-  "granvelo-v0.6.4": { it: "Avvio più leggero e codice del telefono nuovo a ogni accensione.", en: "Lighter start and a new phone code every time it is turned on." },
+  "diaframma-v0.3.4": { it: "L'estensione Chrome usa una porta sua (va reinstallata) e funziona anche con Cue aperta; telecomando da telefono più robusto, con codice nuovo a ogni accensione.", en: "The Chrome extension uses its own port (reinstall it) and works with Cue open too; a sturdier phone remote with a new code every time it is turned on." },
+  "granvelo-v0.6.4": { it: "Avvio più leggero e telecomando da telefono più robusto, con codice nuovo a ogni accensione.", en: "Lighter start and a sturdier phone remote with a new code every time it is turned on." },
   "bardo-v0.3.3": { it: "Avvio più leggero e librerie aggiornate, senza cambiamenti visibili.", en: "Lighter start and updated libraries, no visible changes." },
   "cantinella-v0.9.1": { it: "Librerie aggiornate, senza cambiamenti visibili.", en: "Updated libraries, no visible changes." },
   "bardo-v0.3.2": { it: "Pagine fronte-retro con intestazioni speculari, ripristino dei predefiniti in Formatta e barra Componi più ordinata.", en: "Two-sided pages with mirrored headers, restore defaults in Format and a tidier Compose ribbon." },

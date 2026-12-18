@@ -150,36 +150,37 @@ pub fn crossfade_into(
     for ch in 0..n {
         let a = from[ch];
         let b = to[ch];
-        if let Some(&d) = intensity_of.get(ch) {
-            if d >= 0 {
-                let v = if t < delay + half {
-                    a as f64 * (1.0 - progress(t, delay, half)) + 0.5
-                } else {
-                    b as f64 * progress(t, delay + half, half) + 0.5
-                };
-                out[ch] = v.floor().clamp(0.0, 255.0) as u8;
-                continue;
-            }
+        if let Some(&d) = intensity_of.get(ch)
+            && d >= 0
+        {
+            let v = if t < delay + half {
+                a as f64 * (1.0 - progress(t, delay, half)) + 0.5
+            } else {
+                b as f64 * progress(t, delay + half, half) + 0.5
+            };
+            out[ch] = v.floor().clamp(0.0, 255.0) as u8;
+            continue;
         }
         if a == b {
             out[ch] = a;
             continue;
         }
         let intensity = layout.is_intensity(ch);
-        if tr.move_in_dark && !intensity {
-            if let Some(m) = layout.mover_of(ch) {
-                if dark_from.get(m).copied().unwrap_or(false) {
-                    out[ch] = if t >= delay { b } else { a };
-                    continue;
-                }
-                if dark_to.get(m).copied().unwrap_or(false) {
-                    out[ch] = if t >= delay + fade_out { b } else { a };
-                    continue;
-                }
-                if dips.get(m).copied().unwrap_or(false) {
-                    out[ch] = if t >= delay + half { b } else { a };
-                    continue;
-                }
+        if tr.move_in_dark
+            && !intensity
+            && let Some(m) = layout.mover_of(ch)
+        {
+            if dark_from.get(m).copied().unwrap_or(false) {
+                out[ch] = if t >= delay { b } else { a };
+                continue;
+            }
+            if dark_to.get(m).copied().unwrap_or(false) {
+                out[ch] = if t >= delay + fade_out { b } else { a };
+                continue;
+            }
+            if dips.get(m).copied().unwrap_or(false) {
+                out[ch] = if t >= delay + half { b } else { a };
+                continue;
             }
         }
         let duration = if intensity {
@@ -213,16 +214,15 @@ pub fn dipping_heads(
         if layout.is_intensity(ch) || from[ch] == to[ch] {
             continue;
         }
-        if let Some(m) = layout.mover_of(ch) {
-            if !dark_from.get(m).copied().unwrap_or(false)
-                && !dark_to.get(m).copied().unwrap_or(false)
-                && !layout.mover_intensity[m].is_empty()
-                && layout.mover_intensity[m]
-                    .iter()
-                    .all(|&c| (c as usize) < from.len())
-            {
-                heads[m] = true;
-            }
+        if let Some(m) = layout.mover_of(ch)
+            && !dark_from.get(m).copied().unwrap_or(false)
+            && !dark_to.get(m).copied().unwrap_or(false)
+            && !layout.mover_intensity[m].is_empty()
+            && layout.mover_intensity[m]
+                .iter()
+                .all(|&c| (c as usize) < from.len())
+        {
+            heads[m] = true;
         }
     }
     for (m, on) in heads.iter().enumerate() {
