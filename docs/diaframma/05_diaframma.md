@@ -1,7 +1,7 @@
 # 05 — Diaframma (gestione del sonoro)
 
 ## Stato attuale (aggiornare a fine lavoro)
-**Diaframma** (`it.theatresuite.diaframma`, porta 1420): motore audio in `crates/audio-engine`; estensione Chrome allegata al rilascio. Stato al 14/12/2026 (**0.3.3**): rilasciata; **prova su Windows ancora da fare** (estensione Chrome compresa). Nella 0.3.3: tolto il Launchpad; in Prove l'uscita scelta non torna più indietro da sola (vedi "Modalità Prove") e ogni sorgente ha l'elenco Uscita. Limiti noti: VLC solo con scorciatoie predefinite; MP3/AAC ~15 ms; linea del pallino sopra "USCITE"; nessun test vitest (solo tipi e test Rust).
+**Diaframma** (`it.theatresuite.diaframma`, porta 1420): motore audio in `crates/audio-engine`; estensione Chrome allegata al rilascio. Stato al 14/12/2026 (**0.3.3**): rilasciata; **prova su Windows ancora da fare** (estensione Chrome compresa). Nella 0.3.3: tolto il Launchpad; in Prove l'uscita scelta non torna più indietro da sola (vedi "Modalità Prove") e ogni sorgente ha l'elenco Uscita. Limiti noti: VLC solo con scorciatoie predefinite; MP3/AAC ~15 ms; linea del pallino sopra "USCITE"; nessun test vitest (solo tipi e test Rust). **0.3.4** (18/12/2026, non ancora rilasciata): solo manutenzione, nessun cambiamento visibile (Tauri 2.13 e librerie aggiornate, codice inutilizzato tolto).
 
 
 Stato: sezione "Stato attuale" qui sotto. Specifica approvata il 4/11/2026, aggiornata alla **versione 0.2.2** (13/11/2026): la 0.2.1 porta righe ridisegnate, marcatori, versioni, conferme e test uscita; la 0.2.2 è la pulizia della retrocompatibilità. Repository `tommi-tr/theatre-suite`, ramo `diaframma-dev`.
