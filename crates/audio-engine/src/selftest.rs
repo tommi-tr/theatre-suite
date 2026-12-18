@@ -280,27 +280,27 @@ fn run_once(
                 break;
             }
             // The track in front leaves the way its Exit says.
-            if let Some(prev) = before {
-                if prev != expected {
-                    cx.run_for(0.2);
-                    let still = cx
-                        .st
-                        .voices
-                        .iter()
-                        .find(|v| v.track_id == prev && !v.ended)
-                        .map(|v| !v.stopping())
-                        .unwrap_or(false);
-                    let should_stay = matches!(before_exit, Some(None))
-                        && !before_loop
-                        && cx.st.config.others_on_go == OthersOnGo::Keep;
-                    let left = !still || should_stay;
-                    cx.report(
-                        if left { "left_ok" } else { "left_wrong" },
-                        left,
-                        Some(&prev),
-                        None,
-                    );
-                }
+            if let Some(prev) = before
+                && prev != expected
+            {
+                cx.run_for(0.2);
+                let still = cx
+                    .st
+                    .voices
+                    .iter()
+                    .find(|v| v.track_id == prev && !v.ended)
+                    .map(|v| !v.stopping())
+                    .unwrap_or(false);
+                let should_stay = matches!(before_exit, Some(None))
+                    && !before_loop
+                    && cx.st.config.others_on_go == OthersOnGo::Keep;
+                let left = !still || should_stay;
+                cx.report(
+                    if left { "left_ok" } else { "left_wrong" },
+                    left,
+                    Some(&prev),
+                    None,
+                );
             }
         }
         need_go = true;

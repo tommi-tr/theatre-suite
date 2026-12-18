@@ -240,10 +240,10 @@ impl Engine {
             }
             // The standby track is ready to start instantly.
             let mut wanted: Vec<String> = Vec::new();
-            if let Some(sb) = st.standby.clone() {
-                if st.track(&sb).map(|t| t.playable()).unwrap_or(false) {
-                    wanted.push(sb);
-                }
+            if let Some(sb) = st.standby.clone()
+                && st.track(&sb).map(|t| t.playable()).unwrap_or(false)
+            {
+                wanted.push(sb);
             }
             // Drop prepared voices that are no longer wanted or are out of date.
             let rate = st.rate;
@@ -321,22 +321,21 @@ impl Engine {
                         let st = self.inner.state.lock();
                         st.standby.as_deref().and_then(|id| st.track(id).cloned())
                     };
-                    if let Some(tp) = tp {
-                        if let Some(path) = tp.path.clone() {
-                            if let Ok(mut v) = make_voice(
-                                &self.inner,
-                                &tp.id,
-                                &path,
-                                tp.eff_in(),
-                                rate,
-                                feed_params(&tp),
-                                false,
-                            ) {
-                                v.fade_in(fade_sec);
-                                let mut st = self.inner.state.lock();
-                                started(&mut st, &tp.id, v);
-                            }
-                        }
+                    if let Some(tp) = tp
+                        && let Some(path) = tp.path.clone()
+                        && let Ok(mut v) = make_voice(
+                            &self.inner,
+                            &tp.id,
+                            &path,
+                            tp.eff_in(),
+                            rate,
+                            feed_params(&tp),
+                            false,
+                        )
+                    {
+                        v.fade_in(fade_sec);
+                        let mut st = self.inner.state.lock();
+                        started(&mut st, &tp.id, v);
                     }
                 }
             }
@@ -347,10 +346,10 @@ impl Engine {
 
     pub fn sync(&self, tracks: Vec<TrackParams>, config: Config) {
         let mut st = self.inner.state.lock();
-        if let Some(sb) = st.standby.clone() {
-            if !tracks.iter().any(|t| t.id == sb && !t.hidden) {
-                st.standby = None;
-            }
+        if let Some(sb) = st.standby.clone()
+            && !tracks.iter().any(|t| t.id == sb && !t.hidden)
+        {
+            st.standby = None;
         }
         st.tracks = tracks;
         st.config = config;
@@ -407,13 +406,13 @@ impl Engine {
             }
             let plan = plan_go(&mut st);
             // Already prepared? Start it right here, under the same lock.
-            if let GoPlan::Start(tp) = &plan {
-                if let Some(i) = st.prepared.iter().position(|p| p.track_id == tp.id) {
-                    let v = st.prepared.swap_remove(i);
-                    let tp = tp.clone();
-                    apply_go(&mut st, &tp, v);
-                    return Ok(());
-                }
+            if let GoPlan::Start(tp) = &plan
+                && let Some(i) = st.prepared.iter().position(|p| p.track_id == tp.id)
+            {
+                let v = st.prepared.swap_remove(i);
+                let tp = tp.clone();
+                apply_go(&mut st, &tp, v);
+                return Ok(());
             }
             (plan, st.rate)
         };
@@ -667,13 +666,13 @@ impl Engine {
 fn open_stream(inner: &Arc<Inner>, wanted: Option<&str>) -> Result<cpal::Stream, String> {
     let host = cpal::default_host();
     let mut device = None;
-    if let Some(name) = wanted {
-        if let Ok(devs) = host.output_devices() {
-            for d in devs {
-                if d.description().map(|x| x.name() == name).unwrap_or(false) {
-                    device = Some(d);
-                    break;
-                }
+    if let Some(name) = wanted
+        && let Ok(devs) = host.output_devices()
+    {
+        for d in devs {
+            if d.description().map(|x| x.name() == name).unwrap_or(false) {
+                device = Some(d);
+                break;
             }
         }
     }
