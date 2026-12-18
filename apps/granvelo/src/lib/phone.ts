@@ -1,14 +1,10 @@
 import { createElement, Fragment } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { makeT, type Lang, type TFunc } from "@theatre-suite/core";
 import { DICTS } from "../i18n";
 import { channelColor, channelLabel, fixtureType } from "../model/fixtureTypes";
 import { intensityOf } from "../model/desk";
 import { intensityIndexes, valuesOf, visibleLight } from "../model/universe";
 import type { FixtureValues, GranveloDoc, Id } from "../model/types";
-import { PlanSheet } from "../print/PrintSheets";
-import { RigSheet } from "../print/RigSheet";
-import { rigData } from "../print/rigData";
 import { addressRange, listData, planData } from "../print/printData";
 import { useDesk } from "../store/desk";
 import { useDoc } from "../store/doc";
@@ -169,8 +165,17 @@ function inputsNow(): PhoneInputs {
   };
 }
 
-/** The plot by truss and the plan of the lights as markup for the phone (the same sheets as the prints). */
-export function plotMarkup(doc: GranveloDoc, t: TFunc, lang: Lang): string {
+/**
+ * The plot by truss and the plan of the lights as markup for the phone (the same sheets as the prints). react-dom/server
+ * and the sheets load only when the phone remote is on: a lighter start for everyone else.
+ */
+export async function plotMarkup(doc: GranveloDoc, t: TFunc, lang: Lang): Promise<string> {
+  const [{ renderToStaticMarkup }, { PlanSheet }, { RigSheet }, { rigData }] = await Promise.all([
+    import("react-dom/server"),
+    import("../print/PrintSheets"),
+    import("../print/RigSheet"),
+    import("../print/rigData"),
+  ]);
   return renderToStaticMarkup(
     createElement(Fragment, null, createElement(RigSheet, { t, title: doc.title, rig: rigData(doc, t) }), createElement(PlanSheet, { t, lang, title: doc.title, plan: planData(doc, t, lang) })),
   );
@@ -234,6 +239,7 @@ export function startPhone(handlers: PhoneHandlers): () => void {
   let timer: number | null = null;
   let plotTimer: number | null = null;
   let lastView = "";
+  let plotSeq = 0;
   const tOf = () => makeT(DICTS, useSettings.getState().settings.language);
   const push = () => {
     if (!on || timer !== null) return;
@@ -252,11 +258,11 @@ export function startPhone(handlers: PhoneHandlers): () => void {
       plotTimer = null;
       const doc = useDoc.getState().doc;
       const lang = useSettings.getState().settings.language;
-      try {
-        api.phonePlot(doc ? plotMarkup(doc, tOf(), lang) : "").catch(() => {});
-      } catch (e) {
-        console.error("[phone] plot", e);
-      }
+      const seq = ++plotSeq;
+      (doc ? plotMarkup(doc, tOf(), lang) : Promise.resolve(""))
+        // Only the latest plot is sent: an older one still rendering must not overwrite it.
+        .then((html) => (seq === plotSeq && on ? api.phonePlot(html) : undefined))
+        .catch((e) => console.error("[phone] plot", e));
     }, 800);
   };
   const turn = (v: boolean) => {
