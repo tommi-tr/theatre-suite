@@ -429,7 +429,7 @@ mod tests {
             )
         });
         let addr = SocketAddr::from(([127, 0, 0, 1], PORT));
-        let mut connect = || {
+        let connect = || {
             for _ in 0..50 {
                 if let Ok(c) = TcpStream::connect(addr) {
                     return c;
