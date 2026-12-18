@@ -13,7 +13,8 @@ use parking_lot::Mutex;
 use serde::Serialize;
 use tungstenite::{Message, WebSocket};
 
-pub const PORT: u16 = 47811;
+// Not 47811: that is Cue's TCP port, and both apps can run on the same computer.
+pub const PORT: u16 = 47814;
 
 #[derive(Default)]
 struct State {

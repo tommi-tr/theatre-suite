@@ -204,6 +204,8 @@ pub fn parse_range(header: &str, len: u64) -> Option<(u64, u64)> {
         let end = if b.trim().is_empty() { (start + CHUNK - 1).min(len - 1) } else { b.trim().parse::<u64>().ok()?.min(len - 1) };
         (start, end)
     };
+    // Never more than one chunk per answer (the whole file would be read into memory): the player asks again.
+    let end = end.min(start.saturating_add(CHUNK - 1));
     (start <= end && start < len).then_some((start, end))
 }
 
@@ -305,6 +307,8 @@ mod tests {
         assert_eq!(parse_range("bytes=2-99", 10), Some((2, 9)));
         assert_eq!(parse_range("bytes=10-", 10), None);
         assert_eq!(parse_range("bytes=5-2", 10), None);
+        assert_eq!(parse_range("bytes=0-", 3 * CHUNK), Some((0, CHUNK - 1)));
+        assert_eq!(parse_range("bytes=0-99999999999", 3 * CHUNK), Some((0, CHUNK - 1)));
         assert_eq!(parse_range("items=0-1", 10), None);
     }
 

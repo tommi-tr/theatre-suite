@@ -924,6 +924,7 @@ name = "diaframma"
 version = "0.3.4"
 dependencies = [
  "audio-engine",
+ "getrandom 0.4.4",
  "log",
  "parking_lot 0.13.0",
  "qrcode",
@@ -1649,6 +1650,7 @@ name = "granvelo"
 version = "0.6.4"
 dependencies = [
  "dmx-engine",
+ "getrandom 0.4.4",
  "parking_lot 0.13.0",
  "qrcode",
  "serde",

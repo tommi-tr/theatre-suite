@@ -241,7 +241,14 @@ fn run(st: Arc<Mutex<State>>, app: AppHandle) {
 
 #[tauri::command]
 pub fn phone_enable(p: tauri::State<'_, Phone>, on: bool) -> PhoneInfo {
-    p.st.lock().enabled = on;
+    {
+        let mut st = p.st.lock();
+        // A new code each time the remote is turned on: an old one (seen, or sniffed on the Wi-Fi) stops working.
+        if on && !st.enabled {
+            st.code = super::random_code(8);
+        }
+        st.enabled = on;
+    }
     std::thread::sleep(Duration::from_millis(150));
     p.info()
 }
