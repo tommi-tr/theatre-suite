@@ -27,7 +27,7 @@ Gli altri documenti si aprono solo se servono. Il codice vince sempre sui docume
 
 ## Comandi
 `pnpm install` · `pnpm -r typecheck` · `pnpm --filter <app> exec vitest run` ·
-`cargo test -p suite-link -p launcher-core -p theatre-project -p audio-engine -p dmx-engine -p cue` ·
+`cargo test -p suite-link -p launcher-core -p theatre-project -p audio-engine -p dmx-engine -p phone-server -p cue` ·
 anteprima di un'app nel browser: `/?demo` (porte: Diaframma 1420, Bardo 1421, Cantinella 1422, Granvelo 1423, launcher 1424, Cue 1425, sito 1426).
 Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libsoup-3.0-dev librsvg2-dev libudev-dev`.
 

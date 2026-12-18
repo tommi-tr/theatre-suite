@@ -26,7 +26,7 @@ parking_lot = "0.13.0"
 audio-engine = { path = "../../../crates/audio-engine" }
 log = "0.4.35"
 tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
-tiny_http = "0.12.0"
+phone-server = { path = "../../../crates/phone-server" }
 qrcode = { version = "0.15.0", default-features = false, features = ["svg"] }
 
 [target.'cfg(windows)'.dependencies]
