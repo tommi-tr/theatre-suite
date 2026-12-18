@@ -27,14 +27,6 @@ export function trussOrdinal(doc: Pick<GranveloDoc, "trusses">, trussId: Id): nu
   return trussesInOrder(doc).findIndex((t) => t.id === trussId) + 1;
 }
 
-/** Same truss if one is within `tolerance` metres in depth and height; otherwise a new one is created (the magnet). */
-export function trussAt(doc: GranveloDoc, y: number, z: number, tolerance = 0.25): { doc: GranveloDoc; trussId: Id } {
-  const near = doc.trusses.find((t) => Math.abs(t.y - y) <= tolerance && Math.abs(t.z - z) <= tolerance);
-  if (near) return { doc, trussId: near.id };
-  const truss: Truss = { id: uid(), name: null, y: round2(y), z: round2(z) };
-  return { doc: { ...doc, trusses: [...doc.trusses, truss] }, trussId: truss.id };
-}
-
 /* ------------------------------------------------------------------ */
 /* Lights                                                               */
 /* ------------------------------------------------------------------ */
@@ -46,45 +38,6 @@ export function nextFixtureNumber(doc: Pick<GranveloDoc, "fixtures">): number {
 
 /** Default aim by place: see `stage/geometry.ts` (pure, shared with the stage views). */
 export { defaultAim };
-
-export interface NewFixture {
-  typeId: FixtureTypeId;
-  name?: string;
-  mount?: Mount;
-  position?: Vec3;
-  /** Address to use; `"next"` = first free one; null = none. Default `"next"`. */
-  address?: number | null | "next";
-}
-
-/** Adds a light with the default channels and beam of its type. Returns the document and the new light's id. */
-export function addFixture(doc: GranveloDoc, spec: NewFixture): { doc: GranveloDoc; id: Id } {
-  const type = fixtureType(spec.typeId);
-  const channels = defaultChannels(spec.typeId);
-  const mount: Mount = spec.mount ?? { kind: "floating" };
-  let position: Vec3 = spec.position ?? { x: 0, y: doc.stage.depth / 2, z: doc.stage.height };
-  if (mount.kind === "truss") {
-    const t = doc.trusses.find((x) => x.id === mount.trussId);
-    if (t) position = { ...position, y: t.y, z: t.z };
-  }
-  const number = nextFixtureNumber(doc);
-  const address = spec.address === undefined || spec.address === "next" ? nextFreeAddress(doc, channels.length) : spec.address;
-  const f: Fixture = {
-    id: uid(),
-    number,
-    name: spec.name ?? "",
-    typeId: spec.typeId,
-    universe: 1,
-    address,
-    channels,
-    mount,
-    position,
-    beam: { angle: type.beam },
-    aim: defaultAim(position, mount, doc.stage),
-    unused: false,
-    broken: false,
-  };
-  return { doc: { ...doc, fixtures: [...doc.fixtures, f] }, id: f.id };
-}
 
 /** Changes fields of one light (not its channels: see `setFixtureChannels`). */
 export function updateFixture(doc: GranveloDoc, id: Id, patch: Partial<Omit<Fixture, "id" | "channels" | "universe">>): GranveloDoc {

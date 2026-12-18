@@ -113,9 +113,6 @@ export const effectiveColor = (p: Pick<Projection, "color">, item: Pick<Projecti
 
 export const isNeutral = (c: Color) => COLOR_KEYS.every((k) => c[k] === 0);
 
-/** A value is "modified" (amber) when it differs from what it would be without the edit being looked at: 0 for "Tutti", the "Tutti" value for "Questo". */
-export const isModified = (value: number, base: number) => value !== base;
-
 /**
  * Sets one colour value. `scope` "all" writes the colour of every item ("Tutti"); an item id writes that item's own
  * colour, starting from what it shows now ("Questo").

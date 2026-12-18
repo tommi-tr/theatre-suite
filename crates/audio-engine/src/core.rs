@@ -6,6 +6,7 @@
 //! 2. Otherwise the standby track starts. The track in front leaves by its Exit
 //!    (Fade out · Crossfade · Next = cut); with no Exit it follows the general setting,
 //!    like any other track that is still playing.
+//!
 //! At the end of a track: no Exit → it stops; Fade out → it fades before the end;
 //! Crossfade → the standby track starts, crossfading; Next → the standby track starts
 //! exactly at the end. A track with Loop on repeats until GO.
@@ -319,14 +320,14 @@ pub fn render(st: &mut State, out: &mut [f32], channels: usize) {
                 if v.next_seg.is_none() {
                     v.next_seg = v.h.segments.pop().ok();
                 }
-                if let Some(ns) = v.next_seg {
-                    if v.consumed >= ns.start_frame {
-                        v.seg = ns;
-                        if ns.jump {
-                            v.looped = true;
-                        }
-                        v.next_seg = v.h.segments.pop().ok();
+                if let Some(ns) = v.next_seg
+                    && v.consumed >= ns.start_frame
+                {
+                    v.seg = ns;
+                    if ns.jump {
+                        v.looped = true;
                     }
+                    v.next_seg = v.h.segments.pop().ok();
                 }
                 v.pos = v.seg.src_start
                     + (v.consumed.saturating_sub(v.seg.start_frame)) as f64 / rate * v.seg.speed;
@@ -367,32 +368,37 @@ pub fn render(st: &mut State, out: &mut [f32], channels: usize) {
             && v.consumed >= v.h.ctl.pushed.load(Ordering::Acquire)
         {
             v.ended = true;
-            if let Some(tp) = tp {
-                if is_main && tp.exit == Some(Exit::Next) && !tp.loop_on && !v.at_end_fired {
-                    v.at_end_fired = true;
-                    start_standby = Some(0.0);
-                }
+            if let Some(tp) = tp
+                && is_main
+                && tp.exit == Some(Exit::Next)
+                && !tp.loop_on
+                && !v.at_end_fired
+            {
+                v.at_end_fired = true;
+                start_standby = Some(0.0);
             }
         }
         // Fade out / crossfade before the end (never while the track loops: it has no end).
-        if let Some(tp) = tp {
-            if !v.at_end_fired && !v.stopping() && !tp.loop_on {
-                let out_eff = match tp.eff_out() {
-                    Some(o) if v.duration > 0.0 => o.min(v.duration),
-                    Some(o) => o,
-                    None => v.duration,
-                };
-                let lead = match tp.exit {
-                    Some(Exit::FadeOut) | Some(Exit::Crossfade) => tp.exit_len(config),
-                    _ => -1.0,
-                };
-                if lead >= 0.0 && out_eff > 0.0 && v.pos >= out_eff - lead {
-                    v.at_end_fired = true;
-                    let remaining = (out_eff - v.pos).max(0.05);
-                    v.fade_to(0.0, remaining, AfterFade::Stop);
-                    if tp.exit == Some(Exit::Crossfade) && is_main {
-                        start_standby = Some(remaining);
-                    }
+        if let Some(tp) = tp
+            && !v.at_end_fired
+            && !v.stopping()
+            && !tp.loop_on
+        {
+            let out_eff = match tp.eff_out() {
+                Some(o) if v.duration > 0.0 => o.min(v.duration),
+                Some(o) => o,
+                None => v.duration,
+            };
+            let lead = match tp.exit {
+                Some(Exit::FadeOut) | Some(Exit::Crossfade) => tp.exit_len(config),
+                _ => -1.0,
+            };
+            if lead >= 0.0 && out_eff > 0.0 && v.pos >= out_eff - lead {
+                v.at_end_fired = true;
+                let remaining = (out_eff - v.pos).max(0.05);
+                v.fade_to(0.0, remaining, AfterFade::Stop);
+                if tp.exit == Some(Exit::Crossfade) && is_main {
+                    start_standby = Some(remaining);
                 }
             }
         }
@@ -449,6 +455,8 @@ pub fn started(st: &mut State, id: &str, v: Voice) {
 }
 
 /// What a GO is going to do (decided under the lock, carried out by the engine).
+// Built once per GO and consumed at once: boxing the large variant would only add an allocation.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, PartialEq)]
 pub enum GoPlan {
     Nothing,
@@ -645,11 +653,11 @@ pub fn serve_headless(st: &mut State) {
     let reqs: Vec<Request> = st.requests.drain(..).collect();
     for r in reqs {
         let Request::StartStandby { fade_sec } = r;
-        if let Some(tp) = st.standby.clone().and_then(|id| st.track(&id).cloned()) {
-            if let Ok(mut v) = headless_voice(st, &tp, tp.eff_in()) {
-                v.fade_in(fade_sec);
-                started(st, &tp.id, v);
-            }
+        if let Some(tp) = st.standby.clone().and_then(|id| st.track(&id).cloned())
+            && let Ok(mut v) = headless_voice(st, &tp, tp.eff_in())
+        {
+            v.fade_in(fade_sec);
+            started(st, &tp.id, v);
         }
     }
 }

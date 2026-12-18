@@ -95,9 +95,6 @@ export async function linkSourceFile(absPath: string, tcuePath: string | null, m
   return { link, loaded: { ...loaded, link } };
 }
 
-/** The link with the fingerprint of the file as loaded now (after the user checked a changed source). */
-export const withFingerprint = (link: SourceLink, loaded: LoadedSource): SourceLink => (loaded.sha256 ? { ...link, sha256: loaded.sha256 } : link);
-
 /** What to say about a source, in the interface language ("" when all is well). */
 export function sourceStatusText(t: TFunc, s: LoadedSource): string {
   const app = s.link.app === "granvelo" ? "Granvelo" : s.link.app === "diaframma" ? "Diaframma" : "Bardo";

@@ -304,7 +304,7 @@ pub fn find_files(dir: String, names: Vec<String>) -> Vec<Option<String>> {
 #[tauri::command]
 pub fn resolve_relative(base_file: String, relative: String) -> Option<String> {
     let base = Path::new(&base_file).parent()?;
-    let p = base.join(relative.replace('\\', std::path::MAIN_SEPARATOR_STR).replace('/', std::path::MAIN_SEPARATOR_STR));
+    let p = base.join(relative.replace(['\\', '/'], std::path::MAIN_SEPARATOR_STR));
     if p.is_file() { Some(p.to_string_lossy().to_string()) } else { None }
 }
 

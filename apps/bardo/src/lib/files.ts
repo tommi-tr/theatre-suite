@@ -195,7 +195,3 @@ export function restoreAutosave(text: string): boolean {
     return false;
   }
 }
-
-export function toastError(t: TFunc, e: unknown) {
-  useUi.getState().showToast(fileErrorText(t, e), "error");
-}

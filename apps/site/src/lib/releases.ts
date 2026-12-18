@@ -19,9 +19,6 @@ export interface Release {
 /** Every public release, newest first. Filled by scripts/fetch-releases.mjs before each build. */
 export const releases: Release[] = data.releases as Release[];
 
-/** When the list was read from GitHub (empty if it never was). */
-export const releasesFetchedAt: string = data.fetchedAt;
-
 function versionParts(v: string): number[] {
   return v.split(".").map((n) => Number.parseInt(n, 10) || 0);
 }

@@ -63,7 +63,7 @@ pub fn cached_versions(data_dir: &Path, app: &str) -> Vec<String> {
 }
 
 /// Makes sure the installer is on disk (downloading it if needed) and returns its path.
-/// A kept copy is reused only if it still matches the expected checksum (when known).
+/// Only installers with a known checksum are accepted; a kept copy is reused only if it still matches it.
 pub fn fetch(
     data_dir: &Path,
     app: &str,
@@ -71,26 +71,17 @@ pub fn fetch(
     inst: &Installer,
     progress: impl FnMut(u64, u64),
 ) -> Result<PathBuf> {
+    let Some(sha256) = inst.sha256.as_deref() else {
+        return Err("This version cannot be verified, so it is not installed".into());
+    };
     let dest = cached_path(data_dir, app, version, inst);
     if dest.is_file() {
-        let good = match &inst.sha256 {
-            Some(h) => net::sha256_of(&dest).is_some_and(|g| g.eq_ignore_ascii_case(h)),
-            None => std::fs::metadata(&dest)
-                .map(|m| inst.size == 0 || m.len() == inst.size)
-                .unwrap_or(false),
-        };
-        if good {
+        if net::sha256_of(&dest).is_some_and(|g| g.eq_ignore_ascii_case(sha256)) {
             return Ok(dest);
         }
         let _ = std::fs::remove_file(&dest);
     }
-    net::download(
-        &inst.url,
-        &dest,
-        MAX_INSTALLER_BYTES,
-        inst.sha256.as_deref(),
-        progress,
-    )?;
+    net::download(&inst.url, &dest, MAX_INSTALLER_BYTES, sha256, progress)?;
     Ok(dest)
 }
 

@@ -17,11 +17,6 @@ export function fontStack(name: string | undefined): string {
   return `'${name.replace(/['\\]/g, "")}', ${FONT_STACKS.serif}`;
 }
 
-/** Name of a typeface for menus. */
-export function fontLabel(name: string): string {
-  return (FONT_LABELS as Record<string, string>)[name] ?? name;
-}
-
 /** CSS declarations of a text style. */
 export function styleDecl(s: TextStyle, opts: { margins?: boolean } = {}): string {
   const parts = [

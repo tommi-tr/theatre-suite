@@ -13,7 +13,8 @@ use parking_lot::Mutex;
 use serde::Serialize;
 use tungstenite::{Message, WebSocket};
 
-pub const PORT: u16 = 47811;
+// Not 47811: that is Cue's TCP port, and both apps can run on the same computer.
+pub const PORT: u16 = 47814;
 
 #[derive(Default)]
 struct State {
@@ -93,6 +94,8 @@ fn run(st: Arc<Mutex<State>>) {
     }
 }
 
+// The handshake callback signature (and its large error type) is fixed by tungstenite.
+#[allow(clippy::result_large_err)]
 fn serve(stream: TcpStream, st: &Arc<Mutex<State>>) {
     let _ = stream.set_nonblocking(false);
     let _ = stream.set_read_timeout(Some(Duration::from_millis(100)));

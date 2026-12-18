@@ -18,7 +18,7 @@ pub struct Found {
 pub fn scan_documents(dir: &Path) -> Vec<Found> {
     let mut out = vec![];
     walk(dir, dir, 0, &mut out);
-    out.sort_by(|a, b| a.path.to_lowercase().cmp(&b.path.to_lowercase()));
+    out.sort_by_key(|a| a.path.to_lowercase());
     out
 }
 

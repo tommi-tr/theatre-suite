@@ -35,7 +35,6 @@ export const it: Dict = {
   "Change page": "Cambio pagina",
   "Close": "Chiudi",
   "Code and versions": "Codice e versioni",
-  "Coming with Cue {v}": "In arrivo con Cue {v}",
   "Controls": "Controlli",
   "Copy the address": "Copia l'indirizzo",
   "Could not open {name}.": "Impossibile aprire {name}.",

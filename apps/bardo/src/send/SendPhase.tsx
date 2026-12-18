@@ -13,8 +13,6 @@ import { pageOfPos } from "../editor/paginate";
 import { getIndex } from "../editor/plugins";
 import { CHARACTER_CAT, type DocData, type SendRecord } from "../model/types";
 import { buildExport, type ExportOptions } from "./exportModel";
-import { exportDocx } from "./exportDocx";
-import { exportOdt } from "./exportOdt";
 import { exportText } from "./exportText";
 import { changedPages, pageSignatures, preparePrint, renderPages, type PrintOptions } from "./PrintView";
 
@@ -370,9 +368,14 @@ export function SendPhase() {
       const idx = st.state ? getIndex(st.state) : null;
       const xopts: ExportOptions = { actors: printOpts.actors, actorColors: printOpts.actorColors, actorStyle: printOpts.actorStyle, actorMentions: printOpts.actorMentions, category: printOpts.category, watermark: printOpts.watermark };
       const x = buildExport(doc, xopts, (pos) => (idx ? pageOfPos(st.pages, idx, pos) : null));
-      if (format === "docx") done(await saveBytes(t, fileName, "docx", await exportDocx(x), "Word"), "Word");
-      else if (format === "odt") done(await saveBytes(t, fileName, "odt", exportOdt(x), "LibreOffice"), "LibreOffice");
-      else done(await saveBytes(t, fileName, "txt", exportText(x), t("Text")), t("Text"));
+      // The Word and LibreOffice writers (with the `docx` library) load only when used: faster start.
+      if (format === "docx") {
+        const { exportDocx } = await import("./exportDocx");
+        done(await saveBytes(t, fileName, "docx", await exportDocx(x), "Word"), "Word");
+      } else if (format === "odt") {
+        const { exportOdt } = await import("./exportOdt");
+        done(await saveBytes(t, fileName, "odt", exportOdt(x), "LibreOffice"), "LibreOffice");
+      } else done(await saveBytes(t, fileName, "txt", exportText(x), t("Text")), t("Text"));
     } catch (e) {
       useUi.getState().showToast(`${t("Could not create the file.")} ${e instanceof Error ? e.message : String(e)}`, "error");
     } finally {

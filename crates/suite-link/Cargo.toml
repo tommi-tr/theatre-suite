@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Theatre Suite — how the apps call the launcher back (find it, ask it to show a show)"
 authors = ["Theatre Suite"]
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.92"
 publish = false
 
 [target.'cfg(windows)'.dependencies]

@@ -1,6 +1,6 @@
 {
   "name": "launcher",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,22 +11,22 @@
     "icons": "node tools/make_icons.mjs"
   },
   "dependencies": {
-    "@tauri-apps/api": "2.12.4",
-    "@tauri-apps/plugin-dialog": "2.8.4",
-    "@tauri-apps/plugin-opener": "2.7.2",
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-dialog": "2.9.0",
+    "@tauri-apps/plugin-opener": "2.7.3",
     "@theatre-suite/core": "workspace:*",
     "@theatre-suite/ui": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zustand": "5.0.16"
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "@tauri-apps/cli": "2.12.4",
-    "@types/react": "19.3.0",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.2.1",
-    "typescript": "7.0.2",
-    "vite": "8.3.5"
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
   }
 }

@@ -107,14 +107,10 @@ export const it: Dict = {
   "Everything is up to date": "Tutto aggiornato",
   "Last check: {date}": "Ultimo controllo: {date}",
   "Never checked": "Mai controllato",
-  "Checking only looks for news: nothing is downloaded or installed.": "Il controllo cerca solo novità: non scarica e non installa nulla.",
   "Check automatically once a week": "Controlla automaticamente ogni settimana",
   "Check now": "Controlla ora",
   "Checking…": "Controllo…",
-  "this program": "questo programma",
-  "Version unknown": "Versione sconosciuta",
   "New version {v}": "Nuova versione {v}",
-  "See the download": "Vai al download",
   "Download": "Scarica",
   "Up to date": "Aggiornata",
   "No version published": "Nessuna versione pubblicata",
@@ -129,9 +125,6 @@ export const it: Dict = {
   "Once a week the launcher checks whether new versions exist. It only looks: it never downloads or installs anything by itself.":
     "Una volta a settimana il launcher controlla se esistono nuove versioni. Si limita a guardare: non scarica e non installa nulla da solo.",
   "Feedback": "Feedback",
-  "Found a problem, or have an idea? Tell us: it is the best way to make the apps better.":
-    "Hai trovato un problema o hai un'idea? Dillo a noi: è il modo migliore per migliorare le app.",
-  "Credits": "Crediti",
 
   // feedback
   "Send feedback": "Invia un feedback",
@@ -285,6 +278,8 @@ export const it: Dict = {
   "The installed version is not known": "Non si sa quale versione è installata",
   "The file is still in the show folder: delete or move it there first": "Il file è ancora nella cartella dello spettacolo: prima eliminalo o spostalo da lì",
   "Installers are downloaded only from github.com": "Gli installer si scaricano solo da github.com",
+  "This version cannot be verified, so it is not installed": "Questa versione non si può verificare, quindi non viene installata",
+  "Choose the program of the app (a .exe file)": "Scegli il programma dell'app (un file .exe)",
   "Each app that is open will be closed before its update: save your work first.": "Ogni app aperta viene chiusa prima del suo aggiornamento: salva prima il lavoro.",
   "Each app that is open will be closed before its update: save your work first. Theatre Suite updates last, then opens again by itself.": "Ogni app aperta viene chiusa prima del suo aggiornamento: salva prima il lavoro. Theatre Suite si aggiorna per ultima, poi si riapre da sola.",
   "Install the one you want below: no update is proposed until you turn this off.": "Installa qui sotto quella che vuoi: nessun aggiornamento viene proposto finché non lo spegni.",

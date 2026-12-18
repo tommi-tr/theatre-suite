@@ -1,5 +1,4 @@
 import { addressProblems, lastChannel, occupiedChannels } from "./addresses";
-import { COLOR_FUNCTIONS } from "./fixtureTypes";
 import { intensityIndexes } from "./universe";
 import { DMX_MAX, UNIVERSE_SIZE, type Fixture, type GranveloDoc, type Id } from "./types";
 
@@ -18,9 +17,6 @@ export const CHECK_COLORS: CheckColor[] = ["white", "red", "green", "blue"];
 export const CENTRE = 127;
 
 const clamp = (v: number) => Math.min(DMX_MAX, Math.max(0, Math.floor(v + 0.5)));
-
-/** Does the light have colour channels (red, green, blue, white, amber or UV)? */
-export const hasColorChannels = (f: Pick<Fixture, "channels">): boolean => f.channels.some((c) => COLOR_FUNCTIONS.includes(c.function));
 
 /** Can the light be asked to make red, green or blue (it has the three of them)? */
 export const canMixColors = (f: Pick<Fixture, "channels">): boolean => (["red", "green", "blue"] as const).every((fn) => f.channels.some((c) => c.function === fn));

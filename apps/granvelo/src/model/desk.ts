@@ -1,6 +1,6 @@
 import { uid } from "@theatre-suite/core";
 import { COLOR_FUNCTIONS } from "./fixtureTypes";
-import { captureState, stateValues, nextMemoryNumber } from "./memories";
+import { captureState, stateValues } from "./memories";
 import { addMemory } from "./ops";
 import { applyMasters, intensityIndexes, patchValues, parseHex, rgbToHex, setColor, valuesOf, visibleLight, type Rgb } from "./universe";
 import { DMX_MAX, type Fixture, type FixtureValues, type GranveloDoc, type Group, type Id, type Memory, type MemoryBinding } from "./types";
@@ -244,6 +244,3 @@ export function saveNewMemory(doc: GranveloDoc, values: FixtureValues, number: n
   };
   return { doc: addMemory(doc, memory), id: memory.id };
 }
-
-/** The number proposed for a new memory. */
-export const proposedMemoryNumber = nextMemoryNumber;

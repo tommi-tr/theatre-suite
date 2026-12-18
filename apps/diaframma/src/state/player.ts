@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { basename } from "@theatre-suite/core";
 import { api, isTauri, onEvent, type EngineConfig, type EngineTrack } from "../lib/api";
 import { newTrack, type LiveState } from "./types";
 import { useSettings } from "./settings";
@@ -105,11 +104,6 @@ export const usePlayer = create<PlayerStore>((set, get) => {
     },
   };
 });
-
-export function currentName(): string {
-  const { playlist, index } = usePlayer.getState();
-  return playlist[index] ? basename(playlist[index]) : "";
-}
 
 let started = false;
 export function startPlayerEvents() {

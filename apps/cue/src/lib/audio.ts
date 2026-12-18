@@ -55,9 +55,6 @@ export function splitEngineId(id: string): { sourceId: string; trackId: string; 
   return { sourceId: id.slice(0, i), trackId, baseTrackId: trackId.split("#")[0] };
 }
 
-/** Cue's engine configuration (also the native default): GO leaves the other tracks alone, nothing advances by itself. */
-export const CUE_AUDIO_CONFIG: Partial<EngineConfig> = { othersOnGo: "keep", autoAdvance: false, steps: false };
-
 const fullConfig = (c?: Partial<EngineConfig>): EngineConfig => ({ othersOnGo: "keep", autoAdvance: false, fadeInSec: 3, fadeOutSec: 3, crossfadeSec: 4, stopAllSec: 1.5, quickFadeSec: 1.5, steps: false, ...c });
 
 /** The native engine of Cue. */

@@ -1,6 +1,6 @@
 import type { TFunc } from "@theatre-suite/core";
 import { formatCents, type StepTone } from "@theatre-suite/ui";
-import type { Budget, Cost, CostKind, CostState, PriceRule } from "../model/budget";
+import type { Budget, Cost, CostKind, CostState } from "../model/budget";
 import { useDoc } from "../store/doc";
 
 export const changeB = (fn: (b: Budget) => Budget, key?: string) => useDoc.getState().change((d) => ({ ...d, budget: fn(d.budget) }), key);
@@ -58,18 +58,5 @@ export function ruleText(t: TFunc, c: Cost, b: Budget): string {
       return t("{p} of the takings", { p: pct(c.percent) });
     case "mixed":
       return c.mix === "max" ? t("the larger of {a} and {p} of the takings", { a: amount, p: pct(c.percent) }) : t("{a} plus {p} of the takings", { a: amount, p: pct(c.percent) });
-  }
-}
-
-export function ruleLabel(t: TFunc, r: PriceRule): string {
-  switch (r.mode) {
-    case "percent":
-      return `−${pct(r.value)}`;
-    case "minus":
-      return `−${euro(r.value)}`;
-    case "fixed":
-      return t("fixed price");
-    default:
-      return t("base price");
   }
 }

@@ -306,11 +306,6 @@ export const PRESETS: { id: string; make: () => FormatModel; descKey: string }[]
   { id: "dattiloscritto", make: dattiloscritto, descKey: "Monospaced, like a typewritten script." },
 ];
 
-export function presetById(id: string): FormatModel | null {
-  const p = PRESETS.find((x) => x.id === id);
-  return p ? p.make() : null;
-}
-
 /** Fills missing fields of a format read from a file (older or damaged files). */
 export function normalizeFormat(raw: unknown): FormatModel {
   const def = classico();

@@ -63,10 +63,3 @@ export function applyLock<T extends { x: number; y: number; z: number }>(to: T, 
   if (!locked.size) return to;
   return { ...to, x: locked.has("x") ? base.x : to.x, y: locked.has("y") ? base.y : to.y, z: locked.has("z") ? base.z : to.z };
 }
-
-/** Test helper: sets the held axes (no keyboard). */
-export function _setHeld(axes: Axis[]) {
-  held.clear();
-  for (const a of axes) held.add(a);
-  emit();
-}

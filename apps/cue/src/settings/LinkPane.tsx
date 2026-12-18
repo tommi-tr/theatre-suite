@@ -89,6 +89,7 @@ function PrimarySection() {
           <span className="cue-pair__code mono" aria-label={t("Pairing code")}>
             {info.pairingCode ? splitCode(info.pairingCode) : "······"}
           </span>
+          {!info.pairingCode && info.pairingError === "attempts" ? <span className="ts-muted">{t("Too many wrong codes: press “New code” for a new one.")}</span> : null}
           <Button icon="reset" onClick={() => void api.newCode()}>
             {t("New code")}
           </Button>
@@ -106,7 +107,7 @@ function SecondarySection() {
   const [ip, setIp] = useState(info.manualPeer ?? "");
   const paired = info.pairedWith;
   const err =
-    info.pairingError === "code" ? t("Wrong code. Check the numbers on the primary.") : info.pairingError === "attempts" ? t("Too many wrong codes: the primary shows a new one.") : info.pairingError === "busy" ? t("The primary is already paired with another computer.") : info.pairingError === "noAnswer" ? t("The primary did not answer.") : null;
+    info.pairingError === "code" ? t("Wrong code. Check the numbers on the primary.") : info.pairingError === "attempts" ? t("Too many wrong codes: press “New code” on the primary.") : info.pairingError === "busy" ? t("The primary is already paired with another computer.") : info.pairingError === "noAnswer" ? t("The primary did not answer.") : null;
   if (paired)
     return (
       <SettingsSection title={t("Pairing")}>

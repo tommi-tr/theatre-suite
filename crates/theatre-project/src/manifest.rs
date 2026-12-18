@@ -42,6 +42,25 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     })
 }
 
+/// Is `rel` a plain path inside the project folder? A show folder can come from someone else (a USB stick, a zip):
+/// its index must not point outside it (absolute or network paths, `..`), or opening or cleaning the show could read,
+/// open or delete files elsewhere, or reach another computer.
+pub fn safe_rel(rel: &str) -> bool {
+    use std::path::Component;
+    let rel = rel.replace('\\', "/");
+    !rel.is_empty()
+        && !rel.contains(':')
+        && !rel.starts_with('/')
+        && Path::new(&rel)
+            .components()
+            .all(|c| matches!(c, Component::Normal(_)))
+}
+
+/// Path of `rel` inside `dir`, or None when `rel` is not a plain path inside the folder (see `safe_rel`).
+pub fn inside(dir: &Path, rel: &str) -> Option<PathBuf> {
+    safe_rel(rel).then(|| dir.join(rel.replace(['/', '\\'], std::path::MAIN_SEPARATOR_STR)))
+}
+
 /// Reads the index of the project in `dir`. Does not touch the disk otherwise.
 pub fn load(dir: &Path) -> Result<Project> {
     let path = manifest_path(dir);
@@ -247,5 +266,28 @@ mod tests {
             open_or_rebuild(dir.path()),
             Err(Error::NotAProject(_))
         ));
+    }
+
+    #[test]
+    fn index_paths_stay_inside_the_folder() {
+        for ok in ["Atto I.diaframma", "audio/Atto I.diaframma", "a\\b.bardo"] {
+            assert!(safe_rel(ok), "{ok}");
+        }
+        for bad in [
+            "",
+            "..\\x",
+            "a/../../x",
+            "/etc/passwd",
+            "C:\\Users\\x\\tesi.docx",
+            "C:x",
+            "\\\\host\\share\\a.diaframma",
+            "//host/share/a",
+            "a.txt:stream",
+        ] {
+            assert!(!safe_rel(bad), "{bad}");
+        }
+        let d = Path::new("show");
+        assert!(inside(d, "a/b.pdf").unwrap().starts_with(d));
+        assert!(inside(d, "..\\b.pdf").is_none());
     }
 }

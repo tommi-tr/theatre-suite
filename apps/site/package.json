@@ -1,6 +1,6 @@
 {
   "name": "site",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,10 +15,10 @@
   },
   "dependencies": {
     "@theatre-suite/ui": "workspace:*",
-    "astro": "7.4.14",
+    "astro": "7.5.2",
     "pagefind": "1.6.0"
   },
   "devDependencies": {
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

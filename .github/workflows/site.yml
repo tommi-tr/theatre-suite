@@ -25,6 +25,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # No usage statistics sent to Astro from the build.
+  ASTRO_TELEMETRY_DISABLED: "1"
+
 jobs:
   build:
     name: Build website

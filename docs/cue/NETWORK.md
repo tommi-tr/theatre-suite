@@ -19,7 +19,7 @@ Spec: `13_cue.md` ("Primario e secondario", "Doppio GO", "Schermata Show"). Code
 | | Port | Use |
 |---|---|---|
 | UDP | 47810 | discovery, pairing, heartbeats, requests, state, chat, pointer |
-| TCP | 47811 | show transfer (primary listens) |
+| TCP | 47811 | show transfer (primary listens; only addresses of the paired computer, two connections at most) |
 
 `--instance n` adds `10·(n−1)` (instance 2: 47820/47821). With `n ≥ 2` or a debug build, 127.0.0.1 is accepted and the
 secondary also sends HELLO to the ports of instances 1–5 on 127.0.0.1.
@@ -52,12 +52,14 @@ repeated `rid` with the same ack without applying it again.
 ## Pairing
 1. Primary with no pairing shows a 6-digit code (`getrandom`), with a nonce nP. The secondary's HELLO gets an `offer`.
 2. The user types the code on the secondary: pair key `K = HMAC-SHA256(code, nP‖nS)`; `pair` is signed with K.
-3. The primary checks the MAC (5 wrong codes → new code), stores `{peerId, peerName, key}` and answers `welcome`.
+3. The primary checks the MAC (at most one try per second; after 5 wrong codes the code is withdrawn and the user
+   presses "Nuovo codice": never a new code by itself, which would allow endless guessing), stores `{peerId, peerName, key}` and answers `welcome`.
 4. Every connection uses a fresh **session key** `HMAC-SHA256(K, "cue-session"‖nP‖nS)`: next time a signed HELLO →
    `accept` with new nonces, no code. "Dimentica" clears it on both sides (`bye {forget}`).
 
 Note: a 6-digit code without a PAKE can be brute-forced offline by someone who recorded the pairing exchange on the
-same network. Acceptable on a direct cable; a PAKE (e.g. SPAKE2) is an open point. Messages are signed, not encrypted.
+same network. Acceptable on a direct cable; on a Wi-Fi shared with the public it is the main open risk (review of 18/12/2026):
+the stored key comes from the code, so one recorded pairing gives it away. A PAKE (e.g. SPAKE2) is an open point. Messages are signed, not encrypted.
 
 ## States and thresholds (`net/health.rs`)
 | Status | When | Panel / border |

@@ -22,13 +22,3 @@ export const darker = (hex: string, amount = 0.6) => mix(hex, 0, amount);
 export function coverBackground(color: string): string {
   return `repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 24px), linear-gradient(135deg, ${color} 0%, ${darker(color, 0.72)} 100%)`;
 }
-
-/** The colour as it should appear on the app bar (a bit lighter on dark themes keeps it visible). */
-export function bandColor(hex: string, dark: boolean): string {
-  return dark ? mix(hex, 255, 0.18) : hex;
-}
-
-export function rgbOf(hex: string): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
-}

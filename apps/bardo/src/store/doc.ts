@@ -49,24 +49,8 @@ export const useDoc = create<DocStore>((set) => ({
   setVersions: (versions) => set({ versions }),
 }));
 
-/** Current editor view (null before the editor is shown). */
-export function getView(): EditorView | null {
-  return useDoc.getState().view;
-}
-
 export function currentState(): EditorState | null {
   return useDoc.getState().view?.state ?? useDoc.getState().state;
-}
-
-/** Data of the current script (title, characters, format…). */
-export function currentData(): DocData | null {
-  const st = currentState();
-  return st ? getData(st.doc) : null;
-}
-
-export function currentIndex(): DocIndex | null {
-  const st = currentState();
-  return st ? getIndex(st) : null;
 }
 
 /** Hook: data of the script, re-rendering when it changes. */

@@ -2,7 +2,7 @@
 // Keeps a WebSocket to Diaframma on 127.0.0.1 (never to the internet) and relays
 // the state of the media in each tab, and Diaframma's commands to the tabs.
 
-const URL_WS = "ws://127.0.0.1:47811/diaframma";
+const URL_WS = "ws://127.0.0.1:47814/diaframma";
 let ws = null;
 let connected = false;
 const tabMedia = new Map(); // tabId -> { frames: Map(frameId -> state) }

@@ -40,6 +40,8 @@ pub const LOW_PRIORITY_MS: u64 = 100;
 pub const INFO_EVERY_MS: u64 = 500;
 /// Wrong codes accepted before the primary draws a new one.
 pub const PAIR_ATTEMPTS: u32 = 5;
+/// Shortest time between two pairing tries checked by the primary.
+const PAIR_TRY_GAP_MS: u64 = 1000;
 /// The secondary sends its code again this often, for this long.
 pub const PAIR_RETRY_MS: u64 = 300;
 pub const PAIR_GIVE_UP_MS: u64 = 3000;
@@ -285,6 +287,7 @@ struct Inner {
     code: Option<String>,
     code_nonce: Nonce,
     attempts_left: u32,
+    last_pair_try_ms: Option<u64>,
     pair_error: Option<String>,
     // Secondary discovery.
     hello_nonce: Nonce,
@@ -687,12 +690,19 @@ impl Shared {
             out.datagrams.push((bytes, from));
             return;
         }
+        // One try per second at most, whoever sends it: guessing the 6 digits must stay slow.
+        if inner.last_pair_try_ms.is_some_and(|t| now.ms.saturating_sub(t) < PAIR_TRY_GAP_MS) {
+            return;
+        }
+        inner.last_pair_try_ms = Some(now.ms);
         let pk = crypto::pair_key(&code, &nonce_p, &nonce_s);
         if !u.verify(&pk) {
             inner.attempts_left = inner.attempts_left.saturating_sub(1);
             let reason = if inner.attempts_left == 0 {
-                new_code(inner);
+                // No new code by itself (that would allow endless guessing): the person presses "New code".
+                inner.code = None;
                 inner.pair_error = Some("attempts".into());
+                out.info_changed = true;
                 "attempts"
             } else {
                 inner.pair_error = Some("code".into());
@@ -844,10 +854,9 @@ impl Shared {
                     }
                     if pending.chan == "req" {
                         let op = pending.body.get("op").cloned().unwrap_or(Value::Null);
-                        if op.get("kind").and_then(Value::as_str) == Some("available") || op.get("kind").and_then(Value::as_str) == Some("unavailable") {
-                            if ok {
-                                inner.peer_available = op.get("kind").and_then(Value::as_str) == Some("available");
-                            }
+                        let kind = op.get("kind").and_then(Value::as_str);
+                        if ok && matches!(kind, Some("available" | "unavailable")) {
+                            inner.peer_available = kind == Some("available");
                         }
                     }
                 }
@@ -1033,13 +1042,11 @@ impl Shared {
                 }
             }
         }
-        if role == Role::Primary {
-            if let Some(s) = &inner.pending {
-                if now.ms.saturating_sub(s.created_ms) > 10_000 {
+        if role == Role::Primary
+            && let Some(s) = &inner.pending
+                && now.ms.saturating_sub(s.created_ms) > 10_000 {
                     inner.pending = None;
                 }
-            }
-        }
         if inner.session.is_some() && inner.connected && now.ms.saturating_sub(inner.last_hb_ms) >= HEARTBEAT_MS {
             self.heartbeat(inner, out, now);
         }
@@ -1079,11 +1086,10 @@ impl Shared {
         }
         let manual = addr::parse_manual(inner.stored.manual_peer.as_deref());
         let mut t = addr::discovery_targets(&self.cfg.discovery_ports, manual, self.cfg.allow_loopback, &inner.broadcasts);
-        if let Some(f) = &inner.found {
-            if !t.contains(&f.addr) {
+        if let Some(f) = &inner.found
+            && !t.contains(&f.addr) {
                 t.insert(0, f.addr);
             }
-        }
         t
     }
 
@@ -1345,6 +1351,7 @@ impl Link {
             code: None,
             code_nonce: [0; 16],
             attempts_left: PAIR_ATTEMPTS,
+            last_pair_try_ms: None,
             pair_error: None,
             hello_nonce: crypto::random::<16>(),
             last_hello_ms: None,
@@ -1474,15 +1481,30 @@ impl Link {
                 std::thread::Builder::new()
                     .name("cue-link-files".into())
                     .spawn(move || {
+                        // At most two transfers at a time, and only from an address of the paired computer: anyone
+                        // else on the Wi-Fi cannot open connections (one thread each) until the machine runs out.
+                        let serving = Arc::new(std::sync::atomic::AtomicUsize::new(0));
                         while !stop.load(Ordering::Relaxed) {
                             match listener.accept() {
                                 Ok((stream, from)) => {
-                                    if !addr::allowed(from.ip(), shared.cfg.allow_loopback) {
+                                    let ip = from.ip();
+                                    let known = shared.with(|inner, _, _| inner.peer.as_ref().is_some_and(|p| p.paths.iter().any(|x| x.addr.ip() == ip)));
+                                    if !known || !addr::allowed(ip, shared.cfg.allow_loopback) || serving.load(Ordering::Relaxed) >= 2 {
                                         continue;
                                     }
                                     let _ = stream.set_nonblocking(false);
-                                    let shared = shared.clone();
-                                    std::thread::Builder::new().name("cue-link-serve".into()).spawn(move || serve_tcp(shared, stream)).ok();
+                                    let (shared, serving) = (shared.clone(), serving.clone());
+                                    serving.fetch_add(1, Ordering::Relaxed);
+                                    let spawned = std::thread::Builder::new().name("cue-link-serve".into()).spawn({
+                                        let serving = serving.clone();
+                                        move || {
+                                            serve_tcp(shared, stream);
+                                            serving.fetch_sub(1, Ordering::Relaxed);
+                                        }
+                                    });
+                                    if spawned.is_err() {
+                                        serving.fetch_sub(1, Ordering::Relaxed);
+                                    }
                                 }
                                 Err(_) => std::thread::sleep(Duration::from_millis(50)),
                             }

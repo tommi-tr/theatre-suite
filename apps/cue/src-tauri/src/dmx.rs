@@ -45,11 +45,10 @@ fn engine(app: &AppHandle) -> Arc<DmxEngine> {
 
 /// Stops the engine thread (app exit). Nothing is sent: the lights stay as they are.
 pub fn shutdown(app: &AppHandle) {
-    if let Some(state) = app.try_state::<CueDmx>() {
-        if let Some(e) = state.0.lock().unwrap_or_else(PoisonError::into_inner).take() {
+    if let Some(state) = app.try_state::<CueDmx>()
+        && let Some(e) = state.0.lock().unwrap_or_else(PoisonError::into_inner).take() {
             e.shutdown();
         }
-    }
 }
 
 // ---------------- Tauri commands ----------------

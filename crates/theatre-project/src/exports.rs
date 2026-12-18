@@ -12,7 +12,7 @@ use std::path::Path;
 use std::time::UNIX_EPOCH;
 
 /// File types an export can have.
-const EXPORT_EXTENSIONS: &[&str] = &["pdf", "docx", "odt", "txt", "rtf"];
+pub const EXPORT_EXTENSIONS: &[&str] = &["pdf", "docx", "odt", "txt", "rtf"];
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -113,7 +113,9 @@ pub fn bardo_exports(dir: &Path, project: &Project) -> HashMap<String, Vec<Expor
     let files = candidates(dir);
     let mut out = HashMap::new();
     for d in docs {
-        let file = document_path(dir, d);
+        let Some(file) = document_path(dir, d) else {
+            continue;
+        };
         let stem = file
             .file_stem()
             .map(|x| x.to_string_lossy().to_string())

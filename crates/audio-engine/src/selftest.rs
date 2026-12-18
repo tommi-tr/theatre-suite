@@ -150,8 +150,8 @@ impl Ctx<'_> {
 
 fn release(st: &mut State) {
     let mut all: Vec<Voice> = st.voices.drain(..).collect();
-    all.extend(st.prepared.drain(..));
-    all.extend(st.graveyard.drain(..));
+    all.append(&mut st.prepared);
+    all.append(&mut st.graveyard);
     for v in all {
         v.h.ctl
             .stop
@@ -182,10 +182,12 @@ fn run_once(
     };
     let mut numbers = HashMap::new();
     let mut names = HashMap::new();
-    let mut n = config.number_from;
-    for t in tracks.iter().filter(|t| !t.hidden) {
+    for (t, n) in tracks
+        .iter()
+        .filter(|t| !t.hidden)
+        .zip(config.number_from..)
+    {
         numbers.insert(t.id.clone(), n);
-        n += 1;
         if let Some(p) = &t.path {
             names.insert(
                 t.id.clone(),
@@ -278,27 +280,27 @@ fn run_once(
                 break;
             }
             // The track in front leaves the way its Exit says.
-            if let Some(prev) = before {
-                if prev != expected {
-                    cx.run_for(0.2);
-                    let still = cx
-                        .st
-                        .voices
-                        .iter()
-                        .find(|v| v.track_id == prev && !v.ended)
-                        .map(|v| !v.stopping())
-                        .unwrap_or(false);
-                    let should_stay = matches!(before_exit, Some(None))
-                        && !before_loop
-                        && cx.st.config.others_on_go == OthersOnGo::Keep;
-                    let left = !still || should_stay;
-                    cx.report(
-                        if left { "left_ok" } else { "left_wrong" },
-                        left,
-                        Some(&prev),
-                        None,
-                    );
-                }
+            if let Some(prev) = before
+                && prev != expected
+            {
+                cx.run_for(0.2);
+                let still = cx
+                    .st
+                    .voices
+                    .iter()
+                    .find(|v| v.track_id == prev && !v.ended)
+                    .map(|v| !v.stopping())
+                    .unwrap_or(false);
+                let should_stay = matches!(before_exit, Some(None))
+                    && !before_loop
+                    && cx.st.config.others_on_go == OthersOnGo::Keep;
+                let left = !still || should_stay;
+                cx.report(
+                    if left { "left_ok" } else { "left_wrong" },
+                    left,
+                    Some(&prev),
+                    None,
+                );
             }
         }
         need_go = true;

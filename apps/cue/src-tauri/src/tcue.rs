@@ -377,11 +377,10 @@ pub fn save(target: &Path, source: Option<&Path>, show_json: Option<&str>, add: 
     if show_json.is_none() && src.is_none() {
         return Err(TcueError::Damaged("Nothing to save: no show.json".into()));
     }
-    if let Some(parent) = target.parent() {
-        if !parent.as_os_str().is_empty() {
+    if let Some(parent) = target.parent()
+        && !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent).map_err(|e| io_err("Cannot create the folder", parent, e))?;
         }
-    }
     let lock = path_lock(target);
     let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
     let tmp = tmp_path(target);
@@ -425,7 +424,7 @@ fn write_zip(tmp: &Path, src: Option<&Path>, show_json: Option<&str>, add: &[Add
         }
         None => {
             let zip = source.as_mut().ok_or(TcueError::NotCue)?;
-            let entry = match zip.by_name_raw(SHOW_JSON.as_bytes()) {
+            let entry = match zip.get_raw_by_raw_name(SHOW_JSON.as_bytes()) {
                 Ok(e) => e,
                 Err(zip::result::ZipError::FileNotFound) => return Err(TcueError::NotCue),
                 Err(e) => return Err(zip_err(e)),
@@ -530,11 +529,10 @@ pub fn is_staged(dir: &Path, path: &Path) -> bool {
 
 /// Writes `reader` to `dest` atomically (temporary file next to it, flush, rename).
 fn write_atomically(dest: &Path, reader: &mut dyn Read) -> Result<(), TcueError> {
-    if let Some(parent) = dest.parent() {
-        if !parent.as_os_str().is_empty() {
+    if let Some(parent) = dest.parent()
+        && !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent).map_err(|e| io_err("Cannot create the folder", parent, e))?;
         }
-    }
     let lock = path_lock(dest);
     let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
     let tmp = tmp_path(dest);
@@ -719,7 +717,7 @@ mod tests {
     /// Compressed bytes of an entry, exactly as stored in the zip.
     fn raw_entry(path: &Path, name: &str) -> (Vec<u8>, u32, CompressionMethod) {
         let mut zip = open_archive(path).unwrap();
-        let mut e = zip.by_name_raw(name.as_bytes()).unwrap();
+        let mut e = zip.get_raw_by_raw_name(name.as_bytes()).unwrap();
         let crc = e.crc32();
         let method = e.compression();
         let mut out = Vec::new();

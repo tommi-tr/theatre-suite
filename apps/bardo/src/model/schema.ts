@@ -1,4 +1,4 @@
-import { Schema, type DOMOutputSpec, type Node as PMNode } from "prosemirror-model";
+import { Schema, type DOMOutputSpec } from "prosemirror-model";
 
 /**
  * The document of a script. Text is typed into speeches, stage directions
@@ -222,7 +222,3 @@ export const SCRIPT_BLOCKS = new Set(["act", "tableau", "scene", "speech", "dire
 
 /** Nodes that carry a stable id. */
 export const ID_NODES = new Set(["act", "tableau", "scene", "speech", "direction", "auto"]);
-
-export function isTextBlock(node: PMNode): boolean {
-  return node.isTextblock;
-}

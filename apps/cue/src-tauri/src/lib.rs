@@ -95,7 +95,7 @@ pub fn run() {
         .manage(dmx::CueDmx::default())
         .manage(net::CueLink::default())
         .manage(projection::Videos::default())
-        .manage(ppt::Live::default())
+        .manage(ppt::Live)
         // Closing Cue closes the projector output too: a borderless fullscreen window without a taskbar button must
         // never be left on the second screen with nothing to close it (and keep the process alive).
         .on_window_event(|window, event| {

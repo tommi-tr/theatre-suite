@@ -5,7 +5,7 @@ separately (play/pause, next, previous, volume, speed). Without it, Chrome
 counts as a single player.
 
 The extension talks **only to Diaframma on the same computer**
-(`ws://127.0.0.1:47811`), and only while “Chrome extension” is turned on in
+(`ws://127.0.0.1:47814`), and only while “Chrome extension” is turned on in
 Diaframma's Settings. It sends nothing to the internet.
 
 ## Install (until it is published on the Chrome Web Store)

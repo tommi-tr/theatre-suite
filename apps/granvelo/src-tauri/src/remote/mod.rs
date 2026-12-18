@@ -6,8 +6,6 @@
 //! through the same code as the buttons on screen (Lock, Blind and the emergency are respected there). Nothing leaves
 //! the local network.
 
-use std::collections::hash_map::RandomState;
-use std::hash::{BuildHasher, Hasher};
 use std::io::Read;
 use std::net::UdpSocket;
 use std::sync::Arc;
@@ -49,17 +47,13 @@ pub struct PhoneInfo {
     pub error: Option<String>,
 }
 
-/// Random code of `n` easy-to-read characters (no 0/O, 1/I).
+/// Random code of `n` easy-to-read characters (no 0/O, 1/I), from the system's secure random source.
 pub fn random_code(n: usize) -> String {
     const ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let mut out = String::with_capacity(n);
-    for i in 0..n {
-        let mut h = RandomState::new().build_hasher();
-        h.write_usize(i);
-        h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
-        out.push(ALPHABET[(h.finish() % ALPHABET.len() as u64) as usize] as char);
-    }
-    out
+    let mut bytes = vec![0u8; n];
+    getrandom::fill(&mut bytes).expect("system random source");
+    // 32 letters: `b % 32` picks each one with the same chance.
+    bytes.iter().map(|b| ALPHABET[*b as usize % ALPHABET.len()] as char).collect()
 }
 
 fn local_ip() -> String {
@@ -178,7 +172,14 @@ fn run(st: Arc<Mutex<State>>, app: AppHandle) {
 
 #[tauri::command]
 pub fn phone_enable(p: tauri::State<'_, Phone>, on: bool) -> PhoneInfo {
-    p.st.lock().enabled = on;
+    {
+        let mut st = p.st.lock();
+        // A new code each time the remote is turned on: an old one (seen, or sniffed on the Wi-Fi) stops working.
+        if on && !st.enabled {
+            st.code = random_code(8);
+        }
+        st.enabled = on;
+    }
     std::thread::sleep(Duration::from_millis(150));
     p.info()
 }

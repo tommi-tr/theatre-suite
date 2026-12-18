@@ -60,15 +60,6 @@ export async function pptDo(op: "next" | "previous" | "start" | number): Promise
   }
 }
 
-export async function pptRefresh(): Promise<void> {
-  if (usePpt.getState().status !== "on") return;
-  try {
-    apply(await api.pptCommand("status"));
-  } catch {
-    /* the message stays in `error` */
-  }
-}
-
 /** A sentence for a PowerPoint problem. */
 export function pptErrorText(t: TFunc, e: unknown): string {
   switch (code(e)) {
