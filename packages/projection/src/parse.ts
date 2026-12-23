@@ -90,7 +90,7 @@ function image(v: unknown): ImageRef | null {
 
 function video(v: unknown): VideoRef | undefined {
   if (!isObj(v) || !str(v.path)) return undefined;
-  return { ...v, path: str(v.path), sha256: str(v.sha256), size: num(v.size, 0, 0), duration: num(v.duration, 0, 0), width: num(v.width, 0, 0), height: num(v.height, 0, 0) };
+  return { ...v, path: str(v.path), sha256: str(v.sha256), duration: num(v.duration, 0, 0), width: num(v.width, 0, 0), height: num(v.height, 0, 0) };
 }
 
 function play(v: unknown): Play {

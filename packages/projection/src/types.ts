@@ -67,7 +67,6 @@ export interface VideoRef {
   /** Relative to the `.tvideo`, with `/`. */
   path: string;
   sha256: string;
-  size: number;
   /** Seconds; 0 = unknown. */
   duration: number;
   width: number;

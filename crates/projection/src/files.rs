@@ -7,6 +7,10 @@
 use std::fs::File;
 use std::io::{ErrorKind, Read};
 
+use std::collections::HashMap;
+use std::sync::Mutex;
+use std::time::SystemTime;
+
 use sha2::{Digest, Sha256};
 
 /// `code: path`, with `missing` for a file that is not there.
@@ -21,6 +25,24 @@ pub fn io_error(path: &str, e: std::io::Error) -> String {
 pub fn sha256_file(path: &str) -> Result<String, String> {
     let mut f = File::open(path).map_err(|e| io_error(path, e))?;
     sha256_reader(&mut f).map_err(|e| io_error(path, e))
+}
+
+/// The same, remembered while size and date of the file do not change: asked often to notice a changed file.
+pub fn sha256_known(path: &str) -> Result<String, String> {
+    type Known = HashMap<String, (u64, SystemTime, String)>;
+    static KNOWN: Mutex<Option<Known>> = Mutex::new(None);
+    let meta = std::fs::metadata(path).map_err(|e| io_error(path, e))?;
+    let stamp = (meta.len(), meta.modified().map_err(|e| io_error(path, e))?);
+    if let Some((len, at, sha)) = KNOWN.lock().ok().and_then(|k| k.as_ref()?.get(path).cloned()) {
+        if (len, at) == stamp {
+            return Ok(sha);
+        }
+    }
+    let sha = sha256_file(path)?;
+    if let Ok(mut k) = KNOWN.lock() {
+        k.get_or_insert_default().insert(path.into(), (stamp.0, stamp.1, sha.clone()));
+    }
+    Ok(sha)
 }
 
 pub fn sha256_reader(r: &mut impl Read) -> std::io::Result<String> {
@@ -142,6 +164,19 @@ pub fn relative_to(base: &str, path: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_changed_file_has_a_new_fingerprint() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("a.pptx");
+        let path = p.to_string_lossy().into_owned();
+        std::fs::write(&p, b"one").unwrap();
+        let one = sha256_known(&path).unwrap();
+        assert_eq!(sha256_known(&path).unwrap(), one);
+        std::fs::write(&p, b"another").unwrap();
+        assert_ne!(sha256_known(&path).unwrap(), one);
+        assert!(sha256_known("/nowhere/x").unwrap_err().starts_with("missing"));
+    }
 
     #[test]
     fn resolves_next_to_the_show_file() {

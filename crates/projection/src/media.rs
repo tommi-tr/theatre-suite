@@ -176,6 +176,61 @@ fn answer(path: &Path, range: Option<&str>) -> Result<Response<Vec<u8>>, StatusC
     b.body(buf).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
 }
 
+/// The codec of the picture of an MP4 or MOV file (`avc1`, `hvc1`, `apcn`…), from the list of its tracks; `None` for
+/// other files. Only the few bytes that matter are read.
+pub fn codec(path: &Path) -> std::io::Result<Option<String>> {
+    let mut f = std::fs::File::open(path)?;
+    let len = f.metadata()?.len();
+    find_codec(&mut f, 0, len, 0)
+}
+
+fn find_codec(f: &mut std::fs::File, from: u64, to: u64, depth: u8) -> std::io::Result<Option<String>> {
+    let mut at = from;
+    while at + 8 <= to {
+        f.seek(SeekFrom::Start(at))?;
+        let mut head = [0u8; 16];
+        f.read_exact(&mut head[..8])?;
+        let mut size = u64::from(u32::from_be_bytes([head[0], head[1], head[2], head[3]]));
+        let mut body = at + 8;
+        if size == 1 {
+            f.read_exact(&mut head[8..])?;
+            size = u64::from_be_bytes(head[8..].try_into().unwrap_or_default());
+            body += 8;
+        } else if size == 0 {
+            size = to - at;
+        }
+        let end = at.saturating_add(size).min(to);
+        // Not a box of an MP4: another kind of file, or a damaged one.
+        if size < 8 || !head[4..8].iter().all(|b| b.is_ascii_graphic() || *b == b' ' || *b == 0xa9) {
+            return Ok(None);
+        }
+        match &head[4..8] {
+            b"moov" | b"trak" | b"mdia" | b"minf" | b"stbl" if depth < 8 => {
+                if let Some(c) = find_codec(f, body, end, depth + 1)? {
+                    return Ok(Some(c));
+                }
+            }
+            b"stsd" if end >= body + 16 => {
+                let mut entry = [0u8; 16];
+                f.seek(SeekFrom::Start(body))?;
+                f.read_exact(&mut entry)?;
+                let c = String::from_utf8_lossy(&entry[12..16]).into_owned();
+                // Sound and timecode tracks have a list of their own.
+                if VIDEO_CODECS.contains(&c.as_str()) {
+                    return Ok(Some(c));
+                }
+            }
+            _ => {}
+        }
+        at = end;
+    }
+    Ok(None)
+}
+
+const VIDEO_CODECS: [&str; 24] = [
+    "avc1", "avc3", "hvc1", "hev1", "dvh1", "dvhe", "av01", "vp08", "vp09", "mp4v", "apch", "apcn", "apcs", "apco", "ap4h", "ap4x", "jpeg", "mjpa", "mjpb", "AVdn", "AVdh", "s263", "SVQ3", "CFHD",
+];
+
 /// A video chosen outside the show folder: copied into `<show folder>/video/` (never overwriting) so that it travels
 /// with the show. `progress` gets 0–1. Returns the path relative to the show file. A failed copy leaves nothing.
 pub fn copy_into_show(show_file: &str, from: &str, mut progress: impl FnMut(f64)) -> Result<String, String> {
@@ -241,6 +296,23 @@ mod tests {
 
     fn token(url: &str) -> String {
         url.rsplit('/').next().unwrap().to_string()
+    }
+
+    #[test]
+    fn reads_the_codec_of_an_mp4() {
+        let bx = |kind: &[u8; 4], body: &[u8]| [&(body.len() as u32 + 8).to_be_bytes()[..], kind, body].concat();
+        let track = |codec: &[u8; 4]| {
+            let stsd = bx(b"stsd", &[&[0u8; 4][..], &1u32.to_be_bytes(), &bx(codec, &[0; 20])].concat());
+            bx(b"trak", &bx(b"mdia", &bx(b"minf", &bx(b"stbl", &stsd))))
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("a.mp4");
+        std::fs::write(&p, [bx(b"ftyp", b"isom"), bx(b"mdat", &[7; 100]), bx(b"moov", &[bx(b"mvhd", &[0; 30]), track(b"mp4a"), track(b"hvc1")].concat())].concat()).unwrap();
+        assert_eq!(codec(&p).unwrap().as_deref(), Some("hvc1"));
+        std::fs::write(&p, b"not a video at all, only a text").unwrap();
+        assert_eq!(codec(&p).unwrap(), None);
+        std::fs::write(&p, bx(b"moov", &track(b"mp4a"))).unwrap();
+        assert_eq!(codec(&p).unwrap(), None);
     }
 
     #[test]

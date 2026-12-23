@@ -131,9 +131,15 @@ mod commands {
         })
     }
 
+    /// Codec of a video of the show folder (MP4 and MOV), to tell why it does not play.
+    #[tauri::command(async)]
+    pub fn media_codec(show_file: String, rel: String) -> Result<Option<String>, String> {
+        media::codec(&media::scoped(&show_file, &rel)?).map_err(|e| files::io_error(&rel, e))
+    }
+
     #[tauri::command(async)]
     pub fn file_sha256(path: String) -> Result<String, String> {
-        files::sha256_file(&path)
+        files::sha256_known(&path)
     }
 
     #[tauri::command]
@@ -227,6 +233,7 @@ pub fn init(options: Options) -> TauriPlugin<Wry> {
             commands::media_part_url,
             commands::media_temp_url,
             commands::media_copy,
+            commands::media_codec,
             commands::file_sha256,
             commands::path_resolve,
             commands::path_relative,

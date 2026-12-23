@@ -58,6 +58,8 @@ export const native = {
   tempUrl: (path: string) => call<string>("media_temp_url", { path }),
   /** Copies a video into `video/` next to the show; answers its relative path. Progress: event `projection:copy`. */
   copyVideo: (showFile: string, from: string) => call<string>("media_copy", { showFile, from }),
+  /** `avc1`, `hvc1`, `apcn`… of an MP4 or MOV; `null` when it cannot be told. */
+  videoCodec: (showFile: string, rel: string) => call<string | null>("media_codec", { showFile, rel }),
   sha256: (path: string) => call<string>("file_sha256", { path }),
   resolvePath: (base: string, rel: string) => call<string | null>("path_resolve", { base, rel }),
   relativePath: (base: string, path: string) => call<string | null>("path_relative", { base, path }),

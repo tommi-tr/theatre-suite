@@ -11,6 +11,7 @@ pub const COMMANDS: &[&str] = &[
     "media_part_url",
     "media_temp_url",
     "media_copy",
+    "media_codec",
     "file_sha256",
     "path_resolve",
     "path_relative",
