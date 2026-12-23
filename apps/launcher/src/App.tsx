@@ -5,24 +5,26 @@ import { DICTS, setStaticLang } from "./i18n";
 import { api, appWindow } from "./lib/api";
 import { useStore } from "./state/store";
 import { LauncherMark } from "./components/AppLogos";
-import { Home } from "./screens/Home";
-import { ProjectScreen } from "./screens/Project";
-import { SuiteScreen } from "./screens/Suite";
+import { AppsScreen } from "./screens/Apps";
 import { Dialogs } from "./dialogs/Dialogs";
 
 export function App() {
-  const settings = useStore((s) => s.settings);
-  useApplyTheme(settings?.theme ?? "system");
+  const preferences = useStore((s) => s.preferences);
+  useApplyTheme(preferences?.theme ?? "system");
   useEffect(() => {
     void useStore.getState().init();
+    // Coming back to the launcher: an app may have been installed or removed in the meantime.
+    const onFocus = () => void useStore.getState().refresh();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, []);
   useEffect(() => {
-    if (settings) document.documentElement.lang = settings.language;
-  }, [settings?.language]);
-  if (!settings) return null;
-  setStaticLang(settings.language);
+    if (preferences) document.documentElement.lang = preferences.language;
+  }, [preferences?.language]);
+  if (!preferences) return null;
+  setStaticLang(preferences.language);
   return (
-    <I18nProvider dicts={DICTS} lang={settings.language}>
+    <I18nProvider dicts={DICTS} lang={preferences.language}>
       <Shell />
     </I18nProvider>
   );
@@ -30,9 +32,8 @@ export function App() {
 
 function Shell() {
   const t = useT();
-  const screen = useStore((s) => s.screen);
   const toast = useStore((s) => s.toast);
-  const settings = useStore((s) => s.settings)!;
+  const preferences = useStore((s) => s.preferences)!;
   const [maximized, setMaximized] = useState(false);
   const [version, setVersion] = useState("");
 
@@ -51,19 +52,13 @@ function Shell() {
     };
   }, []);
 
-  const showNotice = settings.weeklyCheck && !settings.updateNoticeSeen;
-
   return (
     <div className="ln-shell">
       <TitleBar
         logo={<LauncherMark size={20} />}
         appName="Theatre Suite"
         version={version || undefined}
-        actions={
-          <>
-            <Button variant="ghost" iconOnly icon="settings" aria-label={t("Settings")} title={t("Settings")} onClick={() => useStore.getState().setDialog({ kind: "settings" })} />
-          </>
-        }
+        actions={<Button variant="ghost" iconOnly icon="settings" aria-label={t("Settings")} title={t("Settings")} onClick={() => useStore.getState().setDialog({ kind: "settings" })} />}
         windowActions={{
           minimize: () => void appWindow()?.minimize(),
           toggleMaximize: () => void appWindow()?.toggleMaximize(),
@@ -72,14 +67,12 @@ function Shell() {
         }}
         labels={{ minimize: t("Minimize"), maximize: t("Maximize"), restore: t("Restore"), close: t("Close") }}
       />
-      {showNotice ? <UpdateNotice /> : null}
+      {preferences.weeklyCheck && !preferences.updateNoticeSeen ? <UpdateNotice /> : null}
       <main className="ln-main">
-        {screen.name === "home" ? <Home /> : null}
-        {screen.name === "project" ? <ProjectScreen key={screen.path} path={screen.path} /> : null}
-        {screen.name === "suite" ? <SuiteScreen /> : null}
+        <AppsScreen />
       </main>
       <Dialogs />
-      {toast ? <Toast message={toast.message} kind={toast.kind} onDone={() => useStore.getState().clearToast()} ms={toast.kind === "error" ? 7000 : 4000} /> : null}
+      {toast ? <Toast message={toast.message} kind={toast.kind} onDone={() => useStore.getState().clearToast()} ms={toast.kind === "error" ? 7000 : 3500} /> : null}
     </div>
   );
 }
@@ -87,13 +80,11 @@ function Shell() {
 /** Shown once: the weekly check only looks for news, and starts only after this is read. */
 function UpdateNotice() {
   const t = useT();
-  const save = useStore((s) => s.saveSettings);
+  const save = useStore((s) => s.savePreferences);
   return (
     <div className="ts-banner" role="status">
       <span className="ts-dot ts-dot--sb" />
-      <span style={{ flex: 1 }}>
-        {t("Once a week the launcher checks whether new versions exist. It only looks: it never downloads or installs anything by itself.")}
-      </span>
+      <span style={{ flex: 1 }}>{t("Once a week Theatre Suite looks for new versions on the internet. It only looks: it never downloads or installs anything by itself.")}</span>
       <Button
         variant="sm"
         onClick={async () => {
