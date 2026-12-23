@@ -266,11 +266,10 @@ impl Router {
     }
 
     fn remove(&mut self, key: &str, gently: bool) {
-        if let Some(mut s) = self.slots.remove(key) {
-            if gently && s.tap.live.muted && s.tap.flowing() {
-                s.tap.wire.set_gain(0.0);
-                std::thread::sleep(Duration::from_millis(45));
-            }
+        let Some(mut s) = self.slots.remove(key) else { return };
+        if gently && s.tap.live.muted && s.tap.flowing() {
+            s.tap.wire.set_gain(0.0);
+            std::thread::sleep(Duration::from_millis(45));
         }
     }
 

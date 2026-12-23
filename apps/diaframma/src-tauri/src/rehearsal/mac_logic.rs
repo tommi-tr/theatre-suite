@@ -323,9 +323,12 @@ pub unsafe fn copy(input: [Channel; 2], left: Channel, right: Option<Channel>, r
     peak
 }
 
-/// Where the left and right of the output are: (buffer, channel in the buffer), from the channels of
+/// A channel of a device: (buffer, channel in the buffer).
+pub type Place = (usize, usize);
+
+/// Where the left and right of the output are, from the channels of
 /// each buffer and the pair the device prefers for stereo (counted from 1). Mono: no right.
-pub fn stereo_places(buffers: &[u32], preferred: Option<[u32; 2]>) -> Option<((usize, usize), Option<(usize, usize)>)> {
+pub fn stereo_places(buffers: &[u32], preferred: Option<[u32; 2]>) -> Option<(Place, Option<Place>)> {
     let total: u32 = buffers.iter().sum();
     if total == 0 {
         return None;

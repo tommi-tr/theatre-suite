@@ -25,7 +25,7 @@ use objc2_core_audio_types::{AudioBuffer, AudioBufferList, AudioTimeStamp};
 use objc2_core_foundation::CFDictionary;
 use objc2_foundation::{NSArray, NSDictionary, NSNumber, NSString};
 
-use super::super::mac_logic::{Channel, Live, Ramp, copy, stereo_places};
+use super::super::mac_logic::{Channel, Live, Place, Ramp, copy, stereo_places};
 use super::apps::symbol;
 use super::hal;
 
@@ -68,8 +68,8 @@ struct Local {
     held: [f32; 3],
     /// First input buffer of the tap.
     tap_buffer: usize,
-    left: (usize, usize),
-    right: Option<(usize, usize)>,
+    left: Place,
+    right: Option<Place>,
     rate: f32,
 }
 
@@ -148,9 +148,9 @@ unsafe extern "C-unwind" fn io(
         }
         // The meters fall in about a third of a second.
         let fall = 1.0 - (a.frames as f32 / (l.rate * 0.3)).min(1.0);
-        for i in 0..3 {
-            l.held[i] = peak[i].max(l.held[i] * fall);
-            wire.peaks[i].store(l.held[i].to_bits(), Relaxed);
+        for ((held, peak), out) in l.held.iter_mut().zip(peak).zip(&wire.peaks) {
+            *held = peak.max(*held * fall);
+            out.store(held.to_bits(), Relaxed);
         }
         0
     }
@@ -199,9 +199,12 @@ fn numbers(procs: &[u32]) -> Retained<NSArray<NSNumber>> {
     NSArray::from_retained_slice(&v)
 }
 
+/// Sub-devices, the main one, "all play the same".
+type Parts = (Retained<AnyObject>, Option<Retained<AnyObject>>, Option<Retained<AnyObject>>);
+
 /// The parts of an output that is itself made of others (Multi-Output Device, Aggregate Device):
 /// such a device cannot be put inside another one, its parts can.
-fn parts(dev: AudioObjectID) -> Option<(Retained<AnyObject>, Option<Retained<AnyObject>>, Option<Retained<AnyObject>>)> {
+fn parts(dev: AudioObjectID) -> Option<Parts> {
     if hal::get::<u32>(dev, kAudioDevicePropertyTransportType, hal::ANY, 0) != Some(kAudioDeviceTransportTypeAggregate) {
         return None;
     }
