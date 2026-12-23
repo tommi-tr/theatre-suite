@@ -4,8 +4,8 @@ import type { Dict } from "@theatre-suite/core";
 export const itV09: Dict = {
   Controller: "Controller",
   "Use a controller in the Show": "Usa un controller nello Show",
-  "A PlayStation controller (or another one) gives GO and the other commands. It works only in the Show, never with a window open or with Lock on.":
-    "Un controller PlayStation (o di altro tipo) dà il GO e gli altri comandi. Funziona solo nello Show, mai con una finestra aperta o con il Lock attivo.",
+  "A PlayStation controller (or another one) gives GO and the other commands. It works only in the Show, also with Lock on, never with a window open.":
+    "Un controller PlayStation (o di altro tipo) dà il GO e gli altri comandi. Funziona solo nello Show, anche con il Lock attivo, mai con una finestra aperta.",
   "{name} connected": "{name} collegato",
   "No controller seen": "Nessun controller visto",
   "Connect it by USB or Bluetooth and press any button on it.": "Collegalo con USB o Bluetooth e premi un tasto qualsiasi.",
@@ -22,8 +22,6 @@ export const itV09: Dict = {
   "Usual buttons": "Tasti predefiniti",
   "{name}: the controller is no longer connected. Use the keyboard or the buttons on the screen.": "{name}: il controller non è più collegato. Usa la tastiera o i pulsanti sullo schermo.",
   "Controller not connected": "Controller non collegato",
-  "Controller stopped by Lock": "Controller fermo: Lock attivo",
-  "With Lock on the controller does nothing. Unlock to use it.": "Con il Lock attivo il controller non fa nulla. Sblocca per usarlo.",
   "The controller is connected. Click to see what each button does.": "Il controller è collegato. Clicca per vedere che cosa fa ogni tasto.",
   "Keep holding: {action}": "Tieni premuto: {action}",
 };

@@ -36,13 +36,15 @@ export function padActionLabel(t: TFunc, a: PadAction): string {
   }
 }
 
-/** Why the controller does nothing now: switched off, a dialog open, Lock on, another window in front. `null` = it works. */
-export type PadBlock = "off" | "dialog" | "lock" | "background";
+/**
+ * Why the controller does nothing now: switched off, a dialog open, another window in front. `null` = it works.
+ * Lock is not a reason: it stops changes, never the commands of the evening (what it stops on the keyboard says so by itself).
+ */
+export type PadBlock = "off" | "dialog" | "background";
 
-export function padBlock(s: { on: boolean; dialog: boolean; locked: boolean; focused: boolean }): PadBlock | null {
+export function padBlock(s: { on: boolean; dialog: boolean; focused: boolean }): PadBlock | null {
   if (!s.on) return "off";
   if (s.dialog) return "dialog";
-  if (s.locked) return "lock";
   if (!s.focused) return "background";
   return null;
 }

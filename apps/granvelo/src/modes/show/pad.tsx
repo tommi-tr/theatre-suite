@@ -7,7 +7,7 @@ import { useSettings } from "../../store/settings";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
 import { questionOpen } from "../desk/parts";
-import { back, blackout, emergency, fadeToBlack, fromTheTop, go, leaveEmergency, pause } from "./actions";
+import { back, blackout, emergency, fadeToBlack, fromTheTop, go, leaveEmergency, lockedSays, pause } from "./actions";
 
 /** The button of a held action that is down now (for the bar that fills up). */
 const usePadHold = create<{ hold: { action: PadAction; button: PadButton } | null }>(() => ({ hold: null }));
@@ -16,7 +16,6 @@ const blockNow = (): PadBlock | null =>
   padBlock({
     on: useSettings.getState().settings.gamepad,
     dialog: !!useUi.getState().dialog || questionOpen(),
-    locked: useShow.getState().locked,
     focused: document.hasFocus(),
   });
 
@@ -29,7 +28,9 @@ function run(t: TFunc, a: PadAction) {
     case "pause":
       return pause(t);
     case "top":
-      return fromTheTop(t);
+      // Its button on the screen is stopped by Lock too.
+      if (!lockedSays(t)) fromTheTop(t);
+      return;
     case "blackout":
       return blackout(t);
     case "ftb":
@@ -72,20 +73,18 @@ export function usePadKeys() {
   }, [on, name, t]);
 }
 
-/** In the bottom bar of the Show, when the controller is on in the Settings: connected, waiting, or held back by Lock. */
+/** In the bottom bar of the Show, when the controller is on in the Settings: connected or waiting. */
 export function PadChip() {
   const t = useT();
   const on = useSettings((s) => s.settings.gamepad);
   const { pad } = usePadState();
-  const locked = useShow((s) => s.locked);
   if (!on) return null;
   return (
     <Chip
-      state={!pad ? "off" : locked ? "idle" : "ok"}
-      text={!pad ? t("Controller not connected") : locked ? t("Controller stopped by Lock") : pad.name}
-      disabled={locked}
+      state={!pad ? "off" : "ok"}
+      text={!pad ? t("Controller not connected") : pad.name}
       onClick={() => useUi.getState().openSettings("controller")}
-      title={!pad ? t("Connect it by USB or Bluetooth and press any button on it.") : locked ? t("With Lock on the controller does nothing. Unlock to use it.") : t("The controller is connected. Click to see what each button does.")}
+      title={!pad ? t("Connect it by USB or Bluetooth and press any button on it.") : t("The controller is connected. Click to see what each button does.")}
     />
   );
 }
