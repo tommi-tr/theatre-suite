@@ -9,6 +9,8 @@
 //! - control thread: prepares the standby track, serves start requests,
 //!   tells the interface what is playing (~20 times per second, through the event sink).
 //!
+//! The live decks (Console, prepared sources) are a separate engine: see [`deck`].
+//!
 //! The interface sends the cue list (`sync`) and commands (GO, standby,
 //! pause, stop). The engine is the single source of truth for what plays.
 
@@ -434,6 +436,21 @@ impl Engine {
     /// Pause all / resume all (P).
     pub fn pause_all(&self) {
         toggle_pause_all(&mut self.inner.state.lock());
+    }
+
+    /// Pause all is active.
+    pub fn paused_all(&self) -> bool {
+        self.inner.state.lock().paused_all
+    }
+
+    /// At least one track is playing (not paused, not leaving).
+    pub fn playing(&self) -> bool {
+        self.inner
+            .state
+            .lock()
+            .voices
+            .iter()
+            .any(|v| v.alive() && !v.paused)
     }
 
     pub fn go(&self) -> Result<(), String> {

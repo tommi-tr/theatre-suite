@@ -301,12 +301,13 @@ impl Reader {
     fn best_fit(&mut self, ideal: f64) -> f64 {
         let n = (OVERLAP_SEC * self.src_rate) as usize;
         let seek = (SEEK_SEC * self.src_rate) as usize;
-        let mono = |view: &mut View, raw: &mut Vec<f32>, out: &mut Vec<f32>, at: i64, len: usize| {
-            raw.resize(len * 2, 0.0);
-            view.read(at, raw);
-            out.clear();
-            out.extend(raw.chunks_exact(2).map(|f| f[0] + f[1]));
-        };
+        let mono =
+            |view: &mut View, raw: &mut Vec<f32>, out: &mut Vec<f32>, at: i64, len: usize| {
+                raw.resize(len * 2, 0.0);
+                view.read(at, raw);
+                out.clear();
+                out.extend(raw.chunks_exact(2).map(|f| f[0] + f[1]));
+            };
         let from = self.heads[self.cur].pos;
         let whole = from.floor() as i64;
         mono(&mut self.view, &mut self.raw, &mut self.ref_buf, whole, n);
@@ -350,7 +351,7 @@ impl Reader {
 
     /// The next frame of output.
     #[inline]
-    pub fn next(&mut self) -> (f32, f32) {
+    pub fn next_frame(&mut self) -> (f32, f32) {
         if self.tick == 0 {
             self.tick = 32;
             if self.speed != self.speed_target {
@@ -495,7 +496,7 @@ pub(crate) mod tests {
     }
 
     fn take(r: &mut Reader, n: usize) -> Vec<f32> {
-        (0..n).map(|_| r.next().0).collect()
+        (0..n).map(|_| r.next_frame().0).collect()
     }
 
     #[test]
@@ -546,7 +547,11 @@ pub(crate) mod tests {
                 r.set_speed(speed, true);
                 r.place(1.0);
                 let x = take(&mut r, 96000);
-                assert!((pitch(&x) - hz).abs() < hz * 0.004, "{hz} at {speed}: {}", pitch(&x));
+                assert!(
+                    (pitch(&x) - hz).abs() < hz * 0.004,
+                    "{hz} at {speed}: {}",
+                    pitch(&x)
+                );
                 assert!((r.position() - (1.0 + 2.0 * speed)).abs() < 0.001);
                 // The wave stays whole: same level all along, almost nothing but the tone.
                 let level = rms(&x);
@@ -590,7 +595,10 @@ pub(crate) mod tests {
                     .enumerate()
                     .max_by(|a, b| (a.1[1] - a.1[0]).total_cmp(&(b.1[1] - b.1[0])))
                     .unwrap();
-                assert!(best.1[1] > best.1[0] * 1.8, "beat {beat} at {speed} is weak");
+                assert!(
+                    best.1[1] > best.1[0] * 1.8,
+                    "beat {beat} at {speed} is weak"
+                );
                 let off = best.0 as i64 - 8;
                 assert!(off.abs() <= 6, "beat {beat} at {speed} is {off} steps away");
             }
@@ -613,7 +621,10 @@ pub(crate) mod tests {
             // 0.5 s, then half-second turns.
             let played = 4.0 * speed - 1.0;
             assert!((pos - (1.0 + played % 0.5)).abs() < 0.002, "{pos}");
-            let worst = x.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max);
+            let worst = x
+                .windows(2)
+                .map(|w| (w[1] - w[0]).abs())
+                .fold(0.0, f32::max);
             assert!(worst < 0.05, "keep {keep} speed {speed}: jump of {worst}");
         }
     }
@@ -629,7 +640,10 @@ pub(crate) mod tests {
             x.extend(take(&mut r, 4800));
             assert!((r.position() - to - 0.1).abs() < 0.001);
         }
-        let worst = x.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max);
+        let worst = x
+            .windows(2)
+            .map(|w| (w[1] - w[0]).abs())
+            .fold(0.0, f32::max);
         assert!(worst < 0.03, "jump of {worst}");
     }
 
@@ -646,7 +660,7 @@ pub(crate) mod tests {
         let mut r = Reader::new(s.clone());
         for at in [40.0, 5.0, 40.5] {
             r.place(at);
-            let v = r.next().0 * 60.0;
+            let v = r.next_frame().0 * 60.0;
             assert!((v as f64 - at).abs() < 0.001, "{at}: {v}");
         }
         s.close();

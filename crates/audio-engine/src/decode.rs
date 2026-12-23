@@ -559,6 +559,11 @@ pub fn analyze(path: &str) -> Result<TrackInfo, String> {
         channels: channels_seen,
         peaks,
         loudness,
+        detail: blocks
+            .iter()
+            .map(|p| (p.min(1.0) * 255.0).round() as u8)
+            .collect(),
+        detail_rate: src.sample_rate as f64 / block as f64,
     })
 }
 

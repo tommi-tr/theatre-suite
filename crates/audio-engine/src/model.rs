@@ -322,4 +322,9 @@ pub struct TrackInfo {
     pub peaks: Vec<f32>,
     /// Mean square per bin after K-weighting (for loudness matching).
     pub loudness: Vec<f32>,
+    /// Fine waveform for the live decks: peaks 0…255, `detail_rate` per second (asked for apart).
+    #[serde(skip)]
+    pub detail: Vec<u8>,
+    #[serde(skip)]
+    pub detail_rate: f64,
 }

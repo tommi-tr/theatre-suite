@@ -229,14 +229,22 @@ impl Line {
         let y = self.buf[self.i];
         self.low = y * (1.0 - damp) + self.low * damp;
         self.buf[self.i] = x + self.low * feedback;
-        self.i = if self.i + 1 == self.buf.len() { 0 } else { self.i + 1 };
+        self.i = if self.i + 1 == self.buf.len() {
+            0
+        } else {
+            self.i + 1
+        };
         y
     }
     #[inline]
     fn allpass(&mut self, x: f32) -> f32 {
         let y = self.buf[self.i];
         self.buf[self.i] = x + y * 0.5;
-        self.i = if self.i + 1 == self.buf.len() { 0 } else { self.i + 1 };
+        self.i = if self.i + 1 == self.buf.len() {
+            0
+        } else {
+            self.i + 1
+        };
         y - x
     }
 }
@@ -264,7 +272,7 @@ impl Room {
     fn process(&mut self, l: f32, r: f32) -> (f32, f32) {
         let x = (l + r) * 0.015;
         let mut out = [0f32; 2];
-        for ch in 0..2 {
+        for (ch, o) in out.iter_mut().enumerate() {
             let mut s = 0.0;
             for c in self.combs[ch].iter_mut() {
                 s += c.comb(x, 0.86, 0.32);
@@ -272,7 +280,7 @@ impl Room {
             for a in self.all[ch].iter_mut() {
                 s = a.allpass(s);
             }
-            out[ch] = s;
+            *o = s;
         }
         (out[0], out[1])
     }
@@ -368,6 +376,7 @@ impl Tone {
         // About 15 ms to get there.
         let glide = 1.0 - (-(STEP as f32) / (0.015 * self.rate)).exp();
         let mut settled = true;
+        #[allow(clippy::needless_range_loop)]
         for i in 0..5 {
             let tg = self.target.gains[i];
             let tf = self.target.freqs[i].clamp(20.0, 20000.0);
@@ -379,9 +388,8 @@ impl Tone {
                 settled = false;
             }
             let f = &mut self.now.freqs[i];
-            if !self.band_on[i] && g.abs() < 0.05 {
-                *f = tf;
-            } else if (tf / *f - 1.0).abs() < 0.001 {
+            // A band that is not heard goes straight to its place.
+            if (!self.band_on[i] && g.abs() < 0.05) || (tf / *f - 1.0).abs() < 0.001 {
                 *f = tf;
             } else {
                 *f = (f.ln() + (tf.ln() - f.ln()) * glide).exp();
@@ -421,7 +429,11 @@ impl Tone {
         self.drive += (self.target.drive - self.drive) * glide;
         self.mono += (if self.target.mono { 1.0 } else { 0.0 } - self.mono) * glide;
         // The room leaves slowly, so its tail is not cut.
-        let rg = if self.target.room < self.room_mix { glide * 0.1 } else { glide };
+        let rg = if self.target.room < self.room_mix {
+            glide * 0.1
+        } else {
+            glide
+        };
         self.room_mix += (self.target.room - self.room_mix) * rg;
         for (v, t) in [
             (&mut self.drive, self.target.drive),
@@ -729,7 +741,11 @@ pub(crate) mod tests {
         let mut tail = 0f32;
         let mut peak = 0f32;
         for i in 0..96000 {
-            let x = if i < 4800 { (i as f32 * 0.05).sin() * 0.8 } else { 0.0 };
+            let x = if i < 4800 {
+                (i as f32 * 0.05).sin() * 0.8
+            } else {
+                0.0
+            };
             let (l, r) = t.process(x, x);
             peak = peak.max(l.abs()).max(r.abs());
             if i > 14400 && i < 24000 {

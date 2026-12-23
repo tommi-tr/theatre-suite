@@ -151,6 +151,8 @@ struct Deck {
     pan: f32,
     peak: [f32; 2],
     peak_pre: f32,
+    /// Blocks until the decoder is told again what matters.
+    tell: u32,
 }
 
 impl Deck {
@@ -179,6 +181,7 @@ impl Deck {
             pan: 0.0,
             peak: [0.0; 2],
             peak_pre: 0.0,
+            tell: 0,
         }
     }
 
@@ -229,6 +232,7 @@ impl Deck {
         self.level = 1.0;
         self.ride = None;
         self.seek = None;
+        self.tell = 0;
         self.tone = Tone::new(RATE as f32);
         self.iso = Isolator::new(RATE as f32);
         self.apply_params(self.params.clone());
@@ -940,7 +944,11 @@ impl Mixer {
                 d.seek = Some((to, waited + 1));
             }
         }
-        d.want();
+        if d.tell == 0 {
+            d.want();
+            d.tell = 16;
+        }
+        d.tell -= 1;
         if d.silent() {
             if spectrum {
                 self.spectrum.clear();
@@ -1009,7 +1017,7 @@ impl Mixer {
             d.pre += (pre_to - d.pre) * 0.003;
             d.fader += (target - d.fader) * 0.003;
             d.pan += (pan_to - d.pan) * 0.002;
-            let (a, b) = l.reader.next();
+            let (a, b) = l.reader.next_frame();
             let (a, b) = d.tone.process(a, b);
             let (a, b) = d.iso.process(a, b);
             let (a, b) = if sweeping {
@@ -1218,7 +1226,9 @@ mod tests {
         play(m, sec, &OutKey::Main)
     }
     fn worst(x: &[f32]) -> f32 {
-        x.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max)
+        x.windows(2)
+            .map(|w| (w[1] - w[0]).abs())
+            .fold(0.0, f32::max)
     }
     fn two() -> Mixer {
         let mut m = Mixer::new(4, 64);
@@ -1231,7 +1241,12 @@ mod tests {
 
     #[test]
     fn crossfade_laws() {
-        for law in [CrossLaw::Smooth, CrossLaw::Linear, CrossLaw::Full, CrossLaw::Cut] {
+        for law in [
+            CrossLaw::Smooth,
+            CrossLaw::Linear,
+            CrossLaw::Full,
+            CrossLaw::Cut,
+        ] {
             assert_eq!(cross_gains(law, -1.0), (1.0, 0.0), "{law:?}");
             let (a, b) = cross_gains(law, 1.0);
             assert!(a.abs() < 1e-6 && (b - 1.0).abs() < 1e-6, "{law:?}");
@@ -1245,7 +1260,10 @@ mod tests {
         }
         for i in 0..=20 {
             let (a, b) = cross_gains(CrossLaw::Smooth, -1.0 + i as f64 / 10.0);
-            assert!((a * a + b * b - 1.0).abs() < 1e-5, "same loudness everywhere");
+            assert!(
+                (a * a + b * b - 1.0).abs() < 1e-5,
+                "same loudness everywhere"
+            );
             let (a, b) = cross_gains(CrossLaw::Linear, -1.0 + i as f64 / 10.0);
             assert!((a + b - 1.0).abs() < 1e-6);
         }
@@ -1403,7 +1421,10 @@ mod tests {
         assert!(worst(&x) < 0.02, "bending does not click");
         main(&mut m, 0.7);
         let d = &m.live().decks[0];
-        assert!(!d.playing && d.level == 1.0 && d.pos > 3.0, "paused where it was");
+        assert!(
+            !d.playing && d.level == 1.0 && d.pos > 3.0,
+            "paused where it was"
+        );
     }
 
     #[test]
@@ -1576,10 +1597,7 @@ mod tests {
             "params": { "volumeDb": -6, "keepPitch": true, "side": "b", "tone": { "lowCut": 300 }, "eqFreqs": [50, 200, 900, 4000, 12000] },
         }))
         .unwrap();
-        let Cmd::Load {
-            params, r#loop, ..
-        } = c
-        else {
+        let Cmd::Load { params, r#loop, .. } = c else {
             panic!()
         };
         assert_eq!(params.side, Side::B);

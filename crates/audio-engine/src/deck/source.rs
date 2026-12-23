@@ -219,10 +219,7 @@ impl Worker {
                     let d = *i as i64 - p;
                     if d < 0 { -d * 3 } else { d }
                 });
-            match far {
-                Some(i) => chunks[i] = None,
-                None => return None,
-            }
+            chunks[far?] = None;
         }
         Some(found)
     }
@@ -419,11 +416,7 @@ impl View {
     }
 
     fn slot(&mut self, i: usize) -> Option<usize> {
-        if let Some(k) = self
-            .slots
-            .iter()
-            .position(|(n, c)| *n == i && c.is_some())
-        {
+        if let Some(k) = self.slots.iter().position(|(n, c)| *n == i && c.is_some()) {
             return Some(k);
         }
         let c = self.src.chunk(i)?;

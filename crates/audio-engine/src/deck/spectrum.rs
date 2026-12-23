@@ -121,9 +121,14 @@ mod tests {
                 s.push((TAU * f * i as f32 / 48000.0).sin() * 0.5);
             }
             let bars = s.bars(48000.0);
-            let top = (0..BARS).max_by(|a, b| bars[*a].total_cmp(&bars[*b])).unwrap();
+            let top = (0..BARS)
+                .max_by(|a, b| bars[*a].total_cmp(&bars[*b]))
+                .unwrap();
             let want = (f / 20.0).log10() / 3.0 * BARS as f32;
-            assert!((top as f32 + 0.5 - want).abs() < 2.0, "{f}: {top} vs {want}");
+            assert!(
+                (top as f32 + 0.5 - want).abs() < 2.0,
+                "{f}: {top} vs {want}"
+            );
             assert!((bars[top] + 6.0).abs() < 2.0, "{f}: {} dB", bars[top]);
             assert!(bars[(top + 40) % BARS] < -50.0);
         }
