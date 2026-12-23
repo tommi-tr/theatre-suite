@@ -191,6 +191,8 @@ mod commands {
             ("next", _) => live::Op::Next,
             ("previous", _) => live::Op::Previous,
             ("goto", Some(n)) => live::Op::Goto(n),
+            ("black", _) => live::Op::Black(true),
+            ("unblack", _) => live::Op::Black(false),
             ("status", _) => live::Op::Status,
             _ => return Err("bad-command".into()),
         })

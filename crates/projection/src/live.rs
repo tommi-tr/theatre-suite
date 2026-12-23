@@ -36,6 +36,8 @@ pub enum Op {
     Next,
     Previous,
     Goto(u32),
+    /// PowerPoint's own black screen, on or off.
+    Black(bool),
     Status,
 }
 
@@ -101,6 +103,8 @@ while ($true) {
     if ($cmd.op -eq 'next') { if ([int]$w.View.State -ne 5) { $w.View.Next() } }
     elseif ($cmd.op -eq 'previous') { $w.View.Previous() }
     elseif ($cmd.op -eq 'goto') { $w.View.GotoSlide([int]$cmd.slide) }
+    elseif ($cmd.op -eq 'black') { if ([int]$w.View.State -ne 5) { $w.View.State = 3 } }
+    elseif ($cmd.op -eq 'unblack') { if ([int]$w.View.State -eq 3) { $w.View.State = 1 } }
     Reply (Get-State)
   } catch {
     Reply @{ ok = $false; error = 'failed'; detail = [string]$_.Exception.Message }
@@ -187,6 +191,7 @@ Close-All
                 Op::Next => json!({ "op": "next" }),
                 Op::Previous => json!({ "op": "previous" }),
                 Op::Goto(n) => json!({ "op": "goto", "slide": n }),
+                Op::Black(on) => json!({ "op": if on { "black" } else { "unblack" } }),
                 Op::Status => json!({ "op": "status" }),
             };
             let r = request(h, &cmd, 10).map(|v| status(&v));
