@@ -38,7 +38,7 @@ pub fn launcher_candidates(display_icon: Option<&str>, install_location: Option<
     out
 }
 
-/// The installed launcher program, if there is one (Windows; elsewhere `None`).
+/// The installed launcher program, if there is one (Windows and macOS; elsewhere `None`).
 pub fn find_launcher() -> Option<PathBuf> {
     platform::find()
 }
@@ -55,6 +55,11 @@ pub fn open_launcher(show_dir: &str) -> Result<(), String> {
 }
 
 fn spawn(exe: &Path, dir: &str) -> Result<(), String> {
+    // On macOS the launcher is an app folder: `open` starts it or brings it to the front.
+    if exe.extension().is_some_and(|e| e == "app") {
+        let opened = Command::new("/usr/bin/open").arg(exe).status().is_ok_and(|s| s.success());
+        return if opened { Ok(()) } else { Err("Cannot start the launcher".into()) };
+    }
     let mut cmd = Command::new(exe);
     cmd.arg(SHOW_FLAG).arg(dir);
     #[cfg(windows)]
@@ -105,11 +110,22 @@ mod platform {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 mod platform {
     use super::*;
 
-    /// Outside Windows there is no registry to ask: the launcher is not found.
+    /// `Theatre Suite.app` in Applications, the common one or the personal one.
+    pub fn find() -> Option<PathBuf> {
+        let personal = std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Applications"));
+        [Some(PathBuf::from("/Applications")), personal].into_iter().flatten().map(|f| f.join(format!("{LAUNCHER_PRODUCT}.app"))).find(|p| p.is_dir())
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+mod platform {
+    use super::*;
+
+    /// Elsewhere there is no launcher to look for.
     pub fn find() -> Option<PathBuf> {
         None
     }
