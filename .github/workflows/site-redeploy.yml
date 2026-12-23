@@ -14,6 +14,7 @@ on:
       - "Bardo · installers"
       - "Cantinella · installers"
       - "Granvelo · installers"
+      - "Video · installers"
       - "Cue · installers"
     types: [completed]
   workflow_dispatch:
