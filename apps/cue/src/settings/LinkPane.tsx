@@ -72,6 +72,19 @@ export function LinkPane() {
   );
 }
 
+/** The other computer has another version of Cue: said here, or it would only look as if it were not there. */
+function OtherCueBand() {
+  const t = useT();
+  const other = useLink((s) => s.info.otherCue);
+  if (!other) return null;
+  const name = other.name || t("The other computer");
+  return (
+    <AlertBand tone="warn">
+      {other.older ? t("{name} has an older Cue: update it, then pair the two computers.", { name }) : t("{name} has a newer Cue: update this computer, then pair the two.", { name })}
+    </AlertBand>
+  );
+}
+
 function PrimarySection() {
   const t = useT();
   const info = useLink((s) => s.info);
@@ -95,6 +108,7 @@ function PrimarySection() {
           </Button>
         </div>
       )}
+      <OtherCueBand />
     </SettingsSection>
   );
 }
@@ -111,6 +125,7 @@ function SecondarySection() {
   if (paired)
     return (
       <SettingsSection title={t("Pairing")}>
+        <OtherCueBand />
         <Row label={t("Paired with {name}", { name: paired })} hint={info.status === "none" ? t("Looking for the primary…") : undefined}>
           <Button onClick={() => void api.forget()}>{t("Forget")}</Button>
         </Row>
@@ -118,7 +133,7 @@ function SecondarySection() {
     );
   return (
     <SettingsSection title={t("Pairing")}>
-      <Row label={t("Primary found")} hint={info.found ? undefined : t("Choose Primary on the other computer")}>
+      <Row label={t("Primary found")} hint={info.found ? undefined : t("Choose Primary on the other computer. The two need the same version of Cue.")}>
         {info.found ? (
           <span>
             <b>{info.found.name}</b> <span className="ts-muted mono">{info.found.address}</span>
@@ -147,6 +162,7 @@ function SecondarySection() {
         </span>
       </Row>
       {err ? <AlertBand tone="warn">{err}</AlertBand> : null}
+      <OtherCueBand />
       <Row label={t("Primary not found?")} hint={t("Type its address (shown in its network settings, like 169.254.20.7).")}>
         <span className="cue-pair__entry">
           <input className="ts-input mono cue-pair__input" placeholder="169.254.20.7" value={ip} aria-label={t("Address of the primary")} onChange={(e) => setIp(e.target.value)} />

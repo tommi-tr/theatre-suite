@@ -25,18 +25,26 @@ Spec: `13_cue.md` ("Primario e secondario", "Doppio GO", "Schermata Show"). Code
 secondary also sends HELLO to the ports of instances 1–5 on 127.0.0.1.
 
 ## Messages
-Datagram = JSON `{v:1, kind, seq, sender, ts, payload, mac}`; `mac` = HMAC-SHA256 over the exact bytes of the object
+Datagram = JSON `{v:2, kind, seq, sender, ts, payload, mac}`; `mac` = HMAC-SHA256 over the exact bytes of the object
 without the `mac` field. `seq` from 1 per session (retransmissions get a new one); `ts` = sender clock in µs;
 `sender` = 32-hex computer id. Max 48 KB. Received: wrong MAC, wrong peer, other version, or `seq` seen / older than
 1024 behind the highest → dropped (replays and the second copy on the Wi-Fi path).
+
+**Version** (`wire::VERSION`): 2 since Cue 0.7.0 (pairing with SPAKE2); 1 until 0.6.x. Only equal versions connect. A `hello`/`offer`
+of another version signed with the open key (the same in every version, on purpose) is reported as `otherCue {name, older}`
+in `LinkInfo` for 5 s, and the settings say which computer to update; nothing else is read from it. While it finds nothing, the
+secondary also sends its hello in the previous version's form (with `proto` = the real one), so an older primary answers and is noticed too.
 
 | Kind | Key | Direction | Payload |
 |---|---|---|---|
 | `hello` | open / pair key | S→broadcast | `{name, nonce, paired}` (every 500 ms while not connected; both an open and, if paired, a signed one) |
 | `offer` | open | P→S | `{name, nonce, pairing, busy, attemptsLeft}` |
-| `pair` | HMAC(code, nP‖nS) | S→P | `{name, nonceP, nonceS}` (resent every 300 ms, up to 3 s) |
+| `pair` | open | S→P | `{nonceP (of the offer), nonceS, msg}` SPAKE2 message (resent every 300 ms, up to 3 s) |
+| `pairKey` | open | P→S | `{nonce (nP, new for this run), echo: nS, msg}` SPAKE2 message |
+| `pairProof` | proof key S | S→P | `{name, nonceS}` (resent like `pair`) |
 | `pairFail` | open | P→S | `{reason: code|attempts|busy, attemptsLeft}` |
-| `welcome` / `accept` | pair key | P→S | `{name, nonce, echo}` (new pairing / reconnection) |
+| `welcome` | proof key P | P→S | `{name, echo: nS}` (new pairing) |
+| `accept` | pair key | P→S | `{name, nonce, echo}` (reconnection) |
 | `hb` | session | both, 100 ms | `{n, echo, held, lost, name}` + primary: `{holder, taken, avail, wifi}` |
 | `rel` / `ack` | session | both | `{rid, chan, body}` / `{rid, ok, reason?}` |
 | `state` | session | P→S | `{rev, state}` at each publish and every 1 s |
@@ -50,16 +58,30 @@ priority), `file` (P→S manifest), `fileDone` (S→P). Retry every 100 ms, give
 repeated `rid` with the same ack without applying it again.
 
 ## Pairing
-1. Primary with no pairing shows a 6-digit code (`getrandom`), with a nonce nP. The secondary's HELLO gets an `offer`.
-2. The user types the code on the secondary: pair key `K = HMAC-SHA256(code, nP‖nS)`; `pair` is signed with K.
-3. The primary checks the MAC (at most one try per second; after 5 wrong codes the code is withdrawn and the user
-   presses "Nuovo codice": never a new code by itself, which would allow endless guessing), stores `{peerId, peerName, key}` and answers `welcome`.
-4. Every connection uses a fresh **session key** `HMAC-SHA256(K, "cue-session"‖nP‖nS)`: next time a signed HELLO →
+A 6-digit code is short: with a plain HMAC of it (protocol 1) who recorded the exchange could try the million codes at
+home. Now the code goes through **SPAKE2**, a password-authenticated key exchange: both sides get the same strong key only if the code
+is the same, and the messages say nothing about the code or the key, even to who records or changes them.
+
+1. Primary with no pairing shows a 6-digit code (`getrandom`), with a nonce that names this code. The secondary's HELLO gets an `offer`.
+2. The user types the code on the secondary: `pair` carries its SPAKE2 message (side B; the two computer ids are part of the exchange).
+3. The primary opens a run (at most 8 at a time, 5 s each) with its own fresh message (side A) and nonce nP: `pairKey`. From the shared
+   secret K both derive `HMAC(K, label‖nP‖nS)`: the pairing key and one proof key per direction.
+4. The secondary proves first (`pairProof`). So a guess is always seen, and counted, by the primary: a run left halfway teaches nothing.
+   One proof per run, one per second; after 5 wrong ones the code is withdrawn and the user presses "Nuovo codice": never a new code
+   by itself, which would allow endless guessing.
+5. The primary stores `{peerId, peerName, key}` and answers `welcome`, its own proof: a computer pretending to be the primary cannot make it.
+6. Every connection uses a fresh **session key** `HMAC-SHA256(pairing key, "cue-session"‖nP‖nS)`: next time a signed HELLO →
    `accept` with new nonces, no code. "Dimentica" clears it on both sides (`bye {forget}`).
 
-Note: a 6-digit code without a PAKE can be brute-forced offline by someone who recorded the pairing exchange on the
-same network. Acceptable on a direct cable; on a Wi-Fi shared with the public it is the main open risk (review of 18/12/2026):
-the stored key comes from the code, so one recorded pairing gives it away. A PAKE (e.g. SPAKE2) is an open point. Messages are signed, not encrypted.
+A pairing remembered by Cue 0.6 or older is forgotten at the first start (`link.json` version 2): its key came from the code. Pair once again.
+
+**Library**: `spake2` 0.4.0 (RustCrypto, MIT/Apache-2.0; Ed25519 group on `curve25519-dalek` 4.1.3, BSD-3), the last stable one (0.5 is a
+pre-release). It implements the original SPAKE2 (as python-spake2), not RFC 9382: both ends are Cue, so it does not matter. Its authors say it
+never had an independent audit and may not run in constant time: measuring it would take many runs of the same code from the same network, and a code
+lives 5 wrong tries. `cpace` is abandoned, `opaque-ke` is for accounts on a server.
+
+**What stays open**: messages are signed, not encrypted (who is on the same Wi-Fi can read the chat and the show, not change them);
+a computer on the same network can disturb a pairing (use up its 5 tries, fill the runs), not get in.
 
 ## States and thresholds (`net/health.rs`)
 | Status | When | Panel / border |
@@ -125,13 +147,13 @@ Events: `cue-link-state` (LinkInfo, on change and every 500 ms), `cue-link-event
 5. Chat (quick replies + text) and pointer (`pointer({page,x,y})` throttled by the native side to 10 Hz).
 
 Demo (`/?demo`): `&link=stable|unstable|backup|lost|unavailable|pairing`, add `secondary`, `reserved-me`,
-`reserved-other`, `taken` (e.g. `/?demo&link=secondary,unavailable`); `window.__cueLink.set({...})` at run time.
+`reserved-other`, `taken`, `othercue` (e.g. `/?demo&link=secondary,unavailable`); `window.__cueLink.set({...})` at run time.
 
 ## Testing with two instances on one computer
 Full steps in `README.md` ("Step by step"). In short: `pnpm --filter cue tauri dev` (instance 1, choose Primario, press
 "Ho capito, attiva"), then `<target dir>/debug/cue --instance 2` (choose Secondario, type the code shown by instance 1).
 With two release builds start both with `--instance` (2 and 3): instance 1 of a release build accepts no loopback.
-Automated: `cargo test -p cue --test link` (pairing, wrong code, heartbeat, request -> state, reservation, commands taken
+Automated: `cargo test -p cue --test link` (pairing, wrong code, guessing / replaying / tampering by a stranger, another version, heartbeat, request -> state, reservation, commands taken
 with safety commands still accepted, chat, file transfer, bye and silent loss, remembered pairing, forget) and
 `pnpm --filter cue exec vitest run` (`routeAction`, panel states, `handleRequest`, edits).
 
@@ -153,5 +175,5 @@ with safety commands still accepted, chat, file transfer, bye and silent loss, r
 - `checkRemoteGo` refuses a secondary GO for a standby already started (prevents a double GO when both press at once):
   confirm with the director (13 says "no time-based safety net"; this check is not time-based).
 - (Decided) Safety commands (Pausa, Blackout, Fade to black, Emergenza) are accepted from the secondary even with the commands taken away.
-- PAKE instead of a plain code; encryption not planned.
+- Encryption of the messages: not planned.
 - Several primaries on one network: the secondary keeps the first found (a primary showing a code wins).

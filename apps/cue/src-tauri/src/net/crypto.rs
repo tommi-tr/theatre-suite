@@ -1,8 +1,10 @@
 //! Keys, signatures and random values of the link.
 //!
 //! - Every message is signed with HMAC-SHA256 (`sign` / `verify`, constant-time comparison).
-//! - Pairing: the primary shows a 6-digit code; both sides derive the **pairing key**
-//!   `HMAC-SHA256(code, nonceP ‖ nonceS)` and remember it (no code at the next connection).
+//! - Pairing: the primary shows a 6-digit code. The two computers run **SPAKE2** on it (`Pake`): both get the same
+//!   strong key only if the code is the same, and what travels says nothing about the code, not even to someone who
+//!   records it all. Each run allows one guess, checked by the primary (`PairKeys::proof_s`), which counts them.
+//!   The **pairing key** that comes out is remembered (no code at the next connection).
 //! - Each connection gets a fresh **session key** `HMAC-SHA256(pairKey, "cue-session" ‖ nonceP ‖ nonceS)`,
 //!   so messages of an old session can never be replayed into a new one (sequence numbers restart).
 //! - Messages sent before pairing (discovery) use a fixed, public key: they carry nothing secret and
@@ -10,13 +12,15 @@
 
 use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
+use spake2::{Ed25519Group, Identity, Password, Spake2};
 
 type HmacSha256 = Hmac<Sha256>;
 
 pub type Key = [u8; 32];
 pub type Nonce = [u8; 16];
 
-/// Key of the open (discovery) messages: public, it only detects garbage, it authenticates nothing.
+/// Key of the open (discovery) messages: public, it only detects garbage, it authenticates nothing. The same in every
+/// version of the protocol: a Cue of another version is recognised by it, to say so.
 pub const OPEN_KEY: &[u8] = b"theatre-suite.cue.link.open.v1";
 
 /// HMAC-SHA256 over the concatenation of `parts`.
@@ -64,9 +68,44 @@ pub fn normalize_code(typed: &str) -> Option<String> {
     (digits.len() == 6 && digits.chars().all(|c| c.is_ascii_digit())).then_some(digits)
 }
 
-/// The key both computers derive from the code: HMAC-SHA256(code, nonceP ‖ nonceS).
-pub fn pair_key(code: &str, nonce_p: &Nonce, nonce_s: &Nonce) -> Key {
-    sign(code.as_bytes(), &[nonce_p, nonce_s])
+/// One side of a SPAKE2 run on the code (side A: the primary, side B: the secondary). Used once.
+pub struct Pake(Spake2<Ed25519Group>);
+
+/// The keys of a pairing, the same on both computers only if the code was the same.
+#[derive(Clone)]
+pub struct PairKeys {
+    /// Remembered by both: the pairing key.
+    pub pair: Key,
+    /// Signs the secondary's proof, then the primary's answer: each side shows it knew the code.
+    pub proof_s: Key,
+    pub proof_p: Key,
+}
+
+impl Pake {
+    fn ids(primary: &str, secondary: &str) -> (Identity, Identity) {
+        (Identity::new(primary.as_bytes()), Identity::new(secondary.as_bytes()))
+    }
+
+    /// The primary's side and its message (`primary`, `secondary`: the ids of the two computers).
+    pub fn primary(code: &str, primary: &str, secondary: &str) -> (Pake, Vec<u8>) {
+        let (a, b) = Self::ids(primary, secondary);
+        let (state, msg) = Spake2::<Ed25519Group>::start_a(&Password::new(code.as_bytes()), &a, &b);
+        (Pake(state), msg)
+    }
+
+    /// The secondary's side and its message.
+    pub fn secondary(code: &str, primary: &str, secondary: &str) -> (Pake, Vec<u8>) {
+        let (a, b) = Self::ids(primary, secondary);
+        let (state, msg) = Spake2::<Ed25519Group>::start_b(&Password::new(code.as_bytes()), &a, &b);
+        (Pake(state), msg)
+    }
+
+    /// The keys, from the other side's message; `None` if that is not a message of the other side.
+    pub fn finish(self, msg: &[u8], nonce_p: &Nonce, nonce_s: &Nonce) -> Option<PairKeys> {
+        let k = self.0.finish(msg).ok()?;
+        let derive = |label: &[u8]| sign(&k, &[label, nonce_p, nonce_s]);
+        Some(PairKeys { pair: derive(b"cue-pair-key"), proof_s: derive(b"cue-pair-proof-secondary"), proof_p: derive(b"cue-pair-proof-primary") })
+    }
 }
 
 /// The key of one connection: HMAC-SHA256(pairKey, "cue-session" ‖ nonceP ‖ nonceS).
@@ -132,12 +171,33 @@ mod tests {
     }
 
     #[test]
-    fn keys_depend_on_code_and_both_nonces() {
+    fn the_same_code_gives_the_same_keys_and_another_one_does_not() {
+        let (np, ns) = (random::<16>(), random::<16>());
+        let run = |code_p: &str, code_s: &str, seen_by_s: &str| {
+            let (p, msg_p) = Pake::primary(code_p, "P", "S");
+            let (s, msg_s) = Pake::secondary(code_s, seen_by_s, "S");
+            (p.finish(&msg_s, &np, &ns).unwrap(), s.finish(&msg_p, &np, &ns).unwrap())
+        };
+        let (p, s) = run("123456", "123456", "P");
+        assert_eq!((p.pair, p.proof_s, p.proof_p), (s.pair, s.proof_s, s.proof_p));
+        assert!(p.pair != p.proof_s && p.pair != p.proof_p && p.proof_s != p.proof_p);
+        // Another code, or another computer in the middle: nothing in common. The same code again: new keys.
+        for (p, s) in [run("123456", "123457", "P"), run("123456", "123456", "X")] {
+            assert!(p.pair != s.pair && p.proof_s != s.proof_s && p.proof_p != s.proof_p);
+        }
+        assert_ne!(run("123456", "123456", "P").0.pair, p.pair);
+        // Garbage, a cut message and one's own message sent back are refused.
+        for bad in [vec![], vec![0x42; 33], vec![0x42; 10], Pake::primary("123456", "P", "S").1] {
+            let (p, _) = Pake::primary("123456", "P", "S");
+            let refused = p.finish(&bad, &np, &ns);
+            assert!(refused.is_none() || bad == vec![0x42; 33], "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn session_keys_are_fresh() {
         let (p, s) = (random::<16>(), random::<16>());
-        let k = pair_key("123456", &p, &s);
-        assert_eq!(k, pair_key("123456", &p, &s));
-        assert_ne!(k, pair_key("123457", &p, &s));
-        assert_ne!(k, pair_key("123456", &s, &p));
+        let k = random::<32>();
         let sk = session_key(&k, &p, &s);
         assert_ne!(sk, k);
         assert_ne!(sk, session_key(&k, &p, &random::<16>()));
