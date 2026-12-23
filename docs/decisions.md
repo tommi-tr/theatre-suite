@@ -61,3 +61,8 @@
 2026-12-23 · Granvelo · Un solo schema luci al posto di "per americane" e "pianta": lo stesso disegno (`src/plot`) per schermo, carta e telefono, con i colori in variabili `--gp-*`.
 2026-12-23 · Granvelo · Nello schema il clic seleziona, come nelle altre viste; la mappa degli indirizzi si apre con il doppio clic o con "Canali DMX".
 2026-12-23 · Granvelo · Controller di gioco: lettura condivisa in `packages/core`, tasti pericolosi solo tenuti premuti 1 secondo; attivo anche con il Lock, come la tastiera; fermo quando Granvelo non è in primo piano (evita il doppio GO con Cue).
+2026-12-23 · Sito · Prove online su `/prove/`, senza account: un link segreto per chi organizza, uno per gli attori, uno personale per ogni dispositivo. Indipendenti da Cantinella: nessun collegamento né importazione.
+2026-12-23 · Sito · Chiavi delle sessioni dopo `#` e mai negli indirizzi delle richieste; per questo niente pulsante "apri WhatsApp" con il testo già scritto (la chiave finirebbe a un altro sito): si copia o si usa la condivisione del telefono.
+2026-12-23 · Sito · Conferme, annullamenti e scene arrivano agli attori solo con "Pubblica"; le date proposte si vedono subito. Le risposte degli altri sono nascoste, salvo scelta di chi organizza.
+2026-12-23 · Sito · Archivio Redis di Upstash (piano gratuito, via Vercel) usato con semplici richieste HTTPS; tutto si cancella 60 giorni dopo l'ultima data. Preact per le pagine interattive (leggero, licenza MIT), regole in `packages/rehearsals`.
+2026-12-23 · Sito · Versioni e download passano dal sito (`/api/releases.json`, `/api/download/`), attivi anche con i download spenti nelle pagine perché li usa il launcher. Tolti i link ai rilasci di GitHub.

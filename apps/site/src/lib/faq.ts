@@ -1,5 +1,6 @@
 import { DONATE_URL, ISSUES_URL } from "../config";
 import { lp, type Lang } from "../i18n";
+import { ON_MAC } from "./releases";
 
 export interface Faq {
   q: string;
@@ -17,6 +18,7 @@ export interface FaqGroup {
 export function faqGroups(lang: Lang): FaqGroup[] {
   const win = lp(lang, "/guide/windows-ha-protetto-il-pc/");
   const priv = lp(lang, "/privacy/");
+  const prove = lp(lang, "/prove/");
   if (lang === "en") {
     return [
       {
@@ -40,12 +42,12 @@ export function faqGroups(lang: Lang): FaqGroup[] {
             a: "No, they help them. They do not choose the lights, do not act, do not direct: they keep sounds, scripts, lights and timings in order, so the people making the show can think about the show.",
           },
           {
-            q: "Why is nothing online?",
-            a: "Because during a show the network must not be able to do any harm. The apps work without internet too: no dropped connections, logins or surprise updates while the audience is in. Cue, when you use two computers, makes them talk to each other only over the local network.",
+            q: "Why do the apps not work online?",
+            a: `Because during a show the network must not be able to do any harm. The apps work without internet too: no dropped connections, logins or surprise updates while the audience is in. Cue, when you use two computers, makes them talk to each other only over the local network. The one thing that needs the internet is the <a href="${prove}">rehearsal calendar</a>, because the whole company has to answer it.`,
           },
           {
             q: "Does my data go on the internet?",
-            a: `No. Nothing leaves your computer without your choice. Details are on the <a href="${priv}">privacy and terms page</a>.`,
+            a: `Not from the apps: nothing leaves your computer without your choice. The online rehearsals keep only what you write there, and then delete it. Details are on the <a href="${priv}">privacy and terms page</a>.`,
           },
         ],
       },
@@ -54,7 +56,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         items: [
           { q: "Do I need internet?", a: "Only to download and update. In the theatre everything works on its own." },
           { q: "Can I use just one app?", a: "Yes. Every app also opens on its own. The launcher is for installing them and finding your shows." },
-          { q: "Does it work on Mac and Linux?", a: "For now only on Windows 10 and 11. Mac and Linux are postponed, not excluded." },
+          { q: "Does it work on Mac and Linux?", a: ON_MAC ? "On Windows 10 and 11 and on Mac. Linux is postponed, not excluded." : "For now only on Windows 10 and 11. Mac and Linux are postponed, not excluded." },
           {
             q: "Windows says \u201cWindows protected your PC\u201d. Is that normal?",
             a: `Yes. Windows checks whether a program has a \u201csignature\u201d, a kind of paid stamp saying who made it. Ours does not have one yet, and Windows warns as a precaution. If the file comes from this site, you can go ahead: <a href="${win}">here is how</a>.`,
@@ -66,7 +68,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: "How do I update the apps?",
-            a: "From the launcher: on the Theatre Suite page you see the new versions and install them with one click. The launcher checks on GitHub which versions exist.",
+            a: "From the launcher: on the Theatre Suite page you see the new versions and install them with one click. The launcher checks by itself which versions exist.",
           },
           {
             q: "How do I uninstall an app?",
@@ -102,12 +104,12 @@ export function faqGroups(lang: Lang): FaqGroup[] {
           a: "No, lo aiutano. Non scelgono le luci, non recitano, non dirigono: tengono in ordine suoni, copioni, luci e tempi, così chi fa lo spettacolo pensa allo spettacolo.",
         },
         {
-          q: "Perché non c'è niente online?",
-          a: "Perché durante uno spettacolo la rete non deve poter far danni. Le app funzionano anche senza internet: niente cadute di linea, accessi o aggiornamenti a sorpresa mentre il pubblico è in sala. Cue, quando usi due computer, li fa comunicare solo sulla rete locale.",
+          q: "Perché le app non lavorano online?",
+          a: `Perché durante uno spettacolo la rete non deve poter far danni. Le app funzionano anche senza internet: niente cadute di linea, accessi o aggiornamenti a sorpresa mentre il pubblico è in sala. Cue, quando usi due computer, li fa comunicare solo sulla rete locale. L'unica cosa che ha bisogno di internet è il <a href="${prove}">calendario delle prove</a>, perché deve rispondere tutta la compagnia.`,
         },
         {
           q: "I miei dati vanno su internet?",
-          a: `No. Niente esce dal tuo computer senza una tua scelta. I dettagli sono nella <a href="${priv}">pagina su privacy e condizioni</a>.`,
+          a: `Dalle app no: niente esce dal tuo computer senza una tua scelta. Le prove online conservano solo quello che ci scrivi, e poi lo cancellano. I dettagli sono nella <a href="${priv}">pagina su privacy e condizioni</a>.`,
         },
       ],
     },
@@ -119,7 +121,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
           q: "Posso usare una sola app?",
           a: "Sì. Ogni app si apre anche da sola. Il launcher serve per installarle e per ritrovare i tuoi spettacoli.",
         },
-        { q: "Funziona su Mac e su Linux?", a: "Per ora solo su Windows 10 e 11. Mac e Linux sono rimandati, non esclusi." },
+        { q: "Funziona su Mac e su Linux?", a: ON_MAC ? "Su Windows 10 e 11 e su Mac. Linux è rimandato, non escluso." : "Per ora solo su Windows 10 e 11. Mac e Linux sono rimandati, non esclusi." },
         {
           q: "Windows dice «ha protetto il PC». È normale?",
           a: `Sì. Windows controlla se un programma ha una «firma», una specie di timbro a pagamento che dice chi l'ha creato. Il nostro non ce l'ha ancora e Windows avvisa per prudenza. Se il file viene da questo sito, puoi andare avanti: <a href="${win}">ti mostriamo come</a>.`,
@@ -131,7 +133,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: "Come aggiorno le app?",
-          a: "Dal launcher: nella pagina Theatre Suite vedi le versioni nuove e le installi con un clic. Il launcher controlla su GitHub quali versioni esistono.",
+          a: "Dal launcher: nella pagina Theatre Suite vedi le versioni nuove e le installi con un clic. Il launcher controlla da solo quali versioni esistono.",
         },
         {
           q: "Come disinstallo un'app?",
