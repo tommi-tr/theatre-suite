@@ -5,6 +5,7 @@
 - **0.4.0**: nuova modalità **Console** (due o quattro deck da mixare dal vivo sulla stessa scaletta), **Prove** rifinita (più file preparati insieme, ognuno con uscita, volume, velocità ed equalizzatore), **equalizzatore unico** con suoni pronti e curva da trascinare in tutte e tre le modalità, dissolvenze piegabili a mano, "Pause all" e "Stop all" su tutto. Prima suite di test dell'interfaccia (vitest).
 - **Non provato con un suono vero** (sviluppata senza scheda audio): il motore dei deck è controllato con test senza dispositivo. Su Windows provare: due deck su due uscite diverse, preascolto in cuffia, staccare e riattaccare una cuffia USB, velocità con e senza "Tieni il tono", passaggio Spettacolo → Console senza buchi.
 - Ancora da provare dalle versioni precedenti: estensione Chrome (0.2.0, porta 47814: va reinstallata) e telefono in Spettacolo e in Prove.
+- **macOS** (senza numero di versione nuovo): Prove con volume e uscita per programma, menu, file dal Finder, computer sveglio durante lo spettacolo, testi per il Mac. Provato su un Mac di GitHub (macOS 15): elenco di programmi e uscite, la domanda del permesso senza bloccare il suono, un programma spostato su un'altra uscita con l'intonazione giusta, tutto normale dopo una chiusura forzata. **Mai provato**: i comandi dei lettori nella forma attuale, Chrome e Safari spostati, i casi elencati in "Prove su macOS".
 - Limiti noti: VLC solo con scorciatoie predefinite; MP3/AAC ~15 ms; Windows non permette di equalizzare gli altri programmi; il telefono comanda Spettacolo e Prove, non la Console.
 
 Specifica approvata il 4/11/2026.
@@ -95,6 +96,14 @@ Ogni modalità comanda solo i propri suoni; cambiare modalità **non ferma nient
 | Altri programmi | no | sì | no |
 
 Tecnica: controlli multimediali Windows (GSMTC), volume per programma WASAPI (ISimpleAudioVolume), uscite IAudioEndpointVolume, uscita per programma con IAudioPolicyConfig (non documentata, come EarTrumpet, con registro delle modifiche), WMP con WM_APPCOMMAND. **Estensione Chrome** facoltativa (Manifest V3, parla solo con Diaframma sullo stesso computer); senza, il browser conta come un solo lettore.
+
+### Prove su macOS
+- **Volume e uscita per programma**: da macOS 14.2. Alla prima modifica macOS chiede il permesso di registrare l'audio degli altri programmi; finché non si risponde il programma resta com'è. Senza permesso, un messaggio dice dove darlo. Prima della 14.2 restano i lettori e le uscite.
+- **Comandi e titoli**: Spotify, Musica, VLC e QuickTime Player (anche la velocità, solo mentre suona); macOS chiede il permesso una volta per ogni lettore. Degli altri programmi solo volume e uscita; un browser senza estensione conta come un solo programma.
+- **Differenze da Windows**: niente "Scelta automatica delle uscite" (per tenere fermo un programma tutto il suo suono dovrebbe passare da Diaframma); il misuratore si muove solo per i programmi che passano da Diaframma. Un programma rimesso sull'uscita del computer la segue anche quando cambia.
+- **Alla chiusura**, anche forzata, macOS toglie da solo ciò che Diaframma ha fatto; solo i volumi delle uscite si rimettono dal registro.
+- **Senza un account Apple Developer** la firma cambia a ogni versione: dopo un aggiornamento macOS può chiedere di nuovo i permessi.
+- **Da provare su un Mac vero**: comandi, titoli e copertine dei quattro lettori; Chrome e Safari; volume che si muove senza scatti; cuffie Bluetooth e USB (staccarle e riattaccarle); cambio dell'uscita del computer mentre un programma è spostato; Dispositivo con uscite multiple; permesso negato e poi concesso.
 
 ## Telefono
 Pagina web servita da Diaframma sul Wi-Fi locale (QR con codice di accesso; spenta finché non attivata; firewall alla prima volta; porta 47812; codice nuovo a ogni accensione). Il ponte per l'estensione Chrome usa la porta 47814 (fino alla 0.3.3 era 47811, la stessa di Cue). Lingua automatica (it/en).

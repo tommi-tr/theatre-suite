@@ -67,7 +67,8 @@ Same `Rehearsal` type as on Windows, in `src-tauri/src/rehearsal/mac/`; what can
   it ends, macOS removes them and the program plays by itself. The journal keeps only the volumes of the outputs.
 - `consent.rs`: the permission is asked **before** any tap exists. macOS would ask by itself when a tap starts, but until the
   user answers it holds every call to Core Audio, also the ones that play the show.
-- `players.rs`: Spotify, Music, VLC and QuickTime Player through Apple Events, on a thread of its own. A player that is
+- `players.rs`: Spotify, Music, VLC and QuickTime Player through Apple Events, on a thread of its own; each script runs in
+  `/usr/bin/osascript` and is stopped after 6 seconds (inside the app one hung for over 30 on a real Mac). A player that is
   closed is never opened.
 - Entitlements for a signed and notarised version (hardened runtime): `com.apple.security.automation.apple-events` and
   `com.apple.security.device.audio-input`. The usage texts are already in `Info.plist` and `macos/it.lproj`.

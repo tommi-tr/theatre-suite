@@ -1,7 +1,7 @@
 //! Spotify, Music, VLC and QuickTime Player: what they play and their commands, through Apple Events.
 //!
-//! Everything runs on one thread of its own: a player that does not answer, or macOS waiting for the
-//! permission, never holds the sound or the window. macOS asks for the permission of each player once, the first time
+//! Everything runs on one thread of its own, and each script in a process of its own (`osascript`, part of macOS):
+//! inside the app a script can stay stuck well beyond its own time limit, a process can be stopped. macOS asks for the permission of each player once, the first time
 //! a command is given to it from Rehearsal; until then only its name is known.
 
 use std::collections::{HashMap, HashSet};
@@ -9,13 +9,11 @@ use std::ffi::c_void;
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
-use objc2::rc::{Retained, autoreleasepool};
-use objc2::runtime::AnyObject;
-use objc2::{AnyThread, msg_send};
-use objc2_foundation::{NSAppleEventDescriptor, NSAppleScript, NSDictionary, NSNumber, NSString, ns_string};
+use objc2::rc::autoreleasepool;
+use objc2_foundation::NSData;
 use parking_lot::Mutex;
 
-use super::super::mac_logic::{Track, track};
+use super::super::mac_logic::{Track, bytes_of_data, script_error, script_fields, track};
 use super::apps::{png_of_data, running};
 
 pub const REFUSED: &str = "macOS does not let Diaframma control this player. Open System Settings → Privacy & Security → Automation, allow it under Diaframma, then try again.";
@@ -41,8 +39,8 @@ pub struct Player {
 const SPOTIFY: Player = Player {
     id: "com.spotify.client",
     read: "set s to (player state as text)
-if s is \"stopped\" then return {s, \"\", \"\", 0, 0, 0, \"\"}
-return {s, name of current track, artist of current track, player position, (duration of current track) / 1000, 0, \"\"}",
+if s is \"stopped\" then return {s, \"\", \"\", 0, 0, 0, \"\"} as text
+return {s, name of current track, artist of current track, player position, (duration of current track) / 1000, 0, \"\"} as text",
     toggle: "playpause",
     pause: "pause",
     next: Some("next track"),
@@ -54,7 +52,7 @@ return {s, name of current track, artist of current track, player position, (dur
 const MUSIC: Player = Player {
     id: "com.apple.Music",
     read: "set s to (player state as text)
-if s is \"stopped\" then return {s, \"\", \"\", 0, 0, 0, \"\"}
+if s is \"stopped\" then return {s, \"\", \"\", 0, 0, 0, \"\"} as text
 set {n, a, d, k} to {\"\", \"\", 0, \"\"}
 try
 set n to name of current track
@@ -70,7 +68,7 @@ set p to 0
 try
 set p to player position
 end try
-return {s, n, a, p, d, 0, k}",
+return {s, n, a, p, d, 0, k} as text",
     toggle: "playpause",
     pause: "pause",
     next: Some("next track"),
@@ -85,10 +83,10 @@ const VLC: Player = Player {
 try
 set n to name of current item
 end try
-if n is \"\" or n is missing value then return {\"stopped\", \"\", \"\", 0, 0, 0, \"\"}
+if n is \"\" or n is missing value then return {\"stopped\", \"\", \"\", 0, 0, 0, \"\"} as text
 set s to \"paused\"
 if playing then set s to \"playing\"
-return {s, n, \"\", current time, duration of current item, 0, \"\"}",
+return {s, n, \"\", current time, duration of current item, 0, \"\"} as text",
     toggle: "play",
     pause: "if playing then play",
     next: Some("next"),
@@ -99,7 +97,7 @@ return {s, n, \"\", current time, duration of current item, 0, \"\"}",
 
 const QUICKTIME: Player = Player {
     id: "com.apple.QuickTimePlayerX",
-    read: "if (count of documents) is 0 then return {\"stopped\", \"\", \"\", 0, 0, 0, \"\"}
+    read: "if (count of documents) is 0 then return {\"stopped\", \"\", \"\", 0, 0, 0, \"\"} as text
 set d to document 1
 repeat with x in documents
 if playing of x then
@@ -109,7 +107,7 @@ end if
 end repeat
 set s to \"paused\"
 if playing of d then set s to \"playing\"
-return {s, name of d, \"\", current time of d, duration of d, rate of d, \"\"}",
+return {s, name of d, \"\", current time of d, duration of d, rate of d, \"\"} as text",
     toggle: "if (count of documents) is 0 then return \"none\"
 set d to document 1
 repeat with x in documents
@@ -173,7 +171,7 @@ pub type Board = Arc<Mutex<HashMap<&'static str, Seen>>>;
 pub fn start(board: Board) -> mpsc::Sender<Ask> {
     let (tx, rx) = mpsc::channel();
     let _ = std::thread::Builder::new().name("diaframma-rehearsal-players".into()).spawn(move || {
-        let mut desk = Desk { board, scripts: HashMap::new(), covers: HashMap::new(), hung: HashMap::new(), granted: HashSet::new(), checks: HashMap::new() };
+        let mut desk = Desk { board, covers: HashMap::new(), hung: HashMap::new(), granted: HashSet::new(), checks: HashMap::new() };
         while let Ok(first) = rx.recv() {
             // Commands first; of many "look" one is enough.
             let all: Vec<Ask> = std::iter::once(first).chain(rx.try_iter()).collect();
@@ -188,7 +186,7 @@ pub fn start(board: Board) -> mpsc::Sender<Ask> {
                         }
                         Ask::Speed(p, v) => {
                             if let Some(s) = p.speed {
-                                let _ = desk.allowed(p, true).and_then(|()| desk.run(p, &s.replace("SPEED", &format!("{v:.3}")), false));
+                                let _ = desk.allowed(p, true).and_then(|()| desk.run(p, &s.replace("SPEED", &format!("{v:.3}"))).map(|_| ()));
                             }
                         }
                         Ask::PauseAll => {
@@ -246,10 +244,39 @@ fn permission(id: &str, ask: bool) -> i32 {
 
 // ---------------- Scripts ----------------
 
+/// Lists come out as text, one unit separator between the items.
+const LIST: &str = "set AppleScript's text item delimiters to (character id 31)";
+
+/// Ok: what the script gives back. Err: what it complains of. None: stopped, it took too long.
+fn osascript(src: &str) -> Option<Result<String, String>> {
+    use std::io::Read;
+    use std::process::{Command, Stdio};
+    let mut c = Command::new("/usr/bin/osascript").args(["-s", "h", "-e", src]).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().ok()?;
+    let (mut out, mut err) = (c.stdout.take()?, c.stderr.take()?);
+    // A cover is longer than what a pipe holds.
+    let reader = std::thread::spawn(move || {
+        let (mut o, mut e) = (Vec::new(), Vec::new());
+        let _ = out.read_to_end(&mut o).and_then(|_| err.read_to_end(&mut e));
+        (String::from_utf8_lossy(&o).trim_end_matches('\n').to_string(), String::from_utf8_lossy(&e).trim_end().to_string())
+    });
+    let begin = Instant::now();
+    let done = loop {
+        match c.try_wait() {
+            Ok(Some(st)) => break Some(st),
+            Ok(None) if begin.elapsed() < Duration::from_secs(6) => std::thread::sleep(Duration::from_millis(10)),
+            _ => break None,
+        }
+    };
+    if done.is_none() {
+        let _ = c.kill();
+        let _ = c.wait();
+    }
+    let (out, err) = reader.join().ok()?;
+    done.map(|st| if st.success() { Ok(out) } else { Err(err) })
+}
+
 struct Desk {
     board: Board,
-    /// Compiled once.
-    scripts: HashMap<(&'static str, String), Retained<NSAppleScript>>,
     /// Cover of the last track of each player.
     covers: HashMap<&'static str, (String, Option<String>)>,
     /// Players that did not answer in time: left alone for a while.
@@ -303,42 +330,28 @@ impl Desk {
         }
     }
 
-    /// Runs the lines inside the player. It is never opened: only called while it is running, and the script checks too.
-    fn run(&mut self, p: &Player, lines: &str, keep: bool) -> Result<Option<Retained<NSAppleEventDescriptor>>, String> {
-        let k = (p.id, lines.to_string());
-        let script = match self.scripts.get(&k) {
-            Some(s) => s.clone(),
-            None => {
-                let src = format!("if application id \"{0}\" is running then\nwith timeout of 4 seconds\ntell application id \"{0}\"\n{lines}\nend tell\nend timeout\nend if", p.id);
-                let s = NSAppleScript::initWithSource(NSAppleScript::alloc(), &NSString::from_str(&src)).ok_or(SILENT)?;
-                if keep {
-                    self.scripts.insert(k, s.clone());
-                }
-                s
-            }
+    /// Runs the lines inside the player and gives back what they print. The player is never opened: this is only
+    /// called while it is running, and the script checks too.
+    fn run(&mut self, p: &Player, lines: &str) -> Result<String, String> {
+        let src = format!("if application id \"{0}\" is running then\nwith timeout of 4 seconds\ntell application id \"{0}\"\n{lines}\nend tell\nend timeout\nend if", p.id);
+        let (out, err) = match osascript(&src) {
+            Some(Ok(out)) => return Ok(out),
+            Some(Err(err)) => (script_error(&err), err),
+            None => (-1712, "stopped".into()),
         };
-        let mut info: Option<Retained<NSDictionary<NSString, AnyObject>>> = None;
-        // Returns nothing on errors (the binding of the crate would stop the program).
-        let r: Option<Retained<NSAppleEventDescriptor>> = unsafe { msg_send![&*script, executeAndReturnError: Some(&mut info)] };
-        match r {
-            Some(d) => Ok(Some(d)),
-            None => {
-                let n = info.and_then(|i| i.objectForKey(ns_string!("NSAppleScriptErrorNumber"))).and_then(|n| n.downcast::<NSNumber>().ok()).map_or(0, |n| n.intValue());
-                log::debug!("{}: script error {n}", p.id);
-                Err(match n {
-                    NOT_ALLOWED => {
-                        self.granted.remove(p.id);
-                        REFUSED.into()
-                    }
-                    NOT_RUNNING | -609 => CLOSED.into(),
-                    -1712 => {
-                        self.hung.insert(p.id, Instant::now());
-                        SILENT.into()
-                    }
-                    _ => format!("{SILENT} (code {n})"),
-                })
+        log::debug!("{}: script error {err}", p.id);
+        Err(match out {
+            NOT_ALLOWED => {
+                self.granted.remove(p.id);
+                REFUSED.into()
             }
-        }
+            NOT_RUNNING | -609 => CLOSED.into(),
+            -1712 => {
+                self.hung.insert(p.id, Instant::now());
+                SILENT.into()
+            }
+            n => format!("{SILENT} (code {n})"),
+        })
     }
 
     fn command(&mut self, p: &'static Player, action: &str) -> Result<(), String> {
@@ -353,8 +366,7 @@ impl Desk {
             _ => return Err("Unknown command".into()),
         };
         self.allowed(p, true)?;
-        let r = self.run(p, lines, true)?;
-        if r.and_then(|d| d.stringValue()).is_some_and(|s| s.to_string() == "none") {
+        if self.run(p, lines)? == "none" {
             return Err(NOTHING.into());
         }
         Ok(())
@@ -371,15 +383,13 @@ impl Desk {
         }
         let mut seen = Seen::default();
         if self.allowed(p, false).is_ok()
-            && let Ok(Some(d)) = self.run(p, p.read, true)
+            && let Ok(out) = self.run(p, &format!("{LIST}\n{}", p.read))
         {
-            let s = |i| d.descriptorAtIndex(i).and_then(|x| x.stringValue()).map(|x| x.to_string()).unwrap_or_default();
-            let n = |i| d.descriptorAtIndex(i).map(|x| x.doubleValue()).unwrap_or(0.0);
-            let t = track(&s(1), &s(2), &s(3), n(4), n(5), n(6));
-            let song = s(7);
+            let ([state, title, artist, song], [position, duration, rate]) = script_fields(&out);
+            let t = track(&state, &title, &artist, position, duration, rate);
             if let Some(lines) = p.cover.filter(|_| !song.is_empty()) {
                 if self.covers.get(p.id).is_none_or(|(k, _)| *k != song) {
-                    let c = self.run(p, lines, true).ok().flatten().and_then(|d| png_of_data(&d.data()));
+                    let c = self.run(p, lines).ok().and_then(|d| png_of_data(&NSData::with_bytes(&bytes_of_data(&d)?)));
                     self.covers.insert(p.id, (song, c));
                 }
                 seen.cover = self.covers.get(p.id).and_then(|c| c.1.clone());

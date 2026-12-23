@@ -364,6 +364,28 @@ pub struct Track {
     pub rate: Option<f64>,
 }
 
+/// The seven answers of a player, separated by U+001F: texts (state, title, artist, track of the cover) and numbers
+/// (position, duration, speed). AppleScript writes numbers with the decimal sign of the system ("61,5").
+pub fn script_fields(out: &str) -> ([String; 4], [f64; 3]) {
+    let v: Vec<&str> = out.split('\u{1f}').collect();
+    let text = |i: usize| v.get(i).unwrap_or(&"").to_string();
+    let number = |i: usize| v.get(i).and_then(|s| s.trim().replace(',', ".").parse().ok()).unwrap_or(0.0);
+    ([text(0), text(1), text(2), text(6)], [number(3), number(4), number(5)])
+}
+
+/// The number at the end of a complaint of `osascript` ("… Not authorized to send Apple events to Music. (-1743)"), or 0.
+pub fn script_error(text: &str) -> i32 {
+    text.trim_end().strip_suffix(')').and_then(|s| s.rsplit_once('(')).and_then(|(_, n)| n.parse().ok()).unwrap_or(0)
+}
+
+/// Raw data as AppleScript writes it: «data tdta89504E47…», four letters for the kind and then the bytes.
+pub fn bytes_of_data(out: &str) -> Option<Vec<u8>> {
+    let nibble = |b: u8| (b as char).to_digit(16).map(|d| d as u8);
+    let hex = out.split_once("data ")?.1.as_bytes().get(4..)?;
+    let end = hex.iter().position(|b| !b.is_ascii_hexdigit()).unwrap_or(hex.len());
+    hex[..end].chunks(2).map(|c| Some(nibble(c[0])? << 4 | nibble(*c.get(1)?)?)).collect()
+}
+
 /// From what the scripts return: state, title, artist, position, duration, speed.
 pub fn track(state: &str, title: &str, artist: &str, position: f64, duration: f64, rate: f64) -> Track {
     let clean = |s: &str| if s == "missing value" { String::new() } else { s.trim().to_string() };
@@ -547,5 +569,18 @@ mod tests {
         assert_eq!((t.status, t.title.as_str(), t.artist.as_str(), t.position, t.rate), ("playing", "Title", "", Some(3.0), None));
         assert_eq!(track("stopped", "", "", 0.0, 0.0, 0.0), Track { status: "stopped", ..Default::default() });
         assert_eq!(track("paused", "a", "b", 120.0, 100.0, 1.0).position, Some(100.0));
+    }
+
+    #[test]
+    fn answers_of_the_scripts() {
+        let (t, n) = script_fields("playing\u{1f}Gymnopédie, No. 1\u{1f}Satie\u{1f}61,5\u{1f}1,96E+2\u{1f}0\u{1f}k");
+        assert_eq!(t, ["playing", "Gymnopédie, No. 1", "Satie", "k"].map(String::from));
+        assert_eq!(n, [61.5, 196.0, 0.0]);
+        assert_eq!(script_fields("").1, [0.0; 3]);
+        assert_eq!(script_error("12:30: execution error: Not authorized to send Apple events to Music. (-1743)\n"), -1743);
+        assert_eq!(script_error("syntax error"), 0);
+        assert_eq!(bytes_of_data("«data tdta89504E47»"), Some(vec![0x89, 0x50, 0x4e, 0x47]));
+        assert_eq!(bytes_of_data("«data tdta895»"), None);
+        assert_eq!(bytes_of_data("missing value"), None);
     }
 }

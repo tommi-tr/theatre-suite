@@ -130,7 +130,7 @@ impl Rehearsal {
                 let natural = natural_output(&[], default, outputs);
                 let silent = !now.contains_key(&app.key);
                 let e = programs.entry(app.key.clone()).or_insert_with(|| Program { app, pids: vec![], playing: false, natural: String::new(), last: Instant::now() });
-                if silent {
+                if silent || e.pids.is_empty() {
                     (e.pids, e.playing, e.natural) = (vec![pid as u32], false, natural);
                 }
             }
