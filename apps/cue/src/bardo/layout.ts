@@ -28,7 +28,7 @@ import {
 } from "@theatre-suite/show-files/bardo";
 import type { Font } from "./font";
 import type { Op, PdfImage, PdfPageContent } from "./pdfWriter";
-import type { ScriptLine } from "./lines";
+import type { LineCue, ScriptLine } from "./lines";
 
 /**
  * The pages of a Bardo script, laid out by Cue from the text and the format of the `.bardo`: the same measures and rules
@@ -392,6 +392,26 @@ function layoutOnce(script: BardoScript, fonts: FontSet, images: ReadonlyMap<str
     return out;
   };
 
+  /** The lights, sounds and videos marked in a block (a word split in several pieces counts once). */
+  const depts: Record<string, LineCue["dept"]> = { bulb: "light", sound: "audio", music: "audio", video: "video" };
+  const deptOf = new Map(data.categories.flatMap((c) => (depts[c.icon] ? [[c.id, depts[c.icon]] as const] : [])));
+  const itemNames = new Map(data.items.map((i) => [i.id, i.name]));
+  const cuesOf = (node: DocNode): LineCue[] => {
+    const out: LineCue[] = [];
+    let last = { item: "", end: -1 };
+    node.descendants((child, at) => {
+      const m = child.isText ? child.marks.find((x) => x.type.name === "cat") : undefined;
+      const dept = m && deptOf.get(String(m.attrs.cat));
+      if (!m || !dept) return;
+      const text = child.text ?? "";
+      const item = String(m.attrs.item);
+      if (last.item === item && last.end === at) out[out.length - 1].text += text;
+      else out.push({ dept, name: itemNames.get(item) ?? text.trim(), text });
+      last = { item, end: at + child.nodeSize };
+    });
+    return out;
+  };
+
   const withLh = (ink: Ink, node: DocNode): Ink => (typeof node.attrs.lh === "number" && node.attrs.lh > 0 ? { ...ink, lineHeight: node.attrs.lh } : ink);
 
   /* ---------------- the blocks ---------------- */
@@ -402,6 +422,7 @@ function layoutOnce(script: BardoScript, fonts: FontSet, images: ReadonlyMap<str
   doc.forEach((node, offset, i) => {
     const type = node.type.name;
     const zone = type === "act" || type === "tableau" || type === "scene" || type === "speech" || type === "direction" ? "script" : "doc";
+    const cues = cuesOf(node);
     const b: Block = {
       i,
       type,
@@ -416,7 +437,7 @@ function layoutOnce(script: BardoScript, fonts: FontSet, images: ReadonlyMap<str
       lineH: 0,
       titlePage: type === "auto" && node.attrs.kind === "title",
       speaker: type === "speech" ? String(node.attrs.speaker ?? "") : "",
-      line: { id: String(node.attrs.id ?? ""), kind: type, name: "", text: node.textContent },
+      line: { id: String(node.attrs.id ?? ""), kind: type, name: "", text: node.textContent, ...(cues.length ? { cues } : {}) },
     };
     blocks.push(b);
     if (!(type === "paragraph" && node.attrs.list === "number")) listNumber = 0;

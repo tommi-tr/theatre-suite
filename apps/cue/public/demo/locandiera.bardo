@@ -4,6 +4,26 @@
  "app": "Bardo",
  "savedAt": "2026-11-20T00:00:00.000Z",
  "data": {
+  "items": [
+   {
+    "id": "item-1",
+    "cat": "luce",
+    "name": "Sera",
+    "description": ""
+   },
+   {
+    "id": "item-2",
+    "cat": "suono",
+    "name": "Tuono",
+    "description": ""
+   },
+   {
+    "id": "item-3",
+    "cat": "luce",
+    "name": "Luce calda",
+    "description": ""
+   }
+  ],
   "lang": "it",
   "meta": {
    "title": "La locandiera",
@@ -543,6 +563,27 @@
     {
      "type": "text",
      "text": "Fabrizio e detti."
+    },
+    {
+     "type": "text",
+     "text": " Entra la "
+    },
+    {
+     "type": "text",
+     "text": "luce della sera",
+     "marks": [
+      {
+       "type": "cat",
+       "attrs": {
+        "cat": "luce",
+        "item": "item-1"
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "."
     }
    ]
   },
@@ -1126,6 +1167,27 @@
     {
      "type": "text",
      "text": "Il Cavaliere di Ripafratta dalla sua camera, e detti."
+    },
+    {
+     "type": "text",
+     "text": " Lontano, un "
+    },
+    {
+     "type": "text",
+     "text": "tuono",
+     "marks": [
+      {
+       "type": "cat",
+       "attrs": {
+        "cat": "suono",
+        "item": "item-2"
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "."
     }
    ]
   },
@@ -1439,6 +1501,27 @@
     {
      "type": "text",
      "text": "Mirandolina e detti."
+    },
+    {
+     "type": "text",
+     "text": " La scena si fa "
+    },
+    {
+     "type": "text",
+     "text": "più calda",
+     "marks": [
+      {
+       "type": "cat",
+       "attrs": {
+        "cat": "luce",
+        "item": "item-3"
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "."
     }
    ]
   },

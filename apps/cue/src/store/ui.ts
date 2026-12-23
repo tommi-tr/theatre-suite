@@ -4,7 +4,7 @@ import { create } from "zustand";
 export type Mode = "prepare" | "projections" | "controls" | "show";
 export const MODES: Mode[] = ["prepare", "projections", "controls", "show"];
 
-export type DialogKind = "settings" | "versions" | "newShow";
+export type DialogKind = "settings" | "versions" | "newShow" | "proposals";
 
 /** Categories of the Settings window (13_cue.md, "Impostazioni"). */
 export type SettingsTab = "general" | "script" | "keys" | "controller" | "link" | "outputs" | "projections" | "test" | "about";

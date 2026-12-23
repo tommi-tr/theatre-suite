@@ -276,7 +276,19 @@ function toBardo(script) {
     else if (speech) speech.content.push({ type: "text", text: ` ${typo(t)}` });
     else content.push((speech = { type: "speech", attrs: { id: `sp-${i}`, speaker: who?.[0] ?? "", name: who ? who[2][0] + who[2].slice(1).toLowerCase() : "?" }, content: [{ type: "text", text: typo(t) }] }));
   });
+  // Lights and sounds marked in the directions, as with Bardo's categories: Cue proposes their GOs.
+  const items = [];
+  const mark = (starts, before, words, cat, name, after) => {
+    const d = content.find((n) => n.type === "direction" && n.content[0].text.startsWith(starts));
+    if (!items.some((i) => i.name === name)) items.push({ id: `item-${items.length + 1}`, cat, name, description: "" });
+    const item = items.find((i) => i.name === name).id;
+    d.content.push({ type: "text", text: ` ${before}` }, { type: "text", text: words, marks: [{ type: "cat", attrs: { cat, item } }] }, { type: "text", text: after });
+  };
+  mark("Fabrizio", "Entra la ", "luce della sera", "luce", "Sera", ".");
+  mark("Il Cavaliere", "Lontano, un ", "tuono", "suono", "Tuono", ".");
+  mark("Mirandolina", "La scena si fa ", "più calda", "luce", "Luce calda", ".");
   const data = {
+    items,
     lang: "it",
     meta: { title: "La locandiera", subtitle: "Atto primo (estratto)", basedOn: "", authors: "Carlo Goldoni", translation: "" },
     characters: people.map(([id, name, cue, short]) => ({ id, name, short, long: "", actor: "", cue: cue[0] + cue.slice(1).toLowerCase() })),

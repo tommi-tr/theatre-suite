@@ -66,6 +66,7 @@ export function FileMenu() {
           {item("versions", "history", t("Versions…"), null, () => useUi.getState().openDialog("versions"), { disabled: !hasDoc })}
           <div className="cue-menu__sep" />
           {fromBardo ? item("updateScript", "sync", t("Update the script from Bardo"), null, () => void updateScript(t)) : null}
+          {fromBardo ? item("proposals", "sparkle", t("GOs from the script…"), null, () => useUi.getState().openDialog("proposals")) : null}
           {hasScript
             ? item("replaceScript", "upload", t("Replace the script…"), null, () => void replaceScript(t))
             : item("loadScript", "upload", t("Load the script…"), null, () => void loadScript(t), { disabled: !hasDoc })}

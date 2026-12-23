@@ -19,6 +19,15 @@ export interface ScriptLine {
   y: number;
   endPage: number;
   endY: number;
+  /** The lights, sounds and videos marked in it (Bardo's categories), in order: proposals of GOs. */
+  cues?: LineCue[];
+}
+
+export interface LineCue {
+  dept: "light" | "audio" | "video";
+  /** The entry of the category ("Temporale"), and the words marked in the text. */
+  name: string;
+  text: string;
 }
 
 export const LINES_FILE = "cue-lines.json";
@@ -38,7 +47,12 @@ export function readLines(data: Uint8Array | null | undefined): ScriptLine[] | n
     const str = (v: unknown) => (typeof v === "string" ? v : "");
     return (f.lines as Record<string, unknown>[])
       .filter((l) => l && typeof l === "object")
-      .map((l) => ({ id: str(l.id), kind: str(l.kind), name: str(l.name), text: str(l.text), page: num(l.page, 1), y: num(l.y, 0), endPage: num(l.endPage, num(l.page, 1)), endY: num(l.endY, 1) }));
+      .map((l): ScriptLine => {
+        const cues = (Array.isArray(l.cues) ? (l.cues as Record<string, unknown>[]) : [])
+          .filter((c) => c && (c.dept === "light" || c.dept === "audio" || c.dept === "video"))
+          .map((c) => ({ dept: c.dept as LineCue["dept"], name: str(c.name), text: str(c.text) }));
+        return { id: str(l.id), kind: str(l.kind), name: str(l.name), text: str(l.text), page: num(l.page, 1), y: num(l.y, 0), endPage: num(l.endPage, num(l.page, 1)), endY: num(l.endY, 1), ...(cues.length ? { cues } : {}) };
+      });
   } catch {
     return null;
   }
@@ -107,9 +121,8 @@ export interface LineRelocation extends Relocation {
   why?: "changed" | "removed";
 }
 
-/** The place inside a line of the new script where the text of the anchor is (or the same height in it, if rewritten). */
-function placeIn(anchor: ScriptAnchor, old: ScriptLine, line: ScriptLine, pages: ReadonlyMap<number, PageText>): ScriptAnchor {
-  const q = words(anchor.quote);
+/** The rows of text of a line, as they are on the pages. */
+export function rowsOf(line: ScriptLine, pages: ReadonlyMap<number, PageText>): { page: number; y: number; x: number; words: string[] }[] {
   const rows: { page: number; y: number; x: number; words: string[] }[] = [];
   for (let p = line.page; p <= line.endPage; p++) {
     for (const r of pageLines(pages.get(p)?.items ?? [])) {
@@ -118,6 +131,13 @@ function placeIn(anchor: ScriptAnchor, old: ScriptLine, line: ScriptLine, pages:
       if (after && before) rows.push({ page: p, y: r.y, x: r.x, words: words(r.text) });
     }
   }
+  return rows;
+}
+
+/** The place inside a line of the new script where the text of the anchor is (or the same height in it, if rewritten). */
+function placeIn(anchor: ScriptAnchor, old: ScriptLine, line: ScriptLine, pages: ReadonlyMap<number, PageText>): ScriptAnchor {
+  const q = words(anchor.quote);
+  const rows = rowsOf(line, pages);
   const depth = (l: ScriptLine, page: number, y: number) => page - l.page + y - l.y;
   const height = Math.max(0.001, depth(old, old.endPage, old.endY));
   const share = Math.min(1, Math.max(0, depth(old, anchor.page, anchor.y) / height));

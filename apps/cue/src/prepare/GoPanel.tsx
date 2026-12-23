@@ -24,6 +24,11 @@ export function GoPanel() {
         <div className="cue-panel__head">{t("Selected GO")}</div>
         <p className="ts-muted">{t("No GO selected.")}</p>
         <p className="ts-muted">{t("Click a GO on the script, or drag a memory or a track from the library onto it.")}</p>
+        {show?.script?.bardo ? (
+          <Button icon="sparkle" onClick={() => useUi.getState().openDialog("proposals")}>
+            {t("GOs from the script…")}
+          </Button>
+        ) : null}
         <div className="cue-panel__spacer" />
         <p className="cue-panel__hint">{show ? (show.gos.length === 1 ? t("1 GO") : t("{n} GO", { n: show.gos.length })) : ""}</p>
       </aside>

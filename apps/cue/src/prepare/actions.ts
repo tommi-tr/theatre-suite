@@ -36,7 +36,7 @@ import type { DragPayload } from "./drag";
  */
 
 export const gosOf = (show: CueShow): Go[] => show.gos as unknown as Go[];
-const withGos = (show: CueShow, gos: Go[]): CueShow => (gos === (show.gos as unknown)) ? show : { ...show, gos: gos as unknown as CueShow["gos"] };
+export const withGos = (show: CueShow, gos: Go[]): CueShow => (gos === (show.gos as unknown)) ? show : { ...show, gos: gos as unknown as CueShow["gos"] };
 
 export function newId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID().replace(/-/g, "").slice(0, 12);

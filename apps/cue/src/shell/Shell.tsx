@@ -22,6 +22,7 @@ import { ControlsMode } from "../modes/ControlsMode";
 import { ShowMode } from "../modes/ShowMode";
 import { ReplaceScriptDialog } from "../script/ReplaceScriptDialog";
 import { addNoteHere } from "../script/ScriptStage";
+import { ProposalsDialog } from "../prepare/ProposalsDialog";
 import { startBardoWatch, updateScript, useBardoNews } from "../lib/script";
 import { startScriptSync, useScriptDoc } from "../script/store";
 import { applySavedOutputs } from "../settings/outputStatus";
@@ -254,6 +255,7 @@ export function Shell() {
       </StatusBar>
       {dialog === "settings" ? <SettingsDialog /> : null}
       {dialog === "versions" ? <VersionsDialog /> : null}
+      {dialog === "proposals" ? <ProposalsDialog onClose={() => useUi.getState().closeDialog()} /> : null}
       {dialog === "newShow" ? <NewShowDialog /> : null}
       <ReplaceScriptDialog />
       <LockVeil />

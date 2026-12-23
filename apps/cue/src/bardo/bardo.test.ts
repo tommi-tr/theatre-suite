@@ -3,6 +3,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { buildIndex, makeAnchor, type PageText } from "../model/anchor";
 import { buildScript, loadFonts, type BuiltScript } from "./build";
+import { DEMO_SOURCES, demoSourceTexts } from "../lib/demoShow";
+import { goProposals, withProposals } from "../model/proposals";
+import { Library, parseSource } from "../model/sources";
 import type { FontSet } from "./layout";
 import { changedLines, lineAt, LINES_FILE, lineText, readLines, relocateByLine, type ScriptLine } from "./lines";
 
@@ -177,5 +180,27 @@ describe("the script updated in Bardo", () => {
     ]);
     expect(lineText(changes[0].line)).toBe(`${x.attrs.name}: Nuova.`);
     expect(changedLines((await build(source)).lines, (await build(source)).lines)).toEqual([]);
+  });
+});
+
+describe("the lights and sounds marked in Bardo", () => {
+  it("become GOs at their point, with the memory or the track of the same name", async () => {
+    const { pages, lines } = await pagesOf(await build(source));
+    expect(lines!.flatMap((l) => l.cues ?? []).map((c) => [c.dept, c.name, c.text])).toEqual([
+      ["light", "Sera", "luce della sera"],
+      ["audio", "Tuono", "tuono"],
+      ["light", "Luce calda", "più calda"],
+    ]);
+    const texts = demoSourceTexts();
+    const library = new Library([parseSource(DEMO_SOURCES[0], texts.lights), parseSource(DEMO_SOURCES[1], texts.sounds)]);
+    const found = goProposals(lines!, pages, [], library);
+    expect(found.map((p) => [p.name, p.match?.name ?? null])).toEqual([["Sera", "Sera"], ["Tuono", "Tuono.wav"], ["Luce calda", null]]);
+    expect(found[0].anchor.quote).toContain("luce della sera");
+    expect(found[1].anchor.quote).toContain("tuono");
+    let n = 0;
+    const gos = withProposals([], found, (p) => `Luce: ${p.name}`, () => `x${++n}`);
+    expect(gos.map((g) => [g.actions.map((a) => a.kind), g.note ?? ""])).toEqual([[["light"], ""], [["audio"], ""], [[], "Luce: Luce calda"]]);
+    // Asked again: they are all there.
+    expect(goProposals(lines!, pages, gos, library).every((p) => p.goId)).toBe(true);
   });
 });

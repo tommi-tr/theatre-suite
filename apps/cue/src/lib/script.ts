@@ -20,6 +20,14 @@ import { pathRelativeToShow, readWithSha, resolveSourcePath, sha256Hex } from ".
  * crash) and goes into the `.tcue` at the next save.
  */
 
+/** The lines of the script shown now (null: a PDF that does not say them) and the text of its pages. */
+export async function scriptLines(): Promise<{ lines: ScriptLine[]; pages: PageText[] } | null> {
+  const s = useScriptDoc.getState();
+  if (s.status !== "ready" || !s.doc) return null;
+  const lines = await pdfLines(s.doc);
+  return lines && { lines, pages: await allText(s.doc) };
+}
+
 interface Picked {
   fileName: string;
   staged: string;
