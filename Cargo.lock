@@ -3159,6 +3159,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "projection"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "quick-xml 0.42.0",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tauri",
+ "tempfile",
+ "windows",
+ "zip",
+]
+
+[[package]]
 name = "pxfm"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
