@@ -20,5 +20,6 @@ jobs:
     with:
       app: diaframma
       product: Diaframma
+      js-tests: "--filter @theatre-suite/core --filter @theatre-suite/show-files --filter diaframma"
       rust-tests: "-p diaframma -p audio-engine --lib"
       chrome-extension: apps/diaframma/chrome-extension

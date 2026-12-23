@@ -1,5 +1,5 @@
 import { basename, uid } from "@theatre-suite/core";
-import { FORMAT_ID, FORMAT_VERSION, newTrack, type CueListDoc, type Entry, type EnvPoint, type Eq, type Exit, type Track } from "./types";
+import { FORMAT_ID, FORMAT_VERSION, newTrack, type CueListDoc, type Entry, type EnvPoint, type Eq, type Exit, type Tone, type Track } from "./types";
 
 /**
  * The `.diaframma` file (readable JSON, format 3): reading, writing and the plain track helpers that do not need the
@@ -45,9 +45,22 @@ export function parseDoc(text: string): Track[] {
       ? (v as unknown[])
           .map((p) => p as Record<string, unknown>)
           .filter((p) => p && typeof p.t === "number" && typeof p.v === "number")
-          .map((p) => ({ t: p.t as number, v: Math.min(hi, Math.max(lo, p.v as number)) }))
+          .map((p) => {
+            const point: EnvPoint = { t: p.t as number, v: Math.min(hi, Math.max(lo, p.v as number)) };
+            const b = Math.min(1, Math.max(-1, num(p.b, 0)));
+            return b ? { ...point, b } : point;
+          })
           .sort((a, b) => a.t - b.t)
       : [];
+  const freqsOf = (v: unknown): Eq | null =>
+    Array.isArray(v) && v.length === 5 && v.every((x) => typeof x === "number" && Number.isFinite(x) && x > 0)
+      ? (v.map((x) => Math.min(20000, Math.max(20, x as number))) as Eq)
+      : null;
+  const toneOf = (v: unknown): Tone => {
+    const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+    const within = (k: string, hi: number) => Math.min(hi, Math.max(0, num(o[k], 0)));
+    return { lowCut: within("lowCut", 20000), highCut: within("highCut", 20000), drive: within("drive", 1), mono: o.mono === true, room: within("room", 1) };
+  };
   const seen = new Set<string>();
   const rawTracks = raw.tracks as unknown[];
 
@@ -63,6 +76,8 @@ export function parseDoc(text: string): Track[] {
     const entry: Entry | null = t.entry === "fadeIn" ? "fadeIn" : null;
     const exit: Exit | null = exits.includes(t.exit as Exit) ? (t.exit as Exit) : null;
     return {
+      // Fields this version does not know are kept as they are.
+      ...t,
       ...base,
       hidden: t.hidden === true,
       file:
@@ -81,6 +96,8 @@ export function parseDoc(text: string): Track[] {
       loopOn: t.loopOn === true,
       volumeDb: num(t.volumeDb, 0),
       eq: eqOf(t.eq),
+      eqFreqs: freqsOf(t.eqFreqs),
+      tone: toneOf(t.tone),
       pan: Math.min(1, Math.max(-1, num(t.pan, 0))),
       inSec: Math.max(0, num(t.inSec, 0)),
       outSec: typeof t.outSec === "number" ? t.outSec : null,

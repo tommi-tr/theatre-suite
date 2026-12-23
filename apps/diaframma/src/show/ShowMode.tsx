@@ -3,7 +3,9 @@ import { formatTime, useT } from "@theatre-suite/core";
 import { Button, HoldButton, Icon, Kbd, StatusBar } from "@theatre-suite/ui";
 import { api, appWindow } from "../lib/api";
 import { openDocDialog, pickAudioFiles } from "../lib/files";
-import { stopEverything } from "../lib/chime";
+import { pauseEverything, stopEverything } from "../lib/chime";
+import { mod, modText, plain } from "../lib/keys";
+import { OtherSound } from "../common/AllSound";
 import { effectiveOut, frontVoice, numbering, trackDuration, useDoc } from "../state/doc";
 import { useSettings } from "../state/settings";
 import { useUi } from "../state/ui";
@@ -13,6 +15,7 @@ import { ReorderDialog } from "./ReorderDialog";
 import { EditorDialog } from "./EditorDialog";
 import { othersText } from "./labels";
 
+/** A focused fader keeps its arrows here. */
 function isTyping(el: EventTarget | null) {
   const e = el as HTMLElement | null;
   return !!e && (e.tagName === "INPUT" || e.tagName === "TEXTAREA" || e.tagName === "SELECT" || e.isContentEditable);
@@ -89,12 +92,12 @@ export function ShowMode() {
         stopEverything(immediate);
         return;
       }
-      if (e.code === "KeyP" && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      if (e.code === "KeyP" && plain(e)) {
         e.preventDefault();
-        if (!e.repeat) api.enginePauseAll().catch(() => {});
+        if (!e.repeat) pauseEverything();
         return;
       }
-      if (e.code === "KeyM" && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+      if (e.code === "KeyM" && plain(e) && !e.shiftKey) {
         // Marker at the play position of the track in front (like the M of a video editor).
         e.preventDefault();
         if (e.repeat || st.locked) return;
@@ -108,7 +111,7 @@ export function ShowMode() {
         useUi.getState().showToast(t("Marker on track {n} at {time}", { n: n ?? "", time: formatTime(v.positionSec, true) }));
         return;
       }
-      if (/^[0-9]$/.test(k) && !e.ctrlKey && !e.altKey) {
+      if (/^[0-9]$/.test(k) && plain(e)) {
         e.preventDefault();
         setTyped((p) => (p + k).slice(-3));
         if (typedTimer.current) window.clearTimeout(typedTimer.current);
@@ -140,16 +143,16 @@ export function ShowMode() {
         api.engineStandbyStep(k === "ArrowDown" ? 1 : -1).catch(() => {});
         return;
       }
-      if (e.ctrlKey && !e.shiftKey && !e.altKey && k.toLowerCase() === "l") {
+      if (mod(e) && !e.shiftKey && !e.altKey && k.toLowerCase() === "l") {
         e.preventDefault();
         st.setLocked(!st.locked);
         return;
       }
       if (st.locked) return;
-      if (e.ctrlKey && (k.toLowerCase() === "y" || (e.shiftKey && k.toLowerCase() === "z"))) {
+      if (mod(e) && (k.toLowerCase() === "y" || (e.shiftKey && k.toLowerCase() === "z"))) {
         e.preventDefault();
         st.redo();
-      } else if (e.ctrlKey && k.toLowerCase() === "z") {
+      } else if (mod(e) && k.toLowerCase() === "z") {
         e.preventDefault();
         st.undo();
       }
@@ -217,7 +220,7 @@ export function ShowMode() {
       <div className={locked ? "df-toolbar df-toolbar--locked" : "df-toolbar"}>
         {!locked ? (
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Button icon="folderOpen" onClick={() => openDocDialog(t)} title="Ctrl O">
+            <Button icon="folderOpen" onClick={() => openDocDialog(t)} title={modText("O")}>
               <span className="df-bl">{t("Open cue list")}</span>
             </Button>
             <Button icon="reorder" onClick={() => useUi.getState().openDialog("reorder")}>
@@ -302,7 +305,7 @@ export function ShowMode() {
           </button>
         </div>
         {!locked ? (
-          <Button icon="lock" onClick={() => useDoc.getState().setLocked(true)} kbd="Ctrl L">
+          <Button icon="lock" onClick={() => useDoc.getState().setLocked(true)} kbd={modText("L")}>
             <span className="df-bl">{t("Lock")}</span>
           </Button>
         ) : (
@@ -315,6 +318,7 @@ export function ShowMode() {
       </div>
 
       <GoBar numbers={numbers} typed={typed} />
+      <OtherSound />
 
       {missingCount > 0 && !locked ? (
         <div className="ts-banner" style={{ borderBottomColor: "var(--stop)", background: "var(--stop-soft)" }}>

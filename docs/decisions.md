@@ -70,3 +70,7 @@
 2026-12-23 · Cue · Il copione di Bardo diventa un PDF impaginato da Cue dentro il `.tcue`, con l'elenco delle battute: lo spettacolo resta un file solo e i GO seguono la battuta, non la pagina. Niente sillabazione.
 2026-12-23 · Cue · Le modifiche della serata si scrivono nei file di Diaframma e Granvelo solo su richiesta, valore per valore, con copia nelle versioni e rifiuto se il file è cambiato; dopo la scrittura annulla/ripeti riparte da capo.
 2026-12-23 · Cue · Abbinamento con SPAKE2 (`spake2` 0.4.0, RustCrypto; mai verificato da un ente indipendente, ma è la scelta mantenuta) e protocollo 2: solo versioni uguali si collegano, gli abbinamenti vecchi si rifanno una volta.
+2026-12-23 · Diaframma · Nuova modalità Console (0.4.0): i deck partono dalla scaletta ma non la cambiano mai, salvo "Salva nella traccia"; un deck che suona rifiuta sempre un'altra traccia.
+2026-12-23 · Diaframma · Cambiare modalità non ferma il suono: ogni modalità comanda solo i propri suoni, una riga mostra quelli delle altre, Stop all e Pause all valgono per tutto.
+2026-12-23 · Diaframma · Un solo equalizzatore per le tre modalità, con otto suoni pronti in parole semplici; anche frequenze, tagli, eco, distorsione e mono si salvano nella traccia (campi facoltativi, formato 3 invariato).
+2026-12-23 · Diaframma · Prove: il lettore interno unico è sostituito da fino a 12 file preparati, che partono insieme e restano alla riapertura; l'equalizzatore generale di Prove è tolto, ogni file ha il suo.

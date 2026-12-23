@@ -15,8 +15,9 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use super::decode::{FeedParams, FeederHandles, Segment, spawn_feeder_ex};
-use super::dsp::{Eq5, Fade, db_to_gain, envelope_gain, pan_at, pan_gains};
+use super::dsp::{Fade, db_to_gain, envelope_gain, pan_at, pan_gains};
 use super::model::*;
+use super::tone::Tone;
 
 pub const QUICK_STOP_SEC: f64 = 0.015;
 pub const PAUSE_RAMP_SEC: f64 = 0.03;
@@ -46,7 +47,7 @@ pub struct Voice {
     pub paused: bool,
     /// Paused by "Pause all" (resumed by GO / P / Pause all).
     pub paused_by_all: bool,
-    pub eq: Eq5,
+    pub tone: Tone,
     pub gain: f32,
     /// Smoothed pan, -1…+1 (NaN until the first block).
     pub pan: f32,
@@ -90,7 +91,7 @@ impl Voice {
             pause: Fade::steady(1.0),
             paused: false,
             paused_by_all: false,
-            eq: Eq5::default(),
+            tone: Tone::new(rate as f32),
             gain: -1.0,
             pan: f32::NAN,
             pan_l: 1.0,
@@ -345,7 +346,7 @@ pub fn render(st: &mut State, out: &mut [f32], channels: usize) {
             None => (0.0, &[]),
         };
         if let Some(tp) = tp {
-            v.eq.configure(&tp.eq, rate as f32);
+            v.tone.configure(&tp.tone_params());
         }
         if v.gain < 0.0 {
             v.gain = target_gain;
@@ -394,7 +395,7 @@ pub fn render(st: &mut State, out: &mut [f32], channels: usize) {
                 if (done + j) & 15 == 0 {
                     (v.pan_l, v.pan_r) = pan_gains(v.pan);
                 }
-                let (l, r) = v.eq.process(l, r);
+                let (l, r) = v.tone.process(l, r);
                 let o = (done + j) * channels;
                 if channels == 1 {
                     out[o] += 0.5 * (l + r) * g;
@@ -797,6 +798,8 @@ mod tests {
             loop_on: false,
             volume_db: 0.0,
             eq: Default::default(),
+            eq_freqs: None,
+            tone: Default::default(),
             pan: 0.0,
             in_sec: 0.0,
             out_sec: None,
@@ -1085,8 +1088,8 @@ mod tests {
         let mut a = track("A", &p);
         a.in_sec = 0.5;
         a.out_sec = Some(1.0);
-        a.envelope = vec![EnvPoint { t: 0.0, v: 0.2 }];
-        a.pan_envelope = vec![EnvPoint { t: 0.0, v: -1.0 }];
+        a.envelope = vec![EnvPoint::new(0.0, 0.2)];
+        a.pan_envelope = vec![EnvPoint::new(0.0, -1.0)];
         assert_eq!((a.eff_in(), a.eff_out()), (0.5, Some(1.0)));
         assert_eq!(a.volume_curve().len(), 1);
         assert_eq!(a.pan_curve().len(), 1);
@@ -1138,7 +1141,7 @@ mod tests {
         // A curve wins over the fader; "ignore" brings the fader back.
         let mut a = track("A", &p);
         a.pan = 1.0;
-        a.pan_envelope = vec![EnvPoint { t: 0.0, v: -1.0 }];
+        a.pan_envelope = vec![EnvPoint::new(0.0, -1.0)];
         let mut st = state(vec![a.clone()]);
         st.standby = Some("A".into());
         go(&mut st);
