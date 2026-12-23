@@ -311,7 +311,9 @@ pub fn init(options: Options) -> TauriPlugin<Wry> {
             app.manage(screens::Screens::default());
             app.manage(media::Media::default());
             app.manage(TempFolders::default());
-            app.manage(live::Live);
+            // A plain `Live` compiles only where there is no PowerPoint: the lint sees one system at a time.
+            #[allow(clippy::default_constructed_unit_structs)]
+            app.manage(live::Live::default());
             screens::watch(app.clone());
             Ok(())
         })
