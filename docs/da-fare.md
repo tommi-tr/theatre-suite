@@ -10,6 +10,7 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Feedback** = issue pubbliche su `theatre-suite`. **Mai dati veri nel repository pubblico** (messaggi, rubriche, copioni, foto).
 - **Istruzioni del progetto (Progetto Claude)**: sostituirle con `docs/suite/istruzioni-progetto-claude-ai.md` (versione breve che rimanda alla repository).
 - Installer non firmati: "Windows ha protetto il PC" → Ulteriori informazioni → Esegui comunque (spiegato sul sito, in guida e in una finestra sulla home).
+- **Rilasci del giro di dicembre** (codice in `main` dal 23/12/2026, commit `51ee0a5`): creare i tag uno alla volta, in quest'ordine: `video-v0.2.0`, `diaframma-v0.4.0`, `bardo-v0.4.0`, `granvelo-v0.7.0`, `cue-v0.8.0`, `launcher-v0.5.0`. Cantinella (`cantinella-v0.10.0`) è in pausa: pronta, si pubblica quando si vuole. Se la build per Mac risulta "cancelled": Actions → la build → "Re-run failed jobs".
 
 ## Problemi aperti
 - **Nessuna prova su Windows reale** di: rilevamento app del launcher, installazione silenziosa `/S`, aggiornamento del launcher, "Torna al launcher" (registro, primo piano, Ctrl+Maiusc+L), Windows "pulito" senza amministratore; Cantinella (Ctrl V fuori dai campi, stampa, trascinamento nel Piano, date, `.ics` e vCard); estensione Chrome di Diaframma; **Cue** (finestre di sistema, recupero dopo crash, rete vera con due PC).
