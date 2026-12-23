@@ -69,7 +69,7 @@ export const APPS: AppInfo[] = [
     summary: "Musiche ed effetti con le dissolvenze giuste.",
     about: [
       "Prepari le tracce dello spettacolo con la forma d'onda, i punti di ingresso e di uscita e i marcatori.",
-      "In sala le lanci dalla tastiera o dai pulsanti, con dissolvenze, pausa e preascolto in cuffia.",
+      "In sala le lanci dalla tastiera o dai pulsanti, con dissolvenze, pausa e preascolto in cuffia. Con la Console le mixi dal vivo su due o quattro deck.",
     ],
     logo: {
       stroke: 3.4,
@@ -84,7 +84,7 @@ export const APPS: AppInfo[] = [
         },
       ],
     },
-  en: { role: "Sound", summary: "Music and effects with the right fades.", about: ["You prepare the show's tracks with the waveform, in and out points and markers.", "In the theatre you fire them from the keyboard or the buttons, with fades, pause and headphone preview."] },
+  en: { role: "Sound", summary: "Music and effects with the right fades.", about: ["You prepare the show's tracks with the waveform, in and out points and markers.", "In the theatre you fire them from the keyboard or the buttons, with fades, pause and headphone preview. With the Console you mix them live on two or four decks."] },
   },
   {
     slug: "bardo",
@@ -174,8 +174,8 @@ export const APPS: AppInfo[] = [
     accent: "#4b4840",
     summary: "Un solo GO per luci, audio e video.",
     about: [
-      "Segui il copione in PDF e collega a ogni punto le azioni di luci, audio e proiezioni: poi basta un GO.",
-      "Può lavorare su due computer collegati tra loro, uno principale e uno di riserva.",
+      "Segui il copione, scritto in Bardo o in PDF, e a ogni punto colleghi luci, audio e proiezioni già pronti: poi basta un GO.",
+      "La sera apri solo Cue: manda luci e suoni e proietta da sola. Può lavorare su due computer collegati tra loro, uno principale e uno di riserva.",
     ],
     logo: {
       stroke: 6.4,
@@ -185,7 +185,7 @@ export const APPS: AppInfo[] = [
       ],
       dot: { cx: 22, cy: 50, r: 10, color: "#77726a" },
     },
-  en: { role: "Live show control", summary: "One GO for lights, audio and video.", about: ["You follow the script in PDF and attach to every point the actions of lights, audio and projections: then a single GO is enough.", "It can work on two computers connected to each other, a main one and a backup."] },
+  en: { role: "Live show control", summary: "One GO for lights, audio and video.", about: ["You follow the script, written in Bardo or in PDF, and attach to every point the lights, sounds and projections you prepared: then a single GO is enough.", "On the night you open only Cue: it runs lights and sounds and projects on its own. It can work on two computers connected to each other, a main one and a backup."] },
   },
 ];
 

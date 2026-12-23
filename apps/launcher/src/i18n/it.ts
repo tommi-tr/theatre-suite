@@ -20,6 +20,7 @@ export const it: Dict = {
   "Write, revise and print the script": "Scrivi, correggi e stampa il copione",
   "Rehearsals, budget, contacts and tour": "Prove, conti, rubrica e tournée",
   "The lighting desk: stage, memories and DMX": "Il banco luci: palco, memorie e DMX",
+  "Pictures, videos, slides and surtitles to project": "Immagini, video, diapositive e sopratitoli da proiettare",
   "The whole show from the script: sound, lights and video": "Tutto lo spettacolo dal copione: suono, luci e video",
   "This program": "Questo programma",
 
