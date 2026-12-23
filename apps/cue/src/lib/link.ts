@@ -8,7 +8,7 @@ import { NO_LINK, type Holder, type LinkInfo, type LinkOp, type LinkRole, type L
  * of `LinkApi`: the native one, and a browser simulation for `/?demo` whose state is forced from the address:
  *   `?demo&link=stable|unstable|backup|lost|unavailable|none|pairing` (this computer is the primary),
  *   add `secondary` for the secondary's view (`?demo&link=secondary,lost`), `reserved-me` / `reserved-other`,
- *   `taken` (commands taken away). At run time: `window.__cueLink.set({ status: "lost" })`.
+ *   `taken` (commands taken away), `othercue` (a Cue of an older version is there, with `pairing`). At run time: `window.__cueLink.set({ status: "lost" })`.
  */
 
 export interface Outcome {
@@ -147,6 +147,7 @@ export function simInfo(tokens: string[], now = Date.now()): LinkInfo {
     peer,
     pairedWith: status === "none" ? null : other,
     pairingCode: role === "primary" && tokens.includes("pairing") ? "482913" : null,
+    otherCue: tokens.includes("othercue") ? { name: other, older: true } : null,
     found: role === "secondary" && tokens.includes("pairing") ? { id: "demo-peer", name: other, address: "169.254.20.7", pairing: true, busy: false } : null,
     reservation,
     commandsTaken: tokens.includes("taken"),

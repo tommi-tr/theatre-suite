@@ -5,6 +5,7 @@ on:
     branches: [main, site-dev]
     paths:
       - "apps/site/**"
+      - "packages/rehearsals/**"
       - "packages/ui/src/tokens.css"
       - "packages/ui/package.json"
       - "pnpm-lock.yaml"
@@ -12,6 +13,7 @@ on:
   pull_request:
     paths:
       - "apps/site/**"
+      - "packages/rehearsals/**"
       - "packages/ui/src/tokens.css"
       - "packages/ui/package.json"
       - "pnpm-lock.yaml"
@@ -34,6 +36,17 @@ jobs:
     name: Build website
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The online rehearsals live in Redis on Vercel: here a real one checks the same commands.
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
 
@@ -48,9 +61,28 @@ jobs:
         run: pnpm install --frozen-lockfile --filter "site..."
 
       - name: Type check
-        run: pnpm --filter site typecheck
+        run: pnpm --filter site --filter @theatre-suite/rehearsals typecheck
+
+      - name: Tests (rules of the plan, addresses under /api/, storage)
+        run: pnpm --filter site --filter @theatre-suite/rehearsals test
+        env:
+          REDIS_TEST_PORT: "6379"
 
       - name: Build (reads the releases, builds the pages, indexes the search)
         run: pnpm --filter site build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Online rehearsals from beginning to end (one director, two phones)
+        run: pnpm --filter site test:e2e
+        env:
+          SHOTS: ${{ runner.temp }}/shots
+
+      - name: Keep the pictures if something went wrong
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-rehearsals-pictures
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 7

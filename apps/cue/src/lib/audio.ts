@@ -22,6 +22,10 @@ export interface SyncSource {
   tracks: (EngineTrack & { playSec?: number | null })[];
 }
 
+export type TestSide = "left" | "right" | "both";
+/** Length of the test sound (`TONE_SEC` of the engine). */
+export const TEST_SEC = 1.6;
+
 type Unlisten = () => void;
 
 export interface AudioApi {
@@ -40,6 +44,8 @@ export interface AudioApi {
   stopAll(immediate: boolean): Promise<void>;
   /** Pause all / resume all. */
   setPaused(paused: boolean): Promise<void>;
+  /** Two soft notes on one side or on both (rejects when the output is not available). */
+  test(side: TestSide): Promise<void>;
   state(): Promise<LiveState>;
   onState(fn: (s: LiveState) => void): Unlisten;
 }
@@ -67,6 +73,7 @@ export const tauriAudio: AudioApi = {
   stopTrack: (sourceId, trackId, fadeSec) => invoke("audio_stop_track", { sourceId, trackId, fadeSec: fadeSec !== null && Number.isFinite(fadeSec) ? Math.max(0, fadeSec) : null }),
   stopAll: (immediate) => invoke("audio_stop_all", { immediate }),
   setPaused: (paused) => invoke("audio_set_paused", { paused }),
+  test: (side) => invoke("audio_test", { left: side !== "right", right: side !== "left" }),
   state: () => invoke<LiveState>("audio_state"),
   onState: (fn) => {
     let stop: Unlisten | null = null;

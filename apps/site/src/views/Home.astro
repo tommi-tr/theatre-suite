@@ -5,6 +5,7 @@ import DownloadTicket from "../components/DownloadTicket.astro";
 import DownloadsNotice from "../components/DownloadsNotice.astro";
 import { APPS, appText } from "../lib/apps";
 import { faqHome } from "../lib/faq";
+import { ON_MAC } from "../lib/releases";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
@@ -12,16 +13,21 @@ const s = pick(
   lang,
   {
     eyebrow: "Programma di sala",
-    h1: "Cinque programmi, una sola compagnia.",
-    lead: "Suono, copioni, produzione, luci e regia dal vivo, per chi fa teatro amatoriale. Gratuiti, per Windows, e funzionano anche senza internet.",
+    h1: "Sei programmi, una sola compagnia.",
+    lead: `Suono, copioni, produzione, luci, proiezioni e regia dal vivo, per chi fa teatro amatoriale. Gratuiti, per Windows${ON_MAC ? " e Mac" : ""}, e funzionano anche senza internet.`,
     cast: "Personaggi e interpreti",
     castSub: "Ogni app ha il suo ruolo. Si installano dal launcher, quando servono.",
+    prove: "Una data che vada bene a tutti",
+    proveSub: "Novità sul sito: il calendario delle prove. Proponi le date, gli attori rispondono dal telefono, e il piano dice quali scene provare. Senza installare niente e senza registrarsi.",
+    proveGo: "Organizza le prove",
+    proveWho: ["Mirandolina", "Cavaliere", "Marchese"],
+    proveDays: ["mar 12", "gio 14", "lun 18"],
     backstage: "Dietro le quinte",
     guideTag: "Guida",
     firstSteps: "Primi passi",
     firstStepsText: "Dall'installazione al primo spettacolo.",
     firstShow: "Il tuo primo spettacolo",
-    firstShowText: "Crea uno spettacolo e ritrova tutto in un solo posto.",
+    firstShowText: "Dal copione al GO: quale app usare, e quando.",
     news: "Novità",
     newsTitle: "Cosa cambia a ogni versione",
     newsText: "Tutte le versioni pubblicate, app per app.",
@@ -34,16 +40,21 @@ const s = pick(
   },
   {
     eyebrow: "Theatre programme",
-    h1: "Five programs, one company.",
-    lead: "Sound, scripts, production, lighting and live show control, for amateur theatre. Free, for Windows, and they work without internet too.",
+    h1: "Six programs, one company.",
+    lead: `Sound, scripts, production, lighting, projections and live show control, for amateur theatre. Free, for Windows${ON_MAC ? " and Mac" : ""}, and they work without internet too.`,
     cast: "Cast and characters",
     castSub: "Every app has its role. They are installed from the launcher, when you need them.",
+    prove: "A date that works for everyone",
+    proveSub: "New on the site: the rehearsal calendar. Suggest dates, the actors answer from their phones, and the plan says which scenes to rehearse. Nothing to install and no sign-up.",
+    proveGo: "Organise the rehearsals",
+    proveWho: ["Mirandolina", "Knight", "Marquis"],
+    proveDays: ["Tue 12", "Thu 14", "Mon 18"],
     backstage: "Behind the scenes",
     guideTag: "Guide",
     firstSteps: "First steps",
     firstStepsText: "From installing to your first show.",
     firstShow: "Your first show",
-    firstShowText: "Create a show and find everything in one place.",
+    firstShowText: "From the script to the GO: which app to use, and when.",
     news: "News",
     newsTitle: "What changes with every version",
     newsText: "All published versions, app by app.",
@@ -90,6 +101,34 @@ const s = pick(
           ))
         }
       </ul>
+    </section>
+
+    <section class="section">
+      <a class="callsheet" href={lp(lang, "/prove/")}>
+        <span class="callsheet__text">
+          <span class="callsheet__t">{s.prove}</span>
+          <span class="callsheet__p">{s.proveSub}</span>
+          <span class="btn btn--line">{s.proveGo}</span>
+        </span>
+        <span class="callsheet__grid" aria-hidden="true">
+          <i></i>
+          {s.proveDays.map((d) => <b class="mono">{d}</b>)}
+          {
+            s.proveWho.map((w, r) => (
+              <>
+                <span>{w}</span>
+                {["yny", "yym", "ymy"][r].split("").map((k) => (
+                  <i class={`is-${k}`}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d={{ y: "M5 12.5l4.5 4.5L19 7.5", m: "M8.6 9a3.5 3.5 0 1 1 5.2 3.1c-1.2.7-1.8 1.4-1.8 2.7M12 18.4v.1", n: "M6.5 6.5l11 11M17.5 6.5l-11 11" }[k]} />
+                    </svg>
+                  </i>
+                ))}
+              </>
+            ))
+          }
+        </span>
+      </a>
     </section>
 
     <section class="section">

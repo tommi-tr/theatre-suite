@@ -467,6 +467,20 @@ impl Engine {
         }
     }
 
+    /// Plays the test sound of the output (see [`Tone`]), over what is playing.
+    pub fn test_tone(&self, left: bool, right: bool) -> Result<(), String> {
+        let mut st = self.inner.state.lock();
+        if st.rate == 0 {
+            return Err(st
+                .status
+                .error
+                .clone()
+                .unwrap_or_else(|| "The audio output is not available".into()));
+        }
+        st.tone = Some(Tone::new(left, right));
+        Ok(())
+    }
+
     /// Moves the play position of a paused track (it resumes from there).
     pub fn seek(&self, track_id: &str, sec: f64) -> Result<(), String> {
         let (tp, rate, in_loop) = {

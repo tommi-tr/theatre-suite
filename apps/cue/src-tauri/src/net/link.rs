@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::addr;
-use super::crypto::{self, Key, Nonce, OPEN_KEY};
+use super::crypto::{self, Key, Nonce, OPEN_KEY, PairKeys, Pake};
 use super::health::{self, HEARTBEAT_MS, Health, LOST_AFTER_MS, Status, StatusInput};
 use super::reliable::{GIVE_UP_MS, Inbox, Outbox, Priority};
 use super::store::{Role, Stored, StoredPairing};
@@ -45,6 +45,11 @@ const PAIR_TRY_GAP_MS: u64 = 1000;
 /// The secondary sends its code again this often, for this long.
 pub const PAIR_RETRY_MS: u64 = 300;
 pub const PAIR_GIVE_UP_MS: u64 = 3000;
+/// Pairings the primary has under way at the same time, and how long each waits for its proof.
+const PAIR_RUNS: usize = 8;
+const PAIR_RUN_MS: u64 = 5000;
+/// A Cue of another version is reported while it was heard in this time.
+const OTHER_CUE_MS: u64 = 5000;
 /// Longest chat message, in characters.
 pub const CHAT_MAX: usize = 500;
 const TICK: Duration = Duration::from_millis(20);
@@ -132,6 +137,15 @@ pub struct FoundInfo {
     pub busy: bool,
 }
 
+/// A Cue of another version on the network: the two computers need the same one.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OtherCue {
+    pub name: String,
+    /// Its version is older than this one (else newer).
+    pub older: bool,
+}
+
 /// The state of the link, for the interface (`cue-link-state`, `link_info`).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -156,6 +170,8 @@ pub struct LinkInfo {
     pub attempts_left: Option<u32>,
     /// Secondary: the primary found on the network.
     pub found: Option<FoundInfo>,
+    /// A Cue that cannot be connected because its version is another one.
+    pub other_cue: Option<OtherCue>,
     pub reservation: Holder,
     pub commands_taken: bool,
     /// The secondary's availability ("Non disponibile" = false).
@@ -237,14 +253,27 @@ struct Found {
     busy: bool,
 }
 
+/// Secondary: a pairing under way. First its SPAKE2 message goes, then (with `keys`) the proof.
 struct PairTry {
-    code: String,
-    nonce_p: Nonce,
+    code_nonce: Nonce,
     nonce_s: Nonce,
+    pake: Option<Pake>,
+    msg: Vec<u8>,
+    keys: Option<(PairKeys, Nonce)>,
     to: SocketAddr,
     peer_id: String,
     started_ms: u64,
     last_ms: u64,
+}
+
+/// Primary: a pairing under way with one secondary: good for one proof.
+struct PairRun {
+    peer_id: String,
+    nonce_p: Nonce,
+    nonce_s: Nonce,
+    msg: Vec<u8>,
+    keys: PairKeys,
+    created_ms: u64,
 }
 
 #[derive(Default)]
@@ -288,12 +317,16 @@ struct Inner {
     code_nonce: Nonce,
     attempts_left: u32,
     last_pair_try_ms: Option<u64>,
+    pair_runs: Vec<PairRun>,
+    /// The run that ended well: its welcome may have to be sent again.
+    paired_run: Option<PairRun>,
     pair_error: Option<String>,
     // Secondary discovery.
     hello_nonce: Nonce,
     last_hello_ms: Option<u64>,
     last_probe_ms: u64,
     found: Option<Found>,
+    other_cue: Option<(OtherCue, u64)>,
     pair_try: Option<PairTry>,
     broadcasts: Vec<std::net::Ipv4Addr>,
     broadcasts_ms: Option<u64>,
@@ -475,6 +508,7 @@ impl Shared {
             } else {
                 None
             },
+            other_cue: inner.other_cue.as_ref().filter(|(_, at)| !connected && now.ms.saturating_sub(*at) < OTHER_CUE_MS).map(|(o, _)| o.clone()),
             reservation: inner.holder,
             commands_taken: inner.commands_taken,
             peer_available: inner.peer_available,
@@ -554,7 +588,19 @@ impl Shared {
         if !addr::allowed(from.ip(), self.cfg.allow_loopback) {
             return;
         }
-        let Ok(u) = wire::parse(bytes) else { return };
+        let u = match wire::parse(bytes) {
+            Ok(u) => u,
+            Err(wire::WireError::BadVersion) => {
+                if let Some((v, sender, name)) = wire::other_version(bytes)
+                    && sender != inner.stored.id
+                    && inner.stored.role != Role::None
+                {
+                    inner.other_cue = Some((OtherCue { name, older: v < wire::VERSION }, now.ms));
+                }
+                return;
+            }
+            Err(_) => return,
+        };
         if u.env.sender == inner.stored.id || u.env.sender.len() != 32 {
             return;
         }
@@ -563,6 +609,28 @@ impl Shared {
         match (role, kind) {
             (Role::Primary, "hello") => self.primary_hello(inner, out, &u, from, now),
             (Role::Primary, "pair") => self.primary_pair(inner, out, &u, from, now),
+            (Role::Primary, "pairProof") => self.primary_proof(inner, out, &u, from, now),
+            (Role::Secondary, "pairKey") => {
+                if !u.verify(OPEN_KEY) {
+                    return;
+                }
+                let p = &u.env.payload;
+                let Some(t) = inner.pair_try.as_mut().filter(|t| t.peer_id == u.env.sender && nonce_hex(p, "echo") == Some(t.nonce_s)) else { return };
+                let (Some(nonce_p), Some(msg)) = (nonce_hex(p, "nonce"), p.get("msg").and_then(Value::as_str).and_then(crypto::from_hex)) else { return };
+                // Used once: a second message for the same run is ignored.
+                let Some(pake) = t.pake.take() else { return };
+                match pake.finish(&msg, &nonce_p, &t.nonce_s) {
+                    Some(keys) => {
+                        t.keys = Some((keys, nonce_p));
+                        t.last_ms = now.ms;
+                        self.send_pair(inner, out, now);
+                    }
+                    None => {
+                        inner.pair_try = None;
+                        inner.pair_error = Some("noAnswer".into());
+                    }
+                }
+            }
             (Role::Secondary, "offer") => {
                 if !u.verify(OPEN_KEY) {
                     return;
@@ -596,11 +664,12 @@ impl Shared {
                 if t.peer_id != u.env.sender {
                     return;
                 }
-                let key = crypto::pair_key(&t.code, &t.nonce_p, &t.nonce_s);
-                if !u.verify(&key) || nonce_hex(&u.env.payload, "echo") != Some(t.nonce_s) {
+                // The primary proves it knew the code too: another computer in its place cannot.
+                let Some((keys, nonce_p)) = &t.keys else { return };
+                if !u.verify(&keys.proof_p) || nonce_hex(&u.env.payload, "echo") != Some(t.nonce_s) {
                     return;
                 }
-                let (nonce_p, nonce_s) = (t.nonce_p, t.nonce_s);
+                let (key, nonce_p, nonce_s) = (keys.pair, *nonce_p, t.nonce_s);
                 let name = str_of(&u.env.payload, "name");
                 inner.stored.pairing = Some(StoredPairing { peer_id: u.env.sender.clone(), peer_name: name.clone(), key: crypto::to_hex(&key) });
                 let _ = inner.stored.save(self.cfg.store_path.as_deref());
@@ -665,62 +734,103 @@ impl Shared {
         out.datagrams.push((bytes, from));
     }
 
+    fn pair_fail(&self, inner: &mut Inner, out: &mut Out, reason: &str, to: SocketAddr, now: Now) {
+        let payload = json!({ "reason": reason, "attemptsLeft": inner.attempts_left });
+        let bytes = self.open_msg(inner, "pairFail", payload, OPEN_KEY, now);
+        out.datagrams.push((bytes, to));
+    }
+
+    /// No code is shown: why a pairing is refused.
+    fn refusal(inner: &Inner) -> &'static str {
+        if inner.stored.pairing.is_none() && inner.pair_error.as_deref() == Some("attempts") { "attempts" } else { "busy" }
+    }
+
+    /// First half of a pairing: the secondary's SPAKE2 message, answered with ours. Nothing is known yet about its code.
     fn primary_pair(&self, inner: &mut Inner, out: &mut Out, u: &wire::Unverified, from: SocketAddr, now: Now) {
+        if !u.verify(OPEN_KEY) {
+            return;
+        }
         let p = &u.env.payload;
         let sender = u.env.sender.clone();
-        let (Some(nonce_p), Some(nonce_s)) = (nonce_hex(p, "nonceP"), nonce_hex(p, "nonceS")) else { return };
-        // The same pair message again (its welcome was lost): answer it again.
-        if inner.code.is_none() {
-            let same = inner.session.as_ref().is_some_and(|s| s.nonce_p == nonce_p && s.nonce_s == nonce_s);
-            if let (true, Some(pk)) = (same, paired_key(inner, &sender)) {
-                if u.verify(&pk) {
-                    let payload = json!({ "name": self.name(inner), "nonce": crypto::to_hex(&nonce_p), "echo": crypto::to_hex(&nonce_s) });
-                    let bytes = self.open_msg(inner, "welcome", payload, &pk, now);
-                    out.datagrams.push((bytes, from));
-                }
-            } else {
-                let bytes = self.open_msg(inner, "pairFail", json!({ "reason": "busy" }), OPEN_KEY, now);
-                out.datagrams.push((bytes, from));
+        let (Some(code_nonce), Some(nonce_s)) = (nonce_hex(p, "nonceP"), nonce_hex(p, "nonceS")) else { return };
+        let Some(code) = inner.code.clone() else {
+            let reason = Self::refusal(inner);
+            return self.pair_fail(inner, out, reason, from, now);
+        };
+        if code_nonce != inner.code_nonce {
+            return self.pair_fail(inner, out, "code", from, now); // the code of before
+        }
+        inner.pair_runs.retain(|r| now.ms.saturating_sub(r.created_ms) < PAIR_RUN_MS);
+        // The same message again (our answer was lost) gets the same answer; a new one gets a new run.
+        if !inner.pair_runs.iter().any(|r| r.peer_id == sender && r.nonce_s == nonce_s) {
+            if inner.pair_runs.len() >= PAIR_RUNS {
+                return;
             }
-            return;
+            let Some(msg_s) = p.get("msg").and_then(Value::as_str).and_then(crypto::from_hex) else { return };
+            let nonce_p = crypto::random::<16>();
+            let (pake, msg) = Pake::primary(&code, &inner.stored.id, &sender);
+            let Some(keys) = pake.finish(&msg_s, &nonce_p, &nonce_s) else { return };
+            inner.pair_runs.push(PairRun { peer_id: sender.clone(), nonce_p, nonce_s, msg, keys, created_ms: now.ms });
         }
-        let code = inner.code.clone().unwrap_or_default();
-        if nonce_p != inner.code_nonce {
-            let bytes = self.open_msg(inner, "pairFail", json!({ "reason": "code", "attemptsLeft": inner.attempts_left }), OPEN_KEY, now);
-            out.datagrams.push((bytes, from));
-            return;
+        let Some(run) = inner.pair_runs.iter().find(|r| r.peer_id == sender && r.nonce_s == nonce_s) else { return };
+        let payload = json!({ "nonce": crypto::to_hex(&run.nonce_p), "echo": crypto::to_hex(&nonce_s), "msg": crypto::to_hex(&run.msg) });
+        let bytes = self.open_msg(inner, "pairKey", payload, OPEN_KEY, now);
+        out.datagrams.push((bytes, from));
+    }
+
+    fn welcome(&self, inner: &mut Inner, out: &mut Out, to: SocketAddr, now: Now) {
+        let Some(run) = &inner.paired_run else { return };
+        let (key, payload) = (run.keys.proof_p, json!({ "name": self.name(inner), "echo": crypto::to_hex(&run.nonce_s) }));
+        let bytes = self.open_msg(inner, "welcome", payload, &key, now);
+        out.datagrams.push((bytes, to));
+    }
+
+    /// Second half: the secondary shows it has the same keys, that is the same code. One proof per run, one per second,
+    /// and each wrong one is counted.
+    fn primary_proof(&self, inner: &mut Inner, out: &mut Out, u: &wire::Unverified, from: SocketAddr, now: Now) {
+        let p = &u.env.payload;
+        let sender = u.env.sender.clone();
+        let Some(nonce_s) = nonce_hex(p, "nonceS") else { return };
+        // The same proof again (its welcome was lost): answer it again.
+        if inner.paired_run.as_ref().is_some_and(|r| r.peer_id == sender && r.nonce_s == nonce_s && u.verify(&r.keys.proof_s)) {
+            return self.welcome(inner, out, from, now);
         }
+        if inner.code.is_none() {
+            let reason = Self::refusal(inner);
+            return self.pair_fail(inner, out, reason, from, now);
+        }
+        // A run that is over (its proof was wrong) or was never begun: nothing to check.
+        let Some(i) = inner.pair_runs.iter().position(|r| r.peer_id == sender && r.nonce_s == nonce_s) else { return };
         // One try per second at most, whoever sends it: guessing the 6 digits must stay slow.
         if inner.last_pair_try_ms.is_some_and(|t| now.ms.saturating_sub(t) < PAIR_TRY_GAP_MS) {
             return;
         }
         inner.last_pair_try_ms = Some(now.ms);
-        let pk = crypto::pair_key(&code, &nonce_p, &nonce_s);
-        if !u.verify(&pk) {
+        let run = inner.pair_runs.swap_remove(i);
+        if !u.verify(&run.keys.proof_s) {
             inner.attempts_left = inner.attempts_left.saturating_sub(1);
             let reason = if inner.attempts_left == 0 {
                 // No new code by itself (that would allow endless guessing): the person presses "New code".
                 inner.code = None;
-                inner.pair_error = Some("attempts".into());
+                inner.pair_runs.clear();
                 out.info_changed = true;
                 "attempts"
             } else {
-                inner.pair_error = Some("code".into());
                 "code"
             };
-            let bytes = self.open_msg(inner, "pairFail", json!({ "reason": reason, "attemptsLeft": inner.attempts_left }), OPEN_KEY, now);
-            out.datagrams.push((bytes, from));
-            return;
+            inner.pair_error = Some(reason.into());
+            return self.pair_fail(inner, out, reason, from, now);
         }
         let name = str_of(p, "name");
-        inner.stored.pairing = Some(StoredPairing { peer_id: sender.clone(), peer_name: name.clone(), key: crypto::to_hex(&pk) });
+        inner.stored.pairing = Some(StoredPairing { peer_id: sender.clone(), peer_name: name.clone(), key: crypto::to_hex(&run.keys.pair) });
         let _ = inner.stored.save(self.cfg.store_path.as_deref());
         inner.code = None;
+        inner.pair_runs.clear();
         inner.pair_error = None;
-        self.start_session(inner, out, &sender, &name, crypto::session_key(&pk, &nonce_p, &nonce_s), nonce_p, nonce_s, from, now);
-        let payload = json!({ "name": self.name(inner), "nonce": crypto::to_hex(&nonce_p), "echo": crypto::to_hex(&nonce_s) });
-        let bytes = self.open_msg(inner, "welcome", payload, &pk, now);
-        out.datagrams.push((bytes, from));
+        let (key, nonce_p) = (crypto::session_key(&run.keys.pair, &run.nonce_p, &nonce_s), run.nonce_p);
+        inner.paired_run = Some(run);
+        self.start_session(inner, out, &sender, &name, key, nonce_p, nonce_s, from, now);
+        self.welcome(inner, out, from, now);
         out.emit("cue-link-event", json!({ "type": "paired", "peer": name }));
     }
 
@@ -1101,6 +1211,14 @@ impl Shared {
         if let Some(pk) = inner.stored.pairing.as_ref().and_then(|p| p.key()) {
             packets.push(self.open_msg(inner, "hello", json!({ "name": name, "nonce": nonce, "paired": true }), &pk, now));
         }
+        // Nothing found yet: an older Cue would not answer a hello of this version. One in its form makes it say that it
+        // is there (`other_version` on both sides: nothing more is done with it).
+        if inner.found.is_none() && inner.stored.pairing.is_none() {
+            inner.open_seq += 1;
+            let payload = json!({ "name": name, "nonce": nonce, "paired": false, "proto": wire::VERSION });
+            let env = Envelope { v: wire::VERSION - 1, kind: "hello".into(), seq: inner.open_seq, sender: inner.stored.id.clone(), ts: now.us, payload };
+            packets.push(wire::encode(&env, OPEN_KEY));
+        }
         for t in targets {
             for p in &packets {
                 out.datagrams.push((p.clone(), t));
@@ -1110,10 +1228,18 @@ impl Shared {
 
     fn send_pair(&self, inner: &mut Inner, out: &mut Out, now: Now) {
         let Some(t) = inner.pair_try.as_ref() else { return };
-        let key = crypto::pair_key(&t.code, &t.nonce_p, &t.nonce_s);
-        let (to, np, ns) = (t.to, t.nonce_p, t.nonce_s);
-        let payload = json!({ "name": self.name(inner), "nonceP": crypto::to_hex(&np), "nonceS": crypto::to_hex(&ns) });
-        let bytes = self.open_msg(inner, "pair", payload, &key, now);
+        let to = t.to;
+        let nonce_s = crypto::to_hex(&t.nonce_s);
+        let bytes = match &t.keys {
+            None => {
+                let payload = json!({ "nonceP": crypto::to_hex(&t.code_nonce), "nonceS": nonce_s, "msg": crypto::to_hex(&t.msg) });
+                self.open_msg(inner, "pair", payload, OPEN_KEY, now)
+            }
+            Some((keys, _)) => {
+                let (key, payload) = (keys.proof_s, json!({ "name": self.name(inner), "nonceS": nonce_s }));
+                self.open_msg(inner, "pairProof", payload, &key, now)
+            }
+        };
         out.datagrams.push((bytes, to));
     }
 
@@ -1198,6 +1324,7 @@ fn new_code(inner: &mut Inner) {
     inner.code = Some(crypto::pairing_code());
     inner.code_nonce = crypto::random::<16>();
     inner.attempts_left = PAIR_ATTEMPTS;
+    inner.pair_runs.clear();
 }
 
 fn reset_connection(inner: &mut Inner) {
@@ -1213,6 +1340,9 @@ fn reset_connection(inner: &mut Inner) {
     inner.pair_error = None;
     inner.found = None;
     inner.pair_try = None;
+    inner.pair_runs.clear();
+    inner.paired_run = None;
+    inner.other_cue = None;
     inner.hello_nonce = crypto::random::<16>();
     inner.last_hello_ms = None;
     inner.holder = Holder::None;
@@ -1352,12 +1482,15 @@ impl Link {
             code_nonce: [0; 16],
             attempts_left: PAIR_ATTEMPTS,
             last_pair_try_ms: None,
+            pair_runs: Vec::new(),
+            paired_run: None,
             pair_error: None,
             hello_nonce: crypto::random::<16>(),
             last_hello_ms: None,
             last_probe_ms: 0,
             found: None,
             pair_try: None,
+            other_cue: None,
             broadcasts: vec![],
             broadcasts_ms: None,
             holder: Holder::None,
@@ -1599,7 +1732,8 @@ impl Link {
                 return Err("notSecondary".to_string());
             }
             let f = inner.found.as_ref().filter(|f| f.pairing).ok_or("noPrimary")?;
-            inner.pair_try = Some(PairTry { code, nonce_p: f.nonce_p, nonce_s: crypto::random::<16>(), to: f.addr, peer_id: f.id.clone(), started_ms: now.ms, last_ms: now.ms });
+            let (pake, msg) = Pake::secondary(&code, &f.id, &inner.stored.id);
+            inner.pair_try = Some(PairTry { code_nonce: f.nonce_p, nonce_s: crypto::random::<16>(), pake: Some(pake), msg, keys: None, to: f.addr, peer_id: f.id.clone(), started_ms: now.ms, last_ms: now.ms });
             inner.pair_error = None;
             self.shared.send_pair(inner, out, now);
             Ok(())

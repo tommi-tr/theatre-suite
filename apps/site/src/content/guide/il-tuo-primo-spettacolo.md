@@ -2,7 +2,7 @@
 title: Il tuo primo spettacolo
 description: Come creare uno spettacolo in Theatre Suite e ritrovare tutto in un solo posto.
 section: Per iniziare
-order: 3
+order: 4
 ---
 
 Uno spettacolo, in Theatre Suite, è una cartella sul tuo computer. Dentro ci sono tutti i file che prepari con le app, e il launcher li mostra insieme.

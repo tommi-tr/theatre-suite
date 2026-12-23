@@ -1,7 +1,7 @@
 ---
 import AppLogo from "./AppLogo.astro";
 import { APPS, LAUNCHER, type AppInfo } from "../lib/apps";
-import { formatSize, installerOf, latestFor } from "../lib/releases";
+import { formatSize, installerOf, latestFor, macOf } from "../lib/releases";
 import { DOWNLOADS_ENABLED } from "../config";
 import { UI, type Lang } from "../i18n";
 
@@ -18,6 +18,8 @@ const ui = UI[lang];
 const subtitle = Astro.props.subtitle ?? (app.slug === "launcher" ? ui.launcherSub : lang === "en" ? app.en.summary : app.summary);
 const release = latestFor(app.tag);
 const installer = installerOf(release);
+// Only when the release has it: a version made for Windows alone shows one button.
+const mac = macOf(release);
 ---
 
 <div class="ticket">
@@ -35,16 +37,27 @@ const installer = installerOf(release);
         <button type="button" class="btn btn--dark btn--inert" aria-disabled="true">
           {ui.download}
         </button>
-      ) : installer ? (
-        <a class="btn btn--dark" href={installer.url} data-popup={popup ? "" : undefined}>
-          {ui.download}
-        </a>
+      ) : installer || mac ? (
+        <div class="ticket__do">
+          {installer && (
+            <a class="btn btn--dark" href={installer.url} data-popup={popup ? "" : undefined}>
+              {ui.download}
+            </a>
+          )}
+          {mac && (
+            <a class="btn btn--dark" href={mac.url}>
+              {ui.downloadMac}
+            </a>
+          )}
+        </div>
       ) : (
         <span class="btn btn--off">{ui.soon}</span>
       )
     }
     <div class="ticket__meta mono">
-      {!DOWNLOADS_ENABLED ? ui.pausedMeta : installer ? `${ui.metaWin} ${release?.version} · ${formatSize(installer.size, lang)}` : ui.notPublished}
+      {!DOWNLOADS_ENABLED ? ui.pausedMeta : !installer && !mac && ui.notPublished}
+      {DOWNLOADS_ENABLED && installer && <div>{`${ui.metaWin} ${release?.version} · ${formatSize(installer.size, lang)}`}</div>}
+      {DOWNLOADS_ENABLED && mac && <div>{`${ui.metaMac} ${release?.version} · ${formatSize(mac.size, lang)}`}</div>}
     </div>
   </div>
   <div class="ticket__stub" aria-hidden="true">

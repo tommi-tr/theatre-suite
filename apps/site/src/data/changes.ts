@@ -26,12 +26,24 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
   "granvelo-v0.6.2": { it: "Schema luci per americane, pagina per il telefono, banchi più comodi nello Show e nuove lampadine.", en: "Light plot by truss, a phone page, handier faders in Show and new bulb fixtures." },
 };
 
+/** The news of the site itself, newest first. One line for every version that people notice. */
+export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en: string; href: string }> = [
+  {
+    version: "0.6",
+    day: "2026-12-23",
+    it: "Prove online: proponi le date, gli attori rispondono dal telefono e il piano dice quali scene provare.",
+    en: "Rehearsals online: suggest dates, the actors answer from their phones and the plan says which scenes to rehearse.",
+    href: "/prove/",
+  },
+];
+
 /** The first release of every app is greeted with a line from the theatre (all by Shakespeare, in the original English). Key: app tag. */
 export const FIRST_RELEASE_QUOTES: Record<string, { text: string; by: string }> = {
   launcher: { text: "All the world's a stage.", by: "As You Like It" },
   diaframma: { text: "If music be the food of love, play on.", by: "Twelfth Night" },
   bardo: { text: "The play's the thing!", by: "Hamlet" },
   cantinella: { text: "We few, we happy few, we band of brothers.", by: "Henry V" },
+  video: { text: "Piece out our imperfections with your thoughts.", by: "Henry V" },
   granvelo: { text: "O, she doth teach the torches to burn bright!", by: "Romeo and Juliet" },
   cue: { text: "The readiness is all.", by: "Hamlet" },
 };

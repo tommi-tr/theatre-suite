@@ -9,6 +9,7 @@ import { useLibrary } from "../store/library";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
 import { useAudioStatus, useDmxStatus } from "./outputStatus";
+import { SoundTestDialog } from "./SoundTestDialog";
 import "./settings.css";
 
 /** Settings → Uscite: sound card, DMX cable, the Preset memory, Fade to black, and whether the script follows the standby. */
@@ -27,6 +28,7 @@ function SoundSection() {
   const device = useSettings((s) => s.settings.audioDevice);
   const { simulated, engine } = useAudioStatus();
   const [devices, setDevices] = useState<string[] | null>(null);
+  const [testing, setTesting] = useState(false);
   const refresh = useCallback(() => {
     void audioApi().then((a) => a.listDevices().then(setDevices, () => setDevices([])));
   }, []);
@@ -65,9 +67,15 @@ function SoundSection() {
           <Button variant="ghost" iconOnly icon="sync" title={t("Look for the outputs again")} aria-label={t("Look for the outputs again")} onClick={refresh} />
         </span>
       </Row>
-      <Row label={t("State")} hint={engine?.error ? engine.error : t("To hear a track before the show, play it in Diaframma (Cue does not make a test sound yet).")}>
-        <OutputPill state={pill.state} label={pill.label} detail={engine?.ready && engine.sampleRate ? `${Math.round(engine.sampleRate / 100) / 10} kHz` : undefined} />
+      <Row label={t("State")} hint={engine?.error ? engine.error : t("The test sound goes to the left, to the right or to both sides, to check cables and speakers.")}>
+        <span className="cue-out__ctl">
+          <OutputPill state={pill.state} label={pill.label} detail={engine?.ready && engine.sampleRate ? `${Math.round(engine.sampleRate / 100) / 10} kHz` : undefined} />
+          <Button variant="sm" icon="speaker" onClick={() => setTesting(true)}>
+            {t("Test the sound")}
+          </Button>
+        </span>
       </Row>
+      {testing ? <SoundTestDialog onClose={() => setTesting(false)} /> : null}
     </SettingsSection>
   );
 }

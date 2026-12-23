@@ -37,6 +37,11 @@ interface DocStore {
   undo: () => void;
   redo: () => void;
   /**
+   * The show after something outside it changed too: the folder it is in ("Salva con nome": other relative paths), or
+   * the files it uses (changes written into them). Undo restarts from here: its older shows no longer match.
+   */
+  rebase: (show: CueShow) => void;
+  /**
    * After a save of `saved` (the show object that was written) with the pending parts `savedPending`. Edits made
    * while the file was being written keep the show dirty, and parts added meanwhile stay pending.
    */
@@ -106,6 +111,11 @@ export const useDoc = create<DocStore>((set, get) => ({
     const next = history.redo(cur);
     lastKey = null;
     if (next) set({ show: next, dirty: true, canUndo: history.canUndo, canRedo: history.canRedo });
+  },
+  rebase: (show) => {
+    history.clear();
+    lastKey = null;
+    set({ show, dirty: true, canUndo: false, canRedo: false });
   },
   markSaved: (filePath, parts, sha256, saved, savedPending) =>
     set((s) => {

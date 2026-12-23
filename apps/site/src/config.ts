@@ -20,7 +20,7 @@ export const HIDDEN = true;
 
 /**
  * Downloads switch. While false the download buttons are still there but do nothing,
- * no link to an installer or to a GitHub release is written in the pages, and a notice
+ * no link to an installer is written in the pages, and a notice
  * says there are no releases for now. Set it to true to turn the downloads back on
  * (the site rebuilds by itself on Vercel after the change is committed).
  */

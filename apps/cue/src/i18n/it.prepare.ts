@@ -2,6 +2,21 @@ import type { Dict } from "@theatre-suite/core";
 
 /** Italian of phase 2, Prepara part: linked files, libraries, selected GO, Uscite and Tasti. */
 export const itPrepare: Dict = {
+  // The GOs proposed by the lights and sounds marked in Bardo.
+  "1 proposal added to the script. {keys} takes it away.": "Aggiunta 1 proposta sul copione. {keys} la toglie.",
+  "Add {n}": "Aggiungi {n}",
+  "GOs from the script": "GO dal copione",
+  "GOs from the script…": "GO dal copione…",
+  "No light or sound is marked in this script. In Bardo, mark a word as Light or Sound, save, then update the script here.":
+    "In questo copione non ci sono luci o suoni segnati. In Bardo segna una parola come Luce o Suono, salva, poi aggiorna qui il copione.",
+  "Light cue": "Luce",
+  "Sound cue": "Suono",
+  "Reading the script…": "Lettura del copione…",
+  "The lights and sounds marked in Bardo. When the library has a memory or a track with the same name, the GO is ready; otherwise it says what is needed.":
+    "Le luci e i suoni segnati in Bardo. Se in libreria c'è una memoria o una traccia con lo stesso nome il GO è pronto, altrimenti dice cosa serve.",
+  "already in GO {n}": "già nel GO {n}",
+  "to be linked": "da collegare",
+  "{n} proposals added to the script. {keys} takes them away.": "Aggiunte {n} proposte sul copione. {keys} le toglie.",
   "(memory not found)": "(memoria non trovata)",
   "(no name)": "(senza nome)",
   "{key} is already used by {name}": "{key} è già usato da «{name}»",
@@ -128,7 +143,6 @@ export const itPrepare: Dict = {
   "The sound output could not be changed: {error}": "Non è stato possibile cambiare l'uscita audio: {error}",
   "They stay on the script, with the missing item marked, and work again if you link the file again.":
     "Restano sul copione, con l'elemento mancante segnato, e tornano a funzionare se colleghi di nuovo il file.",
-  "To hear a track before the show, play it in Diaframma (Cue does not make a test sound yet).": "Per sentire una traccia prima dello spettacolo, suonala in Diaframma (Cue non fa ancora un suono di prova).",
   "Too new": "Troppo recente",
   "Track": "Traccia",
   "USB-DMX cable": "Cavo USB-DMX",

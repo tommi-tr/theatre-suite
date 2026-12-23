@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { debounce, type Lang, type ThemePref } from "@theatre-suite/core";
 import { api, isTauri } from "../lib/api";
+import { DEFAULT_PAD_MAP, normalizePadMap, type PadMap, type PadStick } from "../model/pad";
 import { cloneKeymap, DEFAULT_KEYMAP, normalizeKeymap, type Keymap } from "../model/keys";
 
 /** Paper of the script, separate from the app theme: white (default) or dark (inverted, with its brightness). */
@@ -26,6 +27,11 @@ export interface Settings {
   dmxPort: string | null;
   /** In Show the script scrolls by itself to the standby GO when it changes (a hand scroll suspends it, "Segui" resumes). */
   followStandby: boolean;
+  /** The game controller (13_cue.md, "Controller PlayStation"): on, its buttons, the stick that scrolls, the vibration. */
+  gamepad: boolean;
+  padButtons: PadMap;
+  padStick: PadStick;
+  padVibrate: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -42,6 +48,10 @@ export const DEFAULT_SETTINGS: Settings = {
   audioDevice: null,
   dmxPort: null,
   followStandby: true,
+  gamepad: true,
+  padButtons: { ...DEFAULT_PAD_MAP },
+  padStick: "left",
+  padVibrate: true,
 };
 
 const LOCAL_KEY = "cue.settings";
@@ -63,6 +73,10 @@ export function normalizeSettings(raw: unknown): Settings {
     audioDevice: typeof r.audioDevice === "string" && r.audioDevice ? r.audioDevice : null,
     dmxPort: typeof r.dmxPort === "string" && r.dmxPort ? r.dmxPort : null,
     followStandby: typeof r.followStandby === "boolean" ? r.followStandby : DEFAULT_SETTINGS.followStandby,
+    gamepad: typeof r.gamepad === "boolean" ? r.gamepad : DEFAULT_SETTINGS.gamepad,
+    padButtons: normalizePadMap(r.padButtons),
+    padStick: pick<PadStick>(r.padStick, ["left", "right", "off"], "left"),
+    padVibrate: typeof r.padVibrate === "boolean" ? r.padVibrate : DEFAULT_SETTINGS.padVibrate,
   };
 }
 
