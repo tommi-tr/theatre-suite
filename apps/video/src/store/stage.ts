@@ -5,7 +5,6 @@ import { isDemo, isTauri } from "../lib/api";
 import { stageLabels } from "../lib/labels";
 import { absolute, syncMedia, urlOf, useMedia } from "../lib/media";
 import { useDoc } from "./doc";
-import { useUi } from "./ui";
 
 /** The screens: the `Projector` of the open show and the windows that are open. */
 interface StageStore {
@@ -61,7 +60,6 @@ function setOutputs(outputs: OutputInfo[]): void {
   if (JSON.stringify(old) === JSON.stringify(outputs)) return;
   useStage.setState({ outputs });
   useStage.getState().projector?.setOpen(outputs.map((o) => o.id));
-  if (isTauri && !!old.length !== !!outputs.length) void native.keepAwake(outputs.length > 0 || useUi.getState().mode === "show").catch(() => {});
 }
 
 export async function openScreen(id: string, windowed = false): Promise<void> {
@@ -149,9 +147,6 @@ export function startStage(t: TFunc): () => void {
     }),
     useMedia.subscribe((s, prev) => {
       if (s.urls !== prev.urls) useStage.getState().projector?.refresh();
-    }),
-    useUi.subscribe((s, prev) => {
-      if (isTauri && s.mode !== prev.mode) void native.keepAwake(s.mode === "show" || useStage.getState().outputs.length > 0).catch(() => {});
     }),
   ];
   let gone = false;

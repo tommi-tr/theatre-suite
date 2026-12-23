@@ -1,14 +1,16 @@
 import type { ItemRef } from "../model/gos";
 
 /**
- * What is dragged from the library onto the script: a memory (`light`) or a track (`audio`) of a linked file, or an item
- * of the projections (`projection`; `itemId` is the item's id, or `@next` / `@previous` for a step of the sequence).
+ * What is dragged from the library onto the script: a memory (`light`), a track (`audio`) or a step of Video (`video`)
+ * of a linked file, or a command to the screens (`videoDo`; `itemId` is `next`, `previous` or `clear`).
  * HTML5 drag and drop with a custom type; the payload is also kept in `currentDrag()` because a browser hides the
  * data of a drag until the drop (the overlay needs to know the kind while the pointer is still moving).
  */
 export interface DragPayload extends ItemRef {
-  kind: "light" | "audio" | "projection";
+  kind: "light" | "audio" | "video" | "videoDo";
 }
+
+const KINDS: readonly unknown[] = ["light", "audio", "video", "videoDo"] satisfies DragPayload["kind"][];
 
 export const DRAG_MIME = "application/x-cue-item";
 
@@ -41,7 +43,7 @@ export function readItemDrop(e: { dataTransfer: DataTransfer | null }): DragPayl
   if (!raw) return null;
   try {
     const v = JSON.parse(raw) as Partial<DragPayload>;
-    return typeof v.sourceId === "string" && typeof v.itemId === "string" && (v.kind === "light" || v.kind === "audio") ? { sourceId: v.sourceId, itemId: v.itemId, kind: v.kind } : null;
+    return typeof v.sourceId === "string" && typeof v.itemId === "string" && KINDS.includes(v.kind) ? { sourceId: v.sourceId, itemId: v.itemId, kind: v.kind! } : null;
   } catch {
     return null;
   }

@@ -78,7 +78,7 @@ export async function silentGoTest(gos: readonly Go[], library: Library, opts: R
     dmx: out.dmx,
     audio: out.audio,
     library,
-    projection: () => {},
+    video: () => {},
     later: () => {},
     onError: () => {
       errors++;

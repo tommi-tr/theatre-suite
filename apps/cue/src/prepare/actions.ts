@@ -19,6 +19,7 @@ import {
   type GivenBy,
   type ItemRef,
   type MergeOptions,
+  type VideoDo,
 } from "../model/gos";
 import { relativePath, type SourceLink } from "../model/sources";
 import type { CueShow, SpeedZone } from "../model/show";
@@ -69,13 +70,12 @@ export function addItemAt(anchor: GoAnchor, item: DragPayload, opts: AddItemOpti
   const makeId = opts.makeId ?? newId;
   let action: Action;
   let auto = false;
-  if (item.kind === "projection") {
-    // A picture or video of the sequence, or a step of it ("Passo successivo / precedente").
-    const step = item.itemId === "@next" ? "next" : item.itemId === "@previous" ? "previous" : null;
-    if (!step && !show.projection.items.some((i) => i.id === item.itemId)) return null;
-    action = step ? { id: makeId(), kind: "projection", step } : { id: makeId(), kind: "projection", projectionItemId: item.itemId };
+  const ref: ItemRef = { sourceId: item.sourceId, itemId: item.itemId };
+  if (item.kind === "videoDo") action = { id: makeId(), kind: "videoDo", do: item.itemId as VideoDo };
+  else if (item.kind === "video") {
+    if (!library.video(ref)) return null;
+    action = { id: makeId(), kind: "video", ref };
   } else {
-    const ref: ItemRef = { sourceId: item.sourceId, itemId: item.itemId };
     const found = item.kind === "light" ? library.light(ref) : library.track(ref);
     if (!found) return null;
     action = { id: makeId(), kind: item.kind, ref };
@@ -178,11 +178,12 @@ export function sourceUsage(show: CueShow, sourceId: string): number {
 
 const samePath = (a: string, b: string) => a.replace(/\\/g, "/").toLowerCase() === b.replace(/\\/g, "/").toLowerCase();
 
-export type LinkResult = { result: "added"; link: SourceLink } | { result: "duplicate"; link: SourceLink } | { result: "refused"; reason: "type" | "wrongFormat" | "unreadable" | "newer"; app?: string };
+export type LinkResult = { result: "added"; link: SourceLink } | { result: "duplicate"; link: SourceLink } | { result: "refused"; reason: "type" | "wrongFormat" | "unreadable" | "newer" | "oneVideo"; app?: string };
 
 /**
- * Links a `.granvelo` or `.diaframma` file chosen by the user (path stored relative to the show file when the show
- * is saved on the same drive). The same file twice is not linked twice. Files that Cue cannot read are refused.
+ * Links a `.granvelo`, `.diaframma` or `.tvideo` file chosen by the user (path stored relative to the show file when the show
+ * is saved on the same drive). The same file twice is not linked twice. Files that Cue cannot read are
+ * refused, and so is a second Video file: the screens follow one order of steps.
  */
 export async function linkSource(absPath: string, makeId: () => string = newId): Promise<LinkResult> {
   const { show, filePath } = useDoc.getState();
@@ -193,6 +194,7 @@ export async function linkSource(absPath: string, makeId: () => string = newId):
   if (dup) return { result: "duplicate", link: dup };
   const state = made.loaded.status.state;
   if (state === "wrongFormat" || state === "unreadable" || state === "newer") return { result: "refused", reason: state, app: made.link.app };
+  if (made.link.app === "video" && show.sources.some((s) => s.app === "video")) return { result: "refused", reason: "oneVideo" };
   useDoc.getState().change((s) => ({ ...s, sources: [...(s.sources as SourceLink[]), made.link] as unknown as CueShow["sources"] }));
   return { result: "added", link: made.link };
 }
@@ -209,7 +211,7 @@ export async function relinkSource(sourceId: string, absPath: string): Promise<L
   if (!made || made.link.app !== old.app) return { result: "refused", reason: "type", app: old.app };
   const state = made.loaded.status.state;
   if (state === "wrongFormat" || state === "unreadable" || state === "newer") return { result: "refused", reason: state, app: made.link.app };
-  // Keep the Granvelo document id of the old link when the new file is the same show; take the new one otherwise.
+  // Keep the document id of the old link when the new file is the same show; take the new one otherwise.
   useDoc.getState().change((s) => ({ ...s, sources: (s.sources as SourceLink[]).map((l) => (l.id === sourceId ? { ...l, ...made.link, id: sourceId } : l)) as unknown as CueShow["sources"] }));
   return { result: "added", link: made.link };
 }
@@ -223,7 +225,7 @@ export function removeSource(sourceId: string): void {
 export function acknowledgeSource(sourceId: string): void {
   const loaded = useLibrary.getState().library.source(sourceId);
   if (!loaded?.sha256) return;
-  const docId = loaded.granvelo?.id;
+  const docId = loaded.granvelo?.id ?? loaded.video?.id;
   useDoc.getState().change((s) => ({
     ...s,
     sources: (s.sources as SourceLink[]).map((l) => (l.id === sourceId ? { ...l, sha256: loaded.sha256!, ...(docId ? { docId } : {}) } : l)) as unknown as CueShow["sources"],

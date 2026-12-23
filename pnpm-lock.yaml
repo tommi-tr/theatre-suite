@@ -183,6 +183,9 @@ importers:
       '@theatre-suite/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@theatre-suite/projection':
+        specifier: workspace:*
+        version: link:../../packages/projection
       '@theatre-suite/show-files':
         specifier: workspace:*
         version: link:../../packages/show-files

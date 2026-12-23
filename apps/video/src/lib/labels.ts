@@ -1,5 +1,4 @@
 import type { TFunc } from "@theatre-suite/core";
-import type { IconName } from "@theatre-suite/ui";
 import type { LayerId, Output, StageInfo, Step, StepKind, TextStyle, TransitionType } from "@theatre-suite/projection";
 
 /** Names of what the show leaves unnamed, in the language of the interface. */
@@ -15,8 +14,6 @@ export const transitionName = (t: TFunc, x: TransitionType): string =>
 
 export const kindName = (t: TFunc, k: StepKind): string =>
   k === "image" ? t("Image") : k === "video" ? t("Video") : k === "color" ? t("Colour") : k === "text" ? t("Text") : k === "timer" ? t("Timer") : k === "camera" ? t("Camera") : k === "black" ? t("Black") : t("Live PowerPoint");
-
-export const KIND_ICON: Record<StepKind, IconName> = { image: "image", video: "video", color: "droplet", text: "type", timer: "clock", camera: "camera", black: "blackout", live: "slides" };
 
 export const stepName = (t: TFunc, s: Step): string => s.name.trim() || kindName(t, s.kind);
 

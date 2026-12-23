@@ -16,6 +16,7 @@
     "dialog:allow-save",
     "dialog:allow-message",
     "clipboard-manager:allow-write-text",
-    "projection:default"
+    "projection:default",
+    "suite-shell:default"
   ]
 }

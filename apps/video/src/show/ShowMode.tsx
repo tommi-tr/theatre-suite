@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { basename, clamp, formatTime, modKey, useT } from "@theatre-suite/core";
 import { AlertBand, Button, Icon, KeyCommand, KeyCommandBar, Range } from "@theatre-suite/ui";
-import { buildState, composeAt, currentCue, findStep, flatten, goMeans, remaining, stepLength, type Show, type Step } from "@theatre-suite/projection";
+import { KIND_ICON, buildState, composeAt, currentCue, findStep, flatten, goMeans, remaining, stepLength, type Show, type Step } from "@theatre-suite/projection";
 import { ScreenView } from "@theatre-suite/projection/view";
-import { KIND_ICON, kindName, layerName, outputName, stageLabels, stepName } from "../lib/labels";
+import { kindName, layerName, outputName, stageLabels, stepName } from "../lib/labels";
 import { useStepUrl } from "../lib/media";
 import { isTauri } from "../lib/api";
 import { useDoc } from "../store/doc";

@@ -2,7 +2,18 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>en</string>
+    <string>it</string>
+  </array>
+  <key>CFBundleAllowMixedLocalizations</key>
+  <true/>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Used to open your PowerPoint presentations and change slides during the show.</string>
   <key>NSCameraUsageDescription</key>
-  <string>Video proietta le immagini della telecamera quando ne aggiungi una allo spettacolo.</string>
+  <string>Used only if you project the picture of a camera.</string>
 </dict>
 </plist>

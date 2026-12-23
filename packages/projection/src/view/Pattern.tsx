@@ -2,6 +2,8 @@
 export function Pattern({ label, w, h }: { label: string; w: number; h: number }) {
   const W = Math.max(16, w);
   const H = Math.max(9, h);
+  // A screen without a name says how many points it has.
+  const text = label.trim() || `${Math.round(w * devicePixelRatio)} × ${Math.round(h * devicePixelRatio)}`;
   const cell = H / 9;
   const lines = (n: number, size: number) => Array.from({ length: Math.floor(n / 2 / size) * 2 + 1 }, (_, i) => n / 2 + (i - Math.floor(n / 2 / size)) * size);
   const r = H * 0.44;
@@ -36,7 +38,7 @@ export function Pattern({ label, w, h }: { label: string; w: number; h: number }
       ))}
       <rect x={W / 2 - cell * 3} y={H / 2 - cell * 0.75} width={cell * 6} height={cell * 1.5} rx={cell * 0.15} fill="#101114" stroke="#FFFFFF" strokeWidth={thin * 2} />
       <text x={W / 2} y={H / 2} fill="#FFFFFF" fontFamily='"Geist Sans", "Segoe UI", sans-serif' fontWeight={600} fontSize={cell * 0.62} textAnchor="middle" dominantBaseline="central">
-        {label.length > 16 ? `${label.slice(0, 15)}…` : label}
+        {text.length > 16 ? `${text.slice(0, 15)}…` : text}
       </text>
     </svg>
   );

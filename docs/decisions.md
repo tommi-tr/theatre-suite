@@ -79,3 +79,6 @@
 2026-12-23 · Video · Immagini e diapositive dentro il file, video fuori in `video/` accanto al file: si copiano da soli, anche salvando in un'altra cartella.
 2026-12-23 · Video · PowerPoint: di norma diapositive ferme (sicure, veloci, con titoli e note); "PowerPoint dal vivo" solo per chi vuole le animazioni e solo su Windows. Le macro sono sempre disattivate.
 2026-12-23 · Video · L'immagine non va mai sul monitor dove c'è la finestra di Video, e la finestra del proiettore non prende mai la tastiera.
+2026-12-23 · Cue · Le proiezioni vengono solo dal file di Video, uno per spettacolo: la modalità "Proiezioni" è tolta, e quello che era stato preparato lì va rifatto in Video. Due posti dove preparare le stesse cose avrebbero confuso.
+2026-12-23 · Cue · Indietro rimette sugli schermi tutto quello che c'era prima del GO; Blackout e Fade to black restano solo per le luci, il Tappo (T) è per gli schermi.
+2026-12-23 · Cue · Gli schermi si aprono da soli nello Show, solo sul primario e mai sul monitor di Cue.

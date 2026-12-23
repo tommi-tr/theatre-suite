@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLang, useT } from "@theatre-suite/core";
+import { flatten } from "@theatre-suite/projection";
 import { Button, confirmYesNo, Dialog, StatusLight, type IconName } from "@theatre-suite/ui";
 import { dmxApi, dmxLinkText } from "../lib/dmx";
 import { saveDoc, writeVersion } from "../lib/files";
-import { openOutput, projErrorText, toggleTest, useProj } from "../lib/projection";
-import { usePpt } from "../lib/ppt";
+import { useMedia } from "../lib/media";
+import { screenName } from "../settings/ScreensPane";
+import { openScreens, screensState, useStage } from "../store/stage";
+import { stepTitle } from "../lib/steps";
 import { linkPanel } from "../model/link";
 import {
   addUserCheck,
@@ -48,9 +51,8 @@ export function ControlsMode() {
         <div className="cue-ctl__grid">
           <AudioCard />
           <DmxCard />
-          <ProjectorCard />
+          <ScreensCard />
           <SecondaryCard />
-          <PptCard />
           <PadCard />
         </div>
         <DryRun />
@@ -149,23 +151,45 @@ function DmxCard() {
   );
 }
 
-function ProjectorCard() {
+function ScreensCard() {
   const t = useT();
-  const open = useProj((s) => s.windowOpen);
-  const testing = useProj((s) => s.testing);
+  const show = useStage((s) => s.show);
+  const outputs = useStage((s) => s.outputs);
+  const pattern = useStage((s) => s.pattern);
+  const projector = useStage((s) => s.projector);
+  const state = useStage(screensState);
+  // The secondary receives the Video file but not the videos: nothing to report there.
+  const troubles = useMedia((s) => s.missing.length + s.broken.length) && state !== "away";
+  const look: Record<typeof state, [PillState, string, string?]> = {
+    none: ["idle", t("Not in use"), t("Link a Video file in Prepare to project images, videos and slides.")],
+    away: ["info", t("On the primary"), t("Only the primary computer projects.")],
+    closed: ["idle", t("Closed"), t("They open on the projector when you go to Show.")],
+    lost: ["stop", t("The projector is no longer connected"), t("Plug it back in: the picture comes back by itself.")],
+    waiting: ["warn", t("No projector found"), t("Connect it: the picture goes there by itself.")],
+    pattern: ["ok", t("Test grid on")],
+    on: ["ok", t("Open (state)"), show?.outputs.filter((o) => outputs.some((x) => x.id === o.id)).map((o) => screenName(t, o, show.outputs)).join(", ")],
+  };
+  const open = () =>
+    void openScreens().catch((e) => {
+      console.error("screens", e);
+      useUi.getState().showToast(t("The screen did not open: check the projector and try again."), "error");
+    });
+  const first = outputs[0]?.id;
   return (
     <Card
-      icon="image"
-      title={t("Projector")}
-      state={open ? "ok" : "idle"}
-      label={open ? t("Output open") : t("Output closed")}
-      text={open ? undefined : t("The output opens on the second screen (the projector).")}
+      icon="monitor"
+      title={t("Screens")}
+      state={troubles && look[state][0] !== "stop" ? "warn" : look[state][0]}
+      label={look[state][1]}
+      text={troubles ? t("Some files of the Video show are missing or do not play: see the settings.") : look[state][2]}
       action={
-        open
-          ? { label: testing ? t("Stop the test pattern") : t("Test pattern"), onClick: () => void toggleTest() }
-          : { label: t("Turn the output on"), onClick: () => void openOutput().catch((e) => useUi.getState().showToast(projErrorText(t, e), "error")) }
+        state === "none" || state === "away"
+          ? undefined
+          : first
+            ? { label: pattern ? t("Take the grid away") : t("Test grid"), onClick: () => projector?.setPattern(pattern ? null : first) }
+            : { label: t("Open the screens"), onClick: open }
       }
-      tab="projections"
+      tab={state === "none" || state === "away" ? undefined : "screens"}
     />
   );
 }
@@ -198,24 +222,6 @@ function PadCard() {
       />
       {testing ? <PadTestDialog onClose={() => setTesting(false)} /> : null}
     </>
-  );
-}
-
-function PptCard() {
-  const t = useT();
-  const ppt = usePpt();
-  const state: PillState = ppt.status === "on" ? "ok" : ppt.status === "error" ? "stop" : ppt.status === "connecting" ? "warn" : "idle";
-  const label = ppt.status === "on" ? (ppt.name || t("Connected")) : ppt.status === "error" ? t("Problem") : t("Not connected");
-  return (
-    <Card
-      icon="image"
-      title="PowerPoint"
-      state={state}
-      label={label}
-      text={ppt.error ?? (ppt.status === "on" ? undefined : t("Recommended: import the slides as images in Projections."))}
-      action={{ label: t("Open Projections"), onClick: () => useUi.getState().setMode("projections") }}
-      tab="projections"
-    />
   );
 }
 
@@ -296,7 +302,9 @@ function DryRun() {
   useEffect(() => setReport(null), [show?.gos, library]);
   if (!show) return null;
   const run = () => {
-    const items = new Set(show.projection.items.map((i) => i.id));
+    // The secondary receives the Video file, not the videos: only the primary can look for them.
+    const { away } = useStage.getState();
+    const { missing, broken } = useMedia.getState();
     const r = dryRun(show.gos, {
       hasLight: (sourceId, itemId) => !!library.light({ sourceId, itemId }),
       hasAudio: (sourceId, itemId) => !!library.track({ sourceId, itemId }),
@@ -305,7 +313,15 @@ function DryRun() {
         if (!s) return t("The linked file is missing from the show");
         return usable(s) ? null : sourceStatusText(t, s);
       },
-      hasProjectionItem: (id) => items.has(id),
+      hasVideo: !!library.videoSource,
+      videoProblem: (ref) => {
+        const step = library.video(ref);
+        if (!step) return t("The image or video is no longer in the Video file");
+        const file = flatten(library.videoSource!.video!.show).find((f) => f.step.id === ref.itemId)?.step.video?.path;
+        if (!file || away) return null;
+        if (missing.includes(file)) return t("{name}: the video file is missing", { name: stepTitle(t, step) });
+        return broken.includes(file) ? t("{name}: the video does not play on this computer", { name: stepTitle(t, step) }) : null;
+      },
       t,
     });
     setReport(r);

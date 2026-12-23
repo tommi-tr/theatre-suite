@@ -5,8 +5,7 @@ import { errorCode, errorDetail, newShow, parseShow, serializeShow, type CueShow
 import { api, isDemo, isTauri, type VersionEntry } from "./api";
 import { movePaths } from "./sources";
 import { APP_VERSION } from "./version";
-import { historyShows, useDoc } from "../store/doc";
-import { partsToDrop } from "../model/projection";
+import { useDoc } from "../store/doc";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
 import type { PlaybackSnapshot } from "../model/playback";
@@ -105,14 +104,8 @@ async function doSave(t: TFunc, saveAs: boolean): Promise<boolean> {
     const show = path === filePath ? seen : await movePaths(seen, filePath, path);
     // Unchanged parts come from the file the show was opened from (also for Save as); none for a new show.
     const source = filePath && (await api.pathExists(filePath)) ? filePath : null;
-    // Pictures no projection uses any more (not even one undo could bring back) leave the file.
-    const keep = [show.projection, ...historyShows().map((s) => s.projection)];
-    const drop = new Set(partsToDrop([...useDoc.getState().parts.map((p) => p.name), ...Object.keys(pending)], keep));
-    const addParts = Object.entries(pending)
-      .filter(([name]) => !drop.has(name))
-      .map(([name, fromPath]) => ({ name, fromPath }));
-    const removeParts = source ? [...drop].filter((n) => useDoc.getState().parts.some((p) => p.name === n)) : [];
-    const saved = await api.tcueSave({ path, sourcePath: source, showJson: serializeShow(show, APP), addParts, removeParts });
+    const addParts = Object.entries(pending).map(([name, fromPath]) => ({ name, fromPath }));
+    const saved = await api.tcueSave({ path, sourcePath: source, showJson: serializeShow(show, APP), addParts, removeParts: [] });
     if (show !== seen) {
       // Edits made while the file was being written keep their own state, with the new paths too.
       const now = useDoc.getState().show;
@@ -230,9 +223,13 @@ export async function openDemo(): Promise<void> {
     useEvening.setState({ baseline: demoBaseline(show.gos) });
     resetRun(show.gos, DEMO_PLAYBACK);
     useRun.setState({ startedAt: Date.now() - 12 * 60_000 - 40_000 });
-    // The picture of GO 2 is on the (simulated) output.
-    const { fireItem } = await import("./projection");
-    await fireItem("img-lettera").catch(() => {});
+    // The letter of GO 2 is on the screens, as soon as the Video file has been read.
+    const { useStage } = await import("../store/stage");
+    const off = useStage.subscribe(({ projector }) => {
+      if (!projector) return;
+      off();
+      projector.playStep("lettera");
+    });
   }
   await detectShow(DEMO_PATH);
 }

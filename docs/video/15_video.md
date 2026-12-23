@@ -5,7 +5,7 @@
 - **Provato**: test automatici; interfaccia nel browser (`/?demo`); programma vero su Linux con due monitor simulati (la finestra va sul secondo, a tutto schermo, la tastiera resta a Video anche cliccando sul proiettore); diapositive con LibreOffice.
 - **Da provare su Windows**: proiettore vero, video dentro il programma installato, diapositive e PowerPoint dal vivo con PowerPoint, telecamera, staccare e riattaccare il proiettore, computer lenti.
 - **Da provare su Mac**: tutto (il codice si compila; niente PowerPoint dal vivo).
-- **Manca**: Cue non legge ancora i `.tvideo` (guida per collegarlo: `packages/projection/README.md`).
+- Cue legge i `.tvideo` dalla 0.8.0 (Prepara → File collegati).
 
 ## Cos'è
 Prepara e proietta immagini, video, diapositive, titoli, sopratitoli, telecamera e timer, nell'ordine della serata. Da solo va bene per le prove e per gli spettacoli senza Cue; con Cue, la sera si apre solo Cue, che legge il file.

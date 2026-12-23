@@ -1,13 +1,14 @@
-import { useMemo } from "react";
+import type { ReactNode } from "react";
+import { KIND_ICON } from "@theatre-suite/projection";
 import { useT } from "@theatre-suite/core";
 import { Button, Icon } from "@theatre-suite/ui";
 import { anchorAtPoint, scriptLive } from "../script/view";
 import { useScriptDoc } from "../script/store";
-import { usable, type AudioItem, type LightItem, type LoadedSource } from "../model/sources";
+import type { VideoDo } from "../model/gos";
+import { usable, type AudioItem, type LightItem, type LoadedSource, type SourceApp, type VideoItem } from "../model/sources";
+import { useThumb } from "../lib/media";
+import { DO_ICON, doName, kindName, stepTitle } from "../lib/steps";
 import { useLibrary } from "../store/library";
-import { useDoc } from "../store/doc";
-import { useItemThumb } from "../projection/usePicture";
-import type { ProjectionItem } from "../model/show";
 import { addItemAt, newGoHere } from "./actions";
 import { endItemDrag, startItemDrag, type DragPayload } from "./drag";
 import { fmtDuration } from "./format";
@@ -16,10 +17,10 @@ import { MiniThumb } from "./MiniThumb";
 import { SourcesArea } from "./SourcesArea";
 import "./prepare.css";
 
-const TABS: { id: LibTab; label: string }[] = [
-  { id: "lights", label: "Lights" },
-  { id: "audio", label: "Audio" },
-  { id: "video", label: "Video" },
+const TABS: { id: LibTab; label: string; app: SourceApp }[] = [
+  { id: "lights", label: "Lights", app: "granvelo" },
+  { id: "audio", label: "Audio", app: "diaframma" },
+  { id: "video", label: "Video", app: "video" },
 ];
 
 /** "Nuovo GO qui" (N): the selected library item, or an empty GO, at the reading point of the script. */
@@ -45,12 +46,9 @@ export function LibraryPanel() {
   const scriptReady = useScriptDoc((s) => s.status === "ready");
   const q = query.trim().toLowerCase();
 
-  const groups = useMemo(() => {
-    if (tab === "video") return [];
-    const app = tab === "lights" ? "granvelo" : "diaframma";
-    return library.sources.filter((s) => s.link.app === app && usable(s));
-  }, [library, tab]);
-  const linked = library.sources.some((s) => s.link.app === (tab === "lights" ? "granvelo" : "diaframma"));
+  const app = TABS.find((x) => x.id === tab)!.app;
+  const linked = library.sources.filter((s) => s.link.app === app);
+  const groups = linked.filter(usable);
 
   return (
     <aside className="cue-library cue-lib" aria-label={t("Libraries")}>
@@ -69,29 +67,34 @@ export function LibraryPanel() {
           </button>
         ))}
       </div>
-      {tab !== "video" ? (
-        <label className="cue-lib__search">
-          <Icon name="search" size={13} />
-          <input
-            className="cue-lib__input"
-            type="search"
-            value={query}
-            placeholder={t("Search…")}
-            aria-label={t("Search in the library")}
-            onChange={(e) => useLibraryUi.getState().setQuery(e.currentTarget.value)}
-            onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), useLibraryUi.getState().setQuery(""))}
-          />
-        </label>
-      ) : null}
+      <label className="cue-lib__search">
+        <Icon name="search" size={13} />
+        <input
+          className="cue-lib__input"
+          type="search"
+          value={query}
+          placeholder={t("Search…")}
+          aria-label={t("Search in the library")}
+          onChange={(e) => useLibraryUi.getState().setQuery(e.currentTarget.value)}
+          onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), useLibraryUi.getState().setQuery(""))}
+        />
+      </label>
       <div className="cue-lib__scroll" role="tabpanel">
-        {tab === "video" ? (
-          <VideoList selected={selected} />
-        ) : !linked ? (
-          <p className="cue-lib__note">{tab === "lights" ? t("Link a Granvelo file to see its light memories here.") : t("Link a Diaframma file to see its sound tracks here.")}</p>
+        {!linked.length ? (
+          <p className="cue-lib__note">
+            {tab === "lights"
+              ? t("Link a Granvelo file to see its light memories here.")
+              : tab === "audio"
+                ? t("Link a Diaframma file to see its sound tracks here.")
+                : t("Link a Video file to see its images, videos and slides here. Cue projects them by itself.")}
+          </p>
         ) : groups.length === 0 ? (
           <p className="cue-lib__note">{t("The linked file cannot be used now: see Linked files above.")}</p>
         ) : (
-          groups.map((s) => (tab === "lights" ? <LightGroup key={s.link.id} source={s} q={q} selected={selected} /> : <AudioGroup key={s.link.id} source={s} q={q} selected={selected} />))
+          groups.map((s) => {
+            const Group = tab === "lights" ? LightGroup : tab === "audio" ? AudioGroup : VideoGroup;
+            return <Group key={s.link.id} source={s} q={q} selected={selected} />;
+          })
         )}
       </div>
       <div className="cue-lib__foot">
@@ -108,52 +111,6 @@ export function LibraryPanel() {
       </div>
     </aside>
   );
-}
-
-/** The Video tab: the steps of the sequence, then its images and videos (made in Proiezioni). */
-function VideoList({ selected }: { selected: DragPayload | null }) {
-  const t = useT();
-  const items = useDoc((s) => s.show?.projection.items ?? []);
-  const rows: { payload: DragPayload; name: string; sub?: string; thumb?: ProjectionItem; step?: boolean }[] = [
-    { payload: { kind: "projection", sourceId: "", itemId: "@next" }, name: t("Next step"), sub: t("The next image of the sequence"), step: true },
-    { payload: { kind: "projection", sourceId: "", itemId: "@previous" }, name: t("Previous step"), sub: t("The image before"), step: true },
-    ...items.map((i) => ({ payload: { kind: "projection" as const, sourceId: "", itemId: i.id }, name: i.name, sub: i.kind === "video" ? `${t("video")}${i.durationSec ? ` · ${fmtDuration(i.durationSec)}` : ""}` : i.kind === "slide" ? t("slide") : undefined, thumb: i })),
-  ];
-  return (
-    <section>
-      {rows.map((r) => (
-        <div
-          key={r.payload.itemId}
-          className={`cue-item cue-item--video${same(selected, r.payload) ? " cue-item--on" : ""}`}
-          draggable
-          role="option"
-          aria-selected={same(selected, r.payload)}
-          tabIndex={0}
-          onDragStart={(e) => startItemDrag(e, r.payload)}
-          onDragEnd={endItemDrag}
-          onClick={() => useLibraryUi.getState().select(same(selected, r.payload) ? null : r.payload)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              useLibraryUi.getState().select(same(selected, r.payload) ? null : r.payload);
-            }
-          }}
-        >
-          {r.thumb ? <VideoThumb item={r.thumb} /> : <span className="cue-vthumb cue-vthumb--step"><Icon name="nextF" size={11} /></span>}
-          <span className="cue-item__body">
-            <span className="cue-item__name ts-ellipsis">{r.name}</span>
-            {r.sub ? <span className="cue-item__sub ts-ellipsis">{r.sub}</span> : null}
-          </span>
-        </div>
-      ))}
-      {items.length === 0 ? <p className="cue-lib__note">{t("No images yet: add them in Projections.")}</p> : null}
-    </section>
-  );
-}
-
-function VideoThumb({ item }: { item: ProjectionItem }) {
-  const url = useItemThumb(item);
-  return <span className="cue-vthumb" style={url ? { backgroundImage: `url(${url})` } : undefined} aria-hidden="true" />;
 }
 
 const same = (a: DragPayload | null, b: DragPayload) => !!a && a.kind === b.kind && a.sourceId === b.sourceId && a.itemId === b.itemId;
@@ -184,27 +141,36 @@ function LightGroup({ source, q, selected }: { source: LoadedSource; q: string; 
   );
 }
 
-function LightRow({ item, selected }: { item: LightItem; selected: DragPayload | null }) {
-  const t = useT();
-  const payload: DragPayload = { kind: "light", sourceId: item.key.sourceId, itemId: item.key.itemId };
+/** One item of the library: dragged onto the script, or chosen with a click for "New GO here". */
+function Row({ payload, selected, dept, title, children }: { payload: DragPayload; selected: DragPayload | null; dept: LibTab; title?: string; children: ReactNode }) {
+  const on = same(selected, payload);
+  const toggle = () => useLibraryUi.getState().select(on ? null : payload);
   return (
     <div
-      className={`cue-item cue-item--lights${same(selected, payload) ? " cue-item--on" : ""}`}
+      className={`cue-item cue-item--${dept}${on ? " cue-item--on" : ""}`}
       draggable
       role="option"
-      aria-selected={same(selected, payload)}
+      aria-selected={on}
       tabIndex={0}
-      title={item.note || undefined}
+      title={title}
       onDragStart={(e) => startItemDrag(e, payload)}
       onDragEnd={endItemDrag}
-      onClick={() => useLibraryUi.getState().select(same(selected, payload) ? null : payload)}
+      onClick={toggle}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          useLibraryUi.getState().select(same(selected, payload) ? null : payload);
-        }
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        toggle();
       }}
     >
+      {children}
+    </div>
+  );
+}
+
+function LightRow({ item, selected }: { item: LightItem; selected: DragPayload | null }) {
+  const t = useT();
+  return (
+    <Row payload={{ kind: "light", ...item.key }} selected={selected} dept="lights" title={item.note || undefined}>
       <span className="cue-item__num">{item.number}</span>
       <MiniThumb thumb={item.thumbnail} />
       <span className="cue-item__body">
@@ -216,7 +182,7 @@ function LightRow({ item, selected }: { item: LightItem; selected: DragPayload |
           <Icon name="nextF" size={11} />
         </span>
       ) : null}
-    </div>
+    </Row>
   );
 }
 
@@ -233,32 +199,15 @@ function AudioGroup({ source, q, selected }: { source: LoadedSource; q: string; 
 
 function AudioRow({ item, selected }: { item: AudioItem; selected: DragPayload | null }) {
   const t = useT();
-  const payload: DragPayload = { kind: "audio", sourceId: item.key.sourceId, itemId: item.key.itemId };
-  const noFile = item.path === null;
   return (
-    <div
-      className={`cue-item cue-item--audio${same(selected, payload) ? " cue-item--on" : ""}`}
-      draggable
-      role="option"
-      aria-selected={same(selected, payload)}
-      tabIndex={0}
-      onDragStart={(e) => startItemDrag(e, payload)}
-      onDragEnd={endItemDrag}
-      onClick={() => useLibraryUi.getState().select(same(selected, payload) ? null : payload)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          useLibraryUi.getState().select(same(selected, payload) ? null : payload);
-        }
-      }}
-    >
+    <Row payload={{ kind: "audio", ...item.key }} selected={selected} dept="audio">
       <span className="cue-item__num">{item.number ?? ""}</span>
       <span className="cue-item__body">
         <span className="cue-item__name ts-ellipsis">{item.name}</span>
         <span className="cue-item__sub">
           {fmtDuration(item.durationSec)}
           {item.loop ? ` · ${t("loop")}` : ""}
-          {noFile ? <span className="cue-item__warn"> · {t("audio file not found")}</span> : null}
+          {item.path === null ? <span className="cue-item__warn"> · {t("audio file not found")}</span> : null}
         </span>
       </span>
       {item.startsByItself ? (
@@ -266,6 +215,64 @@ function AudioRow({ item, selected }: { item: AudioItem; selected: DragPayload |
           <Icon name="nextF" size={11} />
         </span>
       ) : null}
-    </div>
+    </Row>
+  );
+}
+
+const DOS: VideoDo[] = ["next", "previous", "clear"];
+
+/** The Video tab: the commands to the screens, then the steps of the file in their order, slides under their presentation. */
+function VideoGroup({ source, q, selected }: { source: LoadedSource; q: string; selected: DragPayload | null }) {
+  const t = useT();
+  const items = source.videos.map((item, i) => ({ item, n: i + 1 })).filter(({ item, n }) => matches(q, item.name, n, item.notes, item.group?.name ?? null));
+  const hints: Record<VideoDo, string> = {
+    next: t("What follows in the order of the file, or the next click of a live PowerPoint"),
+    previous: t("What came before in the order of the file"),
+    clear: t("Nothing on the screens: black until the next picture"),
+  };
+  return (
+    <section>
+      {q
+        ? null
+        : DOS.map((d) => (
+            <Row key={d} payload={{ kind: "videoDo", sourceId: "", itemId: d }} selected={selected} dept="video" title={hints[d]}>
+              <span className="cue-vthumb cue-vthumb--step">
+                <Icon name={DO_ICON[d]} size={11} />
+              </span>
+              <span className="cue-item__body">
+                <span className="cue-item__name ts-ellipsis">{doName(t, d)}</span>
+              </span>
+            </Row>
+          ))}
+      <GroupHead source={source} count={items.length} />
+      {items.length === 0 ? <p className="cue-lib__note">{q ? t("Nothing found.") : t("No steps in this file yet: add them in Video.")}</p> : null}
+      {items.map(({ item, n }, i) => (
+        <div key={item.id}>
+          {item.group && item.group.id !== items[i - 1]?.item.group?.id ? <p className="cue-lib__sub ts-ellipsis">{item.group.name}</p> : null}
+          <Row payload={{ kind: "video", ...item.key }} selected={selected} dept="video" title={item.notes || undefined}>
+            <span className="cue-item__num">{n}</span>
+            <StepThumb item={item} className="cue-vthumb" />
+            <span className="cue-item__body">
+              <span className="cue-item__name ts-ellipsis">{stepTitle(t, item)}</span>
+              <span className="cue-item__sub ts-ellipsis">
+                {kindName(t, item.kind)}
+                {item.duration ? ` · ${fmtDuration(item.duration)}` : ""}
+                {item.skip ? ` · ${t("skipped in Video")}` : ""}
+              </span>
+            </span>
+          </Row>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** The picture of a step (a frame of a video), or the icon of its kind. */
+export function StepThumb({ item, className }: { item: Pick<VideoItem, "thumb" | "kind"> | null; className: string }) {
+  const url = useThumb(item?.thumb);
+  return (
+    <span className={className} style={url ? { backgroundImage: `url("${url}")` } : undefined} aria-hidden="true">
+      {url ? null : <Icon name={item ? KIND_ICON[item.kind] : "image"} size={13} />}
+    </span>
   );
 }

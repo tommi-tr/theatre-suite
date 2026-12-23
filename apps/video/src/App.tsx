@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { I18nProvider, useApplyTheme } from "@theatre-suite/core";
 import { DICTS } from "./i18n";
-import { api } from "./lib/api";
 import { useSettings } from "./store/settings";
 import { Shell } from "./shell/Shell";
 
@@ -14,7 +13,6 @@ export function App() {
   }, []);
   useEffect(() => {
     document.documentElement.lang = settings.language;
-    void api.setLanguage(settings.language).catch(() => {});
   }, [settings.language]);
   if (!loaded) return null;
   return (

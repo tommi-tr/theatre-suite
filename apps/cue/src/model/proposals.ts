@@ -5,7 +5,7 @@ import type { Library } from "./sources";
 
 /**
  * The lights and sounds marked in a Bardo script, as proposals of GOs: each at the point where it is named, with the
- * memory or the track of the same name when the library has one (else an empty GO that says what is wanted).
+ * memory, the track or the step of Video of the same name when the library has one (else an empty GO that says what is wanted).
  */
 export interface GoProposal {
   key: string;
@@ -13,7 +13,7 @@ export interface GoProposal {
   /** "Temporale" */
   name: string;
   anchor: GoAnchor;
-  /** The memory or the track with that name. */
+  /** The memory, the track or the step with that name. */
   match: { ref: ItemRef; name: string; auto: boolean } | null;
   /** A GO that already does it is there (its number is given by the caller's list). */
   goId: string | null;
@@ -27,7 +27,7 @@ const alike = (a: string, b: string): number => {
 };
 
 function bestMatch(cue: LineCue, library: Library): GoProposal["match"] {
-  const list = cue.dept === "light" ? library.lights : cue.dept === "audio" ? library.audio : [];
+  const list = cue.dept === "light" ? library.lights : cue.dept === "audio" ? library.audio : library.videos.map((v) => ({ ...v, startsByItself: false }));
   let best: GoProposal["match"] = null;
   let score = 0.74;
   for (const i of list) {
@@ -65,9 +65,8 @@ export function goProposals(lines: readonly ScriptLine[], pages: readonly PageTe
 
 /** The GO plays the proposed item; without one, it has something of that kind or says its name. */
 function does(g: Go, cue: LineCue, match: GoProposal["match"]): boolean {
-  if (match) return g.actions.some((a) => (a.kind === "light" || a.kind === "audio") && a.ref.sourceId === match.ref.sourceId && a.ref.itemId === match.ref.itemId);
-  const kind = cue.dept === "video" ? "projection" : cue.dept;
-  return g.actions.some((a) => a.kind === kind) || (g.label ?? "").includes(cue.name) || (g.note ?? "").includes(cue.name);
+  if (match) return g.actions.some((a) => (a.kind === "light" || a.kind === "audio" || a.kind === "video") && a.ref.sourceId === match.ref.sourceId && a.ref.itemId === match.ref.itemId);
+  return g.actions.some((a) => a.kind === cue.dept) || (g.label ?? "").includes(cue.name) || (g.note ?? "").includes(cue.name);
 }
 
 /** The GOs with the chosen proposals added; proposals on the same row of the script are one GO. `wanted`: "Luce: Sera". */
@@ -76,7 +75,7 @@ export function withProposals(gos: readonly Go[], chosen: readonly GoProposal[],
   const at = new Map<string, string>();
   for (const p of chosen) {
     const place = `${p.anchor.page}:${p.anchor.y.toFixed(3)}`;
-    if (p.match && p.dept !== "video") {
+    if (p.match) {
       const action = { id: makeId(), kind: p.dept, ref: { ...p.match.ref } } as Action;
       const r = dropAction(next, p.anchor, action, { makeId, auto: p.match.auto });
       next = r.gos;

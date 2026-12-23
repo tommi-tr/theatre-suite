@@ -28,6 +28,9 @@ export interface VideoLibrary {
   show: Show;
 }
 
+/** The icon of each kind of step (names of `packages/ui`), the same in Video and in Cue. */
+export const KIND_ICON = { image: "image", video: "video", color: "droplet", text: "type", timer: "clock", camera: "camera", black: "blackout", live: "slides" } as const satisfies Record<StepKind, string>;
+
 /** `showJson`: the parsed `show.json` of a `.tvideo`. Throws `ParseError`. */
 export function readLibrary(showJson: unknown): VideoLibrary {
   const show = parseShow(showJson);

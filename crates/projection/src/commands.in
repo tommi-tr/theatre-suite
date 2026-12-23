@@ -23,5 +23,4 @@ pub const COMMANDS: &[&str] = &[
     "live_start",
     "live_command",
     "live_stop",
-    "keep_awake",
 ];

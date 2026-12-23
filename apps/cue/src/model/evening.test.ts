@@ -29,17 +29,22 @@ describe("dry run", () => {
       go("b", 2, [{ id: "y", kind: "audio", ref: { sourceId: "d", itemId: "t9" } }]),
       go("c", 3, []),
       go("d", 4, [{ id: "z", kind: "light", ref: { sourceId: "gone", itemId: "m1" } }]),
+      go("e", 5, [{ id: "v", kind: "video", ref: { sourceId: "v", itemId: "s1" } }]),
+      go("f", 6, [{ id: "w", kind: "video", ref: { sourceId: "v", itemId: "s2" } }]),
+      go("g", 7, [{ id: "n", kind: "videoDo", do: "next" }]),
     ];
     const r = dryRun(gos, {
       hasLight: (s, i) => s === "g" && i === "m1",
       hasAudio: () => false,
       sourceProblem: (s) => (s === "gone" ? "File non trovato" : null),
-      hasProjectionItem: () => true,
+      hasVideo: false,
+      videoProblem: (r) => (r.itemId === "s2" ? "File video mancante" : null),
       t: id,
     });
-    expect(r.gos).toBe(4);
-    expect(r.actions).toBe(3);
-    expect(r.problems.map((p) => p.goId)).toEqual(["b", "c", "d"]);
+    expect(r.gos).toBe(7);
+    expect(r.actions).toBe(6);
+    expect(r.problems.map((p) => p.goId)).toEqual(["b", "c", "d", "f", "g"]);
+    expect(r.problems[3].text).toBe("File video mancante");
     expect(r.problems[2].text).toBe("File non trovato");
   });
 });

@@ -107,7 +107,6 @@ export const it: Dict = {
   "Prepare": "Prepara",
   "Preset (house lights)": "Piazzato",
   "Primary and secondary": "Primario e secondario",
-  "Projections": "Proiezioni",
   "Put this version in place of the file": "Metti questa versione al posto del file",
   "Quit": "Esci",
   "Reading the versions…": "Lettura delle versioni…",
@@ -155,4 +154,5 @@ export const it: Dict = {
   "Whole copies of this file, script included, kept next to it. Going back to one never loses what you have now.":
     "Copie intere di questo file, copione compreso, conservate accanto a lui. Tornare a una di esse non fa mai perdere quello che hai ora.",
   "Zoom": "Zoom",
+  "While Cue is open, the computer does not go to sleep and the screen stays on.": "Finché Cue è aperto, il computer non va in sospensione e lo schermo resta acceso.",
 };

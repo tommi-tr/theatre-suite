@@ -1204,3 +1204,32 @@
 .cue-gomarks[data-mode="prepare"] .cue-gomark__hit:active {
   cursor: grabbing;
 }
+
+/* The report of the evening on paper: only the printer sees it. */
+#cue-print {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  body > *:not(#cue-print) {
+    display: none;
+  }
+  #cue-print {
+    display: block;
+  }
+  #cue-print pre {
+    margin: 0;
+    font: 12px/1.5 var(--font-ui);
+    white-space: pre-wrap;
+    color: #000;
+  }
+}
