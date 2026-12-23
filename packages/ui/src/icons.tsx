@@ -180,6 +180,8 @@ export const ICONS = {
   bench: "M6 3v18M12 3v18M18 3v18M4 15h4M10 8h4M16 12h4",
   /** Stage (Allestimento): the stage floor with a truss and two lights above. */
   stage: "M3 20l3-6h12l3 6zM4 4h16M8 4v3M16 4v3",
+  /** A game controller. */
+  gamepad: "M7.5 6h9a5 5 0 0 1 4.9 4l1.1 6.3a2.5 2.5 0 0 1-4.4 2L15.7 15.5H8.3L5.9 18.3a2.5 2.5 0 0 1-4.4-2L2.6 10a5 5 0 0 1 4.9-4zM7.5 9v3.5M5.75 10.75h3.5M15 9.5h.01M17.5 12h.01",
   /** A plug: the DMX output (cable to the lights). */
   plug: "M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5",
 } as const;

@@ -42,7 +42,7 @@ jobs:
         run: pnpm -r typecheck
 
       - name: Tests (data model, file format, crossfade, dictionary)
-        run: pnpm --filter granvelo test
+        run: pnpm --filter @theatre-suite/core --filter granvelo test
 
       - name: Build installer
         run: pnpm --filter granvelo tauri build --bundles nsis

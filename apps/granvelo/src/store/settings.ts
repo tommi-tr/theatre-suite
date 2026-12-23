@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { debounce, type Lang, type ThemePref } from "@theatre-suite/core";
 import { api, isTauri } from "../lib/api";
+import { DEFAULT_PAD_MAP, normalizePadMap, type PadMap } from "../lib/pad";
 
 /** How intensities are written in the desk: DMX steps 0–255 or percent. */
 export type Units = "dmx" | "percent";
@@ -48,8 +49,12 @@ export interface Settings {
   deskGroups: boolean;
   /** Banco and Show: the Grand Master ("Main") is shown next to the lights. */
   deskMain: boolean;
-  /** PlayStation controller in the Show (in development): ✕ GO, ○ Back, □ Pause. */
+  /** A game controller (PlayStation or another) gives the commands of the Show. */
   gamepad: boolean;
+  /** Which button does what (one button, one action). */
+  padButtons: PadMap;
+  /** A short vibration confirms the command. */
+  padVibrate: boolean;
   /** The phone remote is on (a page on the local Wi-Fi for the technicians on stage). */
   phoneEnabled: boolean;
   recentFiles: string[];
@@ -76,6 +81,8 @@ export const DEFAULT_SETTINGS: Settings = {
   deskGroups: true,
   deskMain: true,
   gamepad: false,
+  padButtons: DEFAULT_PAD_MAP,
+  padVibrate: false,
   phoneEnabled: false,
   recentFiles: [],
 };
@@ -112,6 +119,8 @@ export function normalizeSettings(raw: unknown): Settings {
     deskGroups: r.deskGroups !== false,
     deskMain: r.deskMain !== false,
     gamepad: r.gamepad === true,
+    padButtons: normalizePadMap(r.padButtons),
+    padVibrate: r.padVibrate === true,
     phoneEnabled: r.phoneEnabled === true,
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x): x is string => typeof x === "string").slice(0, 10) : [],
   };

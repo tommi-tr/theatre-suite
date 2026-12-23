@@ -9,6 +9,7 @@ import { useSettings, type ShowDesk } from "../../store/settings";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
 import { clock, useNow } from "./Nastro";
+import { PadChip } from "./pad";
 import { MastersToggles } from "../desk/BlindButton";
 import { back, blackout, emergency, fadeToBlack, fromTheTop, go, leaveEmergency, lockedSays, pause, showBlind, toggleLock } from "./actions";
 
@@ -168,6 +169,7 @@ export function ShowFooter() {
         <Icon name="history" size={13} />
         {st.startedAt !== null ? t("Evening {time}", { time: clock(now - st.startedAt) }) : t("The evening starts at the first GO")}
       </span>
+      <PadChip />
       <span className="ts-spacer" />
       <KeyCommandBar>
         <KeyCommand icon="blackout" keys="B" active={st.blackout} onMouseDown={noFocus} onClick={() => blackout(t)} disabled={!!st.emergency} title={t("Everything dark at once; press again to bring it back")}>

@@ -9,7 +9,6 @@ import {
   SettingsFooter,
   SettingsLayout,
   SettingsRow as Row,
-  Switch,
   confirmYesNo,
   type SettingsCategory,
 } from "@theatre-suite/ui";
@@ -27,13 +26,14 @@ import { useMeasure } from "../store/previewDetail";
 import { picturesPerSecond } from "../stage/detail";
 import { DecimalInput } from "./DecimalInput";
 import { ReliabilityPane } from "./ReliabilityPane";
-import { startGamepad, usePad, type PadButton } from "../lib/gamepad";
+import { ControllerPane } from "./ControllerPane";
 
 const TABS: SettingsCategory<SettingsTab>[] = [
   { id: "general", label: "General", icon: "settings" },
   { id: "dmx", label: "DMX output", icon: "plug" },
   { id: "preview", label: "Preview", icon: "eye" },
   { id: "memories", label: "Memories", icon: "bench" },
+  { id: "controller", label: "Controller", icon: "gamepad" },
   { id: "test", label: "Test", icon: "check" },
   { id: "about", label: "About", icon: "info" },
 ];
@@ -91,7 +91,6 @@ export function SettingsDialog() {
                 ]}
               />
             </Row>
-            <GamepadRow />
           </>
         ) : tab === "dmx" ? (
           <DmxPane />
@@ -99,6 +98,8 @@ export function SettingsDialog() {
           <PreviewPane value={s.previewDetail} onChange={(previewDetail) => update({ previewDetail })} />
         ) : tab === "memories" ? (
           <MemoriesPane />
+        ) : tab === "controller" ? (
+          <ControllerPane />
         ) : tab === "test" ? (
           <ReliabilityPane />
         ) : (
@@ -473,29 +474,5 @@ function MemoriesPane() {
       </Row>
       <FtbRow />
     </>
-  );
-}
-
-/** PlayStation controller (in development): on/off and what is connected now. */
-function GamepadRow() {
-  const t = useT();
-  const on = useSettings((x) => x.settings.gamepad);
-  const name = usePad((x) => x.name);
-  const ps = usePad((x) => x.playstation);
-  const last = usePad((x) => x.last);
-  useEffect(() => startGamepad(() => false, () => {}), []);
-  const names: Record<PadButton, string> = { cross: "✕", circle: "○", square: "□", triangle: "△", options: "Options", up: "↑", down: "↓", left: "←", right: "→" };
-  return (
-    <Row
-      label={`${t("PlayStation controller")} · ${t("in development")}`}
-      hint={t("In the Show: ✕ GO, ○ Back, □ Pause. Connect the controller by USB or Bluetooth and press a button so that Windows shows it to Granvelo.")}
-    >
-      <div className="gv-padrow">
-        <Switch checked={on} label={t("PlayStation controller")} onChange={(gamepad) => useSettings.getState().update({ gamepad })} />
-        <span className="ts-muted gv-padrow__state">
-          {name ? `${ps ? t("PlayStation controller connected") : t("Controller connected (not PlayStation)")}${last ? ` · ${t("last button {b}", { b: names[last] })}` : ""}` : t("No controller seen: press a button on it.")}
-        </span>
-      </div>
-    </Row>
   );
 }

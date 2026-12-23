@@ -7,7 +7,7 @@ export type Mode = "setup" | "desk" | "show";
 export type DialogKind = "settings" | "versions" | "newShow" | "check" | "sequence" | "print" | "phone" | "groups";
 
 /** Categories of the Settings window (10_granvelo.md, "Impostazioni"). */
-export type SettingsTab = "general" | "dmx" | "preview" | "memories" | "test" | "about";
+export type SettingsTab = "general" | "dmx" | "preview" | "memories" | "controller" | "test" | "about";
 
 export interface Toast {
   message: string;
