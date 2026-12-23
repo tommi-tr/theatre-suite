@@ -1,4 +1,4 @@
-import { padAction, readPadMap, type PadButton, type PadEvent, type TFunc } from "@theatre-suite/core";
+import { readPadMap, type PadButton, type TFunc } from "@theatre-suite/core";
 
 /**
  * The game controller in the Show: which action each button does and which ones ask to be held down. The controller
@@ -45,13 +45,4 @@ export function padBlock(s: { on: boolean; dialog: boolean; locked: boolean; foc
   if (s.locked) return "lock";
   if (!s.focused) return "background";
   return null;
-}
-
-/** What an event of the controller means: `run` the action, or `hold` = the button of a held action went down, `end` = it came up. */
-export function padMeaning(map: PadMap, e: PadEvent): { action: PadAction; what: "run" | "hold" | "end" } | null {
-  const action = padAction(map, e.button);
-  if (!action) return null;
-  if (e.type === "release") return needsHold(action) ? { action, what: "end" } : null;
-  if (e.type === "hold") return needsHold(action) ? { action, what: "run" } : null;
-  return { action, what: needsHold(action) ? "hold" : "run" };
 }

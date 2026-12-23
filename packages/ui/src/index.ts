@@ -3,3 +3,4 @@ export * from "./components";
 export * from "./launcherLink";
 export * from "./confirm";
 export * from "./padGlyph";
+export * from "./pad";
