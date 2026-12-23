@@ -56,6 +56,22 @@ apps/diaframma/
 - Every change is written to `rehearsal-journal.json` **before** it is made; on exit, or at the
   next start after a crash, the original values are put back.
 
+## Rehearsal mode (macOS)
+Same `Rehearsal` type as on Windows, in `src-tauri/src/rehearsal/mac/`; what can be decided without the system is in
+`mac_logic.rs` and is tested on every computer.
+- `hal.rs`: outputs, their volume, and the programs that play (process objects of Core Audio, macOS 14.2+). Helpers count
+  as their application (`apps.rs`: the tabs of Chrome, the web pages of Safari).
+- `router.rs` + `tap.rs`: volume and output of a program. A **process tap** takes its sound (macOS silences the program), a
+  **private aggregate device** made of the chosen output and of the tap gives it back with the volume wanted. Made only when
+  one of the two is changed, removed when both are back to normal. Both belong to the process: when Diaframma ends, however
+  it ends, macOS removes them and the program plays by itself. The journal keeps only the volumes of the outputs.
+- `consent.rs`: the permission is asked **before** any tap exists. macOS would ask by itself when a tap starts, but until the
+  user answers it holds every call to Core Audio, also the ones that play the show.
+- `players.rs`: Spotify, Music, VLC and QuickTime Player through Apple Events, on a thread of its own. A player that is
+  closed is never opened.
+- Entitlements for a signed and notarised version (hardened runtime): `com.apple.security.automation.apple-events` and
+  `com.apple.security.device.audio-input`. The usage texts are already in `Info.plist` and `macos/it.lproj`.
+
 ## Files
 - `.diaframma` cue list: JSON, `format: "diaframma.cuelist"`, `formatVersion: 3`,
   absolute and relative audio paths. Only the current version is read (no compatibility with

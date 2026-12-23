@@ -9,7 +9,7 @@ const TEXTS: [windows: string, en: string, it: string][] = [
     "The first time, macOS asks whether Diaframma may find devices on the local network: answer Allow.",
     "La prima volta macOS chiede se Diaframma può trovare dispositivi sulla rete locale: rispondi Consenti.",
   ],
-  ["Browser · last tab only", "Browser · volume and output only", "Browser · solo volume e uscita"],
+  ["Browser · last tab only", "Browser", "Browser"],
   ["VLC · its own keyboard shortcuts", "Media player", "Lettore multimediale"],
   ["This program has no volume of its own in Windows yet: start it playing first.", "The volume of each program needs macOS 14.2 or later.", "Per il volume di ogni programma serve macOS 14.2 o successivo."],
   ["Output per program not available on this Windows", "Volume and output of each program: macOS 14.2 or later", "Volume e uscita per programma: da macOS 14.2 in poi"],
