@@ -823,7 +823,8 @@ pub fn list_devices() -> Vec<String> {
         for d in devs {
             if let Ok(desc) = d.description() {
                 let n = desc.name().to_string();
-                if !names.contains(&n) {
+                // Private devices Rehearsal makes on macOS for one program: only this app sees them.
+                if !names.contains(&n) && !n.starts_with("Diaframma · ") {
                     names.push(n);
                 }
             }
