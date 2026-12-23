@@ -1,9 +1,10 @@
 import { message, open, save } from "@tauri-apps/plugin-dialog";
 import { basename, findShow, type TFunc } from "@theatre-suite/core";
 import { confirmSave, confirmYesNo } from "@theatre-suite/ui";
-import { newShow, ParseError, parseShowText, serializeShow, usedParts, type Show } from "@theatre-suite/projection";
+import { native, newShow, ParseError, parseShowText, serializeShow, usedParts, type Show } from "@theatre-suite/projection";
 import { api, isDemo, isTauri, type VersionEntry } from "./api";
 import { APP_VERSION } from "./version";
+import { outsideFiles, renameFiles } from "../model/edit";
 import { historyShows, useDoc } from "../store/doc";
 import { useSettings } from "../store/settings";
 import { useUi, type Mode } from "../store/ui";
@@ -11,6 +12,7 @@ import { useStage } from "../store/stage";
 
 const EXT = /\.tvideo$/i;
 const FILTER = [{ name: "Video", extensions: ["tvideo"] }];
+const dirname = (p: string): string => p.replace(/[\\/][^\\/]*$/, "");
 const parse = (text: string): Show => parseShowText(text);
 
 /** Errors are `code: detail`, from the native side and from the reading of the show. */
@@ -86,6 +88,32 @@ export async function saveDoc(t: TFunc, saveAs = false): Promise<boolean> {
   }
 }
 
+/** The show goes to another folder: its videos go with it, the presentations are found again where they are. */
+async function bringFiles(t: TFunc, from: string, to: string): Promise<void> {
+  const show = useDoc.getState().show;
+  if (!isTauri || !show || dirname(from) === dirname(to)) return;
+  const { videos, originals } = outsideFiles(show);
+  const moved = new Map<string, string>();
+  const ui = useUi.getState();
+  const own = !ui.busy;
+  try {
+    for (const rel of videos) {
+      const path = await native.resolvePath(from, rel);
+      // A video already missing stays missing: "Check everything" tells it.
+      if (!path || !(await api.pathExists(path))) continue;
+      if (own) ui.setBusy({ text: t("Copying {name} next to the show…", { name: basename(rel) }), progress: 0 });
+      moved.set(rel, await native.copyVideo(to, path));
+    }
+    for (const rel of originals) {
+      const path = await native.resolvePath(from, rel);
+      if (path) moved.set(rel, (await native.relativePath(to, path)) ?? path);
+    }
+  } finally {
+    if (own) ui.setBusy(null);
+  }
+  if ([...moved].some(([a, b]) => a !== b)) useDoc.getState().change((s) => renameFiles(s, moved));
+}
+
 async function doSave(t: TFunc, saveAs: boolean): Promise<boolean> {
   const st = useDoc.getState();
   if (!st.show) return false;
@@ -101,6 +129,7 @@ async function doSave(t: TFunc, saveAs: boolean): Promise<boolean> {
   }
   try {
     if (path === st.filePath) await keepOldContentOnce(t, path);
+    else if (st.filePath) await bringFiles(t, st.filePath, path);
     // What is written: the show and the pending parts as they are now (edits made during the save stay dirty).
     const { show, pending, filePath } = useDoc.getState();
     if (!show) return false;

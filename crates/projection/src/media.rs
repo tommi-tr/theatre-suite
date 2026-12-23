@@ -233,6 +233,7 @@ const VIDEO_CODECS: [&str; 24] = [
 
 /// A video chosen outside the show folder: copied into `<show folder>/video/` (never overwriting) so that it travels
 /// with the show. `progress` gets 0–1. Returns the path relative to the show file. A failed copy leaves nothing.
+/// The same file already there is not copied again.
 pub fn copy_into_show(show_file: &str, from: &str, mut progress: impl FnMut(f64)) -> Result<String, String> {
     use std::io::Write;
     let src = Path::new(from);
@@ -246,8 +247,18 @@ pub fn copy_into_show(show_file: &str, from: &str, mut progress: impl FnMut(f64)
     std::fs::create_dir_all(&dir).map_err(|e| format!("io: {}: {e}", dir.display()))?;
     let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
     let mut target = dir.join(name);
+    let same = |target: &Path| {
+        target == src
+            || (std::fs::metadata(target).is_ok_and(|m| m.len().max(1) == total)
+                && target.to_str().and_then(|t| files::sha256_known(t).ok()).is_some_and(|h| files::sha256_known(from).is_ok_and(|f| f == h)))
+    };
     let mut n = 2;
     let mut out = loop {
+        // Already there (added twice, or saved again in the same folder).
+        if same(&target) {
+            progress(1.0);
+            return Ok(format!("video/{}", target.file_name().and_then(|n| n.to_str()).unwrap_or_default()));
+        }
         match File::options().write(true).create_new(true).open(&target) {
             Ok(f) => break f,
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
@@ -399,6 +410,9 @@ mod tests {
         let mut last = 0.0;
         assert_eq!(copy_into_show(&f, &from, |p| last = p).unwrap(), "video/a (2).mp4");
         assert_eq!(last, 1.0);
+        // The same video again is not copied twice; another one with the same name is.
+        assert_eq!(copy_into_show(&f, &from, |_| {}).unwrap(), "video/a (2).mp4");
+        fs::write(other.path().join("a.mp4"), b"abcd").unwrap();
         assert_eq!(copy_into_show(&f, &from, |_| {}).unwrap(), "video/a (3).mp4");
         assert_eq!(fs::read(d.path().join("video/a (2).mp4")).unwrap(), b"abc");
         assert!(copy_into_show(&f, &other.path().join("a.txt").to_string_lossy(), |_| {}).is_err());

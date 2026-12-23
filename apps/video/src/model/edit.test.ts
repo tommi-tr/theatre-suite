@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isGroup, newGroup, newShow, newStep, type Show, type Step } from "@theatre-suite/projection";
-import { duplicate, group, insert, move, neighbour, patchSteps, placeAfter, remove, ungroup } from "./edit";
+import { duplicate, group, insert, move, neighbour, outsideFiles, patchSteps, placeAfter, remove, removeOutput, renameFiles, ungroup } from "./edit";
 
 const st = (id: string): Step => newStep("color", id, { id });
 const make = (): Show => ({ ...newShow("x"), entries: [st("a"), newGroup("G", [st("g1"), st("g2")], { id: "G" }), st("b"), newGroup("P", [st("p1")], { id: "P", source: { type: "pptx", path: "x.pptx", sha256: "" } }), st("c")] });
@@ -56,5 +56,24 @@ describe("list of steps", () => {
   it("a change to a group reaches all its steps", () => {
     const s = patchSteps(make(), ["G"], (x) => ({ ...x, skip: true }));
     expect(s.entries.flatMap((e) => (isGroup(e) ? e.steps : [e])).filter((x) => x.skip).map((x) => x.id)).toEqual(["g1", "g2"]);
+  });
+});
+
+describe("screens", () => {
+  it("a deleted screen leaves no step without a screen", () => {
+    const s: Show = { ...newShow("x"), entries: [{ ...st("a"), outputs: ["two"] }, newGroup("G", [{ ...st("b"), outputs: ["main", "two"] }], { id: "G" })] };
+    const out = removeOutput(s, "two");
+    expect((out.entries[0] as Step).outputs).toBeNull();
+    const g = out.entries[1]!;
+    expect(isGroup(g) && g.steps[0]!.outputs).toEqual(["main"]);
+  });
+});
+
+describe("saved in another folder", () => {
+  it("finds and renames the files outside the show", () => {
+    const v = newStep("video", "v", { id: "v", video: { path: "video/a.mp4", sha256: "", duration: 1, width: 1, height: 1 } });
+    const s: Show = { ...make(), entries: [...make().entries, v] };
+    expect(outsideFiles(s)).toEqual({ videos: ["video/a.mp4"], originals: ["x.pptx"] });
+    expect(outsideFiles(renameFiles(s, new Map([["video/a.mp4", "video/a (2).mp4"], ["x.pptx", "../x.pptx"]])))).toEqual({ videos: ["video/a (2).mp4"], originals: ["../x.pptx"] });
   });
 });

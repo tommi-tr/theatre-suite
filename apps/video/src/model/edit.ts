@@ -138,3 +138,32 @@ export function patchSteps(show: Show, ids: readonly string[], fn: (s: Step) => 
 }
 
 export const patchGroup = (show: Show, id: string, patch: Partial<Group>): Show => ({ ...show, entries: show.entries.map((e) => (e.id === id && isGroup(e) ? { ...e, ...patch } : e)) });
+
+/** Steps that went only on the screen that is gone go on every screen. */
+export function removeOutput(show: Show, id: string): Show {
+  const fix = <S extends { outputs: string[] | null }>(s: S): S => {
+    if (!s.outputs?.includes(id)) return s;
+    const left = s.outputs.filter((x) => x !== id);
+    return { ...s, outputs: left.length ? left : null };
+  };
+  return { ...show, outputs: show.outputs.filter((o) => o.id !== id), entries: show.entries.map((e) => (e.kind === "group" ? { ...e, steps: e.steps.map(fix) } : fix(e))) };
+}
+
+/** Files outside the show, as written in it: videos, live presentations, the originals of the slides. */
+export const outsideFiles = (show: Show): { videos: string[]; originals: string[] } => {
+  const videos = new Set<string>();
+  const originals = new Set<string>();
+  for (const { step } of flatten(show)) {
+    if (step.video?.path) videos.add(step.video.path);
+    if (step.live?.path) originals.add(step.live.path);
+  }
+  for (const e of show.entries) if (isGroup(e) && e.source?.path) originals.add(e.source.path);
+  return { videos: [...videos], originals: [...originals] };
+};
+
+/** The same show with its outside files under other paths (it was saved in another folder). */
+export function renameFiles(show: Show, to: ReadonlyMap<string, string>): Show {
+  const at = (p: string) => to.get(p) ?? p;
+  const one = (s: Step): Step => ({ ...s, ...(s.video ? { video: { ...s.video, path: at(s.video.path) } } : {}), ...(s.live ? { live: { ...s.live, path: at(s.live.path) } } : {}) });
+  return { ...show, entries: show.entries.map((e) => (isGroup(e) ? { ...e, ...(e.source ? { source: { ...e.source, path: at(e.source.path) } } : {}), steps: e.steps.map(one) } : one(e))) };
+}

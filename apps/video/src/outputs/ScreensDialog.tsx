@@ -10,6 +10,7 @@ import { closeScreen, openScreen, useStage } from "../store/stage";
 import { useUi } from "../store/ui";
 import { Row, Slide } from "../prepare/fields";
 import { ScreenBox } from "./ScreenBox";
+import { removeOutput } from "../model/edit";
 
 const close = () => {
   useStage.getState().projector?.setPattern(null);
@@ -195,16 +196,6 @@ export function ScreensDialog() {
       </div>
     </Dialog>
   );
-}
-
-/** Steps that went only on the screen that is gone go on every screen. */
-export function removeOutput(show: Show, id: string): Show {
-  const fix = <S extends { outputs: string[] | null }>(s: S): S => {
-    if (!s.outputs?.includes(id)) return s;
-    const left = s.outputs.filter((x) => x !== id);
-    return { ...s, outputs: left.length ? left : null };
-  };
-  return { ...show, outputs: show.outputs.filter((o) => o.id !== id), entries: show.entries.map((e) => (e.kind === "group" ? { ...e, steps: e.steps.map(fix) } : fix(e))) };
 }
 
 type Handle = { kind: "corner"; i: number } | { kind: "point"; mask: string; i: number } | { kind: "mask"; mask: string; from: Point; points: Point[] };
