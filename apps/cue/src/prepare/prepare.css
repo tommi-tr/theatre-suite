@@ -193,6 +193,13 @@
   flex: 0 1 auto;
   min-width: 0;
 }
+/* A group of Video (a presentation, the surtitles of a scene) among its steps. */
+.cue-lib__sub {
+  margin: 0;
+  padding: 8px 4px 3px;
+  font-size: 11px;
+  color: var(--text-3);
+}
 .cue-lib__groupn {
   margin-left: auto;
   font-family: var(--font-mono);
@@ -235,6 +242,9 @@
 }
 .cue-item--audio::before {
   background: var(--cue-audio);
+}
+.cue-item--video::before {
+  background: var(--dept-video);
 }
 .cue-item:hover {
   background: var(--surface-2);
@@ -475,7 +485,7 @@
   }
 }
 
-/* Video tab: thumbnail of an image or video of the projections */
+/* Video tab: the picture of a step */
 .cue-vthumb {
   flex: none;
   display: grid;

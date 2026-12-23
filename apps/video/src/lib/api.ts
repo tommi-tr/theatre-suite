@@ -1,7 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { Lang } from "@theatre-suite/core";
 import { memFs } from "./memFs";
 
 export interface SessionStart {
@@ -72,7 +71,6 @@ export const isDemo = !isTauri && typeof location !== "undefined" && new URLSear
  * are in `lib/projection.ts`.
  */
 export const api = {
-  setLanguage: (lang: Lang) => (isTauri ? invoke<void>("set_language", { lang }) : Promise.resolve()),
   settingsLoad: () => (isTauri ? invoke<unknown>("settings_load") : Promise.resolve({})),
   settingsSave: (settings: unknown) => (isTauri ? invoke<void>("settings_save", { settings }) : Promise.resolve()),
   sessionStart: () => (isTauri ? invoke<SessionStart>("session_start") : Promise.resolve<SessionStart>({ crashed: false, autosave: null, openFile: null })),

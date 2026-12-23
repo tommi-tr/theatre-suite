@@ -5,16 +5,18 @@ import { splitEngineId, type AudioApi } from "./audio";
 
 /**
  * Runs the engine commands of model/playback.ts on the outputs: lights (DMX engine), sound (audio engine),
- * projections (phase 4, passed to `projection`). One output failing never stops the others: every command is tried
+ * screens (`video`: store/stage.ts). One output failing never stops the others: every command is tried
  * and failures are reported to `onError` (the interface shows them; the show goes on).
  */
+
+export type VideoCommand = Extract<EngineCommand, { kind: `video${string}` }>;
 
 export interface RunnerDeps {
   dmx: DmxApi;
   audio: AudioApi;
   library: Library;
-  /** Projection / PowerPoint commands (phase 4). */
-  projection?: (cmd: Extract<EngineCommand, { kind: "projection" }>) => void | Promise<void>;
+  /** Runs the commands to the screens. */
+  video?: (cmd: VideoCommand) => void | Promise<void>;
   onError?: (cmd: EngineCommand, error: unknown) => void;
   /** Timer for sounds with a delay (default setTimeout; tests pass their own). */
   later?: (fn: () => void, ms: number) => void;
@@ -90,8 +92,12 @@ export async function runCommand(cmd: EngineCommand, d: RunnerDeps): Promise<voi
         if (cmd.ftb) await d.dmx.fadeToBlack(0);
       }
       return;
-    case "projection":
-      await d.projection?.(cmd);
+    case "videoPlay":
+    case "videoDo":
+    case "videoBack":
+    case "videoPause":
+    case "videoEmergency":
+      await d.video?.(cmd);
       return;
   }
 }

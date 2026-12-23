@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { serialize } from "@theatre-suite/show-files/granvelo";
-import { DEMO_GOS, DEMO_LIGHTS_ID, DEMO_LIGHTS_PATH, DEMO_SOUNDS_ID, DEMO_SOUNDS_PATH, DEMO_SOURCES, demoGranveloDoc, demoSourceTexts } from "../lib/demoShow";
+import { DEMO_GOS, DEMO_LIGHTS_ID, DEMO_LIGHTS_PATH, DEMO_SOUNDS_ID, DEMO_SOUNDS_PATH, DEMO_SOURCES, DEMO_VIDEO_ID, DEMO_VIDEO_PATH, demoGranveloDoc, demoSourceTexts } from "../lib/demoShow";
 import { appForPath, baseName, failedSource, Library, newLink, parseSource, relativePath, type SourceLink } from "./sources";
 
-const [LIGHTS, SOUNDS] = DEMO_SOURCES;
+const [LIGHTS, SOUNDS, VIDEO] = DEMO_SOURCES;
 const texts = demoSourceTexts();
-const demoLibrary = () => new Library([parseSource(LIGHTS, texts.lights, { absPath: DEMO_LIGHTS_PATH }), parseSource(SOUNDS, texts.sounds, { absPath: DEMO_SOUNDS_PATH })]);
+const demoLibrary = () => new Library([parseSource(LIGHTS, texts.lights, { absPath: DEMO_LIGHTS_PATH }), parseSource(SOUNDS, texts.sounds, { absPath: DEMO_SOUNDS_PATH }), parseSource(VIDEO, texts.video, { absPath: DEMO_VIDEO_PATH })]);
 
 describe("reading sources", () => {
   it("lists the memories of a Granvelo show with stable keys", () => {
@@ -31,6 +31,21 @@ describe("reading sources", () => {
     expect(valzer).toMatchObject({ number: 3, start: "afterPrevious", startsByItself: true, exit: "fadeOut", exitSec: 4, playSec: 120 });
     expect(s.audio[0]).toMatchObject({ fadeInSec: 2, startsByItself: false, path: "C:\\Spettacoli\\La locandiera\\audio\\Campane.wav" });
     expect(s.audio[0].candidates).toHaveLength(1);
+  });
+
+  it("lists the steps of a Video show, with their group", () => {
+    const s = parseSource(VIDEO, texts.video, { absPath: DEMO_VIDEO_PATH });
+    expect(s.status).toEqual({ state: "ok" });
+    expect(s.title).toBe("Proiezioni");
+    expect(s.videos.map((v) => v.id)).toEqual(["locanda", "lettera", "tempesta", "ritratto", "sur1", "sur2", "sur3"]);
+    expect(s.videos[0]).toMatchObject({ key: { sourceId: DEMO_VIDEO_ID, itemId: "locanda" }, name: "La locanda", kind: "image", thumb: "images/locanda.svg", group: null });
+    expect(s.videos[4].group).toMatchObject({ name: "Sopratitoli · Scena IX", index: 0, count: 3 });
+    const lib = new Library([s]);
+    expect(lib.video({ sourceId: DEMO_VIDEO_ID, itemId: "tempesta" })?.kind).toBe("video");
+    expect(lib.video({ sourceId: DEMO_VIDEO_ID, itemId: "gone" })).toBeNull();
+    expect(parseSource(VIDEO, texts.lights).status.state).toBe("wrongFormat");
+    expect(parseSource({ ...VIDEO, docId: "someone-else" }, texts.video).status.state).toBe("otherDocument");
+    expect(appForPath("C:\\x\\Proiezioni.TVIDEO")).toBe("video");
   });
 
   it("plays the first existing candidate", () => {

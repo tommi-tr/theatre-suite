@@ -1,4 +1,4 @@
-import { CUE_LOGO, DIAFRAMMA_LOGO, GRANVELO_LOGO } from "@theatre-suite/ui";
+import { CUE_LOGO, DIAFRAMMA_LOGO, GRANVELO_LOGO, VIDEO_LOGO } from "@theatre-suite/ui";
 
 /**
  * The apps of the suite as the interface shows them. A new app = a new row here, one in
@@ -45,6 +45,14 @@ export const APPS: AppDef[] = [
     // Gelatina (magenta), as Granvelo itself (02_design.md). Same drawing as the app icon "Banco", thick stroke.
     accent: { dark: "#f06fcf", light: "#a3218a" },
     logo: { a: GRANVELO_LOGO.accent, b: GRANVELO_LOGO.ink, accentColor: "#c2349f", stroke: GRANVELO_LOGO.stroke },
+  },
+  {
+    id: "video",
+    name: "Video",
+    about: "Pictures, videos, slides and surtitles to project",
+    // Cyan, as in the app (02_design.md). Same drawing as the app icon "Fascio": the lens, the beam and the screen.
+    accent: { dark: "#4cd6e6", light: "#0a7886" },
+    logo: { a: VIDEO_LOGO.accent, b: VIDEO_LOGO.ink, accentColor: VIDEO_LOGO.color, stroke: VIDEO_LOGO.stroke },
   },
   {
     id: "cue",

@@ -21,7 +21,7 @@ import { linkApi, type FileEvent, type LinkEvent } from "./link";
 const tNow = () => makeT(DICTS, useSettings.getState().settings.language);
 
 /** The parts of the show a secondary may change (last write wins); the rest stays as the primary has it. */
-export const EDITABLE: (keyof CueShow)[] = ["gos", "notes", "speedZones", "layout", "projection", "checklist", "settings"];
+export const EDITABLE: (keyof CueShow)[] = ["gos", "notes", "speedZones", "layout", "checklist", "settings"];
 
 /** The top-level fields of the show that differ (by reference), restricted to `EDITABLE`. */
 export function editPatch(prev: CueShow, next: CueShow): Partial<CueShow> | null {
@@ -167,7 +167,7 @@ export function startLink(): () => void {
   const unRun = useRun.subscribe((s, prev) => {
     const info = useLink.getState().info;
     if (info.role !== "primary" || !linkUp(info)) return;
-    if (s.playback !== prev.playback || s.startedAt !== prev.startedAt || s.pausedAt !== prev.pausedAt || s.pausedMs !== prev.pausedMs || s.preset !== prev.preset || s.autoPending !== prev.autoPending) {
+    if (s.playback !== prev.playback || s.startedAt !== prev.startedAt || s.pausedAt !== prev.pausedAt || s.pausedMs !== prev.pausedMs || s.preset !== prev.preset || s.autoPending !== prev.autoPending || s.safety !== prev.safety || s.onScreen !== prev.onScreen) {
       void link.publishState(sharedRun(s));
     }
   });

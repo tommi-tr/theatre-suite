@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { demoCueFields, DEMO_LIGHTS_ID, DEMO_SOUNDS_ID, DEMO_SOUNDS_PATH, putDemoSources } from "../lib/demoShow";
+import { demoCueFields, demoSourceTexts, DEMO_LIGHTS_ID, DEMO_SOUNDS_ID, DEMO_SOUNDS_PATH, DEMO_VIDEO_ID, DEMO_VIDEO_PATH, putDemoSources } from "../lib/demoShow";
+import { putDemoSourceFile } from "../lib/sources";
 import { DEMO_PATH } from "../model/demo";
 import { newShow } from "../model/show";
 import type { GoAnchor } from "../model/gos";
@@ -26,16 +27,16 @@ describe("addItemAt (a library item dropped on the script)", () => {
     await openDemoShow(false);
   });
 
-  it("drops a picture or a step of the projections as a projection action", async () => {
+  it("drops a step of Video, or a command to the screens", async () => {
     await openDemoShow(true);
-    const first = useDoc.getState().show!.projection.items[0].id;
-    addItemAt(at(1, 0.9), { kind: "projection", sourceId: "", itemId: first }, { makeId });
-    addItemAt(at(2, 0.95), { kind: "projection", sourceId: "", itemId: "@next" }, { makeId });
-    const gos = gosOf(useDoc.getState().show!);
-    expect(gos.find((g) => g.actions.some((a) => a.kind === "projection" && (a as { projectionItemId?: string }).projectionItemId === first))).toBeTruthy();
-    expect(gos.some((g) => g.actions.some((a) => a.kind === "projection" && (a as { step?: string }).step === "next"))).toBe(true);
-    // An item that is not in the sequence is refused.
-    expect(addItemAt(at(3, 0.99), { kind: "projection", sourceId: "", itemId: "nope" }, { makeId })).toBeNull();
+    const ref = { sourceId: DEMO_VIDEO_ID, itemId: "locanda" };
+    addItemAt(at(1, 0.9), { kind: "video", ...ref }, { makeId });
+    addItemAt(at(2, 0.95), { kind: "videoDo", sourceId: "", itemId: "next" }, { makeId });
+    const actions = gosOf(useDoc.getState().show!).flatMap((g) => g.actions);
+    expect(actions).toContainEqual({ id: "t1", kind: "video", ref });
+    expect(actions).toContainEqual({ id: "t3", kind: "videoDo", do: "next" });
+    // A step that is no longer in the file is refused.
+    expect(addItemAt(at(3, 0.99), { kind: "video", sourceId: DEMO_VIDEO_ID, itemId: "nope" }, { makeId })).toBeNull();
   });
 
   it("makes a new GO and selects it", () => {
@@ -209,7 +210,15 @@ describe("linked files", () => {
     expect(useDoc.getState().show!.sources[0]).toMatchObject({ app: "diaframma", path: "Suoni.diaframma" });
   });
 
-  it("refuses a file that is not a Diaframma or Granvelo one", async () => {
+  it("keeps one Video file per show", async () => {
+    putDemoSourceFile(DEMO_VIDEO_PATH.replace("Proiezioni", "Altre"), demoSourceTexts().video);
+    expect(await linkSource(DEMO_VIDEO_PATH.replace("Proiezioni", "Altre"), makeId)).toEqual({ result: "refused", reason: "oneVideo" });
+    removeSource(DEMO_VIDEO_ID);
+    await useLibrary.getState().reload();
+    expect((await linkSource(DEMO_VIDEO_PATH, makeId)).result).toBe("added");
+  });
+
+  it("refuses a file that is not of the suite", async () => {
     expect(await linkSource("C:\\Spettacoli\\La locandiera\\Copione.pdf", makeId)).toMatchObject({ result: "refused", reason: "type" });
     // Known by its extension but not there / not in the format.
     const r = await linkSource("C:\\Spettacoli\\La locandiera\\Altro.granvelo", makeId);

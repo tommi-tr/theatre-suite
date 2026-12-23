@@ -42,9 +42,9 @@ Cue lavora con i file di Diaframma (suono) e Granvelo (luci). Prima di iniziare 
 
 ## 5. Proiettore
 1. Collega il proiettore come **secondo schermo** (Windows: Win P → Estendi).
-2. **Proiezioni**: aggiungi immagini e un video MP4 (H.264) che stia nella cartella dello spettacolo; prova transizioni e colore.
-3. Impostazioni → **Proiezioni**: scegli lo schermo, **Apri l'uscita**, **Schema di prova**. In Show, **T** = tappo (nero o immagine scelta).
-4. **Video cambiato**: salva e chiudi Cue, sostituisci il file MP4 nella cartella con un altro con lo stesso nome, riapri lo spettacolo. Dopo qualche secondo deve comparire la fascia ambra "Un video è cambiato da quando è stato aggiunto", in Proiezioni la scritta "cambiato" accanto al video e, selezionandolo, **Usa questa versione** (dopo la fascia sparisce).
+2. In **Video** prepara qualche immagine e un video MP4, salva `Proiezioni.tvideo` nella cartella dello spettacolo e chiudi Video. In Cue, Prepara → File collegati → **+** → scegli quel file; poi scheda **Video** a sinistra e trascina i passi sul copione.
+3. Impostazioni → **Schermi**: scegli il monitor del proiettore, **Apri**, **Griglia di prova**. Passando allo Show gli schermi si aprono da soli. **T** = tappo.
+4. **Durante lo Show**: dai due GO con immagini, poi **Indietro** (deve tornare l'immagine di prima); stacca il cavo del proiettore (fascia rossa, i GO continuano) e riattaccalo (l'immagine torna da sola); **E E** e poi "Torna allo spettacolo".
 5. **Immagini tolte**: aggiungi un'immagine e salva; toglila e salva; chiudi e riapri lo spettacolo, cambia una cosa qualsiasi e salva: il file `.tcue` torna più piccolo. (Finché Ctrl Z può riportare l'immagine, l'immagine resta nel file.)
 6. PowerPoint: consigliato esportare la presentazione in PDF e importarla come immagini; il comando dal vivo (avanti/indietro) richiede PowerPoint installato e aperto.
 

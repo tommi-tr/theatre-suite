@@ -1,12 +1,12 @@
-import { useItemThumb } from "../projection/usePicture";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useT, type TFunc } from "@theatre-suite/core";
 import { Icon } from "@theatre-suite/ui";
 import { actionDept, audioEngineTrackId, numberGos, sortGos, type Action, type Dept, type Go, type GoNumber } from "../model/gos";
 import { columns as columnsOf, goViews, type GoView } from "../model/playback";
 import { draggedAudioHeight, layoutTimeline, BUTTON_H, type Timeline as TL, type TimelineBox, type TimelineGo } from "../model/timeline";
-import type { Library } from "../model/sources";
-import type { ProjectionItem } from "../model/show";
+import type { Library, VideoItem } from "../model/sources";
+import { DO_ICON, doName, stepTitle } from "../lib/steps";
+import { StepThumb } from "../prepare/LibraryPanel";
 import { engineId } from "../lib/audio";
 import { useDoc } from "../store/doc";
 import { useLink } from "../store/link";
@@ -67,7 +67,6 @@ export function Timeline({ mode, selectedGoId = null, onSelectGo }: TimelineProp
   const t = useT();
   const gos = useDoc((s) => s.show?.gos);
   const heights = useDoc((s) => s.show?.layout.audioBoxHeights);
-  const items = useDoc((s) => s.show?.projection.items);
   const geometry = useScriptView((s) => s.geometry);
   const library = useLibrary((s) => s.library);
   const playback = useRun((s) => s.playback);
@@ -75,6 +74,7 @@ export function Timeline({ mode, selectedGoId = null, onSelectGo }: TimelineProp
   const linkState = useLink((s) => s.info);
   const locked = useRun((s) => s.locked);
   const autoPending = useRun((s) => s.autoPending);
+  const onScreen = useRun((s) => s.onScreen);
   // Only which sounds play (not their position): the boxes do not re-render ten times a second.
   const playingKey = useOutputs((s) => (s.audio ? s.audio.voices.map((v) => v.trackId).sort().join("|") : null));
   const rootRef = useRef<HTMLDivElement>(null);
@@ -119,7 +119,8 @@ export function Timeline({ mode, selectedGoId = null, onSelectGo }: TimelineProp
   const playing = useMemo(() => (playingKey === null ? null : new Set(playingKey ? playingKey.split("|") : [])), [playingKey]);
   const byId = useMemo(() => new Map(list.map((g) => [g.id, g])), [list]);
   const lastIndex = useMemo(() => list.findIndex((g) => g.id === playback.lastGoId), [list, playback.lastGoId]);
-  const projItems = useMemo(() => new Map((items ?? []).map((p) => [p.id, p])), [items]);
+  // The step on the screens now: a slideshow may be further on than the one its GO gave.
+  const live = useMemo(() => (onScreen ? (library.videos.find((v) => v.id === onScreen) ?? null) : null), [library, onScreen]);
 
   const geo = useMemo(() => {
     const present = timeline?.columns ?? [];
@@ -244,7 +245,7 @@ export function Timeline({ mode, selectedGoId = null, onSelectGo }: TimelineProp
                 w={c.w}
                 state={boxState(box, go, row.index)}
                 library={library}
-                projItems={projItems}
+                live={live}
                 selected={mode === "prepare" && selectedGoId === go.id}
                 onSelect={mode === "prepare" && onSelectGo ? () => onSelectGo(go.id) : undefined}
                 onResize={startResize}
@@ -377,25 +378,16 @@ interface BoxViewProps {
   w: number;
   state: BoxState;
   library: Library;
-  projItems: Map<string, ProjectionItem>;
+  /** The step on the screens now. */
+  live: VideoItem | null;
   selected: boolean;
   onSelect?: () => void;
   onResize: (e: React.PointerEvent, box: TimelineBox) => void;
   t: TFunc;
 }
 
-/** The picture of an image or video in its box on the timeline (a frame), or its icon while it loads / when it has none. */
-function ProjThumb({ item }: { item: ProjectionItem | undefined }) {
-  const url = useItemThumb(item);
-  return (
-    <span className="cue-box__proj" data-kind={item?.kind ?? "image"} style={url ? { backgroundImage: `url(${url})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
-      {url ? null : <Icon name={item?.kind === "video" ? "video" : "image"} size={14} />}
-    </span>
-  );
-}
-
 /** The whole name of a box, as a tooltip: a narrow or short box cuts it with "…". */
-function boxTitle(action: Action, library: BoxViewProps["library"], projItems: BoxViewProps["projItems"]): string | undefined {
+function boxTitle(t: TFunc, action: Action, library: Library): string | undefined {
   switch (action.kind) {
     case "light": {
       const m = library.light(action.ref);
@@ -406,16 +398,16 @@ function boxTitle(action: Action, library: BoxViewProps["library"], projItems: B
       const tr = action.ref ? library.track(action.ref) : null;
       return tr ? stripExt(tr.name) : undefined;
     }
-    case "projection": {
-      const item = action.projectionItemId ? projItems.get(action.projectionItemId) : undefined;
-      return item?.name;
+    case "video": {
+      const step = library.video(action.ref);
+      return step ? [step.group?.name, stepTitle(t, step)].filter(Boolean).join(" · ") : undefined;
     }
-    default:
-      return undefined;
+    case "videoDo":
+      return doName(t, action.do);
   }
 }
 
-const TimelineBoxView = memo(function TimelineBoxView({ box, action, x, w, state, library, projItems, selected, onSelect, onResize, t }: BoxViewProps) {
+const TimelineBoxView = memo(function TimelineBoxView({ box, action, x, w, state, library, live, selected, onSelect, onResize, t }: BoxViewProps) {
   const h = box.bottom - box.top;
   // A squeezed box keeps its colour and its name; the words IN SCENA / STANDBY need room. The line of the GO crosses
   // only the first box of a column (stack 0): below it a stacked box can start its name at the top.
@@ -468,27 +460,40 @@ const TimelineBoxView = memo(function TimelineBoxView({ box, action, x, w, state
       );
       break;
     }
-    case "projection": {
-      const item = action.projectionItemId ? projItems.get(action.projectionItemId) : undefined;
+    case "video": {
+      const own = library.video(action.ref);
+      missing = !own;
+      const step = state === "on" && live && live.group && live.group.id === own?.group?.id ? live : own;
+      body = step ? (
+        <>
+          {roomy ? <StepThumb item={step} className="cue-box__proj" /> : null}
+          <span className="cue-box__name">
+            {stepTitle(t, step)} <span className="cue-box__dur">{mmss(step.duration)}</span>
+          </span>
+        </>
+      ) : (
+        <span className="cue-box__name cue-box__missing">{t("Missing image")}</span>
+      );
+      break;
+    }
+    case "videoDo": {
+      const step = state === "on" && action.do !== "clear" ? live : null;
       body = (
         <>
-          {roomy ? (
-            <ProjThumb item={item} />
-          ) : null}
-          <span className="cue-box__name">{item ? item.name : action.step === "next" ? t("Next image") : action.step === "previous" ? t("Previous image") : t("Image")}</span>
+          {roomy && step ? <StepThumb item={step} className="cue-box__proj" /> : null}
+          <span className="cue-box__name">
+            <Icon name={DO_ICON[action.do]} size={10} /> {step ? stepTitle(t, step) : doName(t, action.do)}
+          </span>
         </>
       );
       break;
     }
-    case "powerpoint":
-      body = <span className="cue-box__name">PowerPoint · {action.powerpoint === "next" ? t("next") : action.powerpoint === "previous" ? t("previous") : action.powerpoint}</span>;
-      break;
   }
   return (
     <div
       className={`cue-box cue-box--${box.column}${state ? ` cue-box--${state}` : ""}${missing ? " cue-box--missing" : ""}${selected ? " cue-box--sel" : ""}${tight ? " cue-box--tight" : ""}${compact ? " cue-box--compact" : ""}${under ? " cue-box--under" : ""}${onSelect ? " cue-box--click" : ""}`}
       style={{ left: x, width: w, top: box.top, height: Math.max(16, h) }}
-      title={boxTitle(action, library, projItems)}
+      title={boxTitle(t, action, library)}
       onClick={onSelect}
     >
       {label ? (

@@ -4,7 +4,14 @@ Aggiornato il 23 dicembre 2026 (launcher: versioni dal sito). Obiettivo: poter i
 
 ## Sistemi supportati
 - **Windows 10 e 11** (tutta la suite, Granvelo e Cue compresi). Su Windows 10 serve il componente Microsoft WebView2: l'installer lo installa se manca. Si può valutare di includerlo nell'installer per i computer senza internet.
-- **macOS**: rimandato per tutta la suite (deciso il 15/11/2026); se ne riparla quando le app Windows sono stabili.
+- **macOS 13 o successivo**, Intel e Apple silicon (dal 23/12/2026, tutta la suite). Diaframma: volume e uscita degli altri programmi in Prove richiedono macOS 14.2.
+
+### Le app per Mac
+- **Senza account Apple** (99 $ l'anno): firma "ad hoc", gratuita, che non basta a macOS per fidarsi. Il **launcher** si apre la prima volta da Impostazioni di Sistema → Privacy e sicurezza → **Apri comunque** (guida sul sito: "Primo avvio su Mac"); le altre app, installate dal launcher, si aprono subito.
+- Il launcher installa in `/Applications` se può scriverci, altrimenti in `~/Applications`; disinstallare sposta l'app nel Cestino. Controlla sempre lo SHA-256.
+- File di un rilascio: `<Prodotto>_<v>_universal.dmg` (per chi scarica dal sito) e `<Prodotto>_<v>_universal.app.tar.gz` (per il launcher). Li prepara `tools/mac/pack.sh` nella CI, che controlla anche firma, processori e primo avvio.
+- `tools/mac/config.mjs` scrive `Info.plist`, `tauri.macos.conf.json` e i testi dei permessi di ogni app partendo dalla configurazione normale; la CI si ferma se non sono aggiornati.
+- I permessi (rete locale, automazione, audio di sistema, telecamera) li chiede macOS quando servono, con la spiegazione in italiano. **A ogni versione nuova macOS può chiederli di nuovo**: con la firma ad hoc ogni versione è un programma diverso.
 
 ## Installazione
 - Di norma installazione **per utente**, senza diritti di amministratore. Valutare anche una versione "portable" che non si installa.

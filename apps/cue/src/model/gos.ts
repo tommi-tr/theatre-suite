@@ -10,7 +10,7 @@
  *   is shown instead of the number and does not shift the others.
  * - **Merge**: an item dropped within `thresholdPx` (default 12 px, measured on the script as the user sees it) of
  *   an existing GO becomes one more action of that GO. A GO has at most one light action (a Granvelo memory is the
- *   whole stage) and at most one projection/PowerPoint action: a second one replaces the first. The same sound twice
+ *   whole stage) and at most one action on the screens: a second one replaces the first. The same sound twice
  *   in one GO is ignored.
  *
  * Field names are those of the file (docs/cue/FORMAT.md): `givenBy`, `ref`, `times`, `levelDb`. Unknown fields of a
@@ -34,7 +34,7 @@ export interface GoAnchor {
 /** A point of the script with only what ordering needs. */
 export type AnchorPos = Pick<GoAnchor, "page" | "y" | "x">;
 
-/** An item of a source: a Granvelo memory, a Diaframma track (stable ids). */
+/** An item of a source: a Granvelo memory, a Diaframma track, a step of Video (stable ids). */
 export interface ItemRef {
   sourceId: string;
   itemId: string;
@@ -77,22 +77,25 @@ export interface AudioStopAction {
   times?: ActionTimes;
 }
 
-/** An image or video of the projections (`projectionItemId`), or a step of their sequence (phase 4: type only). */
-export interface ProjectionAction {
+/** Puts a step of the Video file on the screens (what follows it by itself in Video follows here too). */
+export interface VideoAction {
   id: string;
-  kind: "projection";
-  projectionItemId?: string;
-  step?: "next" | "previous";
+  kind: "video";
+  ref: ItemRef;
 }
 
-/** PowerPoint: next, previous or a slide number (phase 4: type only). */
-export interface PowerPointAction {
+/**
+ * A command to the screens that names no step: the one after the step on screen (or the next click of a live
+ * PowerPoint), the one before, or nothing on the screens.
+ */
+export interface VideoDoAction {
   id: string;
-  kind: "powerpoint";
-  powerpoint: "next" | "previous" | number;
+  kind: "videoDo";
+  do: VideoDo;
 }
+export type VideoDo = "next" | "previous" | "clear";
 
-export type Action = LightAction | AudioAction | AudioStopAction | ProjectionAction | PowerPointAction;
+export type Action = LightAction | AudioAction | AudioStopAction | VideoAction | VideoDoAction;
 export type ActionKind = Action["kind"];
 
 /** Who may give a GO when a secondary computer is connected. */
@@ -138,7 +141,7 @@ export const LEVEL_MIN = -40;
 export const LEVEL_MAX = 12;
 
 /** Kinds of which a GO holds at most one (a second one replaces the first). */
-const SINGLE: Record<ActionKind, boolean> = { light: true, audio: false, audioStop: false, projection: true, powerpoint: true };
+const SINGLE: Record<ActionKind, boolean> = { light: true, audio: false, audioStop: false, video: true, videoDo: true };
 
 /**
  * The id the audio engine knows a sound by, inside its source: `trackId#actionId`. Every action plays its own copy of
@@ -245,7 +248,7 @@ export function addActionTo(go: Go, action: Action): { go: Go; result: "added" |
   if (go.actions.some((a) => a.id === action.id)) return { go, result: "duplicate" };
   if (action.kind === "audio" && go.actions.some((a) => a.kind === "audio" && sameRef(a.ref, action.ref))) return { go, result: "duplicate" };
   if (SINGLE[action.kind]) {
-    const i = go.actions.findIndex((a) => a.kind === action.kind || (isProjectionKind(a.kind) && isProjectionKind(action.kind)));
+    const i = go.actions.findIndex((a) => a.kind === action.kind || (isVideoKind(a.kind) && isVideoKind(action.kind)));
     if (i >= 0) {
       if (sameRef(refOf(go.actions[i]), refOf(action))) return { go, result: "duplicate" };
       const actions = [...go.actions];
@@ -256,8 +259,8 @@ export function addActionTo(go: Go, action: Action): { go: Go; result: "added" |
   return { go: { ...go, actions: sortActions([...go.actions, action]) }, result: "added" };
 }
 
-/** Projection and PowerPoint share the screen: one of them per GO. */
-const isProjectionKind = (k: ActionKind) => k === "projection" || k === "powerpoint";
+/** Both act on the screens: one of them per GO. */
+export const isVideoKind = (k: ActionKind): k is "video" | "videoDo" => k === "video" || k === "videoDo";
 
 /** Actions in column order (lights, audio, video), keeping the order within a column. */
 export function sortActions(actions: Action[]): Action[] {
@@ -370,9 +373,12 @@ export const setLabel = (gos: readonly Go[], goId: string, label: string): Go[] 
     return n;
   });
 
+/** An action that names an item of a linked file. */
+export type ItemAction = LightAction | AudioAction | AudioStopAction | VideoAction;
+
 /** Every action that points to an item (for "missing item" checks), with its GO. */
-export function itemActions(gos: readonly Go[]): { go: Go; action: LightAction | AudioAction | AudioStopAction; ref: ItemRef }[] {
-  const out: { go: Go; action: LightAction | AudioAction | AudioStopAction; ref: ItemRef }[] = [];
-  for (const go of gos) for (const a of go.actions) if ((a.kind === "light" || a.kind === "audio" || a.kind === "audioStop") && a.ref) out.push({ go, action: a, ref: a.ref });
+export function itemActions(gos: readonly Go[]): { go: Go; action: ItemAction; ref: ItemRef }[] {
+  const out: { go: Go; action: ItemAction; ref: ItemRef }[] = [];
+  for (const go of gos) for (const a of go.actions) if (a.kind !== "videoDo" && a.ref) out.push({ go, action: a, ref: a.ref });
   return out;
 }

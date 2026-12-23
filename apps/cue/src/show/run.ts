@@ -33,12 +33,11 @@ import { linkApi } from "../lib/link";
 import { linkInfo } from "../store/link";
 import { audioApi, engineId } from "../lib/audio";
 import { dmxApi } from "../lib/dmx";
-import { pptErrorText } from "../lib/ppt";
-import { projErrorText, runProjection, setBlank, useProj } from "../lib/projection";
 import { runCommands } from "../lib/showRunner";
 import { useDoc } from "../store/doc";
 import { useLibrary } from "../store/library";
 import { useOutputs } from "../store/outputs";
+import { aim, NoVideoShow, runVideo, useStage } from "../store/stage";
 import { useUi } from "../store/ui";
 
 /**
@@ -64,6 +63,10 @@ export interface RunStore {
   pausedMs: number;
   /** A GO that will start by itself: which and when (for the button). */
   autoPending: { goId: string; at: number | null } | null;
+  /** The blank image covers the screens (T). */
+  safety: boolean;
+  /** The step of Video on the screens (it may have come by itself after the one of the GO). */
+  onScreen: string | null;
 }
 
 const initial = (gos: readonly Go[] = []): RunStore => ({
@@ -77,6 +80,8 @@ const initial = (gos: readonly Go[] = []): RunStore => ({
   pausedAt: null,
   pausedMs: 0,
   autoPending: null,
+  safety: false,
+  onScreen: null,
 });
 
 export const useRun = create<RunStore>(() => initial());
@@ -119,16 +124,17 @@ async function run(commands: readonly EngineCommand[]) {
     dmx,
     audio,
     library: useLibrary.getState().library,
-    projection: (cmd) => runProjection(cmd.action),
+    video: runVideo,
     onError: (cmd, e) => {
       console.error("engine command failed", cmd, e);
       const t = toastT;
       if (!t) return;
       if (cmd.kind === "light" || cmd.kind.startsWith("dmx")) say(t("The lights did not answer: check the DMX output (status bar)."), "error");
       else if (cmd.kind.startsWith("audio")) say(t("The sound did not answer: check the audio output (status bar)."), "error");
-      else if (cmd.kind === "projection") say(cmd.action?.kind === "powerpoint" ? pptErrorText(t, e) : projErrorText(t, e), "error");
+      else say(e instanceof NoVideoShow ? t("This show has no Video file yet: link it in Prepare.") : t("The screens did not answer: check them in Controls."), "error");
     },
   });
+  aim();
 }
 
 export function refusalText(t: TFunc, r: Refusal): string {
@@ -177,7 +183,7 @@ function apply(t: TFunc, res: StepResult, opts: { quiet?: Refusal[]; silent?: bo
   }
   useRun.setState(patch);
   if (res.schedule) scheduleAuto(t, res.schedule);
-  if (res.skipped.length) say(t("Some actions of this GO were skipped: their memory or track is missing."), "error");
+  if (res.skipped.length) say(t("Some actions of this GO were skipped: their memory, track or picture is missing."), "error");
   void run(res.commands);
   if (res.fired.length || res.state.standbyId !== prev.playback.standbyId) afterStandbyChange(res.fired.length > 0);
   if (res.fired.length) for (const f of firedListeners) f(res.fired, opts.by ?? "primary");
@@ -381,14 +387,23 @@ export function runPreset(t: TFunc): Done {
   return Promise.resolve(true);
 }
 
-/** T: Tappo, the blank image on the output and back (Emergenza and Back also blank it). */
+/** T: Tappo, the blank image of the Video file over everything on the screens, and back. The next GO with a picture takes it away. */
 export function runBlank(t: TFunc): Done {
-  toastT = t;
-  const on = !useProj.getState().blank;
-  return setBlank(on).then(
-    () => true,
-    (e) => no(projErrorText(t, e), "error"),
-  );
+  return routed(t, { kind: "blank", on: !useRun.getState().safety }, () => blank(t));
+}
+
+function blank(t: TFunc): Refusal | null {
+  if (useRun.getState().playback.emergency) {
+    say(refusalText(t, "emergency"));
+    return "emergency";
+  }
+  const p = useStage.getState().projector;
+  if (!p) {
+    say(t("This show has no Video file yet: link it in Prepare."));
+    return "unknownGo";
+  }
+  p.setSafety(!p.getState().safety);
+  return null;
 }
 
 /** One press of the volume keys (dB). */
@@ -458,6 +473,8 @@ export interface SharedRun {
   pausedMs: number;
   preset: boolean;
   autoPending: RunStore["autoPending"];
+  safety: boolean;
+  onScreen: string | null;
 }
 
 export const sharedRun = (s: RunStore): SharedRun => ({
@@ -467,6 +484,8 @@ export const sharedRun = (s: RunStore): SharedRun => ({
   pausedMs: s.pausedMs,
   preset: s.preset,
   autoPending: s.autoPending,
+  safety: s.safety,
+  onScreen: s.onScreen,
 });
 
 /** Secondary: shows the primary's state (buttons, columns, running time). Anything that is not a state is ignored. */
@@ -482,6 +501,8 @@ export function applySharedRun(raw: unknown): boolean {
     pausedMs: x.pausedMs ?? 0,
     preset: !!x.preset,
     autoPending: x.autoPending ?? null,
+    safety: !!x.safety,
+    onScreen: typeof x.onScreen === "string" ? x.onScreen : null,
   });
   if (p.standbyId !== prev.standbyId || p.lastGoId !== prev.lastGoId) afterStandbyChange(p.lastGoId !== prev.lastGoId);
   return true;
@@ -520,6 +541,9 @@ export function handleRequest(t: TFunc, requestId: string, op: LinkOp): void {
     case "stopAudio":
       apply(t, stopAudio(st.playback), by);
       break;
+    case "blank":
+      if (remoteToggleApplies(op.on, st.safety)) blank(t);
+      break;
     case "emergency":
       if (!remoteToggleApplies(op.on, st.playback.emergency)) break;
       if (st.playback.emergency) apply(t, leaveEmergency(st.playback, gos, { lookup: lookup() }), by);
@@ -557,7 +581,8 @@ export function resetRun(gos: readonly Go[], snap?: PlaybackSnapshot | null) {
   clearAuto();
   const s = initial(gos);
   if (snap) s.playback = restore(snap, gos);
-  useRun.setState({ ...s, role: useRun.getState().role });
+  const { role, safety, onScreen } = useRun.getState();
+  useRun.setState({ ...s, role, safety, onScreen });
 }
 
 /**

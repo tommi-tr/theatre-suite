@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { basename, modKey, useT, type TFunc } from "@theatre-suite/core";
-import { AlertBand, AppLogo, Button, ConfirmHost, Segmented, StatusBar, TitleBar, useBackToLauncher } from "@theatre-suite/ui";
+import { AlertBand, AppLogo, Button, ConfirmHost, Segmented, StatusBar, TitleBar, useBackToLauncher, useKeepAwake } from "@theatre-suite/ui";
 import { api, appWindow, isDemo, isTauri, onEvent } from "../lib/api";
 import { cancelAutosave, confirmDiscard, newDocDialog, openDemo, openDocDialog, openDocPath, restoreAutosave, saveDoc, startAutosave } from "../lib/files";
 import { startMedia, useMedia } from "../lib/media";
@@ -9,6 +9,7 @@ import { startDrops } from "../lib/drops";
 import { APP_NAME, LOGO } from "../lib/version";
 import { useDoc } from "../store/doc";
 import { startStage } from "../store/stage";
+import { useStage } from "../store/stage";
 import { MODES, useUi, type Mode } from "../store/ui";
 import { FileMenu } from "../common/FileMenu";
 import { SettingsDialog } from "../common/SettingsDialog";
@@ -34,6 +35,8 @@ export function Shell() {
   const band = useDoc((s) => s.band);
   const mode = useUi((s) => s.mode);
   const dialog = useUi((s) => s.dialog);
+  const projecting = useStage((s) => s.outputs.length > 0);
+  useKeepAwake(mode === "show" || projecting);
   const banner = useUi((s) => s.banner);
   const missing = useMedia((s) => s.missing);
   const [maximized, setMaximized] = useState(false);

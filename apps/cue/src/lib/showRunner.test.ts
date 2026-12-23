@@ -37,7 +37,7 @@ describe("demo sources from the preview's files", () => {
   it("load next to the show file", async () => {
     putDemoSources();
     const lib = await loadLibrary(DEMO_SOURCES, SHOW);
-    expect(lib.sources.map((s) => s.status.state)).toEqual(["ok", "ok"]);
+    expect(lib.sources.map((s) => s.status.state)).toEqual(["ok", "ok", "ok"]);
     expect(lib.sources[0].absPath).toBe("C:\\Spettacoli\\La locandiera\\Luci.granvelo");
     expect(lib.missing(DEMO_GOS)).toEqual([]);
   });

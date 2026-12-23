@@ -19,7 +19,7 @@ const show = (extra: Record<string, unknown> = {}) =>
       formatVersion: 1,
       id: "6c6f63616e64696572612d7365726174",
       title: "La locandiera",
-      savedWith: { app: "Cue", version: "0.6.0" },
+      savedWith: { app: "Cue", version: "0.8.0" },
       ...extra,
     },
     null,
@@ -62,7 +62,7 @@ export const DEMO_NOTES = [
 
 /** Puts the demo file (with its script) and two versions of it in memory, once. */
 export async function putDemoFile(): Promise<void> {
-  // The two linked files (Luci.granvelo, Suoni.diaframma) the preview reads, and the GOs that use them.
+  // The linked files (Luci.granvelo, Suoni.diaframma, Proiezioni.tvideo) the preview reads, and the GOs that use them.
   putDemoSources();
   if (memFs.exists(DEMO_PATH)) return;
   const many = typeof location !== "undefined" && new URLSearchParams(location.search).has("many");

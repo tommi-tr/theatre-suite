@@ -37,12 +37,6 @@ fn open_launcher(show_dir: String) -> Result<(), String> {
     suite_link::open_launcher(&show_dir)
 }
 
-/// The language of the interface, for the macOS menu bar.
-#[tauri::command]
-fn set_language(app: tauri::AppHandle, lang: String) -> Result<(), String> {
-    suite_shell::set_language(&app, &lang)
-}
-
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
@@ -88,7 +82,6 @@ pub fn run() {
             app_info,
             launcher_available,
             open_launcher,
-            set_language,
             storage::settings_load,
             storage::settings_save,
             storage::session_start,

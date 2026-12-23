@@ -10,8 +10,9 @@ and all of them share the same look and the same building blocks.
 | **Cantinella** (`apps/cantinella`) | Production of a show: rehearsals and availability, budget, departments and contacts, tour, calendar. Local and offline | in development |
 | **Bardo** (`apps/bardo`) | Writing scripts on live pages: speeches, stage directions, acts and scenes, characters and automatic lists; formatting models; PDF, Word, LibreOffice and text export | in development |
 | **Granvelo** (`apps/granvelo`) | Lighting: stage in 3D, memories, show sequence, DMX output through USB-DMX cables | in development |
-| **Cue** (`apps/cue`) | Live show control: cues placed on the script drive lights, sound, images and video; a second computer can run the show too | in development |
-| **Site** (`apps/site`) | Download site, guides and FAQ (static, Italian and English) | not published yet |
+| **Video** (`apps/video`) | Everything you project: pictures, videos, PowerPoint slides, titles, surtitles, camera and timers, on one or more screens | in development |
+| **Cue** (`apps/cue`) | Live show control: cues placed on the script drive lights, sound and projections; a second computer can run the show too | in development |
+| **Site** (`apps/site`) | Download site, guides, FAQ and online rehearsal planning (Italian and English) | not published yet |
 
 ## Repository layout
 
@@ -19,15 +20,18 @@ and all of them share the same look and the same building blocks.
 apps/            one folder per app
 packages/ui      shared visual identity: colours, fonts, icons, components
 packages/core    shared logic: languages, themes, undo/redo, formatting
-crates/          shared Rust code: launcher logic (`launcher-core`), audio and DMX engines, `suite-link`
+packages/projection   the screens: used by Video and Cue
+packages/show-files   reads the files of the other apps
+packages/rehearsals   rehearsal planning of the site
+crates/          shared Rust code: launcher logic, audio and DMX engines, projection, system menu and printing (`suite-shell`), `suite-link`
 docs/            specifications, project status (`docs/00_indice_e_stato.md`, read first) and decisions
 ```
 
 ## Requirements for development
 
 - Node.js 22.12 or newer, pnpm 10 (`corepack enable`)
-- Rust (stable) with the MSVC toolchain on Windows
-- Windows 10/11 with WebView2 (already present on Windows 11)
+- Rust (stable), with the MSVC toolchain on Windows or the Xcode command line tools on a Mac
+- Windows 10/11 with WebView2 (already present on Windows 11), or macOS 13 or later
 
 ```
 pnpm install
@@ -48,10 +52,11 @@ browser with sample data, handy for working on the layout.
 
 ## Download
 
-Installers (Windows 10/11) are published as [releases](https://github.com/tommi-tr/theatre-suite/releases)
-of this repository, one per app (`launcher-v…`, `diaframma-v…`, `bardo-v…`, `cantinella-v…`). The
-launcher installs and updates the apps from there. The installers are not signed yet: Windows may
-show "Windows protected your PC" (More info → Run anyway).
+Installers for Windows 10/11 and apps for macOS 13 or later are published as
+[releases](https://github.com/tommi-tr/theatre-suite/releases) of this repository, one per app (`launcher-v…`,
+`diaframma-v…`, `cue-v…` and so on). Start from the launcher: it installs and updates the others. They are not signed yet:
+Windows may show "Windows protected your PC" (More info → Run anyway); on a Mac, open System Settings → Privacy & Security
+and choose Open Anyway the first time.
 
 ## Feedback
 
@@ -63,9 +68,8 @@ Issues are public: please don't write passwords or private data. The launcher ha
 
 No license has been chosen yet: for now the source is visible but all rights are reserved.
 
-## Installer builds
+## Builds
 
-Every push builds a Windows installer with GitHub Actions
-(one workflow per app: **Diaframma · Windows installer**, **Bardo · Windows installer**,
-**Launcher · Windows installer**, **Cantinella · Windows installer**, **Granvelo · Windows installer**, **Cue · Windows installer**). Open the run and
-download the artifact (for example **Diaframma-Windows-installer**).
+Every pull request and every push to `main` builds each app for Windows and macOS with GitHub Actions: one small workflow per app,
+all with the same recipe (`.github/workflows/app.yml`). Open the run and download `<app>-windows` or `<app>-macos` (kept two
+days). A tag `<app>-v<version>` publishes the release, only when both systems are ready.

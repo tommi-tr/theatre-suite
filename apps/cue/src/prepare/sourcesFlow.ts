@@ -3,6 +3,7 @@ import type { TFunc } from "@theatre-suite/core";
 import { confirmYesNo } from "@theatre-suite/ui";
 import { isTauri } from "../lib/api";
 import { saveDoc } from "../lib/files";
+import { APP_NAMES } from "../lib/sources";
 import type { SourceApp } from "../model/sources";
 import { useDoc } from "../store/doc";
 import { useUi } from "../store/ui";
@@ -15,18 +16,20 @@ import { linkSource, relinkSource, removeSource, sourceUsage, type LinkResult } 
 
 const toast = (message: string, kind: "info" | "error" = "info") => useUi.getState().showToast(message, kind);
 
-const EXT: Record<SourceApp, string[]> = { granvelo: ["granvelo"], diaframma: ["diaframma"], bardo: [] };
+const EXT: Record<SourceApp, string[]> = { granvelo: ["granvelo"], diaframma: ["diaframma"], video: ["tvideo"], bardo: [] };
 
 function refusal(t: TFunc, r: Extract<LinkResult, { result: "refused" }>): string {
   switch (r.reason) {
     case "wrongFormat":
-      return r.app === "granvelo" ? t("This is not a Granvelo show (.granvelo).") : t("This is not a Diaframma cue list (.diaframma).");
+      return r.app === "granvelo" ? t("This is not a Granvelo show (.granvelo).") : r.app === "video" ? t("This is not a Video show (.tvideo).") : t("This is not a Diaframma cue list (.diaframma).");
     case "unreadable":
       return t("The file cannot be read.");
     case "newer":
-      return t("Made with a newer {app}: update {app} on this computer.", { app: r.app === "granvelo" ? "Granvelo" : "Diaframma" });
+      return t("Made with a newer {app}: update {app} on this computer.", { app: APP_NAMES[r.app as SourceApp] ?? "" });
+    case "oneVideo":
+      return t("This show already has a Video file: remove its link first, or put everything in one file.");
     default:
-      return t("Choose a Diaframma (.diaframma) or Granvelo (.granvelo) file.");
+      return t("Choose a Diaframma (.diaframma), Granvelo (.granvelo) or Video (.tvideo) file.");
   }
 }
 
@@ -45,19 +48,19 @@ async function ensureSaved(t: TFunc): Promise<boolean> {
   return !!useDoc.getState().filePath;
 }
 
-/** "Collega file di Diaframma o Granvelo…": file picker, then the links. */
+/** "Collega i file…": file picker, then the links. */
 export async function pickAndLinkSources(t: TFunc): Promise<void> {
   if (!useDoc.getState().show) return;
   if (!isTauri) {
-    toast(t("In this preview files cannot be chosen: the demo show already has its two."));
+    toast(t("In this preview files cannot be chosen: the demo show already has its own."));
     return;
   }
   if (!(await ensureSaved(t))) return;
   const chosen = await open({
     multiple: true,
     directory: false,
-    title: t("Link Diaframma or Granvelo files"),
-    filters: [{ name: t("Diaframma and Granvelo files"), extensions: ["diaframma", "granvelo"] }],
+    title: t("Link the files of the show"),
+    filters: [{ name: t("Diaframma, Granvelo and Video files"), extensions: ["diaframma", "granvelo", "tvideo"] }],
   });
   const paths = Array.isArray(chosen) ? chosen : typeof chosen === "string" ? [chosen] : [];
   for (const p of paths) {
@@ -70,7 +73,7 @@ export async function pickAndLinkSources(t: TFunc): Promise<void> {
 /** "Trova…": the user points a missing source to the file where it is now. */
 export async function findSourceFile(t: TFunc, sourceId: string, app: SourceApp): Promise<void> {
   if (!isTauri) {
-    toast(t("In this preview files cannot be chosen: the demo show already has its two."));
+    toast(t("In this preview files cannot be chosen: the demo show already has its own."));
     return;
   }
   if (!(await ensureSaved(t))) return;
@@ -78,7 +81,7 @@ export async function findSourceFile(t: TFunc, sourceId: string, app: SourceApp)
     multiple: false,
     directory: false,
     title: t("Find the file"),
-    filters: [{ name: app === "granvelo" ? "Granvelo" : "Diaframma", extensions: EXT[app] }],
+    filters: [{ name: APP_NAMES[app], extensions: EXT[app] }],
   });
   if (typeof chosen !== "string") return;
   const r = await relinkSource(sourceId, chosen);

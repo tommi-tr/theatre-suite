@@ -12,7 +12,7 @@ Specifica approvata il 4/11/2026.
 Anteprime: https://claude.ai/artifact/K8sSnbRFwLUPSSosVmCh71 (base) · https://claude.ai/artifact/44G3ASkPPxQAkX2LuTdNxf (GO e Attenzione, Launchpad).
 
 ## Cos'è
-App per il suono in teatro con **tre modalità** (selettore in alto: Spettacolo · Console · Prove; il Launchpad è stato tolto il 14/12/2026). Solo Windows 10/11 per ora. Identificativo `it.theatresuite.diaframma`. Lingua predefinita inglese (c'è l'italiano); tema predefinito scuro (anche chiaro o come Windows). Parole di teatro (Pause, Stop, Fade in, Hide, Pause all…) restano in inglese anche in italiano.
+App per il suono in teatro con **tre modalità** (selettore in alto: Spettacolo · Console · Prove; il Launchpad è stato tolto il 14/12/2026). Windows 10/11 e macOS 13 o successivo. Identificativo `it.theatresuite.diaframma`. Lingua predefinita inglese (c'è l'italiano); tema predefinito scuro (anche chiaro o come Windows). Parole di teatro (Pause, Stop, Fade in, Hide, Pause all…) restano in inglese anche in italiano.
 - **Spettacolo**: scaletta di tracce lanciate con GO (barra spaziatrice).
 - **Console**: la stessa scaletta su due o quattro deck, da mixare a mano quando serve intervenire al momento.
 - **Prove**: suona più file preparati e comanda i lettori audio aperti sul computer, decidendo da quale uscita escono.

@@ -276,7 +276,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "bardo"
-version = "0.3.3"
+version = "0.4.0"
 dependencies = [
  "fontdb",
  "serde",
@@ -464,7 +464,7 @@ dependencies = [
 
 [[package]]
 name = "cantinella"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -831,7 +831,7 @@ dependencies = [
 
 [[package]]
 name = "cue"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "audio-engine",
  "base64 0.23.1",
@@ -839,18 +839,19 @@ dependencies = [
  "getrandom 0.4.4",
  "hmac 0.13.0",
  "if-addrs",
+ "projection",
  "serde",
  "serde_json",
  "sha2 0.11.3",
  "spake2",
  "suite-link",
+ "suite-shell",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",
  "tauri-plugin-dialog",
  "tauri-plugin-single-instance",
  "tempfile",
- "windows",
  "zip",
 ]
 

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatTime, useT } from "@theatre-suite/core";
 import { Button, Icon, NumberField, Segmented, Switch, confirmYesNo } from "@theatre-suite/ui";
-import { COLOR_KEYS, defaultLook, isGroup, isNeutral, LAYERS, NEUTRAL, stepLength, textName, TRANSITIONS, type Color, type ColorKey, type Group, type LayerId, type Look, type Play, type Show, type Step, type Transition, type TransitionType } from "@theatre-suite/projection";
+import { KIND_ICON, COLOR_KEYS, defaultLook, isGroup, isNeutral, LAYERS, NEUTRAL, stepLength, textName, TRANSITIONS, type Color, type ColorKey, type Group, type LayerId, type Look, type Play, type Show, type Step, type Transition, type TransitionType } from "@theatre-suite/projection";
 import { patchGroup, patchSteps, selectedSteps, ungroup } from "../model/edit";
-import { KIND_ICON, kindName, layerName, outputName, stepName, styleName, transitionName } from "../lib/labels";
+import { kindName, layerName, outputName, stepName, styleName, transitionName } from "../lib/labels";
 import { addLive, chooseSafety, pickFiles, replaceMedia } from "../lib/importer";
 import { useMedia } from "../lib/media";
 import { refreshSlides, SLIDE_EXT, useSlideChanges } from "../lib/slides";

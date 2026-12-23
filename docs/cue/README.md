@@ -78,4 +78,4 @@ without a network. `cargo test -p cue --test link` runs the network core automat
 - Demo script: `pnpm --filter cue demo-pdf` regenerates `public/demo/locandiera.pdf` (Goldoni, public domain;
   `pdf-lib`). `node tools/make_demo_pdf.mjs --edition 2 /tmp/ed2.pdf` makes a revised edition to try
   "Sostituisci copione" (one note is not found, the others are).
-- CI: `.github/workflows/cue-windows.yml` (installer artifact `Cue-Windows-installer`, release on `cue-v*` tags).
+- CI: `.github/workflows/cue.yml` (artifacts `cue-windows` and `cue-macos`, release on `cue-v*` tags).

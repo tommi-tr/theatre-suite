@@ -23,7 +23,6 @@ use tauri::{AppHandle, Emitter, Manager, RunEvent, State, WebviewWindow, Wry};
 pub mod files;
 pub mod live;
 pub mod media;
-pub mod power;
 pub mod pptx;
 pub mod screens;
 pub mod slides;
@@ -59,7 +58,6 @@ pub fn allow_folder(app: &AppHandle, dir: PathBuf) {
 pub fn shutdown(app: &AppHandle) {
     screens::close_all(app);
     app.state::<live::Live>().stop();
-    power::keep_awake(false);
 }
 
 mod commands {
@@ -253,12 +251,6 @@ mod commands {
     pub fn live_stop(live: State<live::Live>) {
         live.stop();
     }
-
-    /// Must stay on the main thread: the request lasts as long as the thread that makes it.
-    #[tauri::command]
-    pub fn keep_awake(on: bool) {
-        power::keep_awake(on);
-    }
 }
 
 include!("commands.in");
@@ -290,7 +282,6 @@ pub fn init(options: Options) -> TauriPlugin<Wry> {
             commands::live_start,
             commands::live_command,
             commands::live_stop,
-            commands::keep_awake,
         ])
         .register_asynchronous_uri_scheme_protocol(media::SCHEME, |ctx, request, responder| {
             let app = ctx.app_handle().clone();
@@ -311,7 +302,9 @@ pub fn init(options: Options) -> TauriPlugin<Wry> {
             app.manage(screens::Screens::default());
             app.manage(media::Media::default());
             app.manage(TempFolders::default());
-            app.manage(live::Live);
+            // A plain `Live` compiles only where there is no PowerPoint: the lint sees one system at a time.
+            #[allow(clippy::default_constructed_unit_structs)]
+            app.manage(live::Live::default());
             screens::watch(app.clone());
             Ok(())
         })

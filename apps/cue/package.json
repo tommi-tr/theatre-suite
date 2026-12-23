@@ -1,6 +1,6 @@
 {
   "name": "cue",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,6 +20,7 @@
     "@tauri-apps/plugin-clipboard-manager": "2.5.0",
     "@tauri-apps/plugin-dialog": "2.9.0",
     "@theatre-suite/core": "workspace:*",
+    "@theatre-suite/projection": "workspace:*",
     "@theatre-suite/show-files": "workspace:*",
     "@theatre-suite/ui": "workspace:*",
     "fflate": "0.8.4",

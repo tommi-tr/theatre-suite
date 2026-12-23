@@ -58,14 +58,14 @@ const RECV_TIMEOUT: Duration = Duration::from_millis(50);
 /// Requests a secondary may send while its commands are taken away.
 const ALWAYS_ALLOWED: &[&str] = &["release", "available", "unavailable"];
 /// Safety commands: accepted from the secondary always, also when its commands are taken away (director's decision).
-const SAFETY: &[&str] = &["pause", "blackout", "fadeToBlack", "emergency"];
+const SAFETY: &[&str] = &["pause", "blackout", "fadeToBlack", "blank", "emergency"];
 /// Requests that change the secondary's control state, applied in order (`n`).
 const CONTROL: &[&str] = &["reserve", "release", "available", "unavailable"];
 /// Requests refused while the primary holds the reservation.
 const RESERVABLE: &[&str] = &["go", "back", "standby"];
 /// Requests known to the primary.
 pub const REQUESTS: &[&str] = &[
-    "go", "back", "pause", "blackout", "fadeToBlack", "emergency", "stopAudio", "standby", "edit", "reserve", "release", "available", "unavailable",
+    "go", "back", "pause", "blackout", "fadeToBlack", "blank", "emergency", "stopAudio", "standby", "edit", "reserve", "release", "available", "unavailable",
 ];
 
 pub type Sink = Arc<dyn Fn(&str, Value) + Send + Sync>;
@@ -1937,7 +1937,7 @@ mod tests {
         assert_eq!(decide_request("blackout", Holder::Primary, false, true), Ok(()), "safety commands work from both computers");
         assert_eq!(decide_request("emergency", Holder::Primary, false, true), Ok(()));
         assert_eq!(decide_request("go", Holder::None, true, true), Err("commandsTaken"));
-        for k in ["pause", "blackout", "fadeToBlack", "emergency"] {
+        for k in ["pause", "blackout", "fadeToBlack", "blank", "emergency"] {
             assert_eq!(decide_request(k, Holder::None, true, true), Ok(()), "{k}: safety commands pass even when commands are taken");
         }
         assert_eq!(decide_request("stopAudio", Holder::None, true, true), Err("commandsTaken"));

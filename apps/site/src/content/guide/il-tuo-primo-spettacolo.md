@@ -1,29 +1,41 @@
 ---
 title: Il tuo primo spettacolo
-description: Come creare uno spettacolo in Theatre Suite e ritrovare tutto in un solo posto.
+description: Dal copione alla sera della prima, un'app alla volta. Non servono tutte.
 section: Per iniziare
 order: 4
 ---
 
-Uno spettacolo, in Theatre Suite, è una cartella sul tuo computer. Dentro ci sono tutti i file che prepari con le app, e il launcher li mostra insieme.
+Ogni app prepara una cosa e la salva in un file. La sera dello spettacolo **Cue** legge quei file e li manda in scena dal copione, da sola. Usa solo le app che ti servono.
 
-1. **Crea lo spettacolo**
+1. **Fai una cartella per lo spettacolo**
 
-   Apri Theatre Suite e premi **Nuovo spettacolo**. Se hai già una cartella con i tuoi file, usa invece **Apri una cartella…**.
+   Creala dove vuoi, per esempio in Documenti, e salva lì dentro tutti i file che prepari. Così Cue li trova sempre, anche se sposti la cartella o la copi su un altro computer.
 
-2. **Aggiungi un documento**
+2. **Il copione, con Bardo**
 
-   Nella pagina dello spettacolo scegli l'app che ti serve e crea un documento: si apre nell'app giusta.
+   Scrivilo o incollalo in **Bardo**. Se hai già un PDF va bene anche quello: Cue legge entrambi.
 
-3. **Lavora e torna indietro**
+3. **I suoni, con Diaframma**
 
-   In ogni app, in alto a sinistra, il logo con il nome dello spettacolo è un pulsante: ti riporta al launcher. Lo stesso fa la scorciatoia `Ctrl` `Maiusc` `L`.
+   Aggiungi musiche ed effetti, scegli dove iniziano, dove finiscono e quanto dura la dissolvenza.
 
-4. **Ritrova tutto in un colpo d'occhio**
+4. **Le luci, con Granvelo**
 
-   La pagina dello spettacolo mostra una colonna per ogni app. Apri un documento con un doppio clic, oppure tutti insieme con **Apri tutto**. **In produzione** mette lo spettacolo in evidenza nell'elenco.
+   Disegna il palco, colloca i proiettori e registra una memoria per ogni atmosfera. Puoi farlo a casa: il cavo DMX serve solo in teatro.
+
+5. **Le proiezioni, con Video**
+
+   Metti in fila immagini, video e sopratitoli. Se trascini un PowerPoint, ogni diapositiva diventa un passo.
+
+6. **Tutto insieme, in Cue**
+
+   Carica il copione, poi in **Prepara** collega i file di Diaframma, Granvelo e Video da **File collegati**. Trascina luci, suoni e immagini sulla battuta giusta: ogni punto diventa un GO.
+
+7. **In scena**
+
+   Chiudi le altre app e passa a **Show**. La barra spaziatrice dà il GO, `Backspace` torna indietro.
 
    <div class="callout callout--info">
-   <p class="callout__t">I file sono tuoi</p>
-   <p>Sono in formati leggibili e restano nelle tue cartelle. Il launcher li collega, ma non li tiene prigionieri.</p>
+   <p class="callout__t">Prima della prova generale</p>
+   <p>In Cue, <strong>Controlli</strong> ha la prova a secco: scorre tutti i GO senza far partire nulla e ti dice che cosa manca.</p>
    </div>

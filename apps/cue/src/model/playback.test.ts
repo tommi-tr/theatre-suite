@@ -33,6 +33,7 @@ import {
 const at = (page: number, y: number): GoAnchor => ({ page, y, quote: "", before: "", after: "" });
 const L = (id: string, itemId: string, extra: object = {}): Action => ({ id, kind: "light", ref: { sourceId: "g", itemId }, ...extra });
 const S = (id: string, itemId: string, extra: object = {}): Action => ({ id, kind: "audio", ref: { sourceId: "d", itemId }, ...extra });
+const V = (id: string, itemId: string): Action => ({ id, kind: "video", ref: { sourceId: "v", itemId } });
 const mk = (id: string, y: number, actions: Action[], extra: Partial<Go> = {}): Go => ({ id, anchor: at(1, y), actions, givenBy: "both", ...extra });
 
 const MEM: Record<string, LightTimes> = {
@@ -46,9 +47,15 @@ const TRK: Record<string, { playSec: number | null; exit: "fadeOut" | "crossfade
   t3: { playSec: null, exit: null, exitSec: 0, loop: false },
   t4: { playSec: 10, exit: null, exitSec: 0, loop: true },
 };
+const VID: Record<string, { playSec: number | null; endless: boolean }> = {
+  i1: { playSec: null, endless: false },
+  i2: { playSec: null, endless: false },
+  v1: { playSec: 40, endless: false },
+};
 const lookup: PlaybackLookup = {
   memory: (r: ItemRef) => MEM[r.itemId] ?? null,
   track: (r: ItemRef) => TRK[r.itemId] ?? null,
+  video: (r: ItemRef) => VID[r.itemId] ?? null,
 };
 const solo: PlaybackContext = { role: "solo", lookup };
 
@@ -274,10 +281,12 @@ describe("Indietro", () => {
     expect(r.state).toMatchObject({ lastGoId: "g1", standbyId: "g4" });
   });
 
-  it("puts the previous projection back", () => {
-    const gos = [mk("a", 0.1, [{ id: "p1", kind: "projection", projectionItemId: "i1" }]), mk("b", 0.2, [{ id: "p2", kind: "projection", projectionItemId: "i2" }])];
+  it("puts back what was on the screens", () => {
+    const gos = [mk("a", 0.1, [V("p1", "i1")]), mk("b", 0.2, [V("p2", "i2")])];
     const r = back(run(gos, 2), gos, solo);
-    expect(r.commands).toEqual([{ kind: "projection", goId: "a", action: { id: "p1", kind: "projection", projectionItemId: "i1" } }]);
+    expect(r.commands).toEqual([{ kind: "videoBack", goId: "b", ref: { sourceId: "v", itemId: "i1" } }]);
+    // The first picture of the evening: nothing was on before it.
+    expect(back(run(gos, 1), gos, solo).commands).toEqual([{ kind: "videoBack", goId: "a", ref: null }]);
   });
 });
 
@@ -324,7 +333,9 @@ describe("starts by itself", () => {
     expect(autoWait(prev, mk("b", 0.2, [L("l2", "m1")]), lookup).afterSec).toBe(6);
     expect(autoWait(prev, mk("b", 0.2, [S("s2", "t2")]), lookup).afterSec).toBe(30);
     // No column in common: everything.
-    expect(autoWait(prev, mk("b", 0.2, [{ id: "p", kind: "projection" }]), lookup).afterSec).toBe(30);
+    expect(autoWait(prev, mk("b", 0.2, [V("p", "i1")]), lookup).afterSec).toBe(30);
+    // After a video: its length.
+    expect(autoWait(mk("a", 0.1, [L("l", "m1"), V("p", "v1")]), mk("b", 0.2, [V("q", "i1")]), lookup).afterSec).toBe(40);
   });
 
   it("says when the length is unknown or the sound loops", () => {
@@ -341,6 +352,7 @@ describe("safety commands", () => {
     expect(p.commands).toEqual([
       { kind: "dmxPause", paused: true },
       { kind: "audioPause", paused: true },
+      { kind: "videoPause", paused: true },
     ]);
     expect(pause(p.state).commands).toEqual([]);
     expect(resume(p.state).state.paused).toBe(false);
@@ -368,7 +380,7 @@ describe("safety commands", () => {
     expect(late.armed).toBe(true);
     const second = emergencyPress(late.state, 1000 + EMERGENCY_WINDOW_MS + 500);
     expect(second.state.emergency).toBe(true);
-    expect(second.commands).toEqual([{ kind: "dmxEmergency", on: true }, { kind: "audioStopAll", immediate: true }, { kind: "projection", goId: null, action: null }]);
+    expect(second.commands).toEqual([{ kind: "dmxEmergency", on: true }, { kind: "audioStopAll", immediate: true }, { kind: "videoEmergency", on: true }]);
   });
 
   it("refuses GO, Indietro, Blackout and Fade to black during the emergency", () => {
@@ -389,6 +401,7 @@ describe("safety commands", () => {
     const r = leaveEmergency(s, gos, solo);
     expect(r.commands).toEqual([
       { kind: "dmxEmergency", on: false, blackout: true, ftb: false },
+      { kind: "videoEmergency", on: false },
       { kind: "light", goId: "g2", actionId: "l2", ref: { sourceId: "g", itemId: "m2" }, transition: MEM.m2 },
     ]);
     expect(r.state.emergency).toBe(false);

@@ -37,7 +37,7 @@ The windows are called `output-<id>` and load `index.html?output=<id>`: Cue's ow
    liveStop` (`apps/video/src/store/stage.ts`), `labels` are the few words of the stage monitor.
 5. `native.openOutput(id, output.monitor, false)` for every `show.outputs`; pass the open ids to `projector.setOpen`
    (`native.onOutputs` tells them).
-6. `native.keepAwake(true)` during the show.
+6. `useKeepAwake(true)` (`packages/ui`) during the show.
 
 **A GO of Cue** → `projector.playStep(id)`. `playStep` keeps the steps that follow by themselves working; `go()` and
 `back()` follow the order of the file. If the step on is a live PowerPoint, `go()` is a click in PowerPoint: ask

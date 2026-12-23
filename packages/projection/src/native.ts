@@ -71,7 +71,6 @@ export const native = {
   liveStart: (path: string, output: string) => call<LiveStatus>("live_start", { path, slide: 1, output }),
   liveCommand: (op: LiveOp, slide?: number) => call<LiveStatus>("live_command", { op, slide }),
   liveStop: () => call<void>("live_stop"),
-  keepAwake: (on: boolean) => call<void>("keep_awake", { on }),
 
   /** For an output window: it can draw; answers its last state. */
   ready: () => call<OutState | null>("output_ready"),

@@ -64,7 +64,7 @@ Dal 23 dicembre 2026 (richiesta dell'utente). Fa online ciò che Cantinella fa c
 **Se la repository diventa privata, da cambiare nel sito** (non fatto: oggi è pubblica): "Segnala un problema" (piè di pagina, FAQ, Privacy: `ISSUES_URL`) e "Il codice è visibile su GitHub" in Privacy (`REPO_URL`). Aprirebbero una pagina inesistente. Inoltre senza `GITHUB_RELEASES_TOKEN` download e versioni si fermano.
 
 ## Pagine (0.6, 24 per lingua + 404)
-Home · Scarica · **Prove (presentazione, pagina di chi organizza, pagina degli attori)** · 5 app + 5 istruzioni · Guide (indice + "Scarica e installa", «Windows ha protetto il PC», "Il tuo primo spettacolo") · Domande · Novità · Privacy e condizioni · Mappa · Cerca. Porta di sviluppo **1426**. `apps/site/README.md` spiega comandi e struttura.
+Home · Scarica · **Prove (presentazione, pagina di chi organizza, pagina degli attori)** · 6 app + 6 istruzioni · Guide (indice + "Scarica e installa", «Windows ha protetto il PC», "Il tuo primo spettacolo") · Domande · Novità · Privacy e condizioni · Mappa · Cerca. Porta di sviluppo **1426**. `apps/site/README.md` spiega comandi e struttura.
 
 ## Da fare
 - **L'utente**: collegare Vercel, l'archivio delle prove e il dominio (passi sotto); dire quale nome e quale contatto mettere nella pagina Privacy come responsabile dei dati (con le prove online il sito conserva dati di persone); mandare il link PayPal, decidere il nome definitivo del sottodominio e la prima pubblicazione; dire se vuole il nome del titolare e l'attribuzione a Claude nel piè di pagina; chiarire se Granvelo collega un telefono.

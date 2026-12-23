@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoNext, back, currentCue, go, goMeans, nextStep, pause, play, previousStep, reconcile, remaining, resume, seek, startState, stepLength, tick } from "./playback";
+import { autoNext, back, currentCue, EMPTY_SCENE, go, goMeans, nextStep, pause, play, previousStep, recall, reconcile, remaining, resume, sceneOf, seek, startState, stepLength, tick } from "./playback";
 import { image, sampleShow, video } from "./sample";
 import { newStep } from "./defaults";
 import type { Group } from "./types";
@@ -144,5 +144,42 @@ describe("editing while projecting", () => {
     expect(r.current).toBeNull();
     expect(bg(r)).toBeNull();
     expect(r.standby).toBe("v");
+  });
+});
+
+describe("going back to a scene", () => {
+  it("puts back every layer, and leaves alone the ones that did not change", () => {
+    let s = play(show, startState(show), "a", 0);
+    s = play(show, s, "t1", 1000);
+    const scene = sceneOf(s);
+    const title = play(show, s, "t2", 2000);
+    const back1 = recall(show, title, scene, 3000);
+    expect(back1.outputs.main!.titles).toMatchObject({ step: "t1", by: "t1", at: 3000 });
+    // The background never moved: a video there would go on without a jump.
+    expect(back1.outputs.main!.background).toBe(title.outputs.main!.background);
+    expect([back1.current, back1.standby]).toEqual(["t1", "t2"]);
+    const other = play(show, s, "z", 2000);
+    const back2 = recall(show, other, scene, 3000);
+    expect([bg(back2), back2.outputs.main!.titles!.step]).toEqual(["a", "t1"]);
+  });
+
+  it("clears the screens with an empty scene, and forgets steps that are gone", () => {
+    const s = play(show, play(show, startState(show), "a", 0), "t1", 1000);
+    const c = recall(show, s, EMPTY_SCENE, 2000);
+    expect(c.outputs.main).toMatchObject({ background: { step: null, by: null }, titles: { step: null }, overlay: null });
+    expect([c.current, c.standby, c.followAt]).toEqual([null, "a", null]);
+    const less = { ...show, entries: show.entries.filter((e) => e.id !== "t1") };
+    const r = recall(less, c, sceneOf(s), 3000);
+    expect([bg(r), r.outputs.main!.titles!.step, r.current]).toEqual(["a", null, null]);
+  });
+
+  it("starts the slideshow and the live presentation again when they come back", () => {
+    const s = play(show, startState(show), "p1", 0);
+    const r = recall(show, play(show, s, "z", 1000), sceneOf(s), 5000);
+    expect(r.followAt).toBe(9000);
+    const live = { ...show, entries: [newStep("live", "ppt", { id: "ppt", live: { path: "x.pptx" } }), ...show.entries] };
+    const on = { ...play(live, startState(live), "ppt", 0), live: { step: "ppt", status: "running" as const, slide: 3, count: 5 } };
+    expect(recall(live, on, sceneOf(on), 1).live).toBe(on.live);
+    expect(recall(live, play(live, on, "a", 1), sceneOf(on), 2).live).toMatchObject({ step: "ppt", status: "starting" });
   });
 });

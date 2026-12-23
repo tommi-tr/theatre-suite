@@ -1,9 +1,9 @@
 import { memo, useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { formatTime, modKey, useT } from "@theatre-suite/core";
 import { Button, Icon } from "@theatre-suite/ui";
-import { isGroup, stepLength, type Group, type Step } from "@theatre-suite/projection";
+import { KIND_ICON, isGroup, stepLength, type Group, type Step } from "@theatre-suite/projection";
 import { duplicate, group as groupSteps, move, neighbour, remove, visibleIds, type Place } from "../model/edit";
-import { KIND_ICON, kindName, layerName, stepName } from "../lib/labels";
+import { kindName, layerName, stepName } from "../lib/labels";
 import { useMedia } from "../lib/media";
 import { useDrop } from "../lib/drops";
 import { placeAt } from "../lib/place";

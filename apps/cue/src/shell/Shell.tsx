@@ -1,11 +1,10 @@
 import { startEvening } from "../store/evening";
 import { useCallback, useEffect, useState } from "react";
 import { basename, useT } from "@theatre-suite/core";
-import { AlertBand, AppLogo, Button, ConfirmHost, KeyCommand, KeyCommandBar, Segmented, StatusBar, TitleBar, useBackToLauncher } from "@theatre-suite/ui";
+import { AlertBand, AppLogo, Button, ConfirmHost, KeyCommand, KeyCommandBar, Segmented, StatusBar, TitleBar, useBackToLauncher, useKeepAwake } from "@theatre-suite/ui";
 import { api, appWindow, isDemo, isTauri, onEvent } from "../lib/api";
 import { cancelAutosave, confirmDiscard, confirmEveningLog, newDocDialog, openDemo, openDocDialog, openDocPath, restoreAutosave, saveDoc, startAutosave } from "../lib/files";
 import { exportReport } from "../lib/report";
-import { changedVideos, startVideoCheck, useVideoCheck } from "../lib/videoCheck";
 import { APP_NAME, LOGO } from "../lib/version";
 import { useDoc } from "../store/doc";
 import { MODES, useUi, type Mode } from "../store/ui";
@@ -16,8 +15,6 @@ import { NewShowDialog } from "../common/NewShowDialog";
 import { AppToast } from "../common/AppToast";
 import { StartScreen } from "./StartScreen";
 import { PrepareMode } from "../modes/PrepareMode";
-import { startProjectionSync } from "../lib/projection";
-import { ProjectionsMode, ProjectionsStatusLine } from "../modes/ProjectionsMode";
 import { ControlsMode } from "../modes/ControlsMode";
 import { ShowMode } from "../modes/ShowMode";
 import { ReplaceScriptDialog } from "../script/ReplaceScriptDialog";
@@ -28,6 +25,7 @@ import { startScriptSync, useScriptDoc } from "../script/store";
 import { applySavedOutputs } from "../settings/outputStatus";
 import { startAudioSync, startLibrarySync } from "../store/library";
 import { startOutputs } from "../store/outputs";
+import { startStage } from "../store/stage";
 import { startRunSync } from "../show/run";
 import { startLink } from "../lib/linkRuntime";
 import { startFollow } from "../script/follow";
@@ -49,13 +47,14 @@ export function Shell() {
   const [maximized, setMaximized] = useState(false);
 
   usePad();
+  useKeepAwake(true);
   // The PDF of the script follows the open show.
   useEffect(() => startScriptSync(), []);
   useEffect(() => startBardoWatch(), []);
   // The memories and tracks of the linked files follow the show; the sound output chosen last time is asked again.
   useEffect(() => {
     void applySavedOutputs();
-    const stops = [startLibrarySync(), startAudioSync(), startOutputs(), startRunSync(), startFollow(), startLink(), startProjectionSync(), startEvening(t), startVideoCheck()];
+    const stops = [startLibrarySync(), startAudioSync(), startOutputs(), startRunSync(), startFollow(), startLink(), startStage(t), startEvening(t)];
     return () => stops.forEach((f) => f());
   }, []);
 
@@ -150,7 +149,7 @@ export function Shell() {
       } else if (mod && ((k === "y" && !typing) || (e.shiftKey && e.code === "KeyZ" && !typing))) {
         e.preventDefault();
         useDoc.getState().redo();
-      } else if (mod && !e.shiftKey && /^Digit[1-4]$/.test(e.code) && hasDoc) {
+      } else if (mod && !e.shiftKey && /^Digit[1-3]$/.test(e.code) && hasDoc) {
         e.preventDefault();
         ui.setMode(MODES[Number(e.code.slice(5)) - 1]);
       }
@@ -177,7 +176,7 @@ export function Shell() {
       : filePath
         ? { text: t("Saved"), dirty }
         : undefined;
-  const modeLabel = (m: Mode) => (m === "prepare" ? t("Prepare") : m === "projections" ? t("Projections") : m === "controls" ? t("Controls") : t("Show (mode)"));
+  const modeLabel = (m: Mode) => (m === "prepare" ? t("Prepare") : m === "controls" ? t("Controls") : t("Show (mode)"));
   return (
     <div className="ts-app cue-app" data-mode={show ? mode : undefined}>
       <TitleBar
@@ -196,7 +195,6 @@ export function Shell() {
               onChange={(m) => useUi.getState().setMode(m)}
               options={[
                 { value: "prepare", label: modeLabel("prepare"), icon: "pencil" },
-                { value: "projections", label: modeLabel("projections"), icon: "image" },
                 { value: "controls", label: modeLabel("controls"), icon: "trafficLight" },
                 { value: "show", label: modeLabel("show"), icon: "curtain" },
               ]}
@@ -246,9 +244,8 @@ export function Shell() {
         </div>
       ) : null}
       {show ? <BardoBand /> : null}
-      {show ? <VideoBand /> : null}
       <main className="cue-body">
-        {!show ? <StartScreen /> : mode === "prepare" ? <PrepareMode /> : mode === "projections" ? <ProjectionsMode /> : mode === "controls" ? <ControlsMode /> : <ShowMode />}
+        {!show ? <StartScreen /> : mode === "prepare" ? <PrepareMode /> : mode === "controls" ? <ControlsMode /> : <ShowMode />}
       </main>
       <StatusBar>
         <StatusLine />
@@ -286,33 +283,7 @@ function BardoBand() {
   );
 }
 
-/** Amber band: a video of the projections changed since it was added (its fingerprint is different). */
-function VideoBand() {
-  const t = useT();
-  const items = useDoc((s) => s.show?.projection.items);
-  const byId = useVideoCheck((s) => s.byId);
-  const dismissed = useVideoCheck((s) => s.dismissed);
-  const mode = useUi((s) => s.mode);
-  const changed = changedVideos(items ?? [], byId);
-  const key = changed.map((i) => `${i.id}:${i.sha256 ?? ""}`).join("|");
-  if (!changed.length || key === dismissed) return null;
-  const names = changed.map((i) => i.name).join(", ");
-  return (
-    <AlertBand
-      tone="warn"
-      title={changed.length === 1 ? t("A video changed since it was added:") : t("Some videos changed since they were added:")}
-      action={
-        mode === "projections"
-          ? { label: t("Got it"), icon: "check", onClick: () => useVideoCheck.setState({ dismissed: key }) }
-          : { label: t("Open Projections"), onClick: () => useUi.getState().setMode("projections") }
-      }
-    >
-      {t("{names}. Check that it is the right one, then choose “Use this version”.", { names })}
-    </AlertBand>
-  );
-}
-
-/** Bottom line: the script and the GOs of the show; on the right the commands of the mode, and that Windows stays awake. */
+/** Bottom line: the script and the GOs of the show; on the right the commands of the mode, and that the computer stays awake. */
 function StatusLine() {
   const t = useT();
   const show = useDoc((s) => s.show);
@@ -321,9 +292,7 @@ function StatusLine() {
   if (show && mode === "show") return <ShowStatusLine />;
   return (
     <>
-      {show && mode === "projections" ? (
-        <ProjectionsStatusLine />
-      ) : show ? (
+      {show ? (
         <>
           <span>{show.script?.kind === "pdf" ? t("Script: {name} · {n} pages", { name: show.script.fileName || "script.pdf", n: show.script.pageCount }) : t("No script yet")}</span>
           <span className="ts-muted">{show.notes.length === 1 ? t("1 note") : t("{n} notes", { n: show.notes.length })}</span>
@@ -332,7 +301,7 @@ function StatusLine() {
       ) : (
         <span className="ts-muted">{t("No show open")}</span>
       )}
-      {show && mode === "projections" ? null : <span className="ts-spacer" />}
+      <span className="ts-spacer" />
       {show && mode === "prepare" && ready ? (
         <KeyCommandBar>
           <KeyCommand keys="K" title={t("A note where the pointer is (or at the reading line)")} onClick={() => void addNoteHere()}>
@@ -341,7 +310,7 @@ function StatusLine() {
         </KeyCommandBar>
       ) : null}
       {isTauri || isDemo ? (
-        <span className="ts-muted cue-awake" title={t("While Cue is open, Windows does not go to sleep and the screen stays on.")}>
+        <span className="ts-muted cue-awake" title={t("While Cue is open, the computer does not go to sleep and the screen stays on.")}>
           <span className="ts-dot ts-dot--go" />
           {t("Screen always on")}
         </span>

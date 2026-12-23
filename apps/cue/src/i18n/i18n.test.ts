@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeT } from "@theatre-suite/core";
+import { baseKey, makeT } from "@theatre-suite/core";
 import { DICTS, IT_PARTS } from "./index";
 import { KEY_ACTIONS } from "../model/keys";
 
@@ -32,7 +32,7 @@ describe("Italian dictionary", () => {
   it("has no translation that nobody uses", () => {
     const used = new Set<string>(KEY_LABELS);
     for (const [file, code] of Object.entries(sources)) if (!file.includes("/i18n/")) for (const k of keysIn(code)) used.add(k);
-    expect(Object.keys(DICTS.it).filter((k) => !used.has(k))).toEqual([]);
+    expect(Object.keys(DICTS.it).filter((k) => !used.has(baseKey(k)))).toEqual([]);
   });
 });
 

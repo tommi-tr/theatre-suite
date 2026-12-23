@@ -19,7 +19,7 @@ import { ControllerPane } from "../settings/ControllerPane";
 import { KeysPane } from "../settings/KeysPane";
 import { LinkPane } from "../settings/LinkPane";
 import { OutputsPane } from "../settings/OutputsPane";
-import { ProjectionPane } from "../settings/ProjectionPane";
+import { ScreensPane } from "../settings/ScreensPane";
 import { TestPane } from "../settings/TestPane";
 
 /** Stable reference: Dialog refocuses its first button whenever `onClose` changes. */
@@ -34,7 +34,7 @@ const TABS: (SettingsCategory<SettingsTab> & { label: string })[] = [
   { id: "controller", label: "Controller", icon: "gamepad" },
   { id: "link", label: "Link", icon: "link" },
   { id: "outputs", label: "Outputs", icon: "plug" },
-  { id: "projections", label: "Projections", icon: "image" },
+  { id: "screens", label: "Screens", icon: "monitor" },
   { id: "test", label: "Test", icon: "check" },
   { id: "about", label: "About", icon: "info" },
 ];
@@ -71,8 +71,8 @@ export function SettingsDialog() {
           <LinkPane />
         ) : tab === "outputs" ? (
           <OutputsPane />
-        ) : tab === "projections" ? (
-          <ProjectionPane />
+        ) : tab === "screens" ? (
+          <ScreensPane />
         ) : tab === "test" ? (
           <TestPane />
         ) : (

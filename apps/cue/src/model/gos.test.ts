@@ -127,11 +127,11 @@ describe("merge", () => {
     expect(dropAction(g, at(1, 0.1), light("l2", "m1"), { makeId }).result).toBe("duplicate");
   });
 
-  it("keeps one projection or PowerPoint action per GO", () => {
-    const g = [mk("a", 1, 0.1, [{ id: "p1", kind: "projection", projectionItemId: "img1" }])];
-    const r = dropAction(g, at(1, 0.1), { id: "pp", kind: "powerpoint", powerpoint: "next" }, { makeId });
+  it("keeps one action for the screens per GO", () => {
+    const g = [mk("a", 1, 0.1, [{ id: "p1", kind: "video", ref: { sourceId: "v", itemId: "img1" } }])];
+    const r = dropAction(g, at(1, 0.1), { id: "pp", kind: "videoDo", do: "next" }, { makeId });
     expect(r.result).toBe("replaced");
-    expect(r.gos[0].actions.map((x) => x.kind)).toEqual(["powerpoint"]);
+    expect(r.gos[0].actions.map((x) => x.kind)).toEqual(["videoDo"]);
   });
 
   it("keeps actions in column order", () => {
@@ -196,8 +196,8 @@ describe("departments and engine ids", () => {
   it("puts each action in its column", () => {
     expect(actionDept({ kind: "light" })).toBe("lights");
     expect(actionDept({ kind: "audioStop" })).toBe("audio");
-    expect(actionDept({ kind: "powerpoint" })).toBe("video");
-    expect(goDepts(mk("a", 1, 0, [sound("s", "t"), { id: "p", kind: "projection" }]))).toEqual(["audio", "video"]);
+    expect(actionDept({ kind: "video" })).toBe("video");
+    expect(goDepts(mk("a", 1, 0, [sound("s", "t"), { id: "p", kind: "videoDo", do: "clear" }]))).toEqual(["audio", "video"]);
   });
 
   it("gives every sound its own engine copy, the same whatever its level (it can move while it plays)", () => {

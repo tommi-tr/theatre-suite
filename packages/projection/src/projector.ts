@@ -11,6 +11,7 @@ import {
   goMeans,
   pause,
   play,
+  recall,
   reconcile,
   resume,
   seek,
@@ -19,6 +20,7 @@ import {
   tick,
   type LiveState,
   type PlayState,
+  type Scene,
 } from "./playback";
 import { buildState, type OutState, type StageInfo, type UrlOf } from "./state";
 import { LAYERS, type Show } from "./types";
@@ -137,6 +139,11 @@ export class Projector {
   /** Puts a step on screen at once. */
   playStep(id: string): void {
     this.update(play(this.show, this.state, id, this.now()));
+  }
+
+  /** Puts back what was on the screens (`sceneOf` a state read before); `EMPTY_SCENE` clears them. */
+  recall(scene: Scene): void {
+    this.update(recall(this.show, this.state, scene, this.now()));
   }
 
   standby(id: string): void {

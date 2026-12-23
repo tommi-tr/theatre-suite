@@ -20,5 +20,5 @@ quick-xml = "0.42.0"
 tempfile = "3.27.0"
 
 [target.'cfg(windows)'.dependencies]
-# SetThreadExecutionState (src/power.rs) and moving PowerPoint's slide show onto the output screen (src/live.rs).
-windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_System_Power", "Win32_UI_WindowsAndMessaging"] }
+# Moving PowerPoint's slide show onto the output screen (src/live.rs).
+windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }

@@ -1,9 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { TFunc } from "@theatre-suite/core";
+import { FORMAT, FORMAT_VERSION, native } from "@theatre-suite/projection";
 import { resolveRelativePath } from "@theatre-suite/show-files/diaframma";
 import { api, isTauri } from "./api";
 import type { CueShow } from "../model/show";
-import { appForPath, failedSource, Library, newLink, parseSource, relativePath, type LoadedSource, type SourceLink } from "../model/sources";
+import { appForPath, failedSource, Library, newLink, parseSource, relativePath, type LoadedSource, type SourceApp, type SourceLink } from "../model/sources";
 
 /**
  * Reading the sources of a show from disk (model/sources.ts does the parsing): resolve the path relative to the
@@ -13,7 +14,7 @@ import { appForPath, failedSource, Library, newLink, parseSource, relativePath, 
 
 const demoFiles = new Map<string, string>();
 
-/** The preview's files (demo `.granvelo` / `.diaframma`), by absolute path. */
+/** The preview's files (demo `.granvelo` / `.diaframma`, and the `show.json` of a `.tvideo`), by absolute path. */
 export function putDemoSourceFile(absPath: string, text: string): void {
   demoFiles.set(absPath, text);
 }
@@ -43,11 +44,10 @@ export async function movePaths(show: CueShow, from: string | null, to: string):
     return abs ? ((await pathRelativeToShow(to, abs).catch(() => null)) ?? abs) : path;
   };
   const sources = await Promise.all(show.sources.map(async (s) => ({ ...s, path: await moved(s.path) })));
-  const items = await Promise.all(show.projection.items.map(async (i) => (i.path ? { ...i, path: await moved(i.path) } : i)));
   const bardo = show.script?.bardo;
   const link = bardo && { ...bardo, path: await moved(bardo.path) };
-  const same = sources.every((s, i) => s.path === show.sources[i].path) && items.every((s, i) => s.path === show.projection.items[i].path) && link?.path === bardo?.path;
-  return same ? show : { ...show, sources, projection: { ...show.projection, items }, script: show.script && link ? { ...show.script, bardo: link } : show.script };
+  const same = sources.every((s, i) => s.path === show.sources[i].path) && link?.path === bardo?.path;
+  return same ? show : { ...show, sources, script: show.script && link ? { ...show.script, bardo: link } : show.script };
 }
 
 type Read = { ok: true; text: string } | { ok: false; state: "missing" | "unreadable"; detail: string };
@@ -62,6 +62,21 @@ async function readText(absPath: string): Promise<Read> {
   } catch (e) {
     const msg = String(e);
     return { ok: false, state: msg.startsWith("missing:") ? "missing" : "unreadable", detail: msg };
+  }
+}
+
+/** The `show.json` of a `.tvideo` with the fingerprint of the file. */
+async function readVideo(absPath: string): Promise<{ read: Read; sha256: string | null }> {
+  if (!isTauri) return { read: await readText(absPath), sha256: null };
+  try {
+    const { showJson, sha256 } = await native.openShow(absPath);
+    return { read: { ok: true, text: showJson }, sha256 };
+  } catch (e) {
+    const detail = String(e);
+    // Not a Video show at all, or one of a newer version: `parseSource` says which from an empty and a future file.
+    if (/^(not-zip|not-show):/.test(detail)) return { read: { ok: true, text: "{}" }, sha256: null };
+    if (detail.startsWith("newer:")) return { read: { ok: true, text: JSON.stringify({ format: FORMAT, formatVersion: FORMAT_VERSION + 1 }) }, sha256: null };
+    return { read: { ok: false, state: (await api.pathExists(absPath).catch(() => true)) ? "unreadable" : "missing", detail }, sha256: null };
   }
 }
 
@@ -91,9 +106,13 @@ export async function fileSha256(absPath: string): Promise<string | null> {
 
 /** Reads one source. Never throws: problems are in `status`. */
 export async function loadSource(link: SourceLink, tcuePath: string | null): Promise<LoadedSource> {
-  if (link.app !== "granvelo" && link.app !== "diaframma") return failedSource(link, "unsupported", { detail: `app ${link.app}` });
+  if (link.app === "bardo") return failedSource(link, "unsupported", { detail: `app ${link.app}` });
   const absPath = await resolveSourcePath(link, tcuePath).catch(() => null);
   if (!absPath) return failedSource(link, "missing", { detail: "relative path and no show file" });
+  if (link.app === "video") {
+    const { read, sha256 } = await readVideo(absPath);
+    return read.ok ? parseSource(link, read.text, { absPath, sha256 }) : failedSource(link, read.state, { absPath, detail: read.detail });
+  }
   const [read, sha256] = await Promise.all([readText(absPath), fileSha256(absPath)]);
   if (!read.ok) return failedSource(link, read.state, { absPath, detail: read.detail });
   const first = parseSource(link, read.text, { absPath, sha256 });
@@ -110,8 +129,8 @@ export async function loadLibrary(links: readonly SourceLink[], tcuePath: string
 }
 
 /**
- * Links a file chosen by the user (`.granvelo` or `.diaframma`): path relative to the show file when possible, the
- * Granvelo document id, the name to show and the fingerprint. Null when the file is not a source Cue reads.
+ * Links a file chosen by the user (`.granvelo`, `.diaframma` or `.tvideo`): path relative to the show file when
+ * possible, the id of the Granvelo or Video show, the name to show and the fingerprint. Null when the file is not a source Cue reads.
  */
 export async function linkSourceFile(absPath: string, tcuePath: string | null, makeId: () => string): Promise<{ link: SourceLink; loaded: LoadedSource } | null> {
   const app = appForPath(absPath);
@@ -121,15 +140,18 @@ export async function linkSourceFile(absPath: string, tcuePath: string | null, m
   const loaded = await loadSource({ ...link, path: absPath }, null);
   if (loaded.status.state === "ok") {
     link = { ...link, name: loaded.title };
-    if (loaded.granvelo) link.docId = loaded.granvelo.id;
+    const docId = loaded.granvelo?.id ?? loaded.video?.id;
+    if (docId) link.docId = docId;
     if (loaded.sha256) link.sha256 = loaded.sha256;
   }
   return { link, loaded: { ...loaded, link } };
 }
 
+export const APP_NAMES: Record<SourceApp, string> = { granvelo: "Granvelo", diaframma: "Diaframma", video: "Video", bardo: "Bardo" };
+
 /** What to say about a source, in the interface language ("" when all is well). */
 export function sourceStatusText(t: TFunc, s: LoadedSource): string {
-  const app = s.link.app === "granvelo" ? "Granvelo" : s.link.app === "diaframma" ? "Diaframma" : "Bardo";
+  const app = APP_NAMES[s.link.app];
   switch (s.status.state) {
     case "ok":
       return s.status.changed ? t("Changed since the last save: check the GOs that use it.") : "";
@@ -138,7 +160,11 @@ export function sourceStatusText(t: TFunc, s: LoadedSource): string {
     case "unreadable":
       return t("The file cannot be read.");
     case "wrongFormat":
-      return s.link.app === "granvelo" ? t("This is not a Granvelo show (.granvelo).") : t("This is not a Diaframma cue list (.diaframma).");
+      return s.link.app === "granvelo"
+        ? t("This is not a Granvelo show (.granvelo).")
+        : s.link.app === "video"
+          ? t("This is not a Video show (.tvideo).")
+          : t("This is not a Diaframma cue list (.diaframma).");
     case "newer":
       return t("Made with a newer {app}: update {app} on this computer.", { app });
     case "otherDocument":

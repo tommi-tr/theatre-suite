@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { debounce, type Lang, type ThemePref } from "@theatre-suite/core";
+import type { MonitorHint } from "@theatre-suite/projection";
 import { api, isTauri } from "../lib/api";
 import { DEFAULT_PAD_MAP, normalizePadMap, type PadMap, type PadStick } from "../model/pad";
 import { cloneKeymap, DEFAULT_KEYMAP, normalizeKeymap, type Keymap } from "../model/keys";
@@ -25,6 +26,10 @@ export interface Settings {
   audioDevice: string | null;
   /** DMX cable: the port chosen by the user ("COM3"); null = Cue finds it. */
   dmxPort: string | null;
+  /** The screens open by themselves when the Show begins. */
+  openScreens: boolean;
+  /** The monitor of a screen on this computer, when it is not the one of the Video file: `<show id>/<screen id>`. */
+  screens: Record<string, MonitorHint>;
   /** In Show the script scrolls by itself to the standby GO when it changes (a hand scroll suspends it, "Segui" resumes). */
   followStandby: boolean;
   /** The game controller (13_cue.md, "Controller PlayStation"): on, its buttons, the stick that scrolls, the vibration. */
@@ -47,6 +52,8 @@ export const DEFAULT_SETTINGS: Settings = {
   keymap: cloneKeymap(DEFAULT_KEYMAP),
   audioDevice: null,
   dmxPort: null,
+  openScreens: true,
+  screens: {},
   followStandby: true,
   gamepad: true,
   padButtons: { ...DEFAULT_PAD_MAP },
@@ -57,6 +64,15 @@ export const DEFAULT_SETTINGS: Settings = {
 const LOCAL_KEY = "cue.settings";
 
 const pick = <T extends string>(v: unknown, allowed: readonly T[], def: T): T => (allowed.includes(v as T) ? (v as T) : def);
+
+function normalizeScreens(raw: unknown): Settings["screens"] {
+  const out: Settings["screens"] = {};
+  for (const [k, v] of Object.entries(raw && typeof raw === "object" ? raw : {})) {
+    const m = v as Partial<MonitorHint> | null;
+    if (typeof m?.name === "string" && [m.width, m.height, m.x, m.y].every((n) => Number.isFinite(n))) out[k] = { name: m.name, width: m.width!, height: m.height!, x: m.x!, y: m.y! };
+  }
+  return out;
+}
 
 export function normalizeSettings(raw: unknown): Settings {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -72,6 +88,8 @@ export function normalizeSettings(raw: unknown): Settings {
     keymap: normalizeKeymap(r.keymap),
     audioDevice: typeof r.audioDevice === "string" && r.audioDevice ? r.audioDevice : null,
     dmxPort: typeof r.dmxPort === "string" && r.dmxPort ? r.dmxPort : null,
+    openScreens: typeof r.openScreens === "boolean" ? r.openScreens : DEFAULT_SETTINGS.openScreens,
+    screens: normalizeScreens(r.screens),
     followStandby: typeof r.followStandby === "boolean" ? r.followStandby : DEFAULT_SETTINGS.followStandby,
     gamepad: typeof r.gamepad === "boolean" ? r.gamepad : DEFAULT_SETTINGS.gamepad,
     padButtons: normalizePadMap(r.padButtons),

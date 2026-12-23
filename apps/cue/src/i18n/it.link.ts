@@ -88,6 +88,9 @@ export const itLink: Dict = {
   "Use this address": "Usa questo indirizzo",
   "Wait": "Aspetta",
   "Windows will ask for permission": "Windows ti chiederà il permesso",
+  "Windows will ask for permission@mac": "Il Mac ti chiederà il permesso",
+  "The first time, Windows will ask whether Cue may use the network. Choose Private networks and press Allow. Cue does not change the firewall by itself, and talks only to the paired computer.@mac":
+    "La prima volta il Mac ti chiederà se Cue può trovare i dispositivi sulla rete locale: premi Consenti. Cue parla solo con il computer abbinato.",
   "Write…": "Scrivi…",
   "Wrong code. Check the numbers on the primary.": "Codice sbagliato. Controlla i numeri sul primario.",
 
