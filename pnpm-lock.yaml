@@ -31,6 +31,9 @@ importers:
       '@theatre-suite/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@theatre-suite/show-files':
+        specifier: workspace:*
+        version: link:../../packages/show-files
       '@theatre-suite/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -159,6 +162,15 @@ importers:
 
   apps/cue:
     dependencies:
+      '@fontsource/courier-prime':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/geist-sans':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/source-serif-4':
+        specifier: 5.3.2
+        version: 5.3.2
       '@tauri-apps/api':
         specifier: 2.13.0
         version: 2.13.0
@@ -177,6 +189,9 @@ importers:
       '@theatre-suite/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       pdfjs-dist:
         specifier: 6.5.438
         version: 6.5.438
