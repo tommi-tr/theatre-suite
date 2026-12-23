@@ -1,0 +1,99 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/prove.css";
+import { lp, pick, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = pick(
+  lang,
+  {
+    title: "Prove online",
+    description: "Un calendario condiviso per le prove del tuo spettacolo: proponi le date, gli attori rispondono dal telefono, il piano dice quali scene provare. Senza registrazione.",
+    eyebrow: "Prove online",
+    h1: "Una data che vada bene a tutti.",
+    lead: "Proponi le possibili prove e manda un link al gruppo. Gli attori rispondono dal telefono, e tu vedi subito quali scene si possono provare e quando.",
+    steps: [
+      ["Metti le date", "Una alla volta o tutti i martedì fino al debutto, con orario e luogo."],
+      ["Manda il link", "Ognuno scrive il suo nome, sceglie il ruolo e tocca sì, forse o no."],
+      ["Prepara il piano", "Le scene finiscono nelle date in cui c'è chi serve. Pubblichi, e ognuno vede quando è chiamato."],
+    ],
+    form: "Prepara le prove",
+    more: "Domande",
+    faq: [
+      ["Mi serve il copione di Bardo?", "No, ma aiuta. Se hai un file .bardo, scene e personaggi si riempiono da soli: il file viene letto nel tuo browser e al sito arrivano solo i nomi di atti, scene e personaggi, mai il testo. Altrimenti li scrivi a mano, o usi solo le date."],
+      ["Gli attori devono installare qualcosa?", "No. Si apre nel browser del telefono e non chiede né account né email. Possono tornare a cambiare le risposte quando vogliono."],
+      ["Chi vede le risposte?", "Tu. Se vuoi, puoi mostrarle anche a tutto il gruppo dalle impostazioni."],
+      ["Per quanto resta online?", "Fino a 60 giorni dopo l'ultima prova, poi si cancella da sola. Puoi eliminare tutto in qualsiasi momento."],
+    ],
+    privacy: "Quali dati si conservano",
+    noscript: "Questa pagina ha bisogno di JavaScript, che nel tuo browser è disattivato.",
+  },
+  {
+    title: "Rehearsals online",
+    description: "A shared calendar for your show's rehearsals: suggest dates, the actors answer from their phones, the plan says which scenes to rehearse. No sign-up.",
+    eyebrow: "Rehearsals online",
+    h1: "A date that works for everyone.",
+    lead: "Suggest the possible rehearsals and send one link to the group. The actors answer from their phones, and you see at once which scenes can be rehearsed and when.",
+    steps: [
+      ["Add the dates", "One at a time, or every Tuesday until opening night, with time and place."],
+      ["Send the link", "Everyone writes their name, picks their role and taps yes, maybe or no."],
+      ["Make the plan", "Scenes go on the dates when the people they need are there. You publish, and everyone sees when they are called."],
+    ],
+    form: "Set up the rehearsals",
+    more: "Questions",
+    faq: [
+      ["Do I need a Bardo script?", "No, but it helps. If you have a .bardo file, scenes and characters fill in by themselves: the file is read in your browser and only the names of acts, scenes and characters reach the site, never the text. Otherwise type them, or use the dates alone."],
+      ["Do the actors have to install anything?", "No. It opens in the phone's browser and asks for no account and no email. They can come back and change their answers whenever they like."],
+      ["Who sees the answers?", "You do. If you want, you can show them to the whole group from the settings."],
+      ["How long does it stay online?", "Until 60 days after the last rehearsal, then it deletes itself. You can delete everything at any time."],
+    ],
+    privacy: "What data is kept",
+    noscript: "This page needs JavaScript, which is turned off in your browser.",
+  },
+);
+---
+
+<Base title={s.title} description={s.description} current="prove" lang={lang}>
+  <div class="wrap pv-hero">
+    <div class="pv-hero__text">
+      <div class="eyebrow">{s.eyebrow}</div>
+      <h1 class="title">{s.h1}</h1>
+      <p class="lead">{s.lead}</p>
+      <ol class="pv-steps">
+        {
+          s.steps.map(([t, text]) => (
+            <li>
+              <div>
+                <b>{t}</b>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div id="app" data-lang={lang} class="pv-create" data-pagefind-ignore>
+      <noscript><p class="callout callout--warn">{s.noscript}</p></noscript>
+    </div>
+  </div>
+  <section class="wrap section">
+    <h2>{s.more}</h2>
+    <div class="pv-faq">
+      {
+        s.faq.map(([q, a]) => (
+          <div>
+            <h3>{q}</h3>
+            <p>{a}</p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="pv-hint pv-faq__more"><a href={lp(lang, "/privacy/#prove")}>{s.privacy}</a></p>
+  </section>
+</Base>
+
+<script>
+  import { mount } from "../prove/create";
+  const app = document.getElementById("app");
+  if (app) mount(app, app.dataset.lang === "en" ? "en" : "it");
+</script>

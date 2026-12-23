@@ -11,4 +11,6 @@ export default defineConfig({
   adapter: vercel({ maxDuration: 20 }),
   // Astro's own sessions (cookies) are not used.
   session: false,
+  // Scripts stay in their own files: the pages of the rehearsals refuse the ones written in the page.
+  vite: { build: { assetsInlineLimit: 0 } },
 });

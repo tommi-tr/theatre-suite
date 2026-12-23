@@ -1,4 +1,4 @@
-import type { ComponentChildren, JSX, TargetedKeyboardEvent } from "preact";
+import type { ComponentChildren, JSX, TargetedFocusEvent, TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import type { Answer } from "@theatre-suite/rehearsals";
 import type { Strings } from "./strings";
@@ -351,7 +351,7 @@ export function tableKeys(e: TargetedKeyboardEvent<HTMLElement>): void {
 }
 
 /** Keeps one cell of the table reachable with Tab: the last one used. */
-export function tableFocus(e: JSX.TargetedFocusEvent<HTMLElement>): void {
+export function tableFocus(e: TargetedFocusEvent<HTMLElement>): void {
   const cell = (e.target as HTMLElement).closest<HTMLElement>("[data-cell]");
   if (!cell) return;
   for (const x of e.currentTarget.querySelectorAll<HTMLElement>('[data-cell][tabindex="0"]')) x.tabIndex = -1;

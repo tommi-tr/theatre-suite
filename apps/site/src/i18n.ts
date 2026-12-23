@@ -18,7 +18,7 @@ export function pick<T>(lang: Lang, it: T, en: T): T {
 /** Shared strings (menu, footer, ticket). Page texts live in the page views. */
 export const UI = {
   it: {
-    nav: { compagnia: "La compagnia", scarica: "Scarica", guide: "Guide", domande: "Domande", novita: "Novità", cerca: "Cerca" },
+    nav: { compagnia: "La compagnia", scarica: "Scarica", prove: "Prove", guide: "Guide", domande: "Domande", novita: "Novità", cerca: "Cerca" },
     menu: "Menu principale",
     skip: "Vai al contenuto",
     switchTo: "English",
@@ -41,7 +41,7 @@ export const UI = {
     pausedMeta: "Download non ancora attivo",
   },
   en: {
-    nav: { compagnia: "The company", scarica: "Download", guide: "Guides", domande: "FAQ", novita: "News", cerca: "Search" },
+    nav: { compagnia: "The company", scarica: "Download", prove: "Rehearsals", guide: "Guides", domande: "FAQ", novita: "News", cerca: "Search" },
     menu: "Main menu",
     skip: "Skip to content",
     switchTo: "Italiano",
