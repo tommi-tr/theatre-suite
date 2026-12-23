@@ -1,10 +1,15 @@
 /**
  * Demo data shown when the interface runs in a normal browser (outside Diaframma),
  * used only to preview the layout during development: `pnpm dev` then open
- * http://localhost:1420/?demo
+ * http://localhost:1420/?demo (add `&mode=console` or `&mode=rehearsal`, and `&decks=4`, `&theme=light`, `&lang=it`)
  */
 import { newTrack } from "../state/types";
 import { useDoc } from "../state/doc";
+import { slotFromTrack, useConsole } from "../state/decks";
+import { useSettings } from "../state/settings";
+import { useUi, type Mode } from "../state/ui";
+import { newDeckParams } from "./decks";
+import { PRESETS } from "./tone";
 
 function peaks(seed: number, shape: (p: number) => number): number[] {
   let s = seed;
@@ -52,6 +57,10 @@ export function loadDemo() {
     }),
     { ...newTrack("e1") },
     mk("t4", "Campane finale.flac", 66, { exit: "fadeOut" }),
+    mk("t5", "Radio di cucina 1950.mp3", 142, { ...PRESETS.find((p) => p.id === "radio")!.set, volumeDb: -6 }),
+    mk("t6", "Pioggia sul tetto.wav", 311, { loopOn: true }),
+    mk("t7", "Treno in partenza.wav", 48),
+    mk("t8", "Musica dei saluti.mp3", 203),
   ];
   const env = {
     waltz: (p: number) => (0.38 + 0.52 * Math.pow(Math.sin(Math.PI * Math.min(1, p * 1.04)), 0.5)) * (0.8 + 0.2 * Math.sin(p * 46)),
@@ -77,6 +86,10 @@ export function loadDemo() {
       "C:\\Show\\Applausi registrati.wav": info(42, peaks(5, env.bells)),
       "C:\\Show\\Temporale lontano.wav": info(208, peaks(29, env.storm)),
       "C:\\Show\\Campane finale.flac": info(66, peaks(7, env.bells)),
+      "C:\\Show\\Radio di cucina 1950.mp3": info(142, peaks(13, env.waltz)),
+      "C:\\Show\\Pioggia sul tetto.wav": info(311, peaks(17, env.storm)),
+      "C:\\Show\\Treno in partenza.wav": info(48, peaks(19, env.bells)),
+      "C:\\Show\\Musica dei saluti.mp3": info(203, peaks(23, env.waltz)),
     },
     live: {
       standbyId: "t2",
@@ -87,4 +100,39 @@ export function loadDemo() {
       engine: { ready: true, device: "USB Audio Interface", sampleRate: 48000, error: null },
     },
   });
+  demoMode(tracks);
+}
+
+/** The mode to look at, with something already going on. */
+function demoMode(tracks: ReturnType<typeof newTrack>[]) {
+  const q = new URLSearchParams(location.search);
+  const mode = q.get("mode") as Mode | null;
+  if (mode !== "console" && mode !== "rehearsal") return;
+  useUi.getState().setMode(mode);
+  const st = useSettings.getState();
+  useDoc.setState((d) => ({ live: { ...d.live, mainId: null, autoStart: false, voices: q.has("other") ? d.live.voices : [] } }));
+  if (mode === "console") {
+    st.update({ console: { ...st.settings.console, decks: q.get("decks") === "4" ? 4 : 2 }, prelistenDevice: "Headphones (WH-1000XM4 Stereo)" });
+    const { load, send } = useConsole.getState();
+    const put = (deck: number, id: string, at: number, play: boolean) => {
+      const tr = tracks.find((x) => x.id === id)!;
+      return load(deck, slotFromTrack(tr, tr.file!.durationSec ?? null, deck), { at, play });
+    };
+    void put(0, "t1", 72, true);
+    void put(1, "t2", 88, false);
+    if (q.get("decks") === "4") {
+      void put(2, "t5", 30, true);
+      void put(3, "t6", 0, false);
+    }
+    send({ op: "cross", value: -0.4 });
+  } else {
+    const file = (id: string, name: string, patch: object, more: object = {}) => ({ id, path: `C:\\Show\\${name}`, group: true, loop: false, level: 1, params: { ...newDeckParams(), ...patch }, ...more });
+    st.update({
+      prepared: [
+        file("p1", "Valzer atto II.mp3", { output: "Speakers (Realtek Audio)", speed: 0.95 }),
+        file("p2", "Pioggia sul tetto.wav", { output: "Speakers (Realtek Audio)" }, { level: 0.55, loop: true }),
+        file("p3", "Radio di cucina 1950.mp3", { output: "Headphones (WH-1000XM4 Stereo)", ...PRESETS.find((p) => p.id === "phone")!.set }, { group: false }),
+      ],
+    });
+  }
 }

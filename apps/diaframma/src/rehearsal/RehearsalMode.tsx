@@ -270,9 +270,11 @@ export function RehearsalMode() {
         const a = card.getBoundingClientRect();
         const b = oc.getBoundingClientRect();
         const x1 = a.left + a.width / 2 - base.left;
-        const y1 = a.bottom - base.top;
+        // The files are above the outputs, the other programs below.
+        const below = a.top > b.top;
+        const y1 = (below ? a.top : a.bottom) - base.top;
         const x2 = b.left + b.width / 2 - base.left;
-        const y2 = b.top - base.top;
+        const y2 = (below ? b.bottom : b.top) - base.top;
         const my = (y1 + y2) / 2;
         const role = roleOf(o);
         out.push({
@@ -435,12 +437,39 @@ export function RehearsalMode() {
             </button>
           )}
 
+          <div className={prepared.length ? "df-routing" : "df-routing df-routing--short"}>
+            <span className="df-routing__hint">
+              <Icon name="info" size={12} />
+              {t("Drag the dot of a source onto an output, or choose the output in the source")}
+            </span>
+          </div>
+
+          <div className="df-section-head">
+            <span className="ts-label">{t("Outputs")}</span>
+            <span style={{ fontSize: 11.5, color: "var(--text-3)" }}>
+              <span style={{ color: "var(--go)", fontWeight: 600 }}>{t("LIVE")}</span> {t("everyone hears it")} ·{" "}
+              <span style={{ color: "var(--pre)", fontWeight: 600 }}>{t("PRE-LISTEN")}</span> {t("only you hear it")}
+            </span>
+            <span className="ts-spacer" />
+            {supported ? <label className="df-pin" title={t("Every program stays on the output chosen here, even when Windows changes its default output (for example when headphones connect).")}>
+              <Icon name="pin" size={13} />
+              {t("Automatic output choice")}
+              <Switch checked={settings.pinOutputs} onChange={(v) => useSettings.getState().update({ pinOutputs: v })} label={t("Automatic output choice")} />
+            </label> : null}
+          </div>
+          <div className="df-outputs">
+            {connected.map((o) => (
+              <OutputCard key={o.id} o={o} t={t} role={roleOf(o)} onRole={(r) => setRole(o, r)} target={hoverOut === o.id} />
+            ))}
+          </div>
+
+          <div className="df-routing df-routing--short" />
           {supported ? (
             <>
               <div className="df-section-head">
                 <span className="ts-label">{t("Other programs")}</span>
                 <span className="df-section-head__note">
-                  {t("{n} playing on this computer", { n: playingCount })} · {t("output and volume only: Windows does not let a program equalize the others, and only some can change speed. For the rest, open the file above.")}
+                  {t("{n} playing on this computer", { n: playingCount })}
                 </span>
               </div>
               {others.length ? (
@@ -466,38 +495,16 @@ export function RehearsalMode() {
               ) : (
                 <div className="df-empty">{t("No other program is making sound right now. Start Spotify, a browser or a media player and it appears here.")}</div>
               )}
+              <p className="df-rh__note">
+                <Icon name="info" size={12} />
+                {t("Of the other programs you can change output and volume; the speed only in some browsers and players. Windows does not let a program equalize the others: for that, open the file in Diaframma.")}
+              </p>
             </>
           ) : (
             <div className="df-empty">{t("The volume and the output of the other programs can be changed only on Windows 10 or 11.")}</div>
           )}
 
-          <div className="df-routing">
-            <span className="df-routing__hint">
-              <Icon name="info" size={12} />
-              {t("Drag the dot under a source onto an output, or choose the output in the source")}
-            </span>
-          </div>
-
-          <div className="df-section-head">
-            <span className="ts-label">{t("Outputs")}</span>
-            <span style={{ fontSize: 11.5, color: "var(--text-3)" }}>
-              <span style={{ color: "var(--go)", fontWeight: 600 }}>{t("LIVE")}</span> {t("everyone hears it")} ·{" "}
-              <span style={{ color: "var(--pre)", fontWeight: 600 }}>{t("PRE-LISTEN")}</span> {t("only you hear it")}
-            </span>
-            <span className="ts-spacer" />
-            {supported ? <label className="df-pin" title={t("Every program stays on the output chosen here, even when Windows changes its default output (for example when headphones connect).")}>
-              <Icon name="pin" size={13} />
-              {t("Automatic output choice")}
-              <Switch checked={settings.pinOutputs} onChange={(v) => useSettings.getState().update({ pinOutputs: v })} label={t("Automatic output choice")} />
-            </label> : null}
-          </div>
-          <div className="df-outputs">
-            {connected.map((o) => (
-              <OutputCard key={o.id} o={o} t={t} role={roleOf(o)} onRole={(r) => setRole(o, r)} target={hoverOut === o.id} />
-            ))}
-          </div>
-
-          <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "visible" }} aria-hidden="true">
+          <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "none", overflow: "visible" }} aria-hidden="true">
             {lines.map((l) => (
               <path key={l.key} d={l.d} fill="none" stroke={l.color} strokeWidth={l.dashed ? 1.75 : 2.75} strokeDasharray={l.dashed ? "5 6" : undefined} opacity={l.dashed ? 0.6 : 1} strokeLinecap="round" />
             ))}
@@ -670,7 +677,7 @@ function SourceCard({
       </div>
       <button
         type="button"
-        className={dragging ? "df-source__dot df-source__dot--drag" : "df-source__dot"}
+        className={dragging ? "df-source__dot df-source__dot--top df-source__dot--drag" : "df-source__dot df-source__dot--top"}
         aria-label={t("Drag onto an output")}
         title={t("Drag onto an output")}
         onPointerDown={onStartDrag}

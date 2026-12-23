@@ -6,7 +6,7 @@ import { Popover } from "../common/Popover";
 import { FADE_SHAPES, freqText, shapeId, sweepCuts, type ToneSet } from "../lib/tone";
 import type { DeckParams, LiveDeck } from "../lib/decks";
 import { DECK_NAMES, useConsole, type Slot } from "../state/decks";
-import { backToStart, fade, loopIn, loopOut, playPause, saveToTrack, setConsole, setDeckOutput, setKeepPitch, setSpeed, toggleLoop, togglePrelisten, unloadDeck } from "../state/consoleActions";
+import { backToStart, fade, loopIn, loopOut, playPause, saveToTrack, setConsole, setDeckOutput, setKeepPitch, setSpeed, toggleLoop, unloadDeck } from "../state/consoleActions";
 import { useDoc } from "../state/doc";
 import { useSettings } from "../state/settings";
 import { useUi } from "../state/ui";
@@ -37,7 +37,7 @@ function Seconds({ value, onChange, label, max = 60 }: { value: number; onChange
 }
 
 /** One deck. `roomy`: everything on screen; otherwise the lower part is split in three pages. */
-export const Deck = memo(function Deck({ index, roomy, target, onOpenFile }: { index: number; roomy: boolean; target: boolean; onOpenFile: (deck: number) => void }) {
+export const Deck = memo(function Deck({ index, roomy, waves, extra, target, onOpenFile }: { index: number; roomy: boolean; /** With the moving waveform too. */ waves: boolean; /** Height to spare in a tall window. */ extra: number; target: boolean; onOpenFile: (deck: number) => void }) {
   const t = useT();
   const slot = useConsole((s) => s.slots[index]);
   const live = useConsole((s) => s.live.decks[index]);
@@ -53,7 +53,7 @@ export const Deck = memo(function Deck({ index, roomy, target, onOpenFile }: { i
       onPointerDownCapture={() => useUi.getState().deck !== index && useUi.getState().selectDeck(index)}
     >
       {slot ? (
-        <Loaded index={index} slot={slot} live={live} roomy={roomy} />
+        <Loaded index={index} slot={slot} live={live} roomy={roomy} waves={waves} extra={extra} />
       ) : (
         <div className="df-deck__empty">
           <span className="df-letter df-letter--big">{letter}</span>
@@ -69,7 +69,7 @@ export const Deck = memo(function Deck({ index, roomy, target, onOpenFile }: { i
   );
 });
 
-function Loaded({ index, slot, live, roomy }: { index: number; slot: Slot; live: LiveDeck; roomy: boolean }) {
+function Loaded({ index, slot, live, roomy, waves, extra }: { index: number; slot: Slot; live: LiveDeck; roomy: boolean; waves: boolean; extra: number }) {
   const t = useT();
   const letter = DECK_NAMES[index];
   const locked = useDoc((s) => s.locked);
@@ -91,7 +91,7 @@ function Loaded({ index, slot, live, roomy }: { index: number; slot: Slot; live:
           {slot.name}
         </span>
         <span className={`ts-pill ${st.cls}`}>{st.text}</span>
-        <span className="mono df-deck__time">{formatTime(live.pos)}</span>
+        <span className="mono df-deck__time df-hideable">{formatTime(live.pos)}</span>
         <span className={ending ? "mono df-deck__left df-deck__left--ending" : "mono df-deck__left"} title={t("Time left, at this speed")}>
           {live.loop ? "∞" : formatTime(-left)}
         </span>
@@ -99,20 +99,20 @@ function Loaded({ index, slot, live, roomy }: { index: number; slot: Slot; live:
         <Button variant="sm" iconOnly icon="x" disabled={locked || live.playing} aria-label={t("Take off the deck")} title={live.playing ? t("Stop it before taking it off the deck") : t("Take off the deck")} onClick={() => unloadDeck(t, index)} onKeyDown={noSpace} />
       </header>
 
-      {roomy ? <DeckScroll deck={index} slot={slot} height={54} /> : null}
-      <DeckOverview deck={index} slot={slot} live={live} height={roomy ? 58 : 46} editing={curve} />
+      {waves ? <DeckScroll deck={index} slot={slot} height={roomy ? 62 + Math.round(extra * 0.2) : 48} editing={curve} /> : null}
+      <DeckOverview deck={index} slot={slot} live={live} height={roomy ? 66 + Math.round(extra * 0.25) : waves ? 46 : 36} editing={curve} />
 
       <div className="df-deck__transport">
         <Button variant="sm" iconOnly icon="prevF" aria-label={t("Back to the start")} title={`${t("Back to the start")} (Shift ${letter})`} onClick={() => backToStart(index)} onKeyDown={noSpace} />
         <button type="button" className={air ? "df-dplay df-dplay--on" : "df-dplay"} disabled={slot.loading} onClick={() => playPause(index)} onKeyDown={noSpace} title={`${air ? t("Pause") : t("Play")} (${letter})`}>
           <Icon name={air ? "pauseF" : "playF"} size={14} />
           <span>{air ? t("Pause") : t("Play")}</span>
-          <kbd>{letter}</kbd>
+          <kbd className="df-hideable">{letter}</kbd>
         </button>
-        <Button variant="sm" onClick={() => send({ op: "nudge", deck: index, by: -5 })} title={`${t("5 seconds back")} (,)`} onKeyDown={noSpace}>
+        <Button variant="sm" className="df-hideable" onClick={() => send({ op: "nudge", deck: index, by: -5 })} title={`${t("5 seconds back")} (,)`} onKeyDown={noSpace}>
           −5
         </Button>
-        <Button variant="sm" onClick={() => send({ op: "nudge", deck: index, by: 5 })} title={`${t("5 seconds forward")} (.)`} onKeyDown={noSpace}>
+        <Button variant="sm" className="df-hideable" onClick={() => send({ op: "nudge", deck: index, by: 5 })} title={`${t("5 seconds forward")} (.)`} onKeyDown={noSpace}>
           +5
         </Button>
         <Button variant="sm" iconOnly icon="flag" aria-label={t("Start from here")} title={t("The start point becomes the play position")} onClick={() => setCue(index, live.pos)} onKeyDown={noSpace} />
@@ -130,21 +130,22 @@ function Loaded({ index, slot, live, roomy }: { index: number; slot: Slot; live:
         </span>
         <span className="ts-spacer" />
         <Button variant="sm" iconOnly icon="pencil" on={curve} aria-pressed={curve} aria-label={t("Draw the volume")} title={t("Draw the volume on the wave: fades and levels, with the curve you want")} onClick={() => setCurve(!curve)} onKeyDown={noSpace} />
-        <button type="button" className={live.prelisten ? "df-pre df-pre--on" : "df-pre"} aria-pressed={live.prelisten} onClick={() => togglePrelisten(t, index)} onKeyDown={noSpace} title={`${t("Pre-listen: only in your headphones, before the fader")} (H)`}>
-          <Icon name="headphones" size={14} />
-        </button>
       </div>
 
       {roomy ? (
-        <div className="df-deck__desk">
-          <ToneSide index={index} slot={slot} height={96} />
-          <div className="df-deck__right">
-            <Knobs index={index} slot={slot} />
-            <SpeedRow index={index} slot={slot} />
-            <FadeRow index={index} live={live} />
+        <>
+          <div className="df-deck__desk">
+            <ToneCurve index={index} slot={slot} height={132 + Math.round(extra * 0.42)} />
+            <div className="df-deck__right">
+              <Knobs index={index} slot={slot} size={40 + Math.round(extra * 0.06)} />
+              <ToneBar index={index} slot={slot} />
+            </div>
           </div>
-        </div>
+          <SpeedRow index={index} slot={slot} />
+          <FadeRow index={index} live={live} />
+        </>
       ) : (
+        <>
         <div className="df-deck__pages">
           <div className="df-deck__tabs" role="tablist">
             {(
@@ -153,40 +154,59 @@ function Loaded({ index, slot, live, roomy }: { index: number; slot: Slot; live:
                 ["eq", "sliders", "Equalizer"],
                 ["speed", "fadeOut", "Fades and speed"],
               ] as [typeof page, IconName, string][]
-            ).map(([id, icon, name]) => (
+            )
+              .filter(([id]) => !waves || id !== "speed")
+              .map(([id, icon, name]) => (
               <button key={id} type="button" role="tab" aria-selected={page === id} aria-label={t(name)} title={t(name)} className={page === id ? "df-dtab df-dtab--on" : "df-dtab"} onClick={() => setPage(id)} onKeyDown={noSpace}>
                 <Icon name={icon} size={13} />
               </button>
             ))}
           </div>
           {page === "tone" ? <Knobs index={index} slot={slot} /> : null}
-          {page === "eq" ? <ToneSide index={index} slot={slot} height={58} /> : null}
-          {page === "speed" ? (
+          {page === "eq" ? (
+            <div className="df-deck__right">
+              <ToneCurve index={index} slot={slot} height={waves ? 78 : 50} />
+              <ToneBar index={index} slot={slot} />
+            </div>
+          ) : null}
+          {page === "speed" && !waves ? (
             <div className="df-deck__right">
               <SpeedRow index={index} slot={slot} />
               <FadeRow index={index} live={live} />
             </div>
           ) : null}
         </div>
+        {waves ? (
+          <>
+            <SpeedRow index={index} slot={slot} />
+            <FadeRow index={index} live={live} />
+          </>
+        ) : null}
+        </>
       )}
     </>
   );
 }
 
-/** Equalizer of the deck: small curve always there, the button opens the large one. */
-function ToneSide({ index, slot, height }: { index: number; slot: Slot; height: number }) {
+const changeTone = (index: number) => (patch: Partial<ToneSet>) => Object.keys(patch).length && useConsole.getState().setParams(index, patch);
+
+/** Equalizer of the deck, over the live spectrum. */
+function ToneCurve({ index, slot, height }: { index: number; slot: Slot; height: number }) {
+  const spectrum = useConsole((s) => (s.live.decks[index].playing ? s.live.spectrum : null));
+  const selected = useUi((s) => s.deck === index);
+  return <EqCurve small value={slot.params} onChange={changeTone(index)} spectrum={selected ? spectrum : null} height={height} />;
+}
+
+/** The ready-made sounds (with the large equalizer) and the output of the deck. */
+function ToneBar({ index, slot }: { index: number; slot: Slot }) {
   const t = useT();
   const selected = useUi((s) => s.deck === index);
   const spectrum = useConsole((s) => (selected ? s.live.spectrum : null));
   const p = slot.params;
-  const change = (patch: Partial<ToneSet>) => Object.keys(patch).length && useConsole.getState().setParams(index, patch);
   return (
-    <div className="df-deck__eq">
-      <EqCurve small value={p} onChange={change} spectrum={spectrum} height={height} />
-      <div className="df-deck__eqbar">
-        <EqButton value={p} onChange={change} spectrum={spectrum} className="df-deck__eqbtn" />
-        <OutputPick index={index} value={p.output} label={t("Output of deck {deck}", { deck: DECK_NAMES[index] })} />
-      </div>
+    <div className="df-deck__eqbar">
+      <EqButton value={p} onChange={changeTone(index)} spectrum={spectrum} className="df-deck__eqbtn" />
+      <OutputPick index={index} value={p.output} label={t("Output of deck {deck}", { deck: DECK_NAMES[index] })} />
     </div>
   );
 }
@@ -223,7 +243,7 @@ function OutputPick({ index, value, label }: { index: number; value: string | nu
   );
 }
 
-function Knobs({ index, slot }: { index: number; slot: Slot }) {
+function Knobs({ index, slot, size = 34 }: { index: number; slot: Slot; size?: number }) {
   const t = useT();
   const p = slot.params;
   const letter = DECK_NAMES[index];
@@ -231,6 +251,7 @@ function Knobs({ index, slot }: { index: number; slot: Slot }) {
   const label = (name: string) => `${t(name)} · ${t("Deck {deck}", { deck: letter })}`;
   const kill = (k: "low" | "mid" | "high", name: string) => (
     <Knob
+      size={size}
       label={label(name)}
       name={t(name)}
       value={p[k]}
@@ -248,11 +269,12 @@ function Knobs({ index, slot }: { index: number; slot: Slot }) {
   const cuts = sweepCuts(p.sweep);
   return (
     <div className="df-knobs">
-      <Knob label={label("Gain")} name={t("Gain")} value={p.gainDb} min={-20} max={20} step={0.5} text={dbShort(p.gainDb)} title={t("Evens out tracks that are too quiet or too loud, before the fader")} onChange={(gainDb) => set({ gainDb })} />
+      <Knob size={size} label={label("Gain")} name={t("Gain")} value={p.gainDb} min={-20} max={20} step={0.5} text={dbShort(p.gainDb)} title={t("Evens out tracks that are too quiet or too loud, before the fader")} onChange={(gainDb) => set({ gainDb })} />
       {kill("low", "Low")}
       {kill("mid", "Mid")}
       {kill("high", "High")}
       <Knob
+      size={size}
         label={label("Filter")}
         name={t("Filter")}
         value={p.sweep}
@@ -263,7 +285,7 @@ function Knobs({ index, slot }: { index: number; slot: Slot }) {
         title={t("To the left the sound gets darker, to the right thinner")}
         onChange={(sweep) => set({ sweep })}
       />
-      <Knob label={label("Pan")} name={t("Pan")} value={p.pan} min={-1} max={1} step={0.02} text={Math.abs(p.pan) < 0.01 ? "C" : `${p.pan < 0 ? "L" : "R"} ${Math.round(Math.abs(p.pan) * 100)}`} title={t("Left or right speaker")} onChange={(pan) => set({ pan })} />
+      <Knob size={size} label={label("Pan")} name={t("Pan")} value={p.pan} min={-1} max={1} step={0.02} text={Math.abs(p.pan) < 0.01 ? "C" : `${p.pan < 0 ? "L" : "R"} ${Math.round(Math.abs(p.pan) * 100)}`} title={t("Left or right speaker")} onChange={(pan) => set({ pan })} />
     </div>
   );
 }
@@ -338,9 +360,9 @@ export function ShapeButton() {
         <ShapeIcon {...shape} />
       </button>
       {open ? (
-        <Popover anchor={ref} onClose={() => setOpen(false)} width={256} label={t("Shape of the fade")}>
+        <Popover anchor={ref} onClose={() => setOpen(false)} width={300} label={t("Shape of the fade")}>
           <div className="df-shapes">
-            <FadePad {...shape} onChange={change} width={238} height={92} />
+            <FadePad {...shape} onChange={change} width={274} height={96} />
             <p className="df-tone__hint">{t("Drag the line to bend it. It also bends the fade that is running.")}</p>
             <div className="df-shapes__list">
               {FADE_SHAPES.map((s) => (

@@ -69,9 +69,9 @@ export function PreparedCard({
         <div className="ts-ellipsis" style={{ flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: 600 }} title={p.path}>
           {name}
         </div>
-        <span className={failed ? "ts-pill ts-pill--stop" : playing ? "ts-pill ts-pill--go" : paused ? "ts-pill ts-pill--sb" : "ts-pill"} style={{ height: 18 }}>
-          {failed ? t("NOT FOUND") : loading ? t("LOADING") : playing ? t("PLAYING") : paused ? t("PAUSED") : t("READY")}
-        </span>
+        {failed || loading || playing || paused ? <span className={failed ? "ts-pill ts-pill--stop" : playing ? "ts-pill ts-pill--go" : paused ? "ts-pill ts-pill--sb" : "ts-pill"} style={{ height: 18 }}>
+          {failed ? t("NOT FOUND") : loading ? t("LOADING") : playing ? t("PLAYING") : t("PAUSED")}
+        </span> : null}
         <Button variant="sm" iconOnly icon="x" aria-label={t("Remove")} title={t("Remove from the prepared sources (the file stays where it is)")} onClick={() => removePrepared(p.id)} />
       </div>
       <div

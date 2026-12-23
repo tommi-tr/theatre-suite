@@ -5,6 +5,7 @@ import { useUi } from "./ui";
 import { DECK_NAMES, freeDeck, slotFromFile, slotFromTrack, trackLength, trackPatch, useConsole } from "./decks";
 import type { FadeEnd, Side } from "../lib/decks";
 import type { FadeShape } from "../lib/tone";
+import { modText } from "../lib/keys";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -210,7 +211,7 @@ export function saveToTrack(t: T, deck: number): void {
     return;
   }
   doc.patchTrack(s.trackId, trackPatch(s, live.decks[deck].loop));
-  toast(t("Saved in the cue list: volume, pan, equalizer, start, volume curve and loop. Undo with Ctrl Z."));
+  toast(t("Saved in the cue list: volume, pan, equalizer, start, volume curve and loop. Undo with {key}.", { key: modText("Z") }));
 }
 
 /**

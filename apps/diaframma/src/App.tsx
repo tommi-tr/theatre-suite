@@ -81,6 +81,10 @@ function Shell() {
     (async () => {
       if (!isTauri) {
         if (location.search.includes("demo")) (await import("./lib/demo")).loadDemo();
+        const q = new URLSearchParams(location.search);
+        const [lang, theme] = [q.get("lang"), q.get("theme")];
+        if (lang === "it" || lang === "en") useSettings.getState().update({ language: lang });
+        if (theme === "light" || theme === "dark") useSettings.getState().update({ theme });
         return;
       }
       try {
@@ -198,14 +202,14 @@ function Shell() {
         actions={
           <>
             {mode !== "rehearsal" ? <FileMenu /> : null}
-            <Button variant="ghost" icon="book" onClick={() => ui.openDialog("guide")} title="F1">
-              <span className="df-bl">{t("Guide")}</span>
+            <Button variant="ghost" icon="book" onClick={() => ui.openDialog("guide")} title={`${t("Guide")} (F1)`}>
+              <span className="df-tl">{t("Guide")}</span>
             </Button>
-            <Button variant="ghost" icon="settings" onClick={() => ui.openDialog("settings")} title={modText(",")}>
-              <span className="df-bl">{t("Settings")}</span>
+            <Button variant="ghost" icon="settings" onClick={() => ui.openDialog("settings")} title={`${t("Settings")} (${modText(",")})`}>
+              <span className="df-tl">{t("Settings")}</span>
             </Button>
-            <Button variant="ghost" icon="phone" onClick={() => ui.openDialog("phone")}>
-              <span className="df-bl">{t("Phone")}</span>
+            <Button variant="ghost" icon="phone" onClick={() => ui.openDialog("phone")} title={t("Phone")}>
+              <span className="df-tl">{t("Phone")}</span>
               <span className={phoneOn ? "ts-dot ts-dot--go" : "ts-dot"} />
             </Button>
           </>

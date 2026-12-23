@@ -5,7 +5,7 @@ import { LevelMeter } from "../common/Meter";
 import { crossGains, type CrossLaw, type Side } from "../lib/decks";
 import { dbLabel, dbToPos, posToDb } from "../lib/tone";
 import { DECK_NAMES, useConsole } from "../state/decks";
-import { autoCross, setConsole, setCross, setDeckSide } from "../state/consoleActions";
+import { autoCross, setConsole, setCross, setDeckSide, togglePrelisten } from "../state/consoleActions";
 import { useDoc } from "../state/doc";
 import { useSettings } from "../state/settings";
 import { useUi } from "../state/ui";
@@ -49,6 +49,7 @@ function Strip({ index, height }: { index: number; height: number }) {
         <VFader label={label} value={db} min={-60} max={10} zero={0} step={0.5} height={height} disabled={!slot} onChange={set} onReset={() => set(0)} />
       </div>
       <NumberField className="mono df-strip__val" value={db} text={dbLabel(db)} label={label} min={-60} max={10} disabled={!slot} onCommit={set} />
+      <div className="df-strip__foot">
       <button
         type="button"
         className={`df-side df-side--${side}`}
@@ -61,6 +62,19 @@ function Strip({ index, height }: { index: number; height: number }) {
         <i />
         <i />
       </button>
+      <button
+        type="button"
+        className={live.prelisten ? "df-pre df-pre--on" : "df-pre"}
+        disabled={!slot}
+        aria-pressed={live.prelisten}
+        aria-label={`${t("Pre-listen")} · ${t("Deck {deck}", { deck: letter })}`}
+        onClick={() => togglePrelisten(t, index)}
+        onKeyDown={noSpace}
+        title={`${t("Pre-listen: only in your headphones, before the fader")} (H)`}
+      >
+        <Icon name="headphones" size={14} />
+      </button>
+      </div>
     </div>
   );
 }

@@ -9,6 +9,18 @@ import { useDoc } from "../state/doc";
 
 type Drag = { kind: "point"; index: number } | { kind: "bend"; index: number } | { kind: "loop"; edge: 0 | 1 } | { kind: "fadeEnd" } | { kind: "fadeBend" } | { kind: "seek" };
 
+/** The handles of a running fade: its end (when and at which level) and its middle (how it bends). */
+function dragFade(deck: number, handle: "fadeEnd" | "fadeBend", sec: number, v: number): void {
+  const { live, slots, send } = useConsole.getState();
+  const d = live.decks[deck];
+  const f = d.fade;
+  if (!f) return;
+  if (handle === "fadeEnd") {
+    const to = v < 0.05 ? 0 : v > 0.96 ? 1 : v;
+    send({ op: "fadeEdit", deck, sec: Math.max(f.t + 0.2, f.t + (sec - d.pos) / (slots[deck]?.params.speed ?? 1)), ...(Math.abs(to - f.to) > 0.02 ? { to } : {}) });
+  } else if (Math.abs(f.to - f.from) > 0.01) send({ op: "fadeEdit", deck, bend: bendFor((v - f.from) / (f.to - f.from), f.soft) });
+}
+
 /**
  * The whole track: a click moves the play position; the volume curve is drawn on the wave and the wave follows it. While a
  * fade runs, its curve is drawn where it will happen and can be bent, made longer or stopped higher.
@@ -75,12 +87,7 @@ export function DeckOverview({ deck, slot, live, height, editing }: { deck: numb
       const l = useConsole.getState().live.decks[deck].loop;
       if (!l) return;
       send({ op: "loop", deck, points: d.edge === 0 ? [Math.min(p.sec, l[1] - 0.1), l[1]] : [l[0], Math.max(p.sec, l[0] + 0.1)] });
-    } else {
-      const now = useConsole.getState().live.decks[deck];
-      if (!now.fade) return;
-      if (d.kind === "fadeEnd") send({ op: "fadeEdit", deck, sec: Math.max(now.fade.t + 0.2, now.fade.t + (p.sec - now.pos) / speed), ...(Math.abs(p.v - now.fade.to) > 0.03 ? { to: p.v < 0.04 ? 0 : p.v } : {}) });
-      else if (Math.abs(now.fade.to - now.fade.from) > 0.01) send({ op: "fadeEdit", deck, bend: bendFor((p.v - now.fade.from) / (now.fade.to - now.fade.from), now.fade.soft) });
-    }
+    } else dragFade(deck, d.kind, p.sec, p.v);
   };
 
   const onDown = (e: RPointerEvent<HTMLDivElement>) => {
@@ -149,7 +156,7 @@ export function DeckOverview({ deck, slot, live, height, editing }: { deck: numb
       {handles.map((h) => (
         <b key={`b${h.index}`} data-h="bend" data-i={h.index} className="df-dwave__bend" style={{ left: pct(h.t), top: `${levelY(h.v)}%` }} />
       ))}
-      {f ? (
+      {f && (f.sec * speed) / dur > 0.08 ? (
         <>
           <svg viewBox="0 0 1000 100" preserveAspectRatio="none" width="100%" height="100%" className="df-dwave__over" aria-hidden="true">
             <path d={fadePath} className="df-dwave__fade" vectorEffect="non-scaling-stroke" />
@@ -177,14 +184,20 @@ export function DeckOverview({ deck, slot, live, height, editing }: { deck: numb
   );
 }
 
-/** The sound around the play position, moving under a fixed line. Dragged sideways it moves the position; the wheel zooms. */
-export function DeckScroll({ deck, slot, height }: { deck: number; slot: Slot; height: number }) {
+type ScrollDrag = { kind: "move"; x: number; from: number; by: number } | { kind: "point" | "bend"; index: number } | { kind: "fadeEnd" | "fadeBend" };
+
+/**
+ * The sound around the play position, moving under a fixed line: dragged sideways it moves the position, the wheel zooms.
+ * Close up it is also the place to bend a fade while it runs, and to draw the volume (`editing`).
+ */
+export function DeckScroll({ deck, slot, height, editing }: { deck: number; slot: Slot; height: number; editing: boolean }) {
   const t = useT();
   const ref = useRef<HTMLCanvasElement>(null);
   const [detail, setDetail] = useState<WaveDetail | null>(null);
   const info = useDoc((s) => s.infos[slot.path]);
   const ready = typeof info === "object";
-  const drag = useRef<{ x: number; from: number; by: number } | null>(null);
+  const drag = useRef<ScrollDrag | null>(null);
+  const last = useRef<{ index: number; at: number } | null>(null);
   useEffect(() => {
     let on = true;
     setDetail(null);
@@ -194,8 +207,19 @@ export function DeckScroll({ deck, slot, height }: { deck: number; slot: Slot; h
       on = false;
     };
   }, [slot.path, slot.loading, ready]);
-  const latest = useRef({ detail, slot });
-  latest.current = { detail, slot };
+  const latest = useRef({ detail, slot, editing });
+  latest.current = { detail, slot, editing };
+
+  /** What the canvas shows now, for drawing and for the mouse. */
+  const view = useRef({ pos: 0, zoom: 12 });
+  const fadeView = () => {
+    const d = useConsole.getState().live.decks[deck];
+    const f = d.fade;
+    if (!f) return null;
+    const speed = latest.current.slot.params.speed;
+    const end = view.current.pos + Math.max(0, f.sec - f.t) * speed;
+    return { f, end, from: end - f.sec * speed, speed, level: (u: number) => f.from + (f.to - f.from) * fadeCourse(u, f) };
+  };
 
   useEffect(() => {
     const canvas = ref.current;
@@ -204,7 +228,8 @@ export function DeckScroll({ deck, slot, height }: { deck: number; slot: Slot; h
     let seen: unknown = null;
     let since = 0;
     let key = "";
-    const colors = { theme: "", played: "", rest: "", line: "", mark: "", loop: "", env: "" };
+    let env: unknown = null;
+    const colors = { theme: "", played: "", rest: "", line: "", mark: "", loop: "", env: "", back: "" };
     const draw = () => {
       raf = requestAnimationFrame(draw);
       const { live } = useConsole.getState();
@@ -214,18 +239,22 @@ export function DeckScroll({ deck, slot, height }: { deck: number; slot: Slot; h
         seen = live;
         since = now;
       }
-      const { detail, slot } = latest.current;
-      const zoom = consoleSettings().zoomSec;
+      const { detail, slot, editing } = latest.current;
+      const g0 = drag.current;
       // Between two answers of the engine the wave goes on by itself.
-      const pos = drag.current ? drag.current.from + drag.current.by : d.pos + (d.playing ? Math.min(0.1, (now - since) / 1000) * slot.params.speed : 0);
+      const pos = g0?.kind === "move" ? g0.from + g0.by : d.pos + (d.playing ? Math.min(0.1, (now - since) / 1000) * slot.params.speed : 0);
+      // A running fade is always seen up to its end.
+      const ahead = d.fade ? (d.fade.sec - d.fade.t) * slot.params.speed * 2.3 : 0;
+      const zoom = Math.max(consoleSettings().zoomSec, Math.min(120, ahead));
+      view.current = { pos, zoom };
       const dpr = window.devicePixelRatio || 1;
       const w = Math.round(canvas.clientWidth * dpr);
       const h = Math.round(canvas.clientHeight * dpr);
       const theme = document.documentElement.dataset.theme ?? "";
-      const next = `${pos.toFixed(3)}/${w}/${h}/${zoom}/${theme}/${d.loop}/${detail ? 1 : 0}`;
-      if (!w || (next === key && latest.current.slot.envelope === (canvas as unknown as { env?: unknown }).env)) return;
+      const next = `${pos.toFixed(3)}/${w}/${h}/${zoom.toFixed(2)}/${theme}/${d.loop}/${detail ? 1 : 0}/${editing}/${d.fade ? `${d.fade.bend}${d.fade.sec}${d.fade.to}${d.fade.soft}` : ""}`;
+      if (!w || (next === key && slot.envelope === env)) return;
       key = next;
-      (canvas as unknown as { env?: unknown }).env = slot.envelope;
+      env = slot.envelope;
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -233,11 +262,12 @@ export function DeckScroll({ deck, slot, height }: { deck: number; slot: Slot; h
       if (colors.theme !== theme || !colors.rest) {
         const css = getComputedStyle(document.documentElement);
         const c = (n: string) => css.getPropertyValue(n).trim();
-        Object.assign(colors, { theme, played: c("--go"), rest: c("--wave-hi"), line: c("--text"), mark: c("--sb"), loop: c("--accent-soft"), env: c("--accent") });
+        Object.assign(colors, { theme, played: c("--go"), rest: c("--wave-hi"), line: c("--text"), mark: c("--sb-fill"), loop: c("--accent-soft"), env: c("--accent"), back: c("--bg") });
       }
       const g = canvas.getContext("2d")!;
       g.clearRect(0, 0, w, h);
       const toX = (s: number) => w / 2 + ((s - pos) / zoom) * w;
+      const toY = (v: number) => (levelY(v) / 100) * h;
       if (d.loop) {
         g.fillStyle = colors.loop;
         g.fillRect(toX(d.loop[0]), 0, toX(d.loop[1]) - toX(d.loop[0]), h);
@@ -264,11 +294,47 @@ export function DeckScroll({ deck, slot, height }: { deck: number; slot: Slot; h
         const x = toX(m);
         if (x > -10 && x < w + 10) g.fillRect(x, 0, 1.5 * dpr, h);
       }
+      const curve = (from: number, to: number, level: (s: number) => number, color: string, width: number) => {
+        g.strokeStyle = color;
+        g.lineWidth = width * dpr;
+        g.beginPath();
+        const a = Math.max(-5, toX(from));
+        const b = Math.min(w + 5, toX(to));
+        for (let x = a; x <= b; x += 3 * dpr) g.lineTo(x, toY(level(pos + ((x - w / 2) / w) * zoom)));
+        g.lineTo(b, toY(level(pos + ((b - w / 2) / w) * zoom)));
+        g.stroke();
+      };
+      const dot = (x: number, y: number, color: string, diamond: boolean) => {
+        g.save();
+        g.translate(x, y);
+        if (diamond) g.rotate(Math.PI / 4);
+        g.beginPath();
+        if (diamond) g.rect(-3.8 * dpr, -3.8 * dpr, 7.6 * dpr, 7.6 * dpr);
+        else g.arc(0, 0, 5 * dpr, 0, 7);
+        g.fillStyle = color;
+        g.fill();
+        g.lineWidth = 1.5 * dpr;
+        g.strokeStyle = colors.back;
+        g.stroke();
+        g.restore();
+      };
+      if (slot.envelope.length || editing) curve(0, d.duration, (s) => envelopeAt(slot.envelope, s), colors.env, 2);
       g.fillStyle = colors.line;
       g.fillRect(w / 2 - dpr, 0, 2 * dpr, h);
+      if (editing) {
+        slot.envelope.forEach((p) => dot(toX(p.t), toY(p.v), colors.env, false));
+        bendHandles(slot.envelope).forEach((b) => dot(toX(b.t), toY(b.v), colors.env, true));
+      }
+      const fv = fadeView();
+      if (fv) {
+        curve(fv.from, fv.end, (s) => fv.level((s - fv.from) / Math.max(0.01, fv.end - fv.from)), colors.mark, 2.5);
+        dot(toX((fv.from + fv.end) / 2), toY(fv.level(0.5)), colors.mark, true);
+        dot(toX(fv.end), toY(fv.f.to), colors.mark, false);
+      }
     };
     draw();
     return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck]);
 
   // The wheel zooms (a plain listener: React's are passive).
@@ -283,25 +349,68 @@ export function DeckScroll({ deck, slot, height }: { deck: number; slot: Slot; h
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
+  const { send, setEnvelope } = useConsole.getState();
+  const at = (e: RPointerEvent) => {
+    const r = ref.current!.getBoundingClientRect();
+    const { pos, zoom } = view.current;
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    return { x, y, sec: Math.max(0, pos + (x / r.width - 0.5) * zoom), v: yLevel((y / r.height) * 100), px: (s: number) => ((s - pos) / zoom + 0.5) * r.width, py: (v: number) => (levelY(v) / 100) * r.height };
+  };
+  const onDown = (e: RPointerEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const p = at(e);
+    const near = (s: number, v: number) => Math.hypot(p.px(s) - p.x, p.py(v) - p.y) < 12;
+    const fv = fadeView();
+    if (fv && near(fv.end, fv.f.to)) drag.current = { kind: "fadeEnd" };
+    else if (fv && near((fv.from + fv.end) / 2, fv.level(0.5))) drag.current = { kind: "fadeBend" };
+    else if (editing) {
+      const env = slot.envelope;
+      const index = env.findIndex((q) => near(q.t, q.v));
+      const bend = bendHandles(env).find((b) => near(b.t, b.v));
+      if (index >= 0) {
+        if (last.current?.index === index && Date.now() - last.current.at < 400) {
+          last.current = null;
+          return setEnvelope(deck, env.filter((_, i) => i !== index));
+        }
+        last.current = { index, at: Date.now() };
+        drag.current = { kind: "point", index };
+      } else if (bend) drag.current = { kind: "bend", index: bend.index };
+      else {
+        const made = addPoint(env, p.sec, p.v);
+        setEnvelope(deck, made.points);
+        drag.current = { kind: "point", index: made.index };
+      }
+    } else drag.current = { kind: "move", x: e.clientX, from: view.current.pos, by: 0 };
+  };
+  const onMove = (e: RPointerEvent<HTMLCanvasElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    if (d.kind === "move") {
+      d.by = ((d.x - e.clientX) / e.currentTarget.clientWidth) * view.current.zoom;
+      return;
+    }
+    const p = at(e);
+    const cur = useConsole.getState();
+    const env = cur.slots[deck]?.envelope ?? [];
+    if (d.kind === "point") setEnvelope(deck, movePoint(env, d.index, p.sec, p.v, cur.live.decks[deck].duration));
+    else if (d.kind === "bend") setEnvelope(deck, bendStretch(env, d.index, p.v));
+    else dragFade(deck, d.kind, p.sec, p.v);
+  };
+
   return (
     <canvas
       ref={ref}
       className="df-dscroll"
-      style={{ height }}
-      title={t("Drag sideways to move the play position · wheel: zoom")}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        drag.current = { x: e.clientX, from: useConsole.getState().live.decks[deck].pos, by: 0 };
-      }}
-      onPointerMove={(e) => {
-        const d = drag.current;
-        if (d) d.by = ((d.x - e.clientX) / e.currentTarget.clientWidth) * consoleSettings().zoomSec;
-      }}
+      style={{ height, cursor: editing ? "crosshair" : "ew-resize" }}
+      title={editing ? t("Click: a new point · drag the points and the small diamonds to bend the volume · double-click a point: remove it") : t("Drag sideways to move the play position · wheel: zoom")}
+      onPointerDown={onDown}
+      onPointerMove={onMove}
       onPointerUp={() => {
         const d = drag.current;
         drag.current = null;
-        if (d && Math.abs(d.by) > 0.01) useConsole.getState().send({ op: "seek", deck, sec: Math.max(0, d.from + d.by) });
+        if (d?.kind === "move" && Math.abs(d.by) > 0.01) send({ op: "seek", deck, sec: Math.max(0, d.from + d.by) });
       }}
       onPointerCancel={() => (drag.current = null)}
     />
