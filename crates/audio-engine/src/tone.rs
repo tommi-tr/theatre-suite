@@ -162,6 +162,10 @@ impl Cut {
             mix: 0.0,
         }
     }
+    /// Completely out of the way.
+    pub fn off(&self) -> bool {
+        self.mix <= 0.0
+    }
     fn idle(&self, target: f32) -> bool {
         target <= 0.0 && self.mix <= 0.0
     }
