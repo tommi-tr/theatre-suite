@@ -5,9 +5,14 @@
 //! policy interface also used by EarTrumpet). Every change is written to a
 //! journal on disk first, so Diaframma can put things back as it found them
 //! when it closes, or at the next start after a crash.
+//! On macOS (mac/): process taps for volume and output, Apple Events for the players.
 
 use serde::{Deserialize, Serialize};
 
+#[cfg(target_os = "macos")]
+mod mac;
+#[cfg(any(target_os = "macos", test))]
+mod mac_logic;
 #[cfg(windows)]
 mod win;
 
@@ -64,10 +69,12 @@ pub struct Snapshot {
     pub sources: Vec<Source>,
     pub outputs: Vec<Output>,
     pub pending_restore: usize,
+    /// Something that went wrong after the command was accepted, given once (macOS: a permission refused).
+    pub notice: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, Default)]
-#[cfg_attr(not(windows), allow(dead_code))] // used only by the Windows backend
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 pub struct JournalEntry {
     pub exe: String,
     pub volume: Option<f32>,
@@ -75,13 +82,15 @@ pub struct JournalEntry {
     pub route: Option<Option<String>>,
 }
 
+#[cfg(target_os = "macos")]
+pub use mac::Rehearsal;
 #[cfg(windows)]
 pub use win::Rehearsal;
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub struct Rehearsal;
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 impl Rehearsal {
     pub fn start(_journal: std::path::PathBuf) -> Self {
         Rehearsal
@@ -90,12 +99,12 @@ impl Rehearsal {
         Snapshot::default()
     }
     pub fn media(&self, _id: String, _action: String) -> Result<(), String> {
-        Err("Only available on Windows".into())
+        Err("Only available on Windows and macOS".into())
     }
     pub fn set_volume(&self, _ids: Vec<String>, _v: f32) {}
     pub fn set_speed(&self, _ids: Vec<String>, _r: f64) {}
     pub fn route(&self, _id: String, _output: Option<String>) -> Result<(), String> {
-        Err("Only available on Windows".into())
+        Err("Only available on Windows and macOS".into())
     }
     pub fn pause_all(&self) {}
     pub fn set_output_volume(&self, _id: String, _v: f32) {}
