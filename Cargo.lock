@@ -283,6 +283,7 @@ dependencies = [
  "serde_json",
  "spellbook",
  "suite-link",
+ "suite-shell",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",
@@ -459,6 +460,7 @@ dependencies = [
  "serde",
  "serde_json",
  "suite-link",
+ "suite-shell",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",
@@ -1019,6 +1021,9 @@ dependencies = [
 name = "dmx-engine"
 version = "0.1.0"
 dependencies = [
+ "libc",
+ "objc2",
+ "objc2-foundation",
  "serde",
  "serde_json",
  "serialport",
@@ -1642,7 +1647,7 @@ dependencies = [
 
 [[package]]
 name = "granvelo"
-version = "0.6.4"
+version = "0.7.0"
 dependencies = [
  "dmx-engine",
  "getrandom 0.4.4",
@@ -1652,6 +1657,7 @@ dependencies = [
  "serde",
  "serde_json",
  "suite-link",
+ "suite-shell",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",
@@ -2228,32 +2234,31 @@ dependencies = [
 
 [[package]]
 name = "launcher"
-version = "0.4.9"
+version = "0.5.0"
 dependencies = [
  "launcher-core",
  "serde",
- "serde_json",
+ "suite-shell",
  "tauri",
  "tauri-build",
- "tauri-plugin-dialog",
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
- "tempfile",
- "theatre-project",
 ]
 
 [[package]]
 name = "launcher-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
- "base64 0.23.1",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "plist",
+ "semver",
  "serde",
  "serde_json",
  "sha2",
- "suite-link",
  "tempfile",
- "theatre-project",
  "ureq",
+ "url",
  "winreg",
 ]
 
@@ -3920,6 +3925,8 @@ dependencies = [
  "objc2-web-kit",
  "serde",
  "tauri",
+ "tauri-plugin",
+ "windows",
 ]
 
 [[package]]
@@ -4592,17 +4599,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5fed54709c5b3a53d09bb1c113ea4f5ceafd1e772ddcb0030a82e1d56c087b08"
 dependencies = [
  "new_debug_unreachable",
-]
-
-[[package]]
-name = "theatre-project"
-version = "0.1.0"
-dependencies = [
- "semver",
- "serde",
- "serde_json",
- "tempfile",
- "zip",
 ]
 
 [[package]]

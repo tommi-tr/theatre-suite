@@ -58,6 +58,7 @@ pub fn run() {
                 let _ = app.emit("open-file", file.clone());
             }
         }))
+        .plugin(suite_shell::init(&["bardo"]))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![
@@ -79,7 +80,6 @@ pub fn run() {
             storage::path_exists,
             storage::reveal_in_folder,
             export::pdf_direct_supported,
-            export::print_page,
             export::print_to_pdf,
         ])
         .build(tauri::generate_context!())

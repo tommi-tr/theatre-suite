@@ -35,7 +35,6 @@ export const api = {
   openLauncher: (showDir: string) => (isTauri ? call<void>("open_launcher", { showDir }) : Promise.resolve(void console.info("[demo] back to the launcher:", showDir))),
   revealInFolder: (path: string) => call<void>("reveal_in_folder", { path }),
   pdfDirectSupported: () => call<boolean>("pdf_direct_supported"),
-  printPage: () => call<void>("print_page"),
   printToPdf: (path: string, page: { widthMm: number; heightMm: number }) => call<void>("print_to_pdf", { path, page }),
 };
 

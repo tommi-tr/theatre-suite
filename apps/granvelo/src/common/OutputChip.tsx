@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useT } from "@theatre-suite/core";
+import { isMac, useT } from "@theatre-suite/core";
 import { AlertBand, Button, Icon, OutputPill, type OutputPillState } from "@theatre-suite/ui";
 import type { DmxErrorCode, DmxStatus, LinkState } from "../lib/dmx";
 import { useOutput } from "../store/output";
@@ -50,7 +50,7 @@ export function problemText(t: T, code: DmxErrorCode): { title: string; text: st
     case "noCable":
       return {
         title: t("No USB-DMX cable found"),
-        text: t("Plug the cable into a USB port of the computer and press Connect again. The first time, Windows downloads the driver by itself from Windows Update: it can take a minute."),
+        text: isMac ? t("Plug the cable into a USB port of the computer and press Connect again. macOS already has the driver of the usual cables (FTDI).") : t("Plug the cable into a USB port of the computer and press Connect again. The first time, Windows downloads the driver by itself from Windows Update: it can take a minute."),
       };
     case "notFound":
       return { title: t("The chosen cable is not there"), text: t("Check that the cable is plugged in, or choose “Automatic choice” in Settings → DMX output.") };

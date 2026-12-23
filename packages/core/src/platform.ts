@@ -44,3 +44,10 @@ export function macKeys(text: string): string {
 
 /** A text with shortcuts, as this system writes them. */
 export const keysText = (text: string): string => (isMac ? macKeys(text) : text);
+
+/** Writes the menu bar of a Mac in the language of the interface (native side: crates/suite-shell). Nothing elsewhere. */
+export function menuLanguage(lang: string): void {
+  if (!isMac) return;
+  const bridge = (window as unknown as { __TAURI_INTERNALS__?: { invoke: (cmd: string, args: unknown) => Promise<unknown> } }).__TAURI_INTERNALS__;
+  bridge?.invoke("plugin:suite-shell|set_language", { lang }).catch(() => undefined);
+}

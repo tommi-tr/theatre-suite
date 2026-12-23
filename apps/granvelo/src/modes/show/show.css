@@ -746,9 +746,6 @@
 .gv-padchip[data-state="off"] {
   color: var(--sb);
 }
-.gv-padchip[data-state="lock"] {
-  color: var(--text-3);
-}
 .gv-padchip__text {
   overflow: hidden;
   text-overflow: ellipsis;

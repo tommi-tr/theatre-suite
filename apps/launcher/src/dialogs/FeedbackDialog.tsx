@@ -1,23 +1,18 @@
 import { useEffect, useState } from "react";
 import { useT } from "@theatre-suite/core";
 import { Button, Dialog, Segmented } from "@theatre-suite/ui";
-import { api } from "../lib/api";
+import { api, openLink } from "../lib/api";
 import { APPS } from "../lib/apps";
-import { FEEDBACK_EMAIL, MAILTO_LIMIT, type FeedbackKind, feedbackBody, feedbackSubject, issueUrl, mailtoUrl, techInfo } from "../lib/feedback";
-import { openLink } from "../lib/pick";
+import { FEEDBACK, type FeedbackKind, feedbackBody, feedbackSubject, techInfo } from "../lib/feedback";
 import { useStore } from "../state/store";
+import { closeDialog } from "./closeDialog";
 
-const close = () => useStore.getState().setDialog(null);
-
-/**
- * Feedback from the first users. Nothing is sent from here: the mail program (or the GitHub page)
- * opens with the text ready, or the text is copied. The person decides what happens next.
- */
-export function FeedbackDialog({ app }: { app?: string }) {
+/** Nothing is sent from here: a page opens with the text ready (`FEEDBACK`), or the text is copied. */
+export function FeedbackDialog() {
   const t = useT();
   const apps = useStore((s) => s.apps);
   const [kind, setKind] = useState<FeedbackKind>("idea");
-  const [about, setAbout] = useState(app ?? "suite");
+  const [about, setAbout] = useState("suite");
   const [message, setMessage] = useState("");
   const [withInfo, setWithInfo] = useState(true);
   const [info, setInfo] = useState("");
@@ -31,8 +26,8 @@ export function FeedbackDialog({ app }: { app?: string }) {
   const subject = feedbackSubject(kindLabel, aboutLabel);
   const body = feedbackBody(message, withInfo && info ? info : null);
   const empty = message.trim().length === 0;
-  const mailUrl = FEEDBACK_EMAIL ? mailtoUrl(subject, body) : "";
-  const tooLongForMail = mailUrl.length > MAILTO_LIMIT;
+  const url = FEEDBACK.url(subject, body);
+  const tooLong = url.length > FEEDBACK.maxUrl;
 
   const copy = async () => {
     try {
@@ -48,26 +43,29 @@ export function FeedbackDialog({ app }: { app?: string }) {
       title={t("Send feedback")}
       icon="message"
       width={560}
-      onClose={close}
+      closeLabel={t("Close")}
+      onClose={closeDialog}
       description={t("Your ideas and the problems you find help make the apps better. Write what you like: no technical words needed.")}
       footer={
         <>
-          <Button onClick={close}>{t("Close")}</Button>
+          <span className="ts-spacer" />
+          <Button onClick={closeDialog}>{t("Close")}</Button>
           <Button icon="copy" disabled={empty} onClick={() => void copy()}>{t("Copy the text")}</Button>
-          <Button icon="link" variant={FEEDBACK_EMAIL ? "tool" : "primary"} disabled={empty} onClick={() => void openLink(issueUrl(subject, body))}>
-            {t("Write it on GitHub")}
+          <Button
+            icon="link"
+            variant="primary"
+            disabled={empty || tooLong}
+            title={tooLong ? t("The message is too long for the page: use “Copy the text”.") : undefined}
+            onClick={() => void openLink(url).catch(() => useStore.getState().showToast(t("The page could not be opened: use “Copy the text”."), "error"))}
+          >
+            {t(FEEDBACK.action)}
           </Button>
-          {FEEDBACK_EMAIL ? (
-            <Button variant="primary" icon="message" disabled={empty || tooLongForMail} title={tooLongForMail ? t("The message is too long for an e-mail: use “Copy the text”.") : undefined} onClick={() => void openLink(mailUrl)}>
-              {t("Send by e-mail")}
-            </Button>
-          ) : null}
         </>
       }
     >
       <div className="ln-form">
-        <div className="ln-setting">
-          <div><strong>{t("What is it?")}</strong></div>
+        <div className="ln-row">
+          <span className="ln-field__label">{t("What is it?")}</span>
           <Segmented<FeedbackKind>
             ariaLabel={t("What is it?")}
             value={kind}
@@ -81,9 +79,9 @@ export function FeedbackDialog({ app }: { app?: string }) {
         </div>
         <label className="ln-field">
           <span className="ln-field__label">{t("What is it about?")}</span>
-          <select className="ln-input" value={about} onChange={(e) => setAbout(e.currentTarget.value)}>
+          <select className="ts-select" value={about} onChange={(e) => setAbout(e.currentTarget.value)}>
             <option value="suite">{t("Whole suite")}</option>
-            {APPS.filter((a) => !a.soon).map((a) => (
+            {APPS.map((a) => (
               <option key={a.id} value={a.id}>{a.name}</option>
             ))}
           </select>
@@ -91,7 +89,7 @@ export function FeedbackDialog({ app }: { app?: string }) {
         <label className="ln-field">
           <span className="ln-field__label">{t("Your message")}</span>
           <textarea
-            className="ln-input ln-textarea"
+            className="ts-input ln-textarea"
             rows={6}
             autoFocus
             value={message}
@@ -101,12 +99,11 @@ export function FeedbackDialog({ app }: { app?: string }) {
         </label>
         <label className="ln-check">
           <input type="checkbox" checked={withInfo} onChange={(e) => setWithInfo(e.currentTarget.checked)} />
-          <span>{t("Add the versions of the apps and of Windows, so I can reproduce the problem")}</span>
+          <span>{t("Add the versions of the apps and of the system, so I can reproduce the problem")}</span>
         </label>
         {withInfo && info ? <pre className="ln-info">{info}</pre> : null}
         <p className="ln-privacy">
-          {t("Nothing is sent from here. Your mail program (or the GitHub page) opens with the text ready, and you decide whether to send it.")}{" "}
-          {t("On GitHub the message is public: don't write passwords or private data.")}
+          {t(FEEDBACK.note)}
         </p>
       </div>
     </Dialog>

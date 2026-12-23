@@ -27,7 +27,7 @@ Gli altri documenti si aprono solo se servono. Il codice vince sempre sui docume
 
 ## Comandi
 `pnpm install` · `pnpm -r typecheck` · `pnpm --filter <app> exec vitest run` ·
-`cargo test -p suite-link -p launcher-core -p theatre-project -p audio-engine -p dmx-engine -p phone-server -p cue` ·
+`cargo test -p suite-link -p launcher-core -p audio-engine -p dmx-engine -p phone-server -p cue` ·
 anteprima di un'app nel browser: `/?demo` (porte: Diaframma 1420, Bardo 1421, Cantinella 1422, Granvelo 1423, launcher 1424, Cue 1425, sito 1426).
 Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libsoup-3.0-dev librsvg2-dev libudev-dev`.
 
@@ -37,7 +37,7 @@ Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev 
 3. **Verifica prima del push**: `pnpm -r typecheck`, test dell'app toccata, anteprima `/?demo` se cambia l'interfaccia. La verifica Windows la fa la CI (10–25 minuti): dopo il push controlla l'esito con `gh api "repos/tommi-tr/theatre-suite/actions/runs?branch=<ramo>"`.
 4. **PR**: la apri solo se Tommaso lo chiede; non si unisce nulla senza richiesta esplicita. Descrizione breve: cosa cambia per chi usa l'app, come provarlo ("Come provare" in parole semplici), cosa non è stato provato (Windows reale, cavo DMX, due PC).
 5. **Rilascio**: lo fa Tommaso con il tag `<app>-v<versione>`, **un tag alla volta**; la CI pubblica l'installer. Non creare tag né rilasci.
-6. **Nuova app nel launcher**: una riga in `crates/theatre-project/src/apps.rs`, una in `apps/launcher/src/lib/apps.ts`, stringhe in `i18n/it.ts`, dati demo in `src/lib/demo.ts`, nuova versione del launcher. **Nel sito**: una voce in `apps/site/src/lib/apps.ts` (logo e testi in italiano e inglese), una in `FIRST_RELEASE_QUOTES`, una riga in `changes.ts`.
+6. **Nuova app nel launcher**: una riga in `crates/launcher-core/src/apps.rs`, una in `apps/launcher/src/lib/apps.ts` (con la frase tradotta in `i18n/it.ts`), nuova versione del launcher. **Nel sito**: una voce in `apps/site/src/lib/apps.ts` (logo e testi in italiano e inglese), una in `FIRST_RELEASE_QUOTES`, una riga in `changes.ts`.
 7. **Sito**: `pnpm --filter site build` poi `pnpm --filter site preview` (porta 1426; la ricerca funziona solo sul sito costruito; nella sandbox `NODE_USE_ENV_PROXY=1`). Ogni testo nuovo in italiano e in inglese.
 8. `cargo fmt` mai su tutto il crate, solo sui file toccati.
 

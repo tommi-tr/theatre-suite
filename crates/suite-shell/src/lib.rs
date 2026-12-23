@@ -7,9 +7,12 @@
 //!   an Edit menu. Quit and Close go through the window, so the app can ask about unsaved changes.
 //!
 //! - **Printing** with a paper size and margins, and PDF files without asking ([`print`]).
+//! - **Staying awake** during a show ([`awake`]).
 //!
-//! On Windows and Linux the plugin does nothing but answer [`startup_file`].
+//! The interface reaches menu, printing and staying awake through `packages/ui` (`system.ts`) and `packages/core` (`i18n.ts`): an app only
+//! registers the plugin and allows `suite-shell:default`.
 
+pub mod awake;
 #[cfg(target_os = "macos")]
 mod mac_print;
 pub mod print;
@@ -62,7 +65,7 @@ pub fn has_extension(path: &str, extensions: &[&str]) -> bool {
 
 /// The plugin: `.plugin(suite_shell::init(&["bardo"]))`.
 pub fn init<R: Runtime>(extensions: &'static [&'static str]) -> TauriPlugin<R> {
-    let builder = Builder::new("suite-shell").setup(move |app, _| {
+    let builder = Builder::new("suite-shell").invoke_handler(tauri::generate_handler![commands::set_language, commands::print, commands::keep_awake]).setup(move |app, _| {
         app.manage(Files { extensions, state: Mutex::default() });
         #[cfg(target_os = "macos")]
         mac::set_menu(app, "en")?;
@@ -71,6 +74,28 @@ pub fn init<R: Runtime>(extensions: &'static [&'static str]) -> TauriPlugin<R> {
     #[cfg(target_os = "macos")]
     let builder = builder.on_event(mac::on_event);
     builder.build()
+}
+
+mod commands {
+    use super::*;
+    use tauri::WebviewWindow;
+
+    #[tauri::command]
+    pub fn set_language<R: Runtime>(app: AppHandle<R>, lang: String) -> Result<(), String> {
+        super::set_language(&app, &lang)
+    }
+
+    /// Not `async`: it runs on the main thread, always the same one.
+    #[tauri::command]
+    pub fn keep_awake(on: bool) {
+        awake::keep(on);
+    }
+
+    /// Prints the window that asks. On macOS the answer comes when the panel is closed, elsewhere as the system does.
+    #[tauri::command]
+    pub async fn print<R: Runtime>(window: WebviewWindow<R>, paper: print::Paper, title: String) -> Result<(), String> {
+        tauri::async_runtime::spawn_blocking(move || print::print(&window, paper, &title)).await.map_err(|e| e.to_string())?
+    }
 }
 
 /// The file the app was started with (command line, or the macOS event). Call it once, when the interface starts.

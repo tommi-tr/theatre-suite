@@ -1,5 +1,5 @@
-import { createContext, createElement, useContext, type ReactNode } from "react";
-import { keysText } from "./platform";
+import { createContext, createElement, useContext, useEffect, type ReactNode } from "react";
+import { keysText, menuLanguage } from "./platform";
 
 /**
  * Minimal, dependency-free i18n shared by the suite.
@@ -29,6 +29,8 @@ export function makeT(dicts: Record<Lang, Dict>, lang: Lang): TFunc {
 const I18nContext = createContext<{ t: TFunc; lang: Lang }>({ t: (k) => k, lang: "en" });
 
 export function I18nProvider({ dicts, lang, children }: { dicts: Record<Lang, Dict>; lang: Lang; children: ReactNode }) {
+  // The menu bar of a Mac belongs to the system, but speaks the language of the app.
+  useEffect(() => menuLanguage(lang), [lang]);
   return createElement(I18nContext.Provider, { value: { t: makeT(dicts, lang), lang } }, children);
 }
 

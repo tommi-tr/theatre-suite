@@ -2,17 +2,19 @@
 //!
 //! The PDF is produced by the same web engine that draws the pages on screen,
 //! from the print view the interface prepares: what you see is what you get.
-//! On Windows WebView2 writes the PDF directly ("PrintToPdf"); elsewhere the
-//! system print panel is used (it has "Save as PDF").
+//! On Windows WebView2 writes the PDF directly ("PrintToPdf"), on macOS a print
+//! job that ends in a file does; elsewhere the system print panel is used.
 
+#[cfg(not(target_os = "macos"))]
 use std::sync::mpsc;
+#[cfg(not(target_os = "macos"))]
 use std::time::Duration;
 
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Copy, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 pub struct PageSpec {
     /// Page width in millimetres.
     pub width_mm: f64,
@@ -20,19 +22,22 @@ pub struct PageSpec {
     pub height_mm: f64,
 }
 
-/// True when this system can write a PDF without asking (Windows).
+/// True when this system can write a PDF without asking (Windows, macOS).
 #[tauri::command]
 pub fn pdf_direct_supported() -> bool {
-    cfg!(windows)
+    cfg!(windows) || suite_shell::print::can_save_pdf()
 }
 
-/// Opens the system print panel for the current page (the print view).
+/// Writes the print view to `path` as a PDF (macOS).
+#[cfg(target_os = "macos")]
 #[tauri::command]
-pub fn print_page(window: tauri::WebviewWindow) -> Result<(), String> {
-    window.print().map_err(|e| e.to_string())
+pub async fn print_to_pdf(window: tauri::WebviewWindow, path: String, page: PageSpec) -> Result<(), String> {
+    let paper = suite_shell::print::Paper { width_mm: page.width_mm, height_mm: page.height_mm, margin_mm: 0.0 };
+    tauri::async_runtime::spawn_blocking(move || suite_shell::print::save_pdf(&window, paper, &path)).await.map_err(|e| e.to_string())?
 }
 
-/// Writes the print view to `path` as a PDF (Windows only).
+/// Writes the print view to `path` as a PDF (Windows).
+#[cfg(not(target_os = "macos"))]
 #[tauri::command]
 pub async fn print_to_pdf(window: tauri::WebviewWindow, path: String, page: PageSpec) -> Result<(), String> {
     let (tx, rx) = mpsc::channel::<Result<(), String>>();

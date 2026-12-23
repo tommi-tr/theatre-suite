@@ -1,6 +1,6 @@
 /**
  * The show (project of the launcher) a document belongs to, as the apps see it.
- * The index file is written by the launcher (crates/theatre-project, `progetto.theatre`);
+ * The index file (`progetto.theatre`) was written by the launcher until version 0.4;
  * apps only read it, to show the show's name and colour in their title bar.
  */
 

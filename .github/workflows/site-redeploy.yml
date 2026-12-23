@@ -9,12 +9,12 @@ name: Site · redeploy after a release
 on:
   workflow_run:
     workflows:
-      - "Launcher · Windows installer"
-      - "Diaframma · Windows installer"
-      - "Bardo · Windows installer"
-      - "Cantinella · Windows installer"
-      - "Granvelo · Windows installer"
-      - "Cue · Windows installer"
+      - "Theatre Suite Launcher · installers"
+      - "Diaframma · installers"
+      - "Bardo · installers"
+      - "Cantinella · installers"
+      - "Granvelo · installers"
+      - "Cue · installers"
     types: [completed]
   workflow_dispatch:
 
