@@ -7,6 +7,8 @@ import { sampleShow } from "./sample";
 import { splitText, textName } from "./text";
 import { flatten } from "./playback";
 import { newStep } from "./defaults";
+import { matchPages, slideStep, updateSlides, type FreshSlide } from "./slides";
+import { composeAt } from "./playback";
 import type { Output, Step } from "./types";
 
 describe("file", () => {
@@ -133,5 +135,40 @@ describe("text", () => {
     expect(splitText(t, "block")).toEqual(["Prima riga", "Seconda\nancora", "Terza"]);
     expect(textName("a  b\nc")).toBe("a b c");
     expect(textName("x".repeat(80), 10)).toHaveLength(10);
+  });
+});
+
+describe("slides", () => {
+  const f = (id: number, number: number, title: string, x: Partial<FreshSlide> = {}): FreshSlide => ({ id, number, title, notes: "", hidden: false, advanceAfter: null, image: { part: `images/${title}.png`, width: 1920, height: 1080 }, thumb: `thumbs/${title}.jpg`, ...x });
+
+  it("become steps with title, notes, hidden and timing", () => {
+    const s = slideStep(f(256, 3, "", { notes: "n", hidden: true, advanceAfter: 4 }), "Slide");
+    expect(s).toMatchObject({ kind: "image", name: "Slide 3", notes: "n", skip: true, follow: { when: "after", seconds: 4 } });
+  });
+
+  it("are matched by id when the presentation changes", () => {
+    const old = [f(1, 1, "A"), f(2, 2, "B"), f(3, 3, "C")].map((s) => slideStep(s, "Slide"));
+    old[1] = { ...old[1]!, name: "Mia", notes: "mie note", look: { ...old[1]!.look, scale: 2 }, skip: true };
+    old.splice(2, 0, newStep("text", "in mezzo", { id: "extra" }));
+    const u = updateSlides(old, [f(2, 1, "B2", { notes: "nuove" }), f(9, 2, "N"), f(1, 3, "A2")], "Slide");
+    expect(u.steps.map((s) => s.name)).toEqual(["Mia", "in mezzo", "N", "A2"]);
+    expect([u.added, u.removed, u.changed]).toEqual([1, 1, 2]);
+    expect(u.steps[0]).toMatchObject({ id: old[1]!.id, notes: "mie note", skip: true, look: { scale: 2 }, image: { part: "images/B2.png" }, slide: { number: 1 } });
+  });
+
+  it("pages of a renderer that leaves out the hidden ones", () => {
+    const s = [f(1, 1, "A"), f(2, 2, "B", { hidden: true }), f(3, 3, "C")];
+    expect(matchPages(s, 3)).toBe(s);
+    expect(matchPages(s, 2)!.map((x) => x.id)).toEqual([1, 3]);
+    expect(matchPages(s, 5)).toBeNull();
+  });
+});
+
+describe("preview of a step", () => {
+  it("shows it over what is there when it comes in", () => {
+    const s = composeAt(sampleShow(), "t2", 5);
+    expect(s.outputs.main!.background!.step).toBe("v");
+    expect(s.outputs.main!.titles!.step).toBe("t2");
+    expect(s.paused).toBe(5);
   });
 });

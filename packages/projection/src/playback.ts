@@ -247,3 +247,17 @@ export function currentCue(state: PlayState): LayerCue | null {
   for (const l of Object.values(state.outputs)) for (const k of LAYERS) if (state.current && l[k]?.step === state.current) return l[k];
   return null;
 }
+
+/**
+ * The screens as they are when a step has just come in, for a preview: the steps from the last background up to it,
+ * all at once, standing still.
+ */
+export function composeAt(show: Show, id: string, now: number): PlayState {
+  const flat = flatten(show);
+  const at = flat.findIndex((f) => f.step.id === id);
+  let from = Math.max(0, at);
+  while (from > 0 && (flat[from]!.step.layer !== "background" || flat[from]!.step.keepAbove)) from--;
+  let s = startState(show, id);
+  for (const { step } of flat.slice(from, at + 1)) if (!step.skip || step.id === id) s = play(show, s, step.id, now);
+  return { ...s, live: null, followAt: null, paused: now };
+}

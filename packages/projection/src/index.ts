@@ -11,3 +11,4 @@ export * from "./stack";
 export * from "./projector";
 export * from "./library";
 export * from "./native";
+export * from "./slides";

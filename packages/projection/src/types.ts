@@ -115,7 +115,10 @@ export interface SlideRef {
   /** PowerPoint's own id of the slide (a PDF has the page number). */
   id: number;
   number: number;
+  /** As they were in the presentation: what the user changed since is kept by the next update. */
   title: string;
+  notes: string;
+  hidden: boolean;
 }
 
 export interface Step {

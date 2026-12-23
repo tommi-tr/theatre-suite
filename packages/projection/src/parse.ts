@@ -195,7 +195,7 @@ function step(v: unknown, ids: Ids): Step | null {
     s.layer = "background";
     s.live = { ...obj(v.live), path: str(obj(v.live).path) };
   }
-  if (isObj(v.slide)) s.slide = { ...v.slide, id: num(v.slide.id, 0), number: num(v.slide.number, 0), title: str(v.slide.title) };
+  if (isObj(v.slide)) s.slide = { ...v.slide, id: num(v.slide.id, 0), number: num(v.slide.number, 0), title: str(v.slide.title), notes: str(v.slide.notes), hidden: bool(v.slide.hidden) };
   else delete s.slide;
   return s;
 }

@@ -285,3 +285,16 @@ export const CUE_LOGO = {
   /** 6 on the 100×100 grid (8.5 up to 32 px, 11 at 16–20 px). */
   stroke: (size: number): number => (size <= 20 ? 11 : size <= 32 ? 8.5 : 6),
 } as const;
+
+/**
+ * Video icon "Fascio" (100×100, 02_design.md): the lens and the screen in ink, the beam between them in the accent.
+ * Use with `AppLogo` inside an element that sets `--logo-a` to `VIDEO_LOGO.color`, and
+ * `strokeWidth={VIDEO_LOGO.stroke(size)}`; `apps/video/tools/make_icons.mjs` draws the same.
+ */
+export const VIDEO_LOGO = {
+  accent: "M35 43L64 28M35 57L64 72",
+  ink: "M20 41V59M80 22V78",
+  /** 6 on the 100×100 grid (8.5 up to 32 px, 11 at 16–20 px). */
+  stroke: (size: number): number => (size <= 20 ? 11 : size <= 32 ? 8.5 : 6),
+  color: "#0e8fa3",
+} as const;
