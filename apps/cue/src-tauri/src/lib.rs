@@ -189,6 +189,7 @@ pub fn run() {
             audio::audio_stop_all,
             audio::audio_set_paused,
             audio::audio_state,
+            audio::audio_test,
             dmx::dmx_list_devices,
             dmx::dmx_connect,
             dmx::dmx_disconnect,

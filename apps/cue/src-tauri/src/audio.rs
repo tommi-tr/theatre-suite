@@ -136,6 +136,12 @@ pub fn audio_set_paused(app: AppHandle, paused: bool) {
     }
 }
 
+/// The test sound: two soft notes on the left (`left`), on the right (`right`) or on both sides.
+#[tauri::command]
+pub fn audio_test(app: AppHandle, left: bool, right: bool) -> Result<(), String> {
+    engine(&app).test_tone(left, right)
+}
+
 /// What plays now (also sent as `cue-audio-state`).
 #[tauri::command]
 pub fn audio_state(app: AppHandle) -> LiveState {

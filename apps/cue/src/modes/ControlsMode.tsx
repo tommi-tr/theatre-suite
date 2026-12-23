@@ -8,6 +8,7 @@ import { usePpt } from "../lib/ppt";
 import { linkPanel } from "../model/link";
 import {
   addUserCheck,
+  AUDIO_CHECK,
   changedTonight,
   checklistCount,
   clock,
@@ -22,6 +23,7 @@ import {
 import { usable } from "../model/sources";
 import { numberGos } from "../model/gos";
 import { sourceStatusText } from "../lib/sources";
+import { SoundTestDialog } from "../settings/SoundTestDialog";
 import { PadTestDialog, usePadWords } from "../settings/ControllerPane";
 import { useSettings } from "../store/settings";
 import { useAudioStatus, useDmxStatus } from "../settings/outputStatus";
@@ -97,16 +99,20 @@ function AudioCard() {
   const t = useT();
   const { simulated, engine } = useAudioStatus();
   const s: [PillState, string] = engine?.error ? ["stop", t("Problem")] : simulated ? ["idle", t("Simulated output")] : engine?.ready ? ["ok", t("Ready")] : ["warn", t("Starting")];
+  const [testing, setTesting] = useState(false);
   return (
-    <Card
-      icon="speaker"
-      title={t("Audio")}
-      state={s[0]}
-      label={s[1]}
-      text={engine?.device && String(engine.device) !== s[1] ? String(engine.device) : simulated ? t("No sound card here: Cue shows what it would play.") : undefined}
-      action={{ label: t("Choose the sound card"), onClick: () => useUi.getState().openSettings("outputs") }}
-      tab="outputs"
-    />
+    <>
+      <Card
+        icon="speaker"
+        title={t("Audio")}
+        state={s[0]}
+        label={s[1]}
+        text={engine?.device && String(engine.device) !== s[1] ? String(engine.device) : simulated ? t("No sound card here: Cue shows what it would play.") : undefined}
+        action={engine?.error ? { label: t("Choose the sound card"), onClick: () => useUi.getState().openSettings("outputs") } : { label: t("Test the sound"), onClick: () => setTesting(true) }}
+        tab="outputs"
+      />
+      {testing ? <SoundTestDialog onClose={() => setTesting(false)} /> : null}
+    </>
   );
 }
 
@@ -219,6 +225,7 @@ function Checklist() {
   const t = useT();
   const show = useDoc((s) => s.show);
   const list = useMemo(() => withSuggestions(show?.checklist ?? [], t), [show?.checklist, t]);
+  const [testing, setTesting] = useState(false);
   const [text, setText] = useState("");
   const c = checklistCount(list);
   const set = (next: typeof list, key?: string) => useDoc.getState().change((s) => ({ ...s, checklist: next }), key);
@@ -245,6 +252,11 @@ function Checklist() {
               <input type="checkbox" checked={i.done} onChange={() => toggle(i.id)} />
               <span>{i.text}</span>
             </label>
+            {i.id === AUDIO_CHECK && !i.done ? (
+              <Button variant="ghost" onClick={() => setTesting(true)}>
+                {t("Try")}
+              </Button>
+            ) : null}
             {i.origin === "user" ? (
               <>
                 <span className="cue-ctl__yours">{t("yours")}</span>
@@ -269,6 +281,7 @@ function Checklist() {
       <Button variant="ghost" onClick={() => set(resetChecks(list))}>
         {t("Untick all")}
       </Button>
+      {testing ? <SoundTestDialog onClose={() => setTesting(false)} /> : null}
     </section>
   );
 }

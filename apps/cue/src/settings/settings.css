@@ -247,3 +247,14 @@
   font-size: 13.5px;
   line-height: 1.5;
 }
+
+/* The test of the sound. */
+.cue-sound { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cue-sound__side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 84px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.cue-sound__side:hover { border-color: var(--border-strong); }
+.cue-sound__side--on { border-color: var(--accent); background: var(--accent-soft); }
+.cue-sound__dots { display: flex; gap: 14px; }
+.cue-sound__dots i { width: 16px; height: 16px; border: 2px solid var(--text-3); border-radius: 50%; }
+.cue-sound__dots i.on { border-color: var(--text); background: var(--text); }
+.cue-sound__side--on .cue-sound__dots i.on { border-color: var(--accent); background: var(--accent); }
+.cue-sound__hint { margin: 12px 0 0; color: var(--text-2); font-size: 12.5px; }
