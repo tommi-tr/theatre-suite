@@ -1,0 +1,36 @@
+[   0.063] ######## players: A=105 B=54
+[   0.472] default output -> BlackHole 2ch (0)
+[   0.474] rates 0 0
+[   0.987] === com.apple.QuickTimePlayerX: 
+[   7.148] snapshot in 90.010541ms: routing true notice None pending 0
+[   7.148]    S p:com.apple.QuickTimePlayerX | QuickTime Player | exe com.apple.quicktimeplayerx | media | 'QuickTime Player' / '' | stopped | ttrue nfalse pfalse sptrue None | vol Some(1.0) peak 0.000 | out None | pids [] | None/None | thumb 16766
+[   7.149]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [] | None/None | thumb 13674
+[   7.149]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   7.149]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(1.0) | def false | 0.000 0.000
+[   7.149]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   7.149]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   8.279] tcc kTCCServiceAppleEvents com.apple.QuickTimePlayerX = 0: 
+[   8.279] refused: Err("macOS does not let Diaframma control this player. Open System Settings → Privacy & Security → Automation, allow it under Diaframma, then try again.")
+[   9.432] tcc kTCCServiceAppleEvents com.apple.QuickTimePlayerX = 2: 
+[  39.452] toggle -> Err("macOS is waiting for your answer: allow Diaframma, then try again") in 30.020223208s
+[  41.132]    stopped 'QuickTime Player' / '' None/None speed None playing pids [10224] thumb 16766
+[  41.132] none -> Ok(()) in 1.083µs
+[  42.780]    stopped 'QuickTime Player' / '' None/None speed None playing pids [10224] thumb 16766
+[  72.802] toggle -> Err("macOS is waiting for your answer: allow Diaframma, then try again") in 30.021317333s
+[  74.460]    stopped 'QuickTime Player' / '' None/None speed None playing pids [10224] thumb 16766
+[ 104.480] next -> Err("macOS is waiting for your answer: allow Diaframma, then try again") in 30.020686375s
+[ 106.165]    stopped 'QuickTime Player' / '' None/None speed None playing pids [10224] thumb 16766
+[ 136.166] prev -> Err("macOS is waiting for your answer: allow Diaframma, then try again") in 30.001401s
+[ 137.813]    stopped 'QuickTime Player' / '' None/None speed None playing pids [10224] thumb 16766
+[ 167.834] pause -> Err("macOS is waiting for your answer: allow Diaframma, then try again") in 30.020830583s
+[ 169.493]    stopped 'QuickTime Player' / '' None/None speed None playing pids [10224] thumb 16766
+[ 169.493] quit 
+[ 171.095] closed: Err("macOS is waiting for your answer: allow Diaframma, then try again")
+[ 201.100] === org.videolan.vlc: 
+[ 207.223] snapshot in 25.330917ms: routing true notice None pending 0
+[ 207.223]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[ 207.223]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[ 207.223]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(1.0) | def false | 0.000 0.000
+[ 207.223]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[ 207.223]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[ 208.383] tcc kTCCServiceAppleEvents org.videolan.vlc = 0: 

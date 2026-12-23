@@ -1,0 +1,44 @@
+[   0.092] ######## prompt: A=106 B=54
+[   0.509] default output -> BlackHole 2ch (0)
+[   0.509] rates 0 0
+[   1.875] snapshot in 44.494292ms: routing true notice None pending 0
+[   1.875]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [] | None/None | thumb 13674
+[   1.875]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.000 | out None | pids [4527] | None/None | thumb 6254
+[   1.875]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   1.875]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(1.0) | def false | 0.000 0.000
+[   1.875]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   1.875]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   1.880] route, never asked -> Ok(()) in 5.218666ms
+[   4.926] while macOS asks
+      A 1.50s@48000 | L: peak 0.500 sound 1441ms freq 1000.0 maxstep 0.065 | R: peak 0.250 sound 1473ms freq 500.0 maxstep 0.016
+        4444444444444444444444444444444444444444444444444444444444444444444444444444
+      B 1.51s@44100 | L: peak 0.000 sound 0ms freq 0.0 maxstep 0.000 | R: peak 0.000 sound 0ms freq 0.0 maxstep 0.000
+        ............................................................................
+[   4.963] snapshot in 10.06225ms: routing true notice Some("macOS asks whether Diaframma may record the sound of the other programs: answer Allow. It is needed to change their volume and output; nothing is kept.") pending 0
+[   4.963]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[   4.963]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.000 | out None | pids [4527] | None/None | thumb 6254
+[   4.963]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   4.963]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(1.0) | def false | 0.000 0.000
+[   4.963]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   4.963]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   4.965] while macOS asks: devices ["91=Apple Virtual Sound Device", "96=Apple Virtual Sound Device", "54=BlackHole 16ch", "106=BlackHole 2ch", "124=Null Audio Device"] taps []
+[   4.965] click Allow: 77:109: execution error: System Events got an error: AppleEvent timed out. (-1712)
+[ 128.428] allowed
+      A 3.05s@48000 | L: peak 0.500 sound 2924ms freq 1000.1 maxstep 0.065 | R: peak 0.250 sound 2987ms freq 500.2 maxstep 0.016
+        444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444
+      B 3.02s@44100 | L: peak 0.000 sound 0ms freq 0.0 maxstep 0.000 | R: peak 0.000 sound 0ms freq 0.0 maxstep 0.000
+        .......................................................................................................................................................
+[ 128.511] snapshot in 13.394458ms: routing true notice None pending 0
+[ 128.511]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[ 128.511]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(0.5) peak 0.000 | out None | pids [4527] | None/None | thumb 6254
+[ 128.511]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[ 128.511]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(1.0) | def false | 0.000 0.000
+[ 128.512]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[ 128.512]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[ 128.512] --- a player, never asked: 
+[ 134.734] snapshot in 8.617084ms: routing true notice None pending 0
+[ 134.734]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[ 134.734]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[ 134.734]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(1.0) | def false | 0.000 0.000
+[ 134.734]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[ 134.734]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000

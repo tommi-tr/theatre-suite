@@ -1,0 +1,11 @@
+[   0.145] ######## browsers: A=105 B=54
+[   0.551] default output -> BlackHole 2ch (0)
+[   0.553] rates 0 0
+[   1.064] === com.google.Chrome 
+[  10.556] snapshot in 30.954375ms: routing true notice None pending 0
+[  10.556]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [] | None/None | thumb 13674
+[  10.556]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[  10.557]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(1.0) | def false | 0.000 0.000
+[  10.557]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[  10.557]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[ 130.576] record error 0 268451843

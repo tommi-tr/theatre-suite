@@ -1,0 +1,126 @@
+[   0.095] ######## hold: A=105 B=54
+[   0.653] snapshot in 46.541042ms: routing true notice None pending 0
+[   0.653]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [] | None/None | thumb 13674
+[   0.653]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.000 | out None | pids [9741] | None/None | thumb 6254
+[   0.653]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   0.653]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(1.0) | def false | 0.000 0.000
+[   0.653]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   0.653]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   0.653] Ok(())
+[   1.782] snapshot in 26.709958ms: routing true notice None pending 0
+[   1.782]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[   1.782]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[   1.782]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   1.782]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[   1.782]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   1.782]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   2.813] snapshot in 26.477083ms: routing true notice None pending 0
+[   2.813]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[   2.813]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[   2.813]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   2.813]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[   2.813]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   2.813]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   3.858] snapshot in 24.296125ms: routing true notice None pending 0
+[   3.858]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[   3.858]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[   3.858]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   3.858]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[   3.858]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   3.858]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   4.871] snapshot in 9.130708ms: routing true notice None pending 0
+[   4.871]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[   4.871]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[   4.871]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   4.871]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[   4.871]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   4.871]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   5.906] snapshot in 25.579709ms: routing true notice None pending 0
+[   5.906]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[   5.906]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[   5.906]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   5.906]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[   5.906]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   5.906]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   6.939] snapshot in 25.643542ms: routing true notice None pending 0
+[   6.939]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[   6.939]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[   6.939]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   6.939]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[   6.939]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   6.939]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   7.974] snapshot in 27.388833ms: routing true notice None pending 0
+[   7.974]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[   7.974]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[   7.974]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   7.974]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[   7.974]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   7.974]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   9.008] snapshot in 24.720375ms: routing true notice None pending 0
+[   9.008]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[   9.008]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[   9.008]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   9.008]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[   9.008]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   9.008]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   0.055] ######## cap: A=105 B=54
+[   0.057] cap: devices ["90=Apple Virtual Sound Device", "95=Apple Virtual Sound Device", "54=BlackHole 16ch", "105=BlackHole 2ch", "123=Null Audio Device"] taps []
+[  10.042] snapshot in 25.254208ms: routing true notice None pending 0
+[  10.042]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[  10.042]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[  10.042]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[  10.042]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[  10.042]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[  10.042]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   1.089] cap
+      A 1.01s@48000 | L: peak 0.000 sound 0ms freq 0.0 maxstep 0.000 | R: peak 0.000 sound 0ms freq 0.0 maxstep 0.000
+        ...................................................
+      B 0.98s@44100 | L: peak 0.055 sound 975ms freq 999.8 maxstep 0.008 | R: peak 0.027 sound 973ms freq 499.4 maxstep 0.002
+        0000000000000000000000000000000000000000000000000
+[   1.112] ######## end true
+[  11.061] snapshot in 13.914292ms: routing true notice None pending 0
+[  11.062]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[  11.062]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[  11.062]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[  11.062]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[  11.062]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[  11.062]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[  12.099] snapshot in 26.679125ms: routing true notice None pending 0
+[  12.099]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[  12.099]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[  12.099]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[  12.099]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[  12.099]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[  12.099]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[  13.128] snapshot in 25.184709ms: routing true notice None pending 0
+[  13.128]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [3920] | None/None | thumb 13674
+[  13.128]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.500 | out Some("BlackHole16ch_UID") | pids [9741] | None/None | thumb 6254
+[  13.128]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[  13.128]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(0.7) | def false | 0.500 0.250
+[  13.128]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[  13.128]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+kill -9 9746 (1798018233)
+[   0.070] ######## cap: A=105 B=54
+[   0.072] cap: devices ["90=Apple Virtual Sound Device", "95=Apple Virtual Sound Device", "54=BlackHole 16ch", "105=BlackHole 2ch", "123=Null Audio Device"] taps []
+[   1.124] cap
+      A 1.02s@48000 | L: peak 0.500 sound 981ms freq 1000.0 maxstep 0.065 | R: peak 0.250 sound 1003ms freq 500.0 maxstep 0.016
+        4444444444444444444444444444444444444444444444444444
+      B 1.02s@44100 | L: peak 0.000 sound 0ms freq 0.0 maxstep 0.000 | R: peak 0.000 sound 0ms freq 0.0 maxstep 0.000
+        ....................................................
+[   1.146] ######## end true
+[
+  {
+    "exe": "dev:BlackHole16ch_UID",
+    "volume": 1.0,
+    "route": null
+  }
+][   0.063] ######## journal: A=105 B=54
+[   0.115] snapshot in 43.935208ms: routing true notice None pending 0
+[   0.115]    S p:org.videolan.vlc | VLC | exe org.videolan.vlc | vlc | 'VLC' / '' | stopped | ttrue ntrue ptrue spfalse None | vol Some(1.0) peak 0.000 | out None | pids [] | None/None | thumb 13674
+[   0.115]    S p:afplay | afplay | exe afplay | program | 'afplay' / '' | playing | tfalse nfalse pfalse spfalse None | vol Some(1.0) peak 0.000 | out None | pids [9741] | None/None | thumb 6254
+[   0.116]    O AVIODevice 2 | Apple Virtual Sound Device | speakers | Built-in | vol Some(1.0) | def false | 0.000 0.000
+[   0.116]    O BlackHole16ch_UID | BlackHole 16ch | speakers | Virtual | vol Some(1.0) | def false | 0.000 0.000
+[   0.116]    O BlackHole2ch_UID | BlackHole 2ch | speakers | Virtual | vol Some(1.0) | def true | 0.000 0.000
+[   0.116]    O NullAudioDevice_UID | Null Audio Device | speakers | Virtual | vol Some(0.0) | def false | 0.000 0.000
+[   0.116] journal cat: /tmp/rh-journal.json: No such file or directory
+[   0.126] ######## end true

@@ -1,0 +1,4 @@
+TIMEOUT prompt /tmp/out/prompt.txt
+TIMEOUT players /tmp/out/players.txt
+TIMEOUT browsers /tmp/out/browsers.txt
+TIMEOUT tone /tmp/out/tone.txt

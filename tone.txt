@@ -1,0 +1,4 @@
+[   0.097] ######## tone: A=105 B=54
+[   0.512] default output -> BlackHole 2ch (0)
+[   0.514] rates 0 0
+[ 121.883] record error 0 268451843

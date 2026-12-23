@@ -1,0 +1,3 @@
+2026-12-23 09:26:38.751 Df tccd[347:3509] [com.apple.TCC:access] AUTHREQ_PROMPTING: msgID=4523.4, service=kTCCServiceAudioCapture, subject=Sub:{it.theatresuite.rhprobe}Resp:{TCCDProcess: identifier=it.theatresuite.rhprobe, pid=4523, auid=501, euid=501, binary_path=/private/tmp/rhprobe.app/Contents/MacOS/rhprobe},
+2026-12-23 09:28:42.513 Df tccd[347:5d8e] [com.apple.TCC:events] Publishing <TCCDEvent: type=Create, service=kTCCServiceAppleEvents, identifier_type=Bundle ID, identifier=it.theatresuite.rhprobe> to 3 subscribers: {
+2026-12-23 09:30:21.029 Df tccd[347:6c5b] [com.apple.TCC:events] Publishing <TCCDEvent: type=Create, service=kTCCServiceAudioCapture, identifier_type=Bundle ID, identifier=it.theatresuite.rhprobe> to 3 subscribers: {

@@ -1,0 +1,20 @@
+[1m[92m    Updating[0m crates.io index
+[1m[92m     Locking[0m 332 packages to highest Rust 1.100.1 compatible versions
+[1m[92m      Adding[0m target-lexicon v0.13.5 [1m[33m(available: v0.13.6)[0m
+[1m[92m Downloading[0m crates ...
+[1m[92m  Downloaded[0m thiserror v2.0.23
+[1m[92m  Downloaded[0m thiserror-impl v2.0.23
+[1m[92m   Compiling[0m thiserror v2.0.23
+[1m[92m   Compiling[0m thiserror-impl v2.0.23
+[1m[92m   Compiling[0m block2 v0.6.2
+[1m[92m   Compiling[0m cargo_metadata v0.23.1
+[1m[92m   Compiling[0m json-patch v5.0.0
+[1m[92m   Compiling[0m tauri-utils v2.11.1
+[1m[92m   Compiling[0m muda v0.22.3
+[1m[92m   Compiling[0m tauri-runtime v2.13.1
+[1m[92m   Compiling[0m tauri-codegen v2.8.1
+[1m[92m   Compiling[0m tauri v2.13.1
+[1m[92m   Compiling[0m tauri-macros v2.8.1
+[1m[92m   Compiling[0m rhprobe v0.1.0 (/Users/runner/work/theatre-suite/theatre-suite/ci/rhprobe)
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 21.48s
+/tmp/rhprobe.app: replacing existing signature
