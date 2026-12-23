@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { useLang, useT } from "@theatre-suite/core";
+import { isMac, useLang, useT } from "@theatre-suite/core";
 import { Button, Dialog, Icon, Segmented } from "@theatre-suite/ui";
 import { plotLayout } from "../plot/layout";
 import { useDoc } from "../store/doc";
 import { useUi } from "../store/ui";
 import { ListSheet, PlotSheet, listFitsBeside, type Paper } from "./PrintSheets";
 import { listData, sheetDate } from "./printData";
-import { printSheets } from "./printLayer";
+import { printSheets, type PrintJob } from "./printLayer";
 import "./print.css";
 
 type Choice = "plot" | "list" | "all";
@@ -29,12 +29,15 @@ export function PrintDialog() {
   const beside = paper === "a3" && choice === "all" && listFitsBeside(list);
   const withPlot = choice !== "list";
   const withList = choice !== "plot" && !beside;
-  const sheets = (
-    <>
-      {withPlot ? <PlotSheet t={t} lang={lang} title={doc.title} date={date} plot={plot} stage={doc.stage} aim={aim} paper={paper} list={beside ? list : undefined} /> : null}
-      {withList ? <ListSheet t={t} title={doc.title} date={date} list={list} /> : null}
-    </>
-  );
+  const sheets: PrintJob[] = [];
+  if (withPlot)
+    sheets.push({
+      sheet: <PlotSheet key="plot" t={t} lang={lang} title={doc.title} date={date} plot={plot} stage={doc.stage} aim={aim} paper={paper} list={beside ? list : undefined} />,
+      paper: paper === "a3" ? { widthMm: 420, heightMm: 297, marginMm: 10 } : { widthMm: 297, heightMm: 210, marginMm: 10 },
+      title: `${doc.title} - ${t("Light plot")}`,
+    });
+  if (withList)
+    sheets.push({ sheet: <ListSheet key="list" t={t} title={doc.title} date={date} list={list} />, paper: { widthMm: 210, heightMm: 297, marginMm: 12 }, title: `${doc.title} - ${t("List of lights")}` });
   const print = async () => {
     setBusy(true);
     try {
@@ -55,7 +58,7 @@ export function PrintDialog() {
       footer={
         <>
           <span className="ts-muted gv-printprev__tip">
-            <Icon name="info" size={12} /> {t("On Windows, choose “Microsoft Print to PDF” to make a PDF file.")}
+            <Icon name="info" size={12} /> {!isMac ? t("On Windows, choose “Microsoft Print to PDF” to make a PDF file.") : sheets.length > 1 ? t("Two print windows open, one for each sheet. The PDF button at the bottom makes a file.") : t("In the print window, the PDF button at the bottom makes a file.")}
           </span>
           <span className="ts-spacer" />
           <Button onClick={close}>{t("Close")}</Button>
@@ -101,7 +104,7 @@ export function PrintDialog() {
         <span className="ts-muted gv-printprev__sizes">{[withPlot ? (paper === "a3" ? t("Plot: A3 landscape") : t("Plot: A4 landscape")) : "", withList ? t("List: A4 portrait") : ""].filter(Boolean).join(" · ")}</span>
       </div>
       <div className="gv-printprev" aria-label={t("Preview of the sheets")}>
-        {doc.fixtures.length === 0 ? <p className="gv-printprev__empty">{t("There are no lights in this show yet.")}</p> : sheets}
+        {doc.fixtures.length === 0 ? <p className="gv-printprev__empty">{t("There are no lights in this show yet.")}</p> : sheets.map((j) => j.sheet)}
       </div>
     </Dialog>
   );

@@ -35,6 +35,9 @@ export const itDmx: Dict = {
   "Looks like a Pro cable": "Sembra un cavo Pro",
   "No USB-DMX cable found": "Nessun cavo USB-DMX trovato",
   "No cable: Granvelo works as if there were one, but sends nothing to the lights.": "Nessun cavo: Granvelo lavora come se ci fosse, ma alle luci non manda nulla.",
+  "No serial port found. Plug in the cable, then press “Refresh list”.": "Nessuna porta seriale trovata. Collega il cavo, poi premi «Aggiorna elenco».",
+  "Plug the cable into a USB port of the computer and press Connect again. macOS already has the driver of the usual cables (FTDI).":
+    "Collega il cavo a una presa USB del computer e premi di nuovo Connetti. macOS ha già il driver dei cavi più comuni (FTDI).",
   "No serial port found. Plug in the cable: its driver comes from Windows Update, then press “Refresh list”.":
     "Nessuna porta seriale trovata. Collega il cavo: il driver arriva da Windows Update; poi premi «Aggiorna elenco».",
   "Not connected": "Non connessa",

@@ -214,6 +214,7 @@ pub fn run() {
                 let _ = w.set_focus();
             }
         }))
+        .plugin(suite_shell::init(&[]))
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let data = app.path().app_data_dir()?;

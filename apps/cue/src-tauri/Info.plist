@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>en</string>
+    <string>it</string>
+  </array>
+  <key>CFBundleAllowMixedLocalizations</key>
+  <true/>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Used only by the page for your phone, when you turn it on, and to talk to the other computers of the show.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Used to open your PowerPoint presentations and change slides during the show.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>Used only if you project the picture of a camera.</string>
+</dict>
+</plist>

@@ -24,6 +24,7 @@ export const itV07: Dict = {
     "I tecnici sul palco muovono le luci, leggono gli indirizzi DMX e vedono lo schema luci dal telefono. Il telefono deve essere sullo stesso Wi-Fi di questo computer.",
   "The faders on the phone move the lights only while Desk or Show is open here, and never with Lock or the emergency on.":
     "I fader del telefono muovono le luci solo mentre qui è aperto Banco o Show, e mai con il Blocco o l'emergenza attivi.",
+  "The first time, macOS asks whether Granvelo may find devices on the local network: answer Allow.": "La prima volta macOS chiede se Granvelo può trovare dispositivi sulla rete locale: rispondi Consenti.",
   "The first time, Windows asks to allow Granvelo on private networks: answer Allow.": "La prima volta Windows chiede di consentire Granvelo sulle reti private: rispondi Consenti.",
   "Nothing leaves your local network.": "Niente esce dalla tua rete locale.",
   "Available in the installed app.": "Disponibile nell'app installata.",

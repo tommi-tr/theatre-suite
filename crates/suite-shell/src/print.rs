@@ -31,7 +31,8 @@ pub fn points(mm: f64) -> f64 {
     mm / 25.4 * 72.0
 }
 
-/// Opens the system print panel for the page. Returns when the panel is open (macOS) or closed, as the system does.
+/// Opens the system print panel for the page. On macOS it returns when the panel is closed (never call it on the main
+/// thread); elsewhere as the system does.
 pub fn print<R: Runtime>(window: &WebviewWindow<R>, paper: Paper, title: &str) -> Result<(), String> {
     if !paper.valid() {
         return Err("Paper size out of range".into());

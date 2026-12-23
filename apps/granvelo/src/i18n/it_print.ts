@@ -47,6 +47,8 @@ export const itPrint: Dict = {
   "List of lights": "Elenco delle luci",
   "List: A4 portrait": "Elenco: A4 verticale",
   "No.": "N.",
+  "Two print windows open, one for each sheet. The PDF button at the bottom makes a file.": "Si aprono due finestre di stampa, una per foglio. Il pulsante PDF in basso crea un file.",
+  "In the print window, the PDF button at the bottom makes a file.": "Nella finestra di stampa, il pulsante PDF in basso crea un file.",
   "On Windows, choose “Microsoft Print to PDF” to make a PDF file.": "Su Windows scegli «Microsoft Print to PDF» per fare un file PDF.",
   "Preview of the sheets": "Anteprima dei fogli",
   "Print": "Stampa",

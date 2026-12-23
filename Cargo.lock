@@ -283,6 +283,7 @@ dependencies = [
  "serde_json",
  "spellbook",
  "suite-link",
+ "suite-shell",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",
@@ -459,6 +460,7 @@ dependencies = [
  "serde",
  "serde_json",
  "suite-link",
+ "suite-shell",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",
@@ -1648,6 +1650,7 @@ dependencies = [
  "serde",
  "serde_json",
  "suite-link",
+ "suite-shell",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",
@@ -2228,6 +2231,7 @@ version = "0.5.0"
 dependencies = [
  "launcher-core",
  "serde",
+ "suite-shell",
  "tauri",
  "tauri-build",
  "tauri-plugin-opener",
@@ -3914,6 +3918,8 @@ dependencies = [
  "objc2-web-kit",
  "serde",
  "tauri",
+ "tauri-plugin",
+ "windows",
 ]
 
 [[package]]

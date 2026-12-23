@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useT } from "@theatre-suite/core";
+import { isMac, useT } from "@theatre-suite/core";
 import { Button, Dialog, Icon, Switch } from "@theatre-suite/ui";
 import { api, isTauri, type PhoneInfo } from "../lib/api";
 import { useSettings } from "../store/settings";
@@ -47,7 +47,7 @@ export function PhoneDialog() {
           <div className="ts-field__hint">
             {t("The faders on the phone move the lights only while Desk or Show is open here, and never with Lock or the emergency on.")}
           </div>
-          <div className="ts-field__hint">{t("The first time, Windows asks to allow Granvelo on private networks: answer Allow.")}</div>
+          <div className="ts-field__hint">{isMac ? t("The first time, macOS asks whether Granvelo may find devices on the local network: answer Allow.") : t("The first time, Windows asks to allow Granvelo on private networks: answer Allow.")}</div>
         </div>
         <Switch checked={enabled} onChange={toggle} label={t("Phone remote")} />
       </div>

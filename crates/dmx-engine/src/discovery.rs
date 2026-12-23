@@ -239,6 +239,7 @@ impl Backend for SystemBackend {
         };
         let mut out: Vec<DeviceInfo> = ports
             .into_iter()
+            .filter(|p| !cfg!(target_os = "macos") || useful_on_macos(&p.port_name))
             .map(|p| match p.port_type {
                 serialport::SerialPortType::UsbPort(u) => describe(
                     &p.port_name,
@@ -260,6 +261,13 @@ impl Backend for SystemBackend {
     }
 }
 
+/// macOS lists every port twice (`tty.` waits for a caller and would hang, `cu.` is the one to use) and adds ports of
+/// its own that are never a cable.
+fn useful_on_macos(port: &str) -> bool {
+    let name = port.rsplit('/').next().unwrap_or(port);
+    name.starts_with("cu.") && !["Bluetooth", "debug-console", "wlan-debug"].iter().any(|s| name.contains(s))
+}
+
 fn open_error(port: &str, e: &serialport::Error) -> LinkError {
     let message = format!("{port}: {e}");
     // Windows reports "in use" and "not there" alike (and in the system language): the port
@@ -270,7 +278,7 @@ fn open_error(port: &str, e: &serialport::Error) -> LinkError {
     let code = match e.kind {
         _ if !listed => ErrorCode::NotFound,
         serialport::ErrorKind::NoDevice
-        | serialport::ErrorKind::Io(std::io::ErrorKind::PermissionDenied) => ErrorCode::Busy,
+        | serialport::ErrorKind::Io(std::io::ErrorKind::PermissionDenied | std::io::ErrorKind::ResourceBusy) => ErrorCode::Busy,
         serialport::ErrorKind::Io(std::io::ErrorKind::NotFound) => ErrorCode::NotFound,
         _ => ErrorCode::OpenFailed,
     };
@@ -285,6 +293,13 @@ pub fn log_line(s: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn macos_ports_are_listed_once_and_without_the_system_ones() {
+        let all = ["/dev/cu.usbserial-A10", "/dev/tty.usbserial-A10", "/dev/cu.Bluetooth-Incoming-Port", "/dev/cu.debug-console", "/dev/cu.usbmodem14101"];
+        let kept: Vec<_> = all.into_iter().filter(|p| useful_on_macos(p)).collect();
+        assert_eq!(kept, ["/dev/cu.usbserial-A10", "/dev/cu.usbmodem14101"]);
+    }
 
     fn usb(
         port: &str,

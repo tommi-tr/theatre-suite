@@ -20,7 +20,7 @@ for (const code of Object.values(sources)) {
 const errors = new Set<string>();
 for (const code of Object.values(native)) {
   const real = code.split("#[cfg(test)]")[0];
-  for (const k of all(real, new RegExp(`(?:Err\\(|ok_or\\(|ok_or_else\\(\\|\\| |map_err\\(\\|_\\| |let damaged = \\|\\| |let disk = \\|_: std::io::Error\\| )${TEXT}`, "g"))) errors.add(k);
+  for (const k of all(real, new RegExp(`(?:Err\\(|ok_or\\(|ok_or_else\\(\\|\\| |map_err\\(\\|_\\| |let damaged = \\|\\| |const CANNOT_WRITE: &str = |let disk = \\|_: std::io::Error\\| )${TEXT}`, "g"))) errors.add(k);
 }
 const INTERNAL = ["Unknown app", "Internal error", "Invalid file name", "Only https addresses are allowed"];
 

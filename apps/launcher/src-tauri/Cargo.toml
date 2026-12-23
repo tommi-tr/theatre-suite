@@ -18,5 +18,6 @@ tauri-build = { version = "2.8.1", features = [] }
 tauri = { version = "2.13.1", features = [] }
 tauri-plugin-opener = "2.7.3"
 tauri-plugin-single-instance = "2.5.5"
+suite-shell = { path = "../../../crates/suite-shell" }
 launcher-core = { path = "../../../crates/launcher-core" }
 serde = { version = "1.0.229", features = ["derive"] }
