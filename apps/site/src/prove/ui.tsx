@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX, TargetedFocusEvent, TargetedKeyboardEvent } from "preact";
-import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Answer } from "@theatre-suite/rehearsals";
 import type { Strings } from "./strings";
 
@@ -147,13 +147,16 @@ export function TextBox({ t, text, label }: { t: Strings; text: string; label: s
 export function Dialog({ t, title, onClose, children, footer, wide }: { t: Strings; title: string; onClose: () => void; children: ComponentChildren; footer?: ComponentChildren; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
+  const here = useRef(true);
+  // Before the first paint: a quick Escape must already find it open.
+  useLayoutEffect(() => {
     const d = ref.current;
     const from = document.activeElement as HTMLElement | null;
     d?.showModal();
     // The first field, if there is one marked; otherwise the title, so it is read aloud.
     d?.querySelector<HTMLElement>("[data-focus]")?.focus();
     return () => {
+      here.current = false;
       d?.close();
       if (from?.isConnected) from.focus();
     };
@@ -167,6 +170,8 @@ export function Dialog({ t, title, onClose, children, footer, wide }: { t: Strin
         e.preventDefault();
         onClose();
       }}
+      // Some browsers close it without asking first (a second Escape, the back gesture).
+      onClose={() => here.current && onClose()}
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div class="pv-dialog__in">
