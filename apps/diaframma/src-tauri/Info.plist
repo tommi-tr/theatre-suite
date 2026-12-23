@@ -15,5 +15,7 @@
   <string>Used only by the page for your phone, when you turn it on, and to talk to the other computers of the show.</string>
   <key>NSAudioCaptureUsageDescription</key>
   <string>In Rehearsal, Diaframma changes the volume and the output of the programs you choose. Nothing is recorded.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>In Rehearsal, Diaframma shows what Spotify, Music, VLC and QuickTime Player are playing and gives them play, pause, next and previous.</string>
 </dict>
 </plist>
