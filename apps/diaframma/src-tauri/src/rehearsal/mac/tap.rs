@@ -261,7 +261,7 @@ impl Tap {
                 (kAudioAggregateDeviceUIDKey, text(&format!("{}{tap_id}", hal::OWN_UID))),
                 (kAudioAggregateDeviceIsPrivateKey, num(true)),
                 (kAudioAggregateDeviceIsStackedKey, stacked.unwrap_or_else(|| num(false))),
-                (kAudioAggregateDeviceTapAutoStartKey, num(true)),
+                (kAudioAggregateDeviceTapAutoStartKey, num(false)),
                 (kAudioAggregateDeviceSubDeviceListKey, subs),
                 (kAudioAggregateDeviceTapListKey, array(vec![dict(&[(kAudioSubTapUIDKey, text(&tap_id.to_string())), (kAudioSubTapDriftCompensationKey, num(true))])])),
             ];
@@ -337,7 +337,7 @@ impl Tap {
         true
     }
 
-    /// Is the sound flowing? (macOS calls the audio thread only while the program plays.)
+    /// Is the audio thread at work? It is while the tap exists, also when the program is silent.
     pub fn flowing(&mut self) -> bool {
         let n = self.wire.calls();
         if n != self.seen.0 {
@@ -361,23 +361,4 @@ impl Drop for Tap {
             (self.api.destroy)(self.tap);
         }
     }
-}
-
-/// `TCCAccessPreflight` for recording the sound of the other programs. Apple gives no public way to know:
-/// without the permission a tap just delivers silence. The function is looked up at run time and the app
-/// also works without it (see `Permission::may_mute`).
-pub fn preflight() -> Option<i32> {
-    use std::sync::OnceLock;
-    type F = unsafe extern "C" fn(*const NSString, *const c_void) -> isize;
-    static FN: OnceLock<Option<F>> = OnceLock::new();
-    let f = (*FN.get_or_init(|| unsafe {
-        let h = libc::dlopen(c"/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC".as_ptr(), libc::RTLD_LAZY);
-        if h.is_null() {
-            return None;
-        }
-        let p = libc::dlsym(h, c"TCCAccessPreflight".as_ptr());
-        (!p.is_null()).then(|| std::mem::transmute::<*mut c_void, F>(p))
-    }))?;
-    let service = NSString::from_str("kTCCServiceAudioCapture");
-    Some(unsafe { f(&*service, std::ptr::null()) } as i32)
 }

@@ -13,11 +13,13 @@ use parking_lot::Mutex;
 use super::super::mac_logic::{Action, Permission, Wish, plan, target};
 use super::apps::{App, Apps};
 use super::hal;
-use super::tap::{Api, Tap, Wire, preflight};
+use super::consent::Consent;
+use super::tap::{Api, Tap, Wire};
 
 /// Texts the interface translates: they have no names inside.
 pub const DENIED: &str =
     "macOS does not let Diaframma change this program. Open System Settings → Privacy & Security → Screen & System Audio Recording, allow Diaframma, then try again.";
+const ASKING: &str = "macOS asks whether Diaframma may record the sound of the other programs: answer Allow. It is needed to change their volume and output; nothing is kept.";
 const UNHEARD: &str = "The sound of this program does not reach Diaframma, so it was left as it is. Check System Settings → Privacy & Security → Screen & System Audio Recording.";
 const STUCK: &str = "The sound of this program stopped passing through Diaframma: it is back to normal.";
 
@@ -71,6 +73,7 @@ struct Router {
     api: Api,
     shared: Arc<Shared>,
     apps: Apps,
+    consent: Consent,
     slots: HashMap<String, Slot>,
     failures: HashMap<String, (u32, Instant)>,
 }
@@ -90,9 +93,11 @@ pub fn start(shared: Arc<Shared>) -> Option<mpsc::Sender<Msg>> {
     for p in [kAudioHardwarePropertyProcessObjectList, kAudioHardwarePropertyDefaultOutputDevice, kAudioHardwarePropertyDevices] {
         unsafe { hal::listen(p, Some(changed), client.cast()) };
     }
+    let wake = Mutex::new(tx.clone());
+    let consent = Consent::new(move || drop(wake.lock().send(Msg::Wake)));
     std::thread::Builder::new()
         .name("diaframma-rehearsal-taps".into())
-        .spawn(move || Router { api, shared, apps: Apps::new(), slots: HashMap::new(), failures: HashMap::new() }.run(rx))
+        .spawn(move || Router { api, shared, apps: Apps::new(), consent, slots: HashMap::new(), failures: HashMap::new() }.run(rx))
         .ok()?;
     Some(tx)
 }
@@ -118,7 +123,7 @@ impl Router {
             if !restored.is_empty() {
                 self.shared.wishes.lock().clear();
             }
-            let mut errors = autoreleasepool(|_| self.round(!restored.is_empty()));
+            let mut errors = autoreleasepool(|_| self.round(!restored.is_empty(), !asked.is_empty()));
             if asked.iter().any(|(k, _)| errors.contains_key(k)) {
                 // The one who asked gets it as an answer.
                 self.shared.notice.lock().take();
@@ -133,7 +138,7 @@ impl Router {
     }
 
     /// Compares what is asked with what is there. Returns what went wrong for each program.
-    fn round(&mut self, all_off: bool) -> HashMap<String, String> {
+    fn round(&mut self, all_off: bool, insisted: bool) -> HashMap<String, String> {
         let mut errors = HashMap::new();
         let wishes = self.shared.wishes.lock().clone();
         if wishes.is_empty() && self.slots.is_empty() {
@@ -150,7 +155,10 @@ impl Router {
         let outputs = hal::outputs();
         let connected: Vec<String> = outputs.iter().map(|o| o.uid.clone()).collect();
         let default = hal::default_output();
-        let permission = Permission::from_preflight(preflight());
+        let permission = self.consent.now();
+        if permission == Permission::Unasked && !wishes.is_empty() && (self.consent.ask() || insisted) {
+            self.shared.tell(ASKING);
+        }
 
         let keys: HashSet<String> = wishes.keys().chain(self.slots.keys()).cloned().collect();
         for key in keys {
@@ -165,6 +173,11 @@ impl Router {
             if want.is_some() && permission == Permission::Denied {
                 self.remove(&key, false);
                 self.give_up(&key, &wish, DENIED, &mut errors);
+                continue;
+            }
+            // Not even a tap before the answer: while macOS asks for it, every call to Core Audio waits,
+            // also the ones that play the sounds of Diaframma.
+            if want.is_some() && permission == Permission::Unasked {
                 continue;
             }
             let slot = self.slots.get_mut(&key);

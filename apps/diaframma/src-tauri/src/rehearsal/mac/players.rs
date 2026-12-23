@@ -1,10 +1,10 @@
 //! Spotify, Music, VLC and QuickTime Player: what they play and their commands, through Apple Events.
 //!
 //! Everything runs on one thread of its own: a player that does not answer, or macOS waiting for the
-//! permission, never holds the rest. macOS asks for the permission of each player once, the first time
+//! permission, never holds the sound or the window. macOS asks for the permission of each player once, the first time
 //! a command is given to it from Rehearsal; until then only its name is known.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::c_void;
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
@@ -127,7 +127,10 @@ if playing of x then pause x
 end repeat",
     next: None,
     prev: None,
-    speed: None,
+    // A new speed would start a movie that is paused.
+    speed: Some("repeat with x in documents
+if playing of x then set rate of x to SPEED
+end repeat"),
     cover: None,
 };
 
@@ -169,7 +172,7 @@ pub type Board = Arc<Mutex<HashMap<&'static str, Seen>>>;
 pub fn start(board: Board) -> mpsc::Sender<Ask> {
     let (tx, rx) = mpsc::channel();
     let _ = std::thread::Builder::new().name("diaframma-rehearsal-players".into()).spawn(move || {
-        let mut desk = Desk { board, scripts: HashMap::new(), covers: HashMap::new(), hung: HashMap::new() };
+        let mut desk = Desk { board, scripts: HashMap::new(), covers: HashMap::new(), hung: HashMap::new(), granted: HashSet::new(), checks: HashMap::new() };
         while let Ok(first) = rx.recv() {
             // Commands first; of many "look" one is enough.
             let all: Vec<Ask> = std::iter::once(first).chain(rx.try_iter()).collect();
@@ -223,6 +226,7 @@ unsafe extern "C" {
 
 const NOT_ALLOWED: i32 = -1743;
 const NOT_RUNNING: i32 = -600;
+const NEVER_ASKED: i32 = -1744;
 
 /// 0 allowed, -1743 refused, -1744 never asked, -600 not running. With `ask` it waits for the answer.
 fn permission(id: &str, ask: bool) -> i32 {
@@ -249,16 +253,50 @@ struct Desk {
     covers: HashMap<&'static str, (String, Option<String>)>,
     /// Players that did not answer in time: left alone for a while.
     hung: HashMap<&'static str, Instant>,
+    /// Players macOS lets Diaframma command.
+    granted: HashSet<&'static str>,
+    /// Questions about the permission still without an answer.
+    checks: HashMap<&'static str, mpsc::Receiver<i32>>,
 }
 
 impl Desk {
-    fn allowed(&self, p: &Player, ask: bool) -> Result<(), String> {
-        match permission(p.id, ask) {
-            0 => Ok(()),
-            NOT_RUNNING => Err(CLOSED.into()),
-            NOT_ALLOWED => Err(REFUSED.into()),
-            _ if ask => Err(SILENT.into()),
-            _ => Err(String::new()),
+    /// The question can wait for minutes, for the user or for a player that is stuck: it runs on a thread of
+    /// its own, so the other players go on. None: no answer yet.
+    fn check(&mut self, p: &Player, ask: bool, wait: Duration) -> Option<i32> {
+        let rx = self.checks.remove(p.id).unwrap_or_else(|| {
+            let (tx, rx) = mpsc::channel();
+            let id = p.id;
+            let _ = std::thread::Builder::new().name("diaframma-rehearsal-permission".into()).spawn(move || drop(tx.send(permission(id, ask))));
+            rx
+        });
+        match rx.recv_timeout(wait) {
+            Ok(v) => Some(v),
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                self.checks.insert(p.id, rx);
+                None
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => None,
+        }
+    }
+
+    fn allowed(&mut self, p: &Player, ask: bool) -> Result<(), String> {
+        if self.granted.contains(p.id) {
+            return Ok(());
+        }
+        let known = !self.checks.contains_key(p.id);
+        let mut v = self.check(p, false, if known || ask { Duration::from_secs(1) } else { Duration::from_millis(5) });
+        if v == Some(NEVER_ASKED) && ask {
+            v = Some(self.check(p, true, Duration::from_secs(25)).unwrap_or(NEVER_ASKED));
+        }
+        match v {
+            Some(0) => {
+                self.granted.insert(p.id);
+                Ok(())
+            }
+            Some(NOT_RUNNING) => Err(CLOSED.into()),
+            Some(NOT_ALLOWED) => Err(REFUSED.into()),
+            Some(NEVER_ASKED) => Err(WAITING.into()),
+            _ => Err(SILENT.into()),
         }
     }
 
@@ -285,7 +323,10 @@ impl Desk {
                 let n = info.and_then(|i| i.objectForKey(ns_string!("NSAppleScriptErrorNumber"))).and_then(|n| n.downcast::<NSNumber>().ok()).map_or(0, |n| n.intValue());
                 log::debug!("{}: script error {n}", p.id);
                 Err(match n {
-                    NOT_ALLOWED => REFUSED.into(),
+                    NOT_ALLOWED => {
+                        self.granted.remove(p.id);
+                        REFUSED.into()
+                    }
                     NOT_RUNNING | -609 => CLOSED.into(),
                     -1712 => {
                         self.hung.insert(p.id, Instant::now());

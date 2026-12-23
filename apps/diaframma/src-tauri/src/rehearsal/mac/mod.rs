@@ -10,6 +10,7 @@
 //! Texts returned as errors have no names inside, so the interface can translate them.
 
 mod apps;
+mod consent;
 mod hal;
 mod players;
 mod router;
@@ -128,7 +129,11 @@ impl Rehearsal {
             if let Some((app, pid)) = apps.open(p.id) {
                 open.insert(app.key.clone());
                 let natural = natural_output(&[], default, outputs);
-                programs.entry(app.key.clone()).or_insert_with(|| Program { app, pids: vec![pid as u32], playing: false, natural, last: Instant::now() });
+                let silent = !now.contains_key(&app.key);
+                let e = programs.entry(app.key.clone()).or_insert_with(|| Program { app, pids: vec![], playing: false, natural: String::new(), last: Instant::now() });
+                if silent {
+                    (e.pids, e.playing, e.natural) = (vec![pid as u32], false, natural);
+                }
             }
         }
         programs.retain(|k, p| open.contains(k) || (now.contains_key(k) && (p.playing || wishes.contains_key(k) || p.last.elapsed() < stays_for(p.app.kind))));
@@ -252,7 +257,7 @@ impl Rehearsal {
         self.wish(key, |w| w.output = output.filter(|o| *o != natural));
         let (tx, rx) = mpsc::channel();
         let _ = taps.lock().send(Msg::Apply(key.to_string(), tx));
-        // No answer yet: macOS is asking for the permission, the outcome comes with `notice`.
+        // No answer yet: the outcome comes with `notice`.
         rx.recv_timeout(Duration::from_secs(4)).unwrap_or(Ok(()))
     }
 

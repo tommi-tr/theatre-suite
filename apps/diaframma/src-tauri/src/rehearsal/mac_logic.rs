@@ -243,13 +243,14 @@ pub enum Permission {
 }
 
 impl Permission {
-    /// From `TCCAccessPreflight`: 0 granted, 1 denied, anything else not decided yet.
-    pub fn from_preflight(v: Option<i32>) -> Self {
-        match v {
-            Some(0) => Permission::Granted,
-            Some(1) => Permission::Denied,
-            Some(_) => Permission::Unasked,
-            None => Permission::Unknown,
+    /// From `TCCAccessPreflight` (0 granted, 1 denied, anything else not decided yet) and from what the user
+    /// answered since the app is open, that the system may report late. `can_ask`: Diaframma can ask by itself.
+    pub fn from_preflight(v: Option<i32>, answer: Option<bool>, can_ask: bool) -> Self {
+        match (v, answer) {
+            (Some(0), _) | (Some(2..), Some(true)) => Permission::Granted,
+            (Some(1), _) | (Some(_), Some(false)) => Permission::Denied,
+            (Some(_), _) if can_ask => Permission::Unasked,
+            _ => Permission::Unknown,
         }
     }
     /// Without the permission a tap delivers silence and no error: silencing the program then would
@@ -479,11 +480,19 @@ mod tests {
 
     #[test]
     fn nothing_is_silenced_without_proof() {
-        assert!(Permission::from_preflight(Some(0)).may_mute(false));
-        assert!(!Permission::from_preflight(Some(1)).may_mute(true));
-        assert!(!Permission::from_preflight(Some(2)).may_mute(false));
-        assert!(Permission::from_preflight(None).may_mute(true));
-        assert!(!Permission::from_preflight(None).may_mute(false));
+        let look = Permission::from_preflight;
+        assert!(look(Some(0), None, true).may_mute(false));
+        assert!(!look(Some(1), None, true).may_mute(true));
+        assert_eq!(look(Some(2), None, true), Permission::Unasked);
+        assert!(!look(Some(2), None, true).may_mute(false));
+        // The answer is known before the system reports it; what the system says for sure wins.
+        assert_eq!(look(Some(2), Some(true), true), Permission::Granted);
+        assert_eq!(look(Some(2), Some(false), true), Permission::Denied);
+        assert_eq!(look(Some(0), Some(false), true), Permission::Granted);
+        // Without the functions of the system: listen first.
+        assert_eq!(look(Some(2), None, false), Permission::Unknown);
+        assert!(look(None, None, true).may_mute(true));
+        assert!(!look(None, None, true).may_mute(false));
     }
 
     #[test]

@@ -969,6 +969,7 @@ name = "diaframma"
 version = "0.4.0"
 dependencies = [
  "audio-engine",
+ "block2",
  "getrandom 0.4.4",
  "libc",
  "log",
