@@ -95,8 +95,6 @@ export const it: Dict = {
   "No versions yet. Write a note above and press “Save as a version”.": "Ancora nessuna versione. Scrivi una nota qui sopra e premi “Salva come versione”.",
   "not saved yet": "non ancora salvato",
   "Note": "Nota",
-  "One PDF: the script or the score. It goes inside the show file and Cue never changes it; underlines and comments already in the PDF stay visible.":
-    "Un solo PDF: il copione o la partitura. Entra nel file dello spettacolo e Cue non lo modifica mai; sottolineature e commenti già nel PDF restano visibili.",
   "Open a .tcue file": "Apri un file .tcue",
   "Open a show": "Apri uno spettacolo",
   "Open the demo show": "Apri lo spettacolo di prova",

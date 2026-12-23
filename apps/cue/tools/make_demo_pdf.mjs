@@ -7,6 +7,8 @@
 // Run with:  pnpm --filter cue demo-pdf                  → public/demo/locandiera.pdf
 //            node tools/make_demo_pdf.mjs --edition 2 out.pdf  → a revised edition (lines added, changed,
 //            removed, text moved to other pages) to try "Sostituisci copione".
+//            node tools/make_demo_pdf.mjs --bardo out.bardo    → the same script as a Bardo file
+//            (public/demo/locandiera.bardo, for `/?demo&bardo`).
 // It prints where some lines are (page, height), used by the demo notes in src/model/demo.ts.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -15,7 +17,8 @@ import { PDFDocument, PDFHexString, PDFName, StandardFonts, rgb } from "pdf-lib"
 
 const args = process.argv.slice(2);
 const edition = args.includes("--edition") ? Number(args[args.indexOf("--edition") + 1]) : 1;
-const outArg = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--edition");
+const outArg = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--edition" && args[i - 1] !== "--bardo");
+const bardoOut = args.includes("--bardo") ? args[args.indexOf("--bardo") + 1] : null;
 const OUT = outArg ?? join(dirname(fileURLToPath(import.meta.url)), "..", "public", "demo", "locandiera.pdf");
 
 // [kind, text]: H = act heading, S = scene heading, D = stage direction (italic), C = character, L = line.
@@ -244,6 +247,48 @@ function revise(script) {
       );
   }
   return out;
+}
+
+/** The script as Bardo writes it: speeches with their character, directions between parentheses inside them. */
+function toBardo(script) {
+  const people = [
+    ["marchese", "Il Marchese di Forlipopoli", "MARCHESE", ""],
+    ["conte", "Il Conte d’Albafiorita", "CONTE", ""],
+    ["cavaliere", "Il Cavaliere di Ripafratta", "CAVALIERE", ""],
+    ["mirandolina", "Mirandolina", "MIRANDOLINA", "locandiera"],
+    ["fabrizio", "Fabrizio", "FABRIZIO", "cameriere di locanda"],
+  ];
+  const typo = (t) => t.replace(/'/g, "’");
+  const content = [
+    { type: "auto", attrs: { id: "auto-title", kind: "title", config: {} } },
+    { type: "auto", attrs: { id: "auto-characters", kind: "characters", config: { show: "short", order: "manual", title: "Personaggi" } } },
+  ];
+  let who = null;
+  let speech = null;
+  script.forEach(([k, t], i) => {
+    if (k === "H") content.push({ type: "act", attrs: { id: "act-1", title: "", desc: "" } });
+    else if (k === "S") content.push({ type: "scene", attrs: { id: `scene-${i}`, title: "", place: "", desc: "" } });
+    else if (k === "C") who = people.find((p) => p[2] === t) ?? null;
+    if (k === "C" || k === "S" || k === "H") return void (speech = null);
+    const inline = k === "D" && t.startsWith("(") && speech;
+    if (inline) speech.content.push({ type: "text", text: " " }, { type: "text", text: typo(t), marks: [{ type: "inline_dir" }] });
+    else if (k === "D") content.push({ type: "direction", attrs: { id: `dir-${i}` }, content: [{ type: "text", text: typo(t) }] });
+    else if (speech) speech.content.push({ type: "text", text: ` ${typo(t)}` });
+    else content.push((speech = { type: "speech", attrs: { id: `sp-${i}`, speaker: who?.[0] ?? "", name: who ? who[2][0] + who[2].slice(1).toLowerCase() : "?" }, content: [{ type: "text", text: typo(t) }] }));
+  });
+  const data = {
+    lang: "it",
+    meta: { title: "La locandiera", subtitle: "Atto primo (estratto)", basedOn: "", authors: "Carlo Goldoni", translation: "" },
+    characters: people.map(([id, name, cue, short]) => ({ id, name, short, long: "", actor: "", cue: cue[0] + cue.slice(1).toLowerCase() })),
+    version: "1.0",
+    versionLabel: "copione di scena",
+  };
+  return JSON.stringify({ format: "bardo", formatVersion: 1, app: "Bardo", savedAt: "2026-11-20T00:00:00.000Z", data, content, versions: [] }, null, 1);
+}
+
+if (bardoOut) {
+  writeFileSync(bardoOut, toBardo(SCRIPT));
+  process.exit(0);
 }
 
 const PAGE = { w: 595.28, h: 841.89 };

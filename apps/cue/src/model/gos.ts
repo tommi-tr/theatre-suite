@@ -32,8 +32,6 @@ export interface GoAnchor {
   quote: string;
   before: string;
   after: string;
-  /** With a Bardo script: the id of the line (phase 5). */
-  lineId?: string;
 }
 
 /** A point of the script with only what ordering needs. */

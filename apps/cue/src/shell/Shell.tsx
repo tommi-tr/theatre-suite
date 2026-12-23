@@ -22,6 +22,7 @@ import { ControlsMode } from "../modes/ControlsMode";
 import { ShowMode } from "../modes/ShowMode";
 import { ReplaceScriptDialog } from "../script/ReplaceScriptDialog";
 import { addNoteHere } from "../script/ScriptStage";
+import { startBardoWatch, updateScript, useBardoNews } from "../lib/script";
 import { startScriptSync, useScriptDoc } from "../script/store";
 import { applySavedOutputs } from "../settings/outputStatus";
 import { startAudioSync, startLibrarySync } from "../store/library";
@@ -49,6 +50,7 @@ export function Shell() {
   usePad();
   // The PDF of the script follows the open show.
   useEffect(() => startScriptSync(), []);
+  useEffect(() => startBardoWatch(), []);
   // The memories and tracks of the linked files follow the show; the sound output chosen last time is asked again.
   useEffect(() => {
     void applySavedOutputs();
@@ -242,6 +244,7 @@ export function Shell() {
           </Button>
         </div>
       ) : null}
+      {show ? <BardoBand /> : null}
       {show ? <VideoBand /> : null}
       <main className="cue-body">
         {!show ? <StartScreen /> : mode === "prepare" ? <PrepareMode /> : mode === "projections" ? <ProjectionsMode /> : mode === "controls" ? <ControlsMode /> : <ShowMode />}
@@ -260,6 +263,24 @@ export function Shell() {
       <ConfirmHost />
       <AppToast />
     </div>
+  );
+}
+
+/** In Prepara: the script was saved again in Bardo after Cue made its pages. Never during the show. */
+function BardoBand() {
+  const t = useT();
+  const mode = useUi((s) => s.mode);
+  const news = useBardoNews((s) => (s.sha256 !== s.later ? s.sha256 : null));
+  if (!news || mode !== "prepare") return null;
+  return (
+    <AlertBand
+      tone="warn"
+      title={t("The script was changed in Bardo.")}
+      action={{ label: t("Update the script"), icon: "sync", onClick: () => void updateScript(t) }}
+      dismiss={{ label: t("Later"), onClick: () => useBardoNews.setState({ later: news }) }}
+    >
+      {t("You see what changed, and where notes and GOs go, before applying.")}
+    </AlertBand>
   );
 }
 

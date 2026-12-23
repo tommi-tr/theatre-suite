@@ -1,3 +1,4 @@
+import { putDemoSourceFile, sha256Hex } from "../lib/sources";
 import type { ShowInfo } from "@theatre-suite/core";
 import { demoCueFields, DEMO_SPEED_ZONES, putDemoSources } from "../lib/demoShow";
 import { memFs } from "../lib/memFs";
@@ -59,12 +60,6 @@ export const DEMO_NOTES = [
   ),
 ];
 
-async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  if (!crypto?.subtle) return "";
-  const d = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
-  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 /** Puts the demo file (with its script) and two versions of it in memory, once. */
 export async function putDemoFile(): Promise<void> {
   // The two linked files (Luci.granvelo, Suoni.diaframma) the preview reads, and the GOs that use them.
@@ -72,6 +67,7 @@ export async function putDemoFile(): Promise<void> {
   if (memFs.exists(DEMO_PATH)) return;
   const many = typeof location !== "undefined" && new URLSearchParams(location.search).has("many");
   const cue = { ...demoCueFields(many), speedZones: many ? [] : structuredClone(DEMO_SPEED_ZONES) };
+  if (typeof location !== "undefined" && new URLSearchParams(location.search).has("bardo")) return putBardoDemo(cue);
   let pdf: Uint8Array | null = null;
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}demo/locandiera.pdf`);
@@ -85,4 +81,35 @@ export async function putDemoFile(): Promise<void> {
   if (!pdf) return memFs.put(DEMO_PATH, show({ ...cue }));
   const script = { kind: "pdf", part: "script.pdf", fileName: "La locandiera - Atto primo.pdf", sha256: await sha256Hex(pdf), pageCount: 6 };
   memFs.put(DEMO_PATH, show({ ...cue, script, notes: DEMO_NOTES, layout: { ...cue.layout, scriptWidth: 0.46 } }), { "script.pdf": pdf });
+}
+
+/**
+ * `?demo&bardo`: the same show with its script from Bardo (public/demo/locandiera.bardo, made by the same tool), and the
+ * script "saved again in Bardo" since: a line rewritten, one removed, one added. So "Aggiorna il copione" can be tried.
+ */
+async function putBardoDemo(cue: ReturnType<typeof demoCueFields> & Record<string, unknown>): Promise<void> {
+  const text = await (await fetch(`${import.meta.env.BASE_URL}demo/locandiera.bardo`)).text();
+  const { scriptFromBardo } = await import("../bardo/browser");
+  const { pdf, pages, lines } = await scriptFromBardo(text);
+  const spoken = lines.filter((l) => l.kind === "speech" || l.kind === "direction");
+  const at = (i: number, n: number) => spoken[Math.floor((i * spoken.length) / n)];
+  const place = (l: (typeof lines)[number]) => ({ page: l.page, y: l.y + 0.008, quote: l.text.slice(0, 80), before: l.name, after: "" });
+  const gos = cue.gos.map((g, i) => ({ ...g, anchor: { ...g.anchor, ...place(at(i, cue.gos.length)) } }));
+  const notes = DEMO_NOTES.map((n, i) => ({ ...n, anchor: { ...n.anchor, ...place(at(i * 3 + 1, 12)) } }));
+  const path = `${DEMO_DIR}\\La locandiera.bardo`;
+  const script = {
+    kind: "pdf",
+    part: "script.pdf",
+    fileName: "La locandiera.bardo",
+    sha256: await sha256Hex(pdf),
+    pageCount: pages,
+    bardo: { path: "La locandiera.bardo", sha256: await sha256Hex(new TextEncoder().encode(text)) },
+  };
+  const file = JSON.parse(text) as { content: { type: string; attrs: { id: string }; content?: { type: string; text: string }[] }[] };
+  const index = (l: (typeof lines)[number]) => file.content.findIndex((c) => c.attrs.id === l.id);
+  const [rewritten, removed] = [at(2, cue.gos.length), at(6, cue.gos.length)];
+  file.content[index(rewritten)].content = [{ type: "text", text: "Ed io, signor mio, vi rispondo che la nobiltà non si compra a peso d’oro." }];
+  file.content.splice(index(removed), 1, { type: "speech", attrs: { id: "sp-new", speaker: "fabrizio", name: "Fabrizio" } as { id: string }, content: [{ type: "text", text: "Sono qui, sono qui: un servitore solo per tutta la locanda!" }] });
+  putDemoSourceFile(path, JSON.stringify(file, null, 1));
+  memFs.put(DEMO_PATH, show({ ...cue, gos, script, notes, layout: { ...cue.layout, scriptWidth: 0.46 } }), { "script.pdf": pdf });
 }

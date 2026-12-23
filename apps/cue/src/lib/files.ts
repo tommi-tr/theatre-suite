@@ -3,6 +3,7 @@ import { basename, findShow, type TFunc } from "@theatre-suite/core";
 import { confirmSave, confirmYesNo } from "@theatre-suite/ui";
 import { errorCode, errorDetail, newShow, parseShow, serializeShow, type CueShow } from "../model/show";
 import { api, isDemo, isTauri, type VersionEntry } from "./api";
+import { movePaths } from "./sources";
 import { APP_VERSION } from "./version";
 import { historyShows, useDoc } from "../store/doc";
 import { partsToDrop } from "../model/projection";
@@ -98,8 +99,10 @@ async function doSave(t: TFunc, saveAs: boolean): Promise<boolean> {
   try {
     if (path === st.filePath) await keepOldContentOnce(t, path);
     // What is written: the show and the pending parts as they are now (edits made during the save stay dirty).
-    const { show, pending, filePath } = useDoc.getState();
-    if (!show) return false;
+    const { show: seen, pending, filePath } = useDoc.getState();
+    if (!seen) return false;
+    // In another folder the files of the show are found from there.
+    const show = path === filePath ? seen : await movePaths(seen, filePath, path);
     // Unchanged parts come from the file the show was opened from (also for Save as); none for a new show.
     const source = filePath && (await api.pathExists(filePath)) ? filePath : null;
     // Pictures no projection uses any more (not even one undo could bring back) leave the file.
@@ -110,6 +113,11 @@ async function doSave(t: TFunc, saveAs: boolean): Promise<boolean> {
       .map(([name, fromPath]) => ({ name, fromPath }));
     const removeParts = source ? [...drop].filter((n) => useDoc.getState().parts.some((p) => p.name === n)) : [];
     const saved = await api.tcueSave({ path, sourcePath: source, showJson: serializeShow(show, APP), addParts, removeParts });
+    if (show !== seen) {
+      // Edits made while the file was being written keep their own state, with the new paths too.
+      const now = useDoc.getState().show;
+      useDoc.getState().repath(now === seen || !now ? show : await movePaths(now, filePath, path));
+    }
     useDoc.getState().markSaved(path, saved.parts, saved.sha256, show, pending);
     useSettings.getState().addRecent(path);
     writeAutosaveNow();

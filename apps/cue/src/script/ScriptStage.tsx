@@ -179,7 +179,7 @@ function NoScript({ mode }: { mode: "show" | "prepare" }) {
           <Icon name="pages" size={22} />
         </span>
         <h2>{t("Load the script")}</h2>
-        <p>{t("One PDF: the script or the score. It goes inside the show file and Cue never changes it; underlines and comments already in the PDF stay visible.")}</p>
+        <p>{t("A PDF (the script or the score) or a Bardo script. It goes inside the show file and Cue never changes it; underlines and comments already in the PDF stay visible.")}</p>
         <Button variant={mode === "prepare" ? "primary" : "tool"} icon="upload" onClick={() => void loadScript(t)}>
           {t("Load the script…")}
         </Button>
