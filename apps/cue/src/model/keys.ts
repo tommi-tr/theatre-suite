@@ -28,6 +28,8 @@ export type KeyAction =
   | "fadeToBlack"
   | "emergency"
   | "stopAudio"
+  | "volumeUp"
+  | "volumeDown"
   | "reserve"
   | "lock"
   | "newGo"
@@ -61,6 +63,8 @@ export const KEY_ACTIONS: readonly KeyActionInfo[] = [
   { id: "fadeToBlack", group: "show", label: "Fade to black" },
   { id: "emergency", group: "show", label: "Emergency", double: true, danger: true },
   { id: "stopAudio", group: "show", label: "Stop audio" },
+  { id: "volumeUp", group: "show", label: "Volume of the sound in scene +" },
+  { id: "volumeDown", group: "show", label: "Volume of the sound in scene −" },
   { id: "reserve", group: "show", label: "Reserve the GO", held: true },
   { id: "lock", group: "show", label: "Lock" },
   { id: "scrollUp", group: "script", label: "Scroll up" },
@@ -96,6 +100,8 @@ export const DEFAULT_KEYMAP: Keymap = {
   fadeToBlack: ["F"],
   emergency: ["E"],
   stopAudio: ["Escape"],
+  volumeUp: ["+"],
+  volumeDown: ["-"],
   reserve: ["C"],
   lock: ["Ctrl+L"],
   newGo: ["N"],

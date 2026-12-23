@@ -15,8 +15,9 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use super::decode::{FeedParams, FeederHandles, Segment, spawn_feeder_ex};
-use super::dsp::{Eq5, Fade, db_to_gain, envelope_gain, pan_at, pan_gains};
+use super::dsp::{Fade, db_to_gain, envelope_gain, pan_at, pan_gains};
 use super::model::*;
+use super::tone::Tone;
 
 pub const QUICK_STOP_SEC: f64 = 0.015;
 pub const PAUSE_RAMP_SEC: f64 = 0.03;
@@ -46,7 +47,7 @@ pub struct Voice {
     pub paused: bool,
     /// Paused by "Pause all" (resumed by GO / P / Pause all).
     pub paused_by_all: bool,
-    pub eq: Eq5,
+    pub tone: Tone,
     pub gain: f32,
     /// Smoothed pan, -1…+1 (NaN until the first block).
     pub pan: f32,
@@ -90,7 +91,7 @@ impl Voice {
             pause: Fade::steady(1.0),
             paused: false,
             paused_by_all: false,
-            eq: Eq5::default(),
+            tone: Tone::new(rate as f32),
             gain: -1.0,
             pan: f32::NAN,
             pan_l: 1.0,
@@ -150,7 +151,56 @@ pub enum Request {
     StartStandby { fade_sec: f64 },
 }
 
+/// Length of the test sound, and of each of its two notes' soft edges.
+pub const TONE_SEC: f64 = 1.6;
+const TONE_EDGE_SEC: f64 = 0.03;
+
+/// The test sound of an output: two soft notes, on the left, on the right or on both sides. Not a track: it needs no
+/// file and is not in the live state.
+#[derive(Clone, Copy, Debug)]
+pub struct Tone {
+    pub left: bool,
+    pub right: bool,
+    frame: u64,
+    /// Going away (stop all): the level falls in a few milliseconds.
+    stopping: bool,
+    gain: f32,
+}
+
+impl Tone {
+    pub fn new(left: bool, right: bool) -> Self {
+        Tone {
+            left,
+            right,
+            frame: 0,
+            stopping: false,
+            gain: 1.0,
+        }
+    }
+    /// The next sample; `None` when it is over.
+    fn next(&mut self, rate: f64) -> Option<f32> {
+        let t = self.frame as f64 / rate;
+        if self.stopping {
+            self.gain *= 0.99;
+        }
+        if t >= TONE_SEC || self.gain < 0.001 {
+            return None;
+        }
+        self.frame += 1;
+        let half = TONE_SEC / 2.0;
+        let (hz, t) = if t < half {
+            (523.25, t)
+        } else {
+            (659.25, t - half)
+        };
+        let edge = (t.min(half - t) / TONE_EDGE_SEC).clamp(0.0, 1.0);
+        // -12 dBFS at the most: well heard, never a fright.
+        Some((0.25 * edge * (t * hz * std::f64::consts::TAU).sin()) as f32 * self.gain)
+    }
+}
+
 pub struct State {
+    pub tone: Option<Tone>,
     pub tracks: Vec<TrackParams>,
     pub config: Config,
     /// The track GO will start.
@@ -173,6 +223,7 @@ pub struct State {
 impl State {
     pub fn new() -> Self {
         State {
+            tone: None,
             tracks: Vec::new(),
             config: Config::default(),
             standby: None,
@@ -295,7 +346,7 @@ pub fn render(st: &mut State, out: &mut [f32], channels: usize) {
             None => (0.0, &[]),
         };
         if let Some(tp) = tp {
-            v.eq.configure(&tp.eq, rate as f32);
+            v.tone.configure(&tp.tone_params());
         }
         if v.gain < 0.0 {
             v.gain = target_gain;
@@ -344,7 +395,7 @@ pub fn render(st: &mut State, out: &mut [f32], channels: usize) {
                 if (done + j) & 15 == 0 {
                     (v.pan_l, v.pan_r) = pan_gains(v.pan);
                 }
-                let (l, r) = v.eq.process(l, r);
+                let (l, r) = v.tone.process(l, r);
                 let o = (done + j) * channels;
                 if channels == 1 {
                     out[o] += 0.5 * (l + r) * g;
@@ -401,6 +452,25 @@ pub fn render(st: &mut State, out: &mut [f32], channels: usize) {
                     start_standby = Some(remaining);
                 }
             }
+        }
+    }
+    if let Some(tone) = &mut st.tone {
+        let mut over = false;
+        for f in 0..frames {
+            let Some(v) = tone.next(rate) else {
+                over = true;
+                break;
+            };
+            let o = f * channels;
+            if channels == 1 {
+                out[o] += v;
+            } else {
+                out[o] += if tone.left { v } else { 0.0 };
+                out[o + 1] += if tone.right { v } else { 0.0 };
+            }
+        }
+        if over {
+            st.tone = None;
         }
     }
     // Main volume, smoothed, then a safety clip on loud mixes.
@@ -586,6 +656,9 @@ pub fn stop_all(st: &mut State, immediate: bool) {
             v.fade_to(0.0, sec, AfterFade::Stop);
         }
     }
+    if let Some(tone) = &mut st.tone {
+        tone.stopping = true;
+    }
     st.paused_all = false;
 }
 
@@ -681,6 +754,38 @@ pub fn go_headless(st: &mut State) -> Result<GoPlan, String> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn the_test_sound_plays_on_the_chosen_side_and_ends_by_itself() {
+        let mut st = State::new();
+        st.rate = 48000;
+        let peak = |out: &[f32], c: usize| {
+            out.iter()
+                .skip(c)
+                .step_by(2)
+                .fold(0f32, |a, s| a.max(s.abs()))
+        };
+        for (left, right) in [(true, false), (false, true), (true, true)] {
+            st.tone = Some(Tone::new(left, right));
+            let mut out = vec![0f32; 48000 * 2];
+            render(&mut st, &mut out, 2);
+            assert_eq!(peak(&out, 0) > 0.2, left);
+            assert_eq!(peak(&out, 1) > 0.2, right);
+            assert!(out.iter().all(|s| s.abs() <= 0.26));
+            // No click anywhere: neighbouring samples are close.
+            assert!(out.windows(3).all(|w| (w[2] - w[0]).abs() < 0.03));
+            render(&mut st, &mut out, 2);
+            assert!(st.tone.is_none());
+        }
+        // One channel only: heard anyway. And "stop all" takes it away at once.
+        st.tone = Some(Tone::new(true, false));
+        let mut out = vec![0f32; 4800];
+        render(&mut st, &mut out, 1);
+        assert!(out.iter().any(|s| s.abs() > 0.2));
+        stop_all(&mut st, true);
+        render(&mut st, &mut out, 1);
+        assert!(st.tone.is_none());
+    }
+
     fn track(id: &str, path: &str) -> TrackParams {
         TrackParams {
             id: id.into(),
@@ -693,6 +798,8 @@ mod tests {
             loop_on: false,
             volume_db: 0.0,
             eq: Default::default(),
+            eq_freqs: None,
+            tone: Default::default(),
             pan: 0.0,
             in_sec: 0.0,
             out_sec: None,
@@ -981,8 +1088,8 @@ mod tests {
         let mut a = track("A", &p);
         a.in_sec = 0.5;
         a.out_sec = Some(1.0);
-        a.envelope = vec![EnvPoint { t: 0.0, v: 0.2 }];
-        a.pan_envelope = vec![EnvPoint { t: 0.0, v: -1.0 }];
+        a.envelope = vec![EnvPoint::new(0.0, 0.2)];
+        a.pan_envelope = vec![EnvPoint::new(0.0, -1.0)];
         assert_eq!((a.eff_in(), a.eff_out()), (0.5, Some(1.0)));
         assert_eq!(a.volume_curve().len(), 1);
         assert_eq!(a.pan_curve().len(), 1);
@@ -1034,7 +1141,7 @@ mod tests {
         // A curve wins over the fader; "ignore" brings the fader back.
         let mut a = track("A", &p);
         a.pan = 1.0;
-        a.pan_envelope = vec![EnvPoint { t: 0.0, v: -1.0 }];
+        a.pan_envelope = vec![EnvPoint::new(0.0, -1.0)];
         let mut st = state(vec![a.clone()]);
         st.standby = Some("A".into());
         go(&mut st);

@@ -46,6 +46,7 @@ pub fn run() {
                 let _ = app.emit("open-file", file.clone());
             }
         }))
+        .plugin(suite_shell::init(&["granvelo"]))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {

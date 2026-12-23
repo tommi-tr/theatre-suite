@@ -21,7 +21,8 @@
           "x": 16,
           "y": 22
         },
-        "acceptFirstMouse": true
+        "acceptFirstMouse": true,
+        "backgroundThrottling": "disabled"
       }
     ]
   },
@@ -35,7 +36,10 @@
     "macOS": {
       "minimumSystemVersion": "13.0",
       "signingIdentity": "-",
-      "hardenedRuntime": false
+      "hardenedRuntime": false,
+      "files": {
+        "Resources/it.lproj/InfoPlist.strings": "macos/it.lproj/InfoPlist.strings"
+      }
     }
   }
 }

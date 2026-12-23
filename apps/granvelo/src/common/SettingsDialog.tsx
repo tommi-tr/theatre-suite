@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { LANGS, useT, type Lang, type ThemePref } from "@theatre-suite/core";
+import { isMac, LANGS, useT, type Lang, type ThemePref } from "@theatre-suite/core";
 import {
   AppLogo,
   Button,
@@ -246,7 +246,9 @@ function DmxPane() {
           <div className="gv-dmxset__empty">
             {browser
               ? t("In the browser preview there are no cables: use the simulated output.")
-              : t("No serial port found. Plug in the cable: its driver comes from Windows Update, then press “Refresh list”.")}
+              : isMac
+                ? t("No serial port found. Plug in the cable, then press “Refresh list”.")
+                : t("No serial port found. Plug in the cable: its driver comes from Windows Update, then press “Refresh list”.")}
           </div>
         ) : null}
       </div>
@@ -276,7 +278,7 @@ function DmxPane() {
         </Button>
       </Row>
       <p className="ts-muted gv-set-foot">
-        {t("Nothing is installed on Windows for this: the drivers of the cables come from Windows Update.")}{" "}
+        {isMac ? t("Nothing is installed for this: macOS already has the driver of the usual cables (FTDI).") : t("Nothing is installed on Windows for this: the drivers of the cables come from Windows Update.")}{" "}
         {t("Disconnecting or closing Granvelo leaves the lights as they are: no automatic blackout.")}
       </p>
     </>

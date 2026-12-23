@@ -101,6 +101,7 @@
       <div class="mono" style="text-align:right"><div style="font-size:22px;font-weight:600" id="plPos"></div><div class="muted" id="plLeft"></div></div>
     </div>
     <div class="muted" id="plMore" style="margin-top:6px"></div>
+    <div class="muted" id="plCon"></div>
   </div>
   <div class="pair">
     <button class="big pause" id="pause">❚❚&nbsp; Pause</button>
@@ -214,7 +215,8 @@
       $("plName").textContent = "—";
       $("plPos").textContent = ""; $("plLeft").textContent = ""; $("plMore").textContent = "";
     }
-    const anyPlaying = list.some((p) => !p.paused);
+    $("plCon").textContent = (sh.console || []).length ? "Console: " + sh.console.join(" · ") : "";
+    const anyPlaying = list.some((p) => !p.paused) || sh.othersPlaying;
     const pb = $("pause");
     pb.className = sh.pausedAll ? "big pause on" : "big pause";
     pb.innerHTML = sh.pausedAll ? "▶&nbsp; " + esc(tr("Resume")) : "❚❚&nbsp; " + esc(tr("Pause"));

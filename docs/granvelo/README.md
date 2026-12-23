@@ -311,12 +311,15 @@ down (repeat). Banco and Allestimento use only arrows, Home/End, Delete, F2 and 
 
 ## Prints, preview detail and scenery per memory (Granvelo 0.6)
 
-**Prints** (`src/print/`): `printData.ts` (pure, tested: `planData`, `listData`, `sheetTitle`, `addressRange`) builds what the sheets say;
-`PrintSheets.tsx` draws them (props only, black on white; the symbols are the same `SymbolGlyph`); `PrintDialog.tsx` is the preview
-(Pianta / Elenco / Tutte e due; lazy chunk) opened from Allestimento ("Stampa") or File → Stampa…; `printLayer.tsx` renders the
-sheets with `react-dom/server` into `#gv-print` and calls `window.print()` (as Cantinella; on Windows "Microsoft Print to PDF" makes
-the PDF; no PDF library). `print.css` has named pages (`@page gv-plan` A4 landscape, `gv-list` A4 portrait). To look at the paper
-without a printer: in Playwright stub `window.print`, press "Stampa…" and call `page.pdf({preferCSSPageSize: true})`.
+**Light plot** (`src/plot/`): `layout.ts` (pure, tested: `plotLayout`) decides where everything goes, `PlotDrawing.tsx` draws it as SVG from
+props only, `LightPlot.tsx` is the view on screen, `view.ts` its zoom. Colours are the `--gp-*` variables, set by `plot.css` (screen),
+`print.css` (paper) and `phone.html` (phone, through `plotMarkup` in `lib/phone.ts`).
+
+**Prints** (`src/print/`): `printData.ts` (pure, tested: `listData`, `sheetDate`, `addressRange`) builds the list; `PrintSheets.tsx` draws the
+sheets (props only, ink on white); `PrintDialog.tsx` is the preview (Tutti / Schema / Elenco, A4 / A3; lazy chunk) opened from Allestimento
+("Stampa") or File → Stampa…; `printLayer.tsx` renders the sheets with `react-dom/server` into `#gv-print` and calls `window.print()`
+(on Windows "Microsoft Print to PDF" makes the PDF; no PDF library). `print.css` has named pages (`gv-plot-a4`, `gv-plot-a3`, `gv-list`).
+To look at the paper without a printer: in Playwright stub `window.print`, press "Stampa…" and call `page.pdf({preferCSSPageSize: true})`.
 
 **Preview detail** (Settings → Anteprima). `StageDetail` = essential | medium | high. *Alta* (`stage/haze.ts`, `StageView3D.tsx`): the
 scenery casts shadows (a fixed pool of 6 `SpotLight`s with 512² shadow maps for the strongest lights, a `ShadowMaterial` plane over the

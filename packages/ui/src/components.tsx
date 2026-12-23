@@ -1162,13 +1162,15 @@ export interface AlertBandProps {
   children?: ReactNode;
   /** Optional button on the right. */
   action?: { label: string; icon?: IconName; onClick: () => void };
+  /** "Later": a quiet button that puts the band away. */
+  dismiss?: { label: string; onClick: () => void };
   /** Icon before the text (default: a dot in the colour of the tone). */
   icon?: IconName;
   className?: string;
 }
 
 /** Full-width band under the title bar: red while something is broken (a cable unplugged), amber for a warning, blue for information. */
-export function AlertBand({ tone, title, children, action, icon, className }: AlertBandProps) {
+export function AlertBand({ tone, title, children, action, dismiss, icon, className }: AlertBandProps) {
   return (
     <div className={cx("ts-banner", "ts-alertband", `ts-alertband--${tone}`, className)} role={tone === "info" ? "status" : "alert"}>
       {icon ? <Icon name={icon} size={16} /> : <span className={cx("ts-dot", tone === "stop" ? "ts-dot--stop" : tone === "warn" ? "ts-dot--sb" : "ts-dot--pre")} />}
@@ -1178,6 +1180,11 @@ export function AlertBand({ tone, title, children, action, icon, className }: Al
         {children}
       </span>
       <span className="ts-spacer" />
+      {dismiss ? (
+        <Button variant="ghost" onClick={dismiss.onClick}>
+          {dismiss.label}
+        </Button>
+      ) : null}
       {action ? (
         <Button variant="sm" icon={action.icon} onClick={action.onClick}>
           {action.label}
@@ -1186,7 +1193,6 @@ export function AlertBand({ tone, title, children, action, icon, className }: Al
     </div>
   );
 }
-
 
 /* ---------------- Settings dialog layout ---------------- */
 

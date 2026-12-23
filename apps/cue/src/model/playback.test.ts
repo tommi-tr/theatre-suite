@@ -87,7 +87,7 @@ describe("GO", () => {
     const gos = show();
     const r = go(run(gos, 1), gos, solo);
     expect(r.commands.map((c) => c.kind)).toEqual(["light", "audioPlay"]);
-    expect(r.commands[1]).toEqual({ kind: "audioPlay", goId: "g2", actionId: "s2", ref: { sourceId: "d", itemId: "t1" }, engineTrackId: "t1", delaySec: 0 });
+    expect(r.commands[1]).toEqual({ kind: "audioPlay", goId: "g2", actionId: "s2", ref: { sourceId: "d", itemId: "t1" }, engineTrackId: "t1#s2", delaySec: 0 });
   });
 
   it("applies the times changed in Cue", () => {
@@ -245,7 +245,7 @@ describe("Indietro", () => {
     const r = back(run(gos, 2), gos, solo);
     expect(r.commands).toEqual([
       { kind: "light", goId: "g1", actionId: "l1", ref: { sourceId: "g", itemId: "m1" }, transition: MEM.m1 },
-      { kind: "audioStop", goId: "g2", ref: { sourceId: "d", itemId: "t1" }, engineTrackId: "t1", fadeSec: 1.5 },
+      { kind: "audioStop", goId: "g2", ref: { sourceId: "d", itemId: "t1" }, engineTrackId: "t1#s2", fadeSec: 1.5 },
     ]);
     expect(r.state).toMatchObject({ lastGoId: "g1", standbyId: "g2", history: ["g1"] });
   });
@@ -329,7 +329,7 @@ describe("starts by itself", () => {
 
   it("says when the length is unknown or the sound loops", () => {
     const unknown = autoWait(mk("a", 0.1, [S("s1", "t3")]), mk("b", 0.2, [S("s2", "t1")]), lookup);
-    expect(unknown).toEqual({ afterSec: null, trackEnd: { ref: { sourceId: "d", itemId: "t3" }, engineTrackId: "t3", beforeEndSec: 0 } });
+    expect(unknown).toEqual({ afterSec: null, trackEnd: { ref: { sourceId: "d", itemId: "t3" }, engineTrackId: "t3#s1", beforeEndSec: 0 } });
     expect(autoWait(mk("a", 0.1, [S("s1", "t4")]), mk("b", 0.2, [S("s2", "t1")]), lookup)).toEqual({ afterSec: null });
   });
 });

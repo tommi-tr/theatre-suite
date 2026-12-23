@@ -126,6 +126,7 @@ export const it: Dict = {
   "No versions yet. Write a note above and press “Save as a version”.": "Ancora nessuna versione. Scrivi una nota qui sopra e premi “Salva come versione”.",
   "Not used in this production": "Non usata in questa produzione",
   "Not used in this production: it stays in the drawing and keeps its address, but sends nothing.": "Non usata in questa produzione: resta nel disegno e tiene il suo indirizzo, ma non manda nulla.",
+  "Nothing is installed for this: macOS already has the driver of the usual cables (FTDI).": "Per questo non si installa nulla: macOS ha già il driver dei cavi più comuni (FTDI).",
   "Nothing is installed on Windows for this: the drivers of the cables come from Windows Update.": "Per questo non si installa nulla su Windows: i driver dei cavi arrivano da Windows Update.",
   "On the floor": "A terra",
   "Open a show…": "Apri uno spettacolo…",

@@ -550,13 +550,13 @@ mod tests {
         let x = stage.join("x.png").to_string_lossy().to_string();
         assert!(m.temp_url(&[], &x).unwrap_err().starts_with("outside"));
         assert_eq!(
-            m.serve(&token(&m.temp_url(&[stage.clone()], &x).unwrap()), None)
+            m.serve(&token(&m.temp_url(std::slice::from_ref(&stage), &x).unwrap()), None)
                 .body(),
             b"abc"
         );
         assert!(
             m.temp_url(
-                &[stage.clone()],
+                std::slice::from_ref(&stage),
                 &stage.join("../video/a.mp4").to_string_lossy()
             )
             .is_err()

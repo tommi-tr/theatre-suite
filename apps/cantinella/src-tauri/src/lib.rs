@@ -42,6 +42,7 @@ pub fn run() {
                 let _ = app.emit("open-file", file.clone());
             }
         }))
+        .plugin(suite_shell::init(&["cantinella"]))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![

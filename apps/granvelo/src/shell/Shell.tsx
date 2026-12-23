@@ -1,11 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { basename, useT } from "@theatre-suite/core";
-import { AppLogo, Button, ConfirmHost, Segmented, StatusBar, TitleBar, useBackToLauncher } from "@theatre-suite/ui";
+import { AppLogo, Button, ConfirmHost, Segmented, StatusBar, TitleBar, useBackToLauncher, useKeepAwake } from "@theatre-suite/ui";
 import { api, appWindow, isTauri, onEvent } from "../lib/api";
 import { confirmDiscard, flushAutosave, newDocDialog, openDocDialog, openDocPath, restoreAutosave, saveDoc, startAutosave } from "../lib/files";
 import { APP_NAME, LOGO } from "../lib/version";
 import { addressProblems, channelsInUse } from "../model/addresses";
 import { useDoc } from "../store/doc";
+import { useOutput } from "../store/output";
 import { useUi, type Mode } from "../store/ui";
 import { useDesk } from "../store/desk";
 import { BlindButton, DeskTools } from "../modes/desk/BlindButton";
@@ -47,6 +48,9 @@ export function Shell() {
   const dirty = useDoc((s) => s.dirty);
   const show = useDoc((s) => s.show);
   const mode = useUi((s) => s.mode);
+  // During the show, or with a real cable connected, the computer must not go to sleep.
+  const onAir = useOutput((s) => s.status.link.state === "connected" || s.status.link.state === "lost");
+  useKeepAwake(mode === "show" || onAir);
   const dialog = useUi((s) => s.dialog);
   const banner = useUi((s) => s.banner);
   const [maximized, setMaximized] = useState(false);

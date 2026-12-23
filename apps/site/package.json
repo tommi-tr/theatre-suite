@@ -1,6 +1,6 @@
 {
   "name": "site",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,16 +9,23 @@
   "scripts": {
     "dev": "astro dev --port 1426",
     "releases": "node scripts/fetch-releases.mjs",
-    "build": "node scripts/fetch-releases.mjs && astro build && pagefind --site dist",
-    "preview": "astro preview --port 1426",
+    "build": "node scripts/fetch-releases.mjs && astro build && pagefind --site .vercel/output/static",
+    "preview": "node scripts/preview.mjs",
+    "test": "vitest run",
+    "test:e2e": "node e2e/rehearsals.mjs",
     "typecheck": "astro sync && tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@astrojs/vercel": "12.0.3",
+    "@theatre-suite/rehearsals": "workspace:*",
     "@theatre-suite/ui": "workspace:*",
     "astro": "7.5.2",
-    "pagefind": "1.6.0"
+    "pagefind": "1.6.0",
+    "preact": "11.3.0"
   },
   "devDependencies": {
-    "typescript": "7.1.2"
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
   }
 }

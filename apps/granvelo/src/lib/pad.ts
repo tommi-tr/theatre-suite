@@ -1,4 +1,4 @@
-import { padAction, readPadMap, type PadButton, type PadEvent, type TFunc } from "@theatre-suite/core";
+import { readPadMap, type PadButton, type TFunc } from "@theatre-suite/core";
 
 /**
  * The game controller in the Show: which action each button does and which ones ask to be held down. The controller
@@ -36,22 +36,15 @@ export function padActionLabel(t: TFunc, a: PadAction): string {
   }
 }
 
-/** Why the controller does nothing now: switched off, a dialog open, Lock on, another window in front. `null` = it works. */
-export type PadBlock = "off" | "dialog" | "lock" | "background";
+/**
+ * Why the controller does nothing now: switched off, a dialog open, another window in front. `null` = it works.
+ * Lock is not a reason: it stops changes, never the commands of the evening (what it stops on the keyboard says so by itself).
+ */
+export type PadBlock = "off" | "dialog" | "background";
 
-export function padBlock(s: { on: boolean; dialog: boolean; locked: boolean; focused: boolean }): PadBlock | null {
+export function padBlock(s: { on: boolean; dialog: boolean; focused: boolean }): PadBlock | null {
   if (!s.on) return "off";
   if (s.dialog) return "dialog";
-  if (s.locked) return "lock";
   if (!s.focused) return "background";
   return null;
-}
-
-/** What an event of the controller means: `run` the action, or `hold` = the button of a held action went down, `end` = it came up. */
-export function padMeaning(map: PadMap, e: PadEvent): { action: PadAction; what: "run" | "hold" | "end" } | null {
-  const action = padAction(map, e.button);
-  if (!action) return null;
-  if (e.type === "release") return needsHold(action) ? { action, what: "end" } : null;
-  if (e.type === "hold") return needsHold(action) ? { action, what: "run" } : null;
-  return { action, what: needsHold(action) ? "hold" : "run" };
 }

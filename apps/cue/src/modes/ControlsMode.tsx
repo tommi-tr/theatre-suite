@@ -8,6 +8,7 @@ import { usePpt } from "../lib/ppt";
 import { linkPanel } from "../model/link";
 import {
   addUserCheck,
+  AUDIO_CHECK,
   changedTonight,
   checklistCount,
   clock,
@@ -22,6 +23,9 @@ import {
 import { usable } from "../model/sources";
 import { numberGos } from "../model/gos";
 import { sourceStatusText } from "../lib/sources";
+import { SoundTestDialog } from "../settings/SoundTestDialog";
+import { PadTestDialog, usePadWords } from "../settings/ControllerPane";
+import { useSettings } from "../store/settings";
 import { useAudioStatus, useDmxStatus } from "../settings/outputStatus";
 import { useDoc } from "../store/doc";
 import { endInterval, logEvent, resetEvening, startInterval, useEvening } from "../store/evening";
@@ -29,6 +33,7 @@ import { useLibrary } from "../store/library";
 import { useLink } from "../store/link";
 import { useUi, type SettingsTab } from "../store/ui";
 import { byName, exportReport, printReport } from "../lib/report";
+import { useFileChanges, WriteBackDialog } from "./WriteBackDialog";
 import "./controls.css";
 
 type PillState = "ok" | "warn" | "stop" | "info" | "idle";
@@ -46,7 +51,7 @@ export function ControlsMode() {
           <ProjectorCard />
           <SecondaryCard />
           <PptCard />
-          <Card icon="keyboard" title={t("PlayStation controller")} state="idle" label={t("In development")} text={t("GO from a PlayStation controller is being built.")} />
+          <PadCard />
         </div>
         <DryRun />
       </section>
@@ -94,16 +99,20 @@ function AudioCard() {
   const t = useT();
   const { simulated, engine } = useAudioStatus();
   const s: [PillState, string] = engine?.error ? ["stop", t("Problem")] : simulated ? ["idle", t("Simulated output")] : engine?.ready ? ["ok", t("Ready")] : ["warn", t("Starting")];
+  const [testing, setTesting] = useState(false);
   return (
-    <Card
-      icon="speaker"
-      title={t("Audio")}
-      state={s[0]}
-      label={s[1]}
-      text={engine?.device && String(engine.device) !== s[1] ? String(engine.device) : simulated ? t("No sound card here: Cue shows what it would play.") : undefined}
-      action={{ label: t("Choose the sound card"), onClick: () => useUi.getState().openSettings("outputs") }}
-      tab="outputs"
-    />
+    <>
+      <Card
+        icon="speaker"
+        title={t("Audio")}
+        state={s[0]}
+        label={s[1]}
+        text={engine?.device && String(engine.device) !== s[1] ? String(engine.device) : simulated ? t("No sound card here: Cue shows what it would play.") : undefined}
+        action={engine?.error ? { label: t("Choose the sound card"), onClick: () => useUi.getState().openSettings("outputs") } : { label: t("Test the sound"), onClick: () => setTesting(true) }}
+        tab="outputs"
+      />
+      {testing ? <SoundTestDialog onClose={() => setTesting(false)} /> : null}
+    </>
   );
 }
 
@@ -171,6 +180,27 @@ function SecondaryCard() {
   return <Card icon="plug" title={t("Secondary")} state={state} label={p.title} text={p.detail || undefined} action={action} tab="link" />;
 }
 
+function PadCard() {
+  const t = useT();
+  const on = useSettings((s) => s.settings.gamepad);
+  const pad = usePadWords();
+  const [testing, setTesting] = useState(false);
+  return (
+    <>
+      <Card
+        icon="gamepad"
+        title={t("PlayStation controller")}
+        state={on ? pad.state : "idle"}
+        label={on ? pad.label : t("Not in use")}
+        text={!on ? t("Turn it on in the settings to give the GO from the controller.") : pad.state === "ok" ? undefined : t("Connect it by USB or Bluetooth and press any button on it.")}
+        action={on ? { label: t("Try the buttons"), onClick: () => setTesting(true) } : { label: t("Open the settings"), onClick: () => useUi.getState().openSettings("controller") }}
+        tab="controller"
+      />
+      {testing ? <PadTestDialog onClose={() => setTesting(false)} /> : null}
+    </>
+  );
+}
+
 function PptCard() {
   const t = useT();
   const ppt = usePpt();
@@ -195,6 +225,7 @@ function Checklist() {
   const t = useT();
   const show = useDoc((s) => s.show);
   const list = useMemo(() => withSuggestions(show?.checklist ?? [], t), [show?.checklist, t]);
+  const [testing, setTesting] = useState(false);
   const [text, setText] = useState("");
   const c = checklistCount(list);
   const set = (next: typeof list, key?: string) => useDoc.getState().change((s) => ({ ...s, checklist: next }), key);
@@ -221,6 +252,11 @@ function Checklist() {
               <input type="checkbox" checked={i.done} onChange={() => toggle(i.id)} />
               <span>{i.text}</span>
             </label>
+            {i.id === AUDIO_CHECK && !i.done ? (
+              <Button variant="ghost" onClick={() => setTesting(true)}>
+                {t("Try")}
+              </Button>
+            ) : null}
             {i.origin === "user" ? (
               <>
                 <span className="cue-ctl__yours">{t("yours")}</span>
@@ -245,6 +281,7 @@ function Checklist() {
       <Button variant="ghost" onClick={() => set(resetChecks(list))}>
         {t("Untick all")}
       </Button>
+      {testing ? <SoundTestDialog onClose={() => setTesting(false)} /> : null}
     </section>
   );
 }
@@ -307,6 +344,8 @@ function Evening() {
   const log = useEvening((s) => s.log);
   const interval = useEvening((s) => s.intervalSince);
   const [end, setEnd] = useState(false);
+  const [write, setWrite] = useState(false);
+  const pending = useFileChanges().changes.length;
   return (
     <section className="cue-ctl__box cue-ctl__box--grow">
       <div className="cue-ctl__boxhead">
@@ -329,6 +368,9 @@ function Evening() {
         <Button variant="sm" onClick={() => printReport(t)} disabled={!log.length}>
           {t("Print")}
         </Button>
+        <Button variant="sm" onClick={() => setWrite(true)} disabled={!pending} title={t("Values changed in Cue (levels, fades, times) go into the files of Diaframma and Granvelo")}>
+          {t("Write in the files…")}
+        </Button>
         <Button variant="primary" onClick={() => setEnd(true)}>
           {t("End of show")}
         </Button>
@@ -342,6 +384,7 @@ function Evening() {
           </li>
         ))}
       </ol>
+      {write ? <WriteBackDialog onClose={() => setWrite(false)} /> : null}
       {end ? <EndOfShow onClose={() => setEnd(false)} /> : null}
     </section>
   );
@@ -355,6 +398,8 @@ function EndOfShow({ onClose }: { onClose: () => void }) {
   const changed = show ? changedTonight(baseline, show.gos) : [];
   const numbers = new Map(numberGos(show?.gos ?? []).map((n) => [n.id, n.text]));
   const [note, setNote] = useState("");
+  const [write, setWrite] = useState(false);
+  const pending = useFileChanges().changes.filter((c) => c.tonight).length;
   const finish = (text: string) => {
     logEvent("end", text);
     onClose();
@@ -380,6 +425,7 @@ function EndOfShow({ onClose }: { onClose: () => void }) {
     resetEvening();
     onClose();
   };
+  if (write) return <WriteBackDialog onClose={() => setWrite(false)} />;
   return (
     <Dialog title={t("End of show")} icon="flag" onClose={onClose} closeLabel={t("Close")}>
       <div className="cue-ctl__end">
@@ -407,7 +453,14 @@ function EndOfShow({ onClose }: { onClose: () => void }) {
                 {t("Save as a new version")}
               </Button>
             </div>
-            <p className="cue-ctl__text">{t("Changes are kept in this Cue show; the Diaframma and Granvelo files are not modified.")}</p>
+            {pending ? (
+              <div className="cue-ctl__row">
+                <Button variant="sm" icon="save" onClick={() => setWrite(true)}>
+                  {t("Write in the files of Diaframma and Granvelo…")}
+                </Button>
+              </div>
+            ) : null}
+            <p className="cue-ctl__text">{t("“Keep the changes” keeps them in this Cue show. To have them also when you open Diaframma or Granvelo, write them in their files: you choose which ones.")}</p>
           </>
         )}
         <div className="cue-ctl__row">

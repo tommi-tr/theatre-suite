@@ -1,5 +1,6 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
 import type { TFunc } from "@theatre-suite/core";
+import { printLayer } from "@theatre-suite/ui";
 import { api, isTauri } from "./api";
 import { useDoc } from "../store/doc";
 import { useUi } from "../store/ui";
@@ -82,20 +83,5 @@ export function printHtml(doc: PrintDoc): string {
   return parts.join("\n");
 }
 
-/**
- * Prints a page (on Windows "Microsoft Print to PDF" makes a PDF). The page is put in a layer that
- * only the printer sees, and removed afterwards.
- */
-export function printDoc(doc: PrintDoc): void {
-  document.getElementById("cn-print")?.remove();
-  const el = document.createElement("div");
-  el.id = "cn-print";
-  el.innerHTML = printHtml(doc);
-  document.body.appendChild(el);
-  const done = () => {
-    el.remove();
-    window.removeEventListener("afterprint", done);
-  };
-  window.addEventListener("afterprint", done);
-  setTimeout(() => window.print(), 30);
-}
+/** Prints a page: from the system print window it can also become a PDF. */
+export const printDoc = (doc: PrintDoc): Promise<void> => printLayer("cn-print", printHtml(doc), { widthMm: 210, heightMm: 297, marginMm: 15 }, doc.title);

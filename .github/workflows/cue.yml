@@ -20,5 +20,5 @@ jobs:
     with:
       app: cue
       product: Cue
-      js-tests: "--filter @theatre-suite/show-files --filter cue"
-      rust-tests: "-p cue --lib"
+      js-tests: "--filter @theatre-suite/core --filter @theatre-suite/show-files --filter @theatre-suite/projection --filter cue"
+      rust-tests: "-p cue -p projection --lib"

@@ -2,6 +2,7 @@ import type { EngineConfig, EngineTrack } from "./api";
 import { api, isTauri } from "./api";
 import { newTrack } from "../state/types";
 import { useSettings } from "../state/settings";
+import { useConsole, usePlayerDecks } from "../state/decks";
 
 /**
  * The soft chime of "Test output" (Settings → Show): left, then right, then both, on the Show output. It plays on
@@ -39,8 +40,14 @@ export async function testOutput(): Promise<void> {
   await api.chimePlay(CHIME_ID);
 }
 
-/** Stops every sound of the Show, the chime included. */
+/** Stops everything Diaframma plays, in every mode: cue list, Console, prepared sources, chime. */
 export function stopEverything(immediate: boolean) {
-  api.engineStopAll(immediate).catch(() => {});
-  if (isTauri) api.chimeStopAll().catch(() => {});
+  if (isTauri) api.stopAllSound(immediate).catch(() => {});
+  else for (const use of [useConsole, usePlayerDecks]) use.getState().send({ op: "stopAll", immediate });
+}
+
+/** Holds everything Diaframma plays; again: everything goes on. */
+export function pauseEverything() {
+  if (isTauri) api.pauseAllSound().catch(() => {});
+  else for (const use of [useConsole, usePlayerDecks]) use.getState().send({ op: "pauseAll" });
 }

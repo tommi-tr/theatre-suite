@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { useT, type TFunc } from "@theatre-suite/core";
-import { Button, Icon, StatusBar, type IconName } from "@theatre-suite/ui";
+import { Button, Icon, StatusBar, printPage, type IconName } from "@theatre-suite/ui";
 import { useDoc } from "../store/doc";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
@@ -335,8 +335,7 @@ export function SendPhase() {
         try {
           const prevTitle = document.title;
           document.title = fileName;
-          if (isTauri) await api.printPage();
-          else window.print();
+          await printPage({ ...job.size, marginMm: 0 }, fileName);
           document.title = prevTitle;
           log(dest === "print" ? t("Printed") : "PDF", job.signatures);
         } finally {

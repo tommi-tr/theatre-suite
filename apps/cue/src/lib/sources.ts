@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { TFunc } from "@theatre-suite/core";
 import { resolveRelativePath } from "@theatre-suite/show-files/diaframma";
 import { api, isTauri } from "./api";
+import type { CueShow } from "../model/show";
 import { appForPath, failedSource, Library, newLink, parseSource, relativePath, type LoadedSource, type SourceLink } from "../model/sources";
 
 /**
@@ -32,6 +33,23 @@ export async function pathRelativeToShow(tcuePath: string, absPath: string): Pro
   return relativePath(tcuePath, absPath);
 }
 
+/**
+ * The files a show points to, seen from another folder ("Salva con nome", or the first save): their paths are relative
+ * to the `.tcue`, so they are written again. The same object when nothing changes.
+ */
+export async function movePaths(show: CueShow, from: string | null, to: string): Promise<CueShow> {
+  const moved = async (path: string) => {
+    const abs = await resolveSourcePath({ path }, from).catch(() => null);
+    return abs ? ((await pathRelativeToShow(to, abs).catch(() => null)) ?? abs) : path;
+  };
+  const sources = await Promise.all(show.sources.map(async (s) => ({ ...s, path: await moved(s.path) })));
+  const items = await Promise.all(show.projection.items.map(async (i) => (i.path ? { ...i, path: await moved(i.path) } : i)));
+  const bardo = show.script?.bardo;
+  const link = bardo && { ...bardo, path: await moved(bardo.path) };
+  const same = sources.every((s, i) => s.path === show.sources[i].path) && items.every((s, i) => s.path === show.projection.items[i].path) && link?.path === bardo?.path;
+  return same ? show : { ...show, sources, projection: { ...show.projection, items }, script: show.script && link ? { ...show.script, bardo: link } : show.script };
+}
+
 type Read = { ok: true; text: string } | { ok: false; state: "missing" | "unreadable"; detail: string };
 
 async function readText(absPath: string): Promise<Read> {
@@ -45,6 +63,20 @@ async function readText(absPath: string): Promise<Read> {
     const msg = String(e);
     return { ok: false, state: msg.startsWith("missing:") ? "missing" : "unreadable", detail: msg };
   }
+}
+
+/** SHA-256 of some bytes (hex); "" where the browser has no `crypto.subtle`. */
+export async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  if (!globalThis.crypto?.subtle) return "";
+  const d = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** A text file and its fingerprint (of the very text that was read). Throws "missing: …" and the like. */
+export async function readWithSha(absPath: string): Promise<{ text: string; sha256: string }> {
+  const r = await readText(absPath);
+  if (!r.ok) throw new Error(r.detail || r.state);
+  return { text: r.text, sha256: (await sha256Hex(new TextEncoder().encode(r.text))) || ((await fileSha256(absPath)) ?? "") };
 }
 
 /** SHA-256 of a file (hex); null in the browser or when it cannot be read. */
@@ -112,6 +144,6 @@ export function sourceStatusText(t: TFunc, s: LoadedSource): string {
     case "otherDocument":
       return t("This file now holds another show: check the GOs that use it.");
     case "unsupported":
-      return t("Bardo scripts come in a later version.");
+      return t("A Bardo script is loaded as the script: File → Load the script…");
   }
 }

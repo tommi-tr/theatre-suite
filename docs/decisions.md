@@ -58,6 +58,22 @@
 2026-12-23 · Launcher · Versioni dal sito, GitHub di riserva finché è pubblico. Si accetta solo l'indirizzo esatto previsto per app, versione e nome del file, con SHA-256 obbligatorio; la fonte non si può più cambiare dalle impostazioni.
 2026-12-23 · Launcher · Installando una versione vecchia "Resta su questa versione" è già acceso: chi torna indietro non vuole vedersi riproporre subito l'aggiornamento.
 2026-12-23 · Launcher · Disinstallazione dal launcher: toglie solo il programma, file e impostazioni restano.
+2026-12-23 · Granvelo · Un solo schema luci al posto di "per americane" e "pianta": lo stesso disegno (`src/plot`) per schermo, carta e telefono, con i colori in variabili `--gp-*`.
+2026-12-23 · Granvelo · Nello schema il clic seleziona, come nelle altre viste; la mappa degli indirizzi si apre con il doppio clic o con "Canali DMX".
+2026-12-23 · Granvelo · Controller di gioco: lettura condivisa in `packages/core`, tasti pericolosi solo tenuti premuti 1 secondo; attivo anche con il Lock, come la tastiera; fermo quando Granvelo non è in primo piano (evita il doppio GO con Cue).
+2026-12-23 · Sito · Prove online su `/prove/`, senza account: un link segreto per chi organizza, uno per gli attori, uno personale per ogni dispositivo. Indipendenti da Cantinella: nessun collegamento né importazione.
+2026-12-23 · Sito · Chiavi delle sessioni dopo `#` e mai negli indirizzi delle richieste; per questo niente pulsante "apri WhatsApp" con il testo già scritto (la chiave finirebbe a un altro sito): si copia o si usa la condivisione del telefono.
+2026-12-23 · Sito · Conferme, annullamenti e scene arrivano agli attori solo con "Pubblica"; le date proposte si vedono subito. Le risposte degli altri sono nascoste, salvo scelta di chi organizza.
+2026-12-23 · Sito · Archivio Redis di Upstash (piano gratuito, via Vercel) usato con semplici richieste HTTPS; tutto si cancella 60 giorni dopo l'ultima data. Preact per le pagine interattive (leggero, licenza MIT), regole in `packages/rehearsals`.
+2026-12-23 · Sito · Versioni e download passano dal sito (`/api/releases.json`, `/api/download/`), attivi anche con i download spenti nelle pagine perché li usa il launcher. Tolti i link ai rilasci di GitHub.
+2026-12-23 · Cue · Controller PlayStation con gli stessi comandi dei tasti (stesso codice): il Lock non lo ferma; i comandi pericolosi (blackout, fade to black, emergenza, ferma audio) si danno tenendo premuto.
+2026-12-23 · Cue · Il copione di Bardo diventa un PDF impaginato da Cue dentro il `.tcue`, con l'elenco delle battute: lo spettacolo resta un file solo e i GO seguono la battuta, non la pagina. Niente sillabazione.
+2026-12-23 · Cue · Le modifiche della serata si scrivono nei file di Diaframma e Granvelo solo su richiesta, valore per valore, con copia nelle versioni e rifiuto se il file è cambiato; dopo la scrittura annulla/ripeti riparte da capo.
+2026-12-23 · Cue · Abbinamento con SPAKE2 (`spake2` 0.4.0, RustCrypto; mai verificato da un ente indipendente, ma è la scelta mantenuta) e protocollo 2: solo versioni uguali si collegano, gli abbinamenti vecchi si rifanno una volta.
+2026-12-23 · Diaframma · Nuova modalità Console (0.4.0): i deck partono dalla scaletta ma non la cambiano mai, salvo "Salva nella traccia"; un deck che suona rifiuta sempre un'altra traccia.
+2026-12-23 · Diaframma · Cambiare modalità non ferma il suono: ogni modalità comanda solo i propri suoni, una riga mostra quelli delle altre, Stop all e Pause all valgono per tutto.
+2026-12-23 · Diaframma · Un solo equalizzatore per le tre modalità, con otto suoni pronti in parole semplici; anche frequenze, tagli, eco, distorsione e mono si salvano nella traccia (campi facoltativi, formato 3 invariato).
+2026-12-23 · Diaframma · Prove: il lettore interno unico è sostituito da fino a 12 file preparati, che partono insieme e restano alla riapertura; l'equalizzatore generale di Prove è tolto, ogni file ha il suo.
 2026-12-23 · Video · Nuova app per tutto ciò che si proietta (richiesta di Tommaso), file `.tvideo`. La sera si apre solo Cue: chi disegna e comanda gli schermi sta in `packages/projection` e `crates/projection`, che Video usa e Cue userà uguali.
 2026-12-23 · Video · Tre soli livelli con un nome (Sfondo, Sopra, Testo): un passo di sfondo toglie ciò che ha sopra, salvo "Lascia ciò che è sopra". Più livelli sarebbero difficili da capire durante lo spettacolo.
 2026-12-23 · Video · Immagini e diapositive dentro il file, video fuori in `video/` accanto al file: si copiano da soli, anche salvando in un'altra cartella.

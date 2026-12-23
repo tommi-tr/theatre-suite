@@ -311,7 +311,7 @@ pub fn init(options: Options) -> TauriPlugin<Wry> {
             app.manage(screens::Screens::default());
             app.manage(media::Media::default());
             app.manage(TempFolders::default());
-            app.manage(live::Live::default());
+            app.manage(live::Live);
             screens::watch(app.clone());
             Ok(())
         })

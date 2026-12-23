@@ -20,5 +20,5 @@ jobs:
     with:
       app: video
       product: Video
-      js-tests: "--filter @theatre-suite/projection --filter video"
+      js-tests: "--filter @theatre-suite/core --filter @theatre-suite/projection --filter video"
       rust-tests: "-p projection -p video --lib"

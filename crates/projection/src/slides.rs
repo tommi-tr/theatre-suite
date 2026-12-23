@@ -242,25 +242,13 @@ pub mod powerpoint {
     use super::*;
     use std::io::Read;
 
-    /// UTF-16 base64, the form `-EncodedCommand` wants: nothing to quote, and values travel in variables.
-    pub fn encoded(script: &str) -> String {
-        use base64::Engine;
-        let utf16: Vec<u8> = script
-            .encode_utf16()
-            .flat_map(|u| u.to_le_bytes())
-            .collect();
-        base64::engine::general_purpose::STANDARD.encode(utf16)
-    }
-
+    /// The script goes in clear: security software distrusts encoded ones, and anyone can read what runs. It is one
+    /// argument (`Command` escapes the quotes), always a constant of this crate: values travel in variables or on stdin,
+    /// never inside it.
     pub fn powershell(script: &str) -> Command {
         let mut c = hidden("powershell.exe");
-        c.args([
-            "-NoProfile",
-            "-NoLogo",
-            "-NonInteractive",
-            "-EncodedCommand",
-        ])
-        .arg(encoded(script));
+        c.args(["-NoProfile", "-NoLogo", "-NonInteractive", "-Command"])
+            .arg(script);
         c
     }
 
@@ -367,6 +355,36 @@ pub mod powerpoint {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The scripts travel in clear on the command line: quotes, `$` and new lines must arrive as they are written.
+    #[cfg(windows)]
+    #[test]
+    fn a_script_arrives_whole() {
+        let script = r#"
+$a = "two  words"
+$b = 'it''s $a'
+[Console]::Out.WriteLine("$a|$b|{""q"":1}|C:\dir\")
+if ($env:THEATRE_TEST -eq 'x "y" z') { [Console]::Out.WriteLine('env ok') } # a comment
+[Console]::Out.WriteLine([Console]::In.ReadLine())
+"#;
+        let mut child = powerpoint::powershell(script)
+            .env("THEATRE_TEST", "x \"y\" z")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        std::io::Write::write_all(child.stdin.as_mut().unwrap(), b"from stdin\r\n").unwrap();
+        let o = child.wait_with_output().unwrap();
+        let out = String::from_utf8_lossy(&o.stdout);
+        assert_eq!(
+            out.lines().collect::<Vec<_>>(),
+            [r#"two  words|it's $a|{"q":1}|C:\dir\"#, "env ok", "from stdin"],
+            "{}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        assert!(o.status.success());
+    }
 
     /// By hand, with LibreOffice or PowerPoint installed:
     /// `PPTX=/path/to/file.pptx cargo test -p projection real_presentation -- --ignored --nocapture`

@@ -14,13 +14,18 @@ interface Props {
   /** False for pages that must not appear in the search (search page, 404). */
   indexed?: boolean;
   lang?: Lang;
+  /** Pages of a rehearsal session: the link holds a key, so nothing may read or repeat it. */
+  tool?: boolean;
 }
 
-const { title, description, current = "", indexed = true, lang = "it" } = Astro.props;
+const { title, description, current = "", indexed = true, lang = "it", tool = false } = Astro.props;
 const ui = UI[lang];
 const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${ui.titleTail}`;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const other = new URL(otherPath(lang, Astro.url.pathname), SITE_URL).href;
+// Only files of the site itself run here, and they talk only to the site. (Not in development, where
+// Vite needs more.)
+const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'";
 ---
 
 <!doctype html>
@@ -28,16 +33,21 @@ const other = new URL(otherPath(lang, Astro.url.pathname), SITE_URL).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {tool && import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy} />}
+    {tool && <meta name="referrer" content="no-referrer" />}
     <title>{fullTitle}</title>
     <meta name="description" content={description ?? ui.defaultDescription} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" hreflang={lang === "it" ? "en" : "it"} href={other} />
-    {HIDDEN ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title ?? SITE_NAME} />
+    <meta property="og:description" content={description ?? ui.defaultDescription} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    {HIDDEN || tool ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
   </head>
   <body>
     <a class="skip" href="#main">{ui.skip}</a>
-    <Header current={current} lang={lang} />
-    <main id="main" data-pagefind-body={indexed ? "" : undefined}>
+    <Header current={current} lang={lang} tool={tool} />
+    <main id="main" data-pagefind-body={indexed && !tool ? "" : undefined}>
       <slot />
     </main>
     <Footer lang={lang} />

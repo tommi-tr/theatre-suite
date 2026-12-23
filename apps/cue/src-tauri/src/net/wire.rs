@@ -12,7 +12,8 @@ use serde_json::Value;
 use super::crypto;
 
 /// Version of the envelope. A receiver drops other versions.
-pub const VERSION: u32 = 1;
+/// 2: pairing with SPAKE2 (Cue 0.7.0).
+pub const VERSION: u32 = 2;
 /// Largest datagram Cue sends or accepts (the payload of a state or an edit must stay below it).
 pub const MAX_DATAGRAM: usize = 48 * 1024;
 /// Sequence numbers remembered behind the highest one (messages may arrive out of order on two paths).
@@ -70,6 +71,18 @@ impl Unverified {
 
 /// Parses a datagram without checking its MAC.
 pub fn parse(bytes: &[u8]) -> Result<Unverified, WireError> {
+    let u = split(bytes)?;
+    if u.env.v != VERSION {
+        return Err(WireError::BadVersion);
+    }
+    if u.env.seq == 0 {
+        return Err(WireError::Malformed);
+    }
+    Ok(u)
+}
+
+/// The envelope and its MAC, whatever its version.
+fn split(bytes: &[u8]) -> Result<Unverified, WireError> {
     if bytes.len() > MAX_DATAGRAM {
         return Err(WireError::TooBig);
     }
@@ -86,13 +99,19 @@ pub fn parse(bytes: &[u8]) -> Result<Unverified, WireError> {
     let mut signed = bytes[..cut].to_vec();
     signed.push(b'}');
     let env: Envelope = serde_json::from_slice(&signed).map_err(|_| WireError::Malformed)?;
-    if env.v != VERSION {
-        return Err(WireError::BadVersion);
-    }
-    if env.seq == 0 {
-        return Err(WireError::Malformed);
-    }
     Ok(Unverified { env, signed, tag })
+}
+
+/// A discovery message of a Cue that speaks another version: `(version, sender, name)`. Nothing else is read from it.
+pub fn other_version(bytes: &[u8]) -> Option<(u32, String, String)> {
+    let u = split(bytes).ok()?;
+    if !matches!(u.env.kind.as_str(), "hello" | "offer") || !u.verify(crypto::OPEN_KEY) {
+        return None;
+    }
+    // A hello sent in an old form on purpose, to be answered by an old Cue, says its real version.
+    let v = u.env.payload.get("proto").and_then(Value::as_u64).map(|v| v as u32).unwrap_or(u.env.v);
+    let name: String = u.env.payload.get("name").and_then(Value::as_str).unwrap_or("").chars().take(60).collect();
+    (v != VERSION).then_some((v, u.env.sender, name))
 }
 
 /// Parses and verifies with one key.
@@ -182,7 +201,7 @@ mod tests {
     fn rejects_other_versions_and_seq_zero() {
         let key = [1u8; 32];
         let mut e = env(1);
-        e.v = 2;
+        e.v = VERSION - 1;
         assert_eq!(decode(&encode(&e, &key), &key).err(), Some(WireError::BadVersion));
         assert_eq!(decode(&encode(&env(0), &key), &key).err(), Some(WireError::Malformed));
     }

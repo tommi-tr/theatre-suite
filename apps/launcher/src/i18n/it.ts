@@ -157,6 +157,12 @@ export const it: Dict = {
   "The folder could not be opened": "Non è stato possibile aprire la cartella.",
   "The installer could not be started": "Non è stato possibile avviare l'installazione.",
   "The installer stopped before the end: close the app and try again": "L'installazione si è fermata prima della fine: chiudi l'app e riprova.",
+  "The app is open: close it and try again": "L'app è aperta: chiudila e riprova.",
+  "macOS did not allow changing the Applications folder: allow Theatre Suite in System Settings, Privacy & Security, App Management":
+    "macOS non ha permesso di modificare la cartella Applicazioni: consenti Theatre Suite in Impostazioni di Sistema, Privacy e sicurezza, Gestione app.",
+  "Drag Theatre Suite to the Applications folder, open it from there and try again": "Trascina Theatre Suite nella cartella Applicazioni, aprilo da lì e riprova.",
+  "The launcher cannot update itself from here": "Il launcher non può aggiornarsi da qui: scarica la nuova versione dal sito.",
+  "The update is ready: close the launcher and open it again": "L'aggiornamento è pronto: chiudi il launcher e riaprilo.",
   "This app cannot be removed from here: use the Windows settings": "Questa app non si può disinstallare da qui: usa le impostazioni di Windows.",
   "The app could not be removed": "Non è stato possibile disinstallare l'app.",
 };

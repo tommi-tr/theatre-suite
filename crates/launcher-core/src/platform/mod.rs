@@ -6,7 +6,7 @@
 //! - `find(app) -> Option<Installed>`: the installed copy and its version;
 //! - `start(program)`: opens an app, without waiting for it;
 //! - `show_in_folder(program)`: shows it in the file manager;
-//! - `install(app, package)`: installs the downloaded file and waits for the end (it closes the app if it is open);
+//! - `install(app, package)`: installs the downloaded file and waits for the end (Windows closes the app if it is open, macOS asks to close it);
 //! - `update_launcher(package)`: starts replacing the launcher, which closes right after and is opened again;
 //! - `uninstall(app)`: removes the program and waits; the person's files and the app's settings stay.
 //!
@@ -27,7 +27,12 @@ mod windows;
 #[cfg(windows)]
 pub use windows::*;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::*;
+
+#[cfg(not(any(windows, target_os = "macos")))]
 mod other;
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub use other::*;

@@ -1,4 +1,4 @@
-//! Small DSP helpers used inside the audio callback: EQ, envelope, fades.
+//! Small DSP helpers used inside the audio callback: envelope, pan, fades, loudness.
 
 use std::f32::consts::{FRAC_PI_2, PI};
 
@@ -128,51 +128,6 @@ impl Biquad {
     }
 }
 
-/// Five-band EQ: low shelf 60 Hz, peaks at 230 Hz, 910 Hz and 4 kHz, high shelf 14 kHz.
-pub const EQ_BANDS: [(BandKind, f32, f32); 5] = [
-    (BandKind::LowShelf, 60.0, 0.707),
-    (BandKind::Peak, 230.0, 0.9),
-    (BandKind::Peak, 910.0, 0.9),
-    (BandKind::Peak, 4000.0, 0.9),
-    (BandKind::HighShelf, 14000.0, 0.707),
-];
-
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Eq5 {
-    bands: [Biquad; 5],
-    key: [i32; 5],
-    rate: u32,
-    ready: bool,
-}
-
-impl Eq5 {
-    pub fn configure(&mut self, gains: &[f64; 5], sample_rate: f32) {
-        let key = gains.map(|g| (g * 10.0).round() as i32);
-        if self.ready && key == self.key && self.rate == sample_rate as u32 {
-            return;
-        }
-        self.key = key;
-        self.rate = sample_rate as u32;
-        self.ready = true;
-        for (i, (kind, f, q)) in EQ_BANDS.iter().enumerate() {
-            // Keep the top band below Nyquist at low sample rates.
-            let f = f.min(sample_rate * 0.45);
-            self.bands[i].set(*kind, f, *q, gains[i] as f32, sample_rate);
-        }
-    }
-
-    #[inline]
-    pub fn process(&mut self, l: f32, r: f32) -> (f32, f32) {
-        let mut l = l;
-        let mut r = r;
-        for b in self.bands.iter_mut() {
-            l = b.process(0, l);
-            r = b.process(1, r);
-        }
-        (l, r)
-    }
-}
-
 /// K-weighting (ITU-R BS.1770): high shelf +4 dB at ~1.7 kHz, then high-pass at ~38 Hz.
 pub struct KWeight {
     shelf: Biquad,
@@ -193,6 +148,15 @@ impl KWeight {
     }
 }
 
+/// Bends a 0…1 course: `b` from -1 (slow at first, then fast) to +1 (fast at first, then slow).
+pub fn bend(u: f64, b: f64) -> f64 {
+    if b == 0.0 {
+        u
+    } else {
+        u.powf(4f64.powf(-b.clamp(-1.0, 1.0)))
+    }
+}
+
 /// Value of a curve at time `t` (seconds). Points are sorted. Smooth (S-shaped) between points.
 fn interpolate(points: &[EnvPoint], t: f64) -> f64 {
     if t <= points[0].t {
@@ -205,6 +169,7 @@ fn interpolate(points: &[EnvPoint], t: f64) -> f64 {
         let b = points[idx];
         let span = (b.t - a.t).max(1e-6);
         let u = ((t - a.t) / span).clamp(0.0, 1.0);
+        let u = bend(u, a.b);
         let s = u * u * (3.0 - 2.0 * u);
         a.v + (b.v - a.v) * s
     }
@@ -306,7 +271,7 @@ mod tests {
 
     #[test]
     fn envelope_is_flat_outside_points() {
-        let pts = vec![EnvPoint { t: 1.0, v: 0.5 }, EnvPoint { t: 2.0, v: 1.0 }];
+        let pts = vec![EnvPoint::new(1.0, 0.5), EnvPoint::new(2.0, 1.0)];
         assert!((envelope_gain(&pts, 0.0) - 0.25).abs() < 1e-6);
         assert!((envelope_gain(&pts, 3.0) - 1.0).abs() < 1e-6);
         let mid = envelope_gain(&pts, 1.5);
@@ -325,9 +290,14 @@ mod tests {
     }
 
     #[test]
-    fn eq_flat_is_transparent() {
-        let mut eq = Eq5::default();
-        eq.configure(&[0.0; 5], 48000.0);
-        assert_eq!(eq.process(0.3, -0.2), (0.3, -0.2));
+    fn a_bent_stretch_keeps_its_ends() {
+        let mut pts = vec![EnvPoint::new(0.0, 0.0), EnvPoint::new(1.0, 1.0)];
+        let straight = envelope_gain(&pts, 0.5);
+        pts[0].b = 0.8;
+        assert!(envelope_gain(&pts, 0.5) > straight);
+        pts[0].b = -0.8;
+        assert!(envelope_gain(&pts, 0.5) < straight);
+        assert_eq!(envelope_gain(&pts, 0.0), 0.0);
+        assert_eq!(envelope_gain(&pts, 1.0), 1.0);
     }
 }

@@ -3,14 +3,14 @@ import { addFavorite, mediaAction, mergeSources, pauseAllSources, phoneView } fr
 import { useDoc } from "../state/doc";
 import { useSettings } from "../state/settings";
 import { useRh } from "../state/rehearsal";
-import { startPlayerEvents } from "../state/player";
+import { startPrepared } from "../state/prepared";
 
 /**
  * Keeps the native connections in step with the settings (they stay off
  * until the user turns them on) and gives the phone what it needs to show.
  *
- * The phone sees the same Rehearsal sources as the computer (Chrome tabs and Diaframma's
- * own player included) and its buttons go through the same code as the buttons on screen.
+ * The phone sees the same Rehearsal sources as the computer (Chrome tabs and the files
+ * prepared in Diaframma included) and its buttons go through the same code as the buttons on screen.
  */
 export function startRemoteSync(): () => void {
   if (!isTauri) return () => {};
@@ -23,7 +23,7 @@ export function startRemoteSync(): () => void {
   const poll = async () => {
     const st = useSettings.getState().settings;
     if (!st.phoneEnabled) return;
-    startPlayerEvents();
+    startPrepared();
     const [snap, tabs] = await Promise.all([api.rhSnapshot().catch(() => null), st.extensionBridgeEnabled ? api.extTabs().catch(() => null) : Promise.resolve(null)]);
     ext = tabs;
     const connected = (snap?.outputs ?? []).filter((o) => o.connected !== false);

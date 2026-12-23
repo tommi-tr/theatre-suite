@@ -29,7 +29,14 @@ export async function runCommand(cmd: EngineCommand, d: RunnerDeps): Promise<voi
       return;
     }
     case "audioPlay": {
-      const play = () => d.audio.playNow(cmd.ref.sourceId, cmd.engineTrackId);
+      const play = async () => {
+        await d.audio.playNow(cmd.ref.sourceId, cmd.engineTrackId);
+        // The same track given by another GO starts again: its old copy leaves.
+        for (const v of (await d.audio.state()).voices) {
+          const id = splitEngineId(v.trackId);
+          if (id && id.sourceId === cmd.ref.sourceId && id.baseTrackId === cmd.ref.itemId && id.trackId !== cmd.engineTrackId && v.fading !== "out") await d.audio.stopTrack(id.sourceId, id.trackId, 0);
+        }
+      };
       if (cmd.delaySec > 0) {
         const later = d.later ?? ((fn, ms) => void setTimeout(fn, ms));
         later(() => void play().catch((e) => d.onError?.(cmd, e)), cmd.delaySec * 1000);

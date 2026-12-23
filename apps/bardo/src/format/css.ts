@@ -168,32 +168,4 @@ export function formatCss(f: FormatModel, data: DocData): string {
   return rules.join("\n");
 }
 
-/** Text for a header or footer field. */
-export interface HeaderContext {
-  title: string;
-  actScene: string;
-  page: number;
-  pages: number;
-  version: string;
-  characters: string;
-  lang: "it" | "en";
-}
-
-export function headerText(field: string, c: HeaderContext): string {
-  switch (field) {
-    case "title":
-      return c.title;
-    case "actScene":
-      return c.actScene;
-    case "page":
-      return String(c.page);
-    case "pageOfTotal":
-      return c.lang === "it" ? `${c.page} di ${c.pages}` : `${c.page} of ${c.pages}`;
-    case "version":
-      return c.version;
-    case "characters":
-      return c.characters;
-    default:
-      return "";
-  }
-}
+export { headerText, type HeaderContext } from "@theatre-suite/show-files/bardo/words";

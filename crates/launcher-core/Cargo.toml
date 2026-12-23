@@ -20,5 +20,10 @@ sha2 = "0.11.1"
 [target.'cfg(windows)'.dependencies]
 winreg = "0.56.0"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+plist = "1.10.5"
+objc2-foundation = { version = "0.3.2", features = ["NSArray", "NSError", "NSFileManager", "NSString", "NSURL"] }
+objc2-app-kit = { version = "0.3.2", features = ["NSRunningApplication"] }
+
 [dev-dependencies]
 tempfile = "3.27.0"

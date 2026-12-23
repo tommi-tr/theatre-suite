@@ -1,6 +1,6 @@
-# Theatre Suite — sito di download e guide
+# Theatre Suite — sito: download, guide, prove online
 
-Sito statico (Astro 7). Specifica e decisioni: `14_sito.md` nei documenti del progetto.
+Pagine statiche (Astro 7) più una funzione per gli indirizzi sotto `/api/`. Specifica, decisioni e passi per Vercel: `docs/site/14_sito.md`.
 
 ## Comandi (dalla cartella principale del repository)
 
@@ -9,8 +9,10 @@ Sito statico (Astro 7). Specifica e decisioni: `14_sito.md` nei documenti del pr
 | Installare | `pnpm install` |
 | Anteprima mentre si lavora | `pnpm --filter site dev` (porta 1426; la ricerca non funziona qui) |
 | Costruire (legge i rilasci da GitHub, poi indicizza la ricerca) | `pnpm --filter site build` |
-| Vedere il sito costruito | `pnpm --filter site preview` (porta 1426) |
+| Vedere il sito costruito, `/api/` compreso | `pnpm --filter site preview` (porta 1426; le prove finiscono in `.data/preview.json`) |
 | Controllo dei tipi | `pnpm --filter site typecheck` |
+| Test (`REDIS_TEST_PORT=6379` per usare anche un Redis vero) | `pnpm --filter site --filter @theatre-suite/rehearsals test` |
+| Prove online dall'inizio alla fine, sul sito costruito | `pnpm --filter site test:e2e` (`CHROME=` per scegliere il browser, `SHOTS=` per salvare le schermate) |
 | Aggiornare solo l'elenco dei rilasci | `pnpm --filter site releases` |
 
 ## Dove sta cosa
@@ -18,6 +20,9 @@ Sito statico (Astro 7). Specifica e decisioni: `14_sito.md` nei documenti del pr
 - `src/config.ts`: nome, **indirizzo provvisorio** del sito (`SITE_URL`) e l'interruttore `HIDDEN` (nascosto ai motori di ricerca finché è `true`).
 - `src/lib/apps.ts`: le app, i loro colori e i loro loghi (copiati da `02_design.md`: se un logo cambia, si cambia anche qui).
 - `src/data/releases.json`: l'elenco dei rilasci. Lo riscrive `scripts/fetch-releases.mjs` a ogni build; se GitHub non risponde resta l'ultimo elenco salvato.
+- `src/prove/`: le pagine delle prove online (Preact). Testi in `strings.ts`, stile in `src/styles/prove.css`.
+- `src/server/`: tutto ciò che risponde sotto `/api/`: archivio (`store.ts`: memoria, file, Redis), chiavi, controlli, rilasci. Gli indirizzi sono in `src/pages/api/`.
+- `packages/rehearsals`: le regole delle prove (piano, messaggi, `.ics`, lettura di `.bardo`), senza browser né server.
 - `src/content/guide/*.md`: le guide. Il nome del file è l'indirizzo. Intestazione: `title`, `description`, `section`, `order`, `next` (facoltativo).
 - `src/lib/faq.ts`: le domande frequenti.
 - `src/styles/site.css`: tutti gli stili del sito. Colori e caratteri vengono da `packages/ui/src/tokens.css`, gli stessi delle app.
@@ -25,3 +30,8 @@ Sito statico (Astro 7). Specifica e decisioni: `14_sito.md` nei documenti del pr
 ## Vercel
 
 Impostazioni del progetto: Root Directory `apps/site`, preset Astro (il resto lo dice `vercel.json`).
+
+| Variabile | A cosa serve |
+|---|---|
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` (o `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) | Archivio delle prove online. Le mette Vercel quando si collega Upstash Redis. Senza, la pagina dice che il servizio non è attivo. |
+| `GITHUB_RELEASES_TOKEN` | Facoltativa: legge i rilasci anche da una repository privata (Contents: Read-only). |

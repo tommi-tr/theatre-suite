@@ -360,6 +360,16 @@ a {
   color: var(--text-2);
 }
 
+.ticket__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ticket__do .btn {
+  flex: 1 1 auto;
+}
+
 .ticket__meta {
   font-size: 12px;
   color: var(--text-3);
@@ -613,6 +623,10 @@ a.card:hover {
   margin-top: 48px;
 }
 
+.prose > p + ol {
+  margin-top: 26px;
+}
+
 .prose ol {
   list-style: none;
   padding: 0;
@@ -735,6 +749,17 @@ a.card:hover {
   gap: 8px 16px;
   padding: 16px 0;
   border-top: 1px solid var(--border);
+}
+
+.log__t {
+  padding-bottom: 14px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.log__t--next {
+  padding-top: 44px;
 }
 
 .log__date {
@@ -1123,6 +1148,16 @@ a.row:hover .row__name {
   color: var(--text-3);
 }
 
+.ticket__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ticket__do .btn {
+  flex: 1 1 auto;
+}
+
 .ticket__meta {
   white-space: nowrap;
 }
@@ -1201,6 +1236,55 @@ a.row:hover .row__name {
   opacity: 0.85;
 }
 
+/* Drawn illustration of the warnings of the Mac (guide "Il primo avvio su Mac") */
+.macshot {
+  margin: 14px 0 4px;
+  max-width: 340px;
+  padding: 18px 20px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 24px rgba(20, 21, 26, 0.12);
+  background: #f4f4f6;
+  color: #1b1c21;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.macshot__t {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.macshot__btns {
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.macshot__btns--end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.macshot__btn {
+  padding: 5px 14px;
+  border-radius: 6px;
+  background: #dcdce1;
+  text-align: center;
+}
+
+.macshot__btn--main {
+  background: #1f6fe0;
+  color: #fff;
+  font-weight: 600;
+}
+
+.macshot .is-target {
+  outline: 3px solid #e0a100;
+  outline-offset: 2px;
+}
+
 .title,
 .display {
   text-wrap: balance;
@@ -1238,4 +1322,92 @@ button.row__solo.btn--inert:hover {
 .hero .downloads-notice,
 .wrap > .downloads-notice {
   margin-bottom: 0;
+}
+
+/* ---------- Added in site 0.6: the rehearsals on the home page ---------- */
+
+.callsheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 32px 56px;
+  align-items: center;
+  padding: 36px 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.callsheet:hover {
+  border-color: var(--border-strong);
+}
+
+.callsheet__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.callsheet__t {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.callsheet__p {
+  color: var(--text-2);
+}
+
+.callsheet:hover .btn--line {
+  background: var(--bar);
+}
+
+.callsheet__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.callsheet__grid b {
+  padding-bottom: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.callsheet__grid i[class] {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  border-radius: 8px;
+}
+
+.callsheet__grid .is-y {
+  background: var(--go-bg);
+  color: var(--go);
+}
+
+.callsheet__grid .is-m {
+  background: var(--sb-bg);
+  color: var(--sb);
+}
+
+.callsheet__grid .is-n {
+  background: var(--stop-bg);
+  color: var(--stop);
+}
+
+@media (max-width: 760px) {
+  .callsheet {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 26px 22px;
+  }
+
+  .callsheet__t {
+    font-size: 27px;
+  }
 }

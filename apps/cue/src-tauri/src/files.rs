@@ -40,6 +40,38 @@ pub fn files_read_text(path: String) -> Result<String, String> {
     String::from_utf8(bytes).map_err(|_| format!("not-text: {path}"))
 }
 
+/// Writes a linked `.granvelo` or `.diaframma` again, only if it is still the file that was read (`expected`, its
+/// SHA-256): `changed` otherwise, and nothing is touched. First its old content goes into the versions folder next to it
+/// (`Name.versions/<stamp>_auto.<ext>`, as those apps do; `backup` is that text). Returns the new SHA-256.
+#[tauri::command(async)]
+pub fn files_write_source(path: String, text: String, expected: String, stamp: String, backup: String) -> Result<String, String> {
+    let p = Path::new(&path);
+    let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    if ext != "granvelo" && ext != "diaframma" {
+        return Err(format!("io: {path}: not a linked file"));
+    }
+    if stamp.is_empty() || !stamp.chars().all(|c| c.is_ascii_digit() || c == '-' || c == '_') {
+        return Err("io: wrong stamp".into());
+    }
+    if files_sha256(path.clone())? != expected {
+        return Err(format!("changed: {path}"));
+    }
+    let dir = p.with_extension("versions");
+    let mut copy = dir.join(format!("{stamp}_auto.{ext}"));
+    let mut n = 2;
+    while copy.exists() {
+        copy = dir.join(format!("{stamp}_auto-{n}.{ext}"));
+        n += 1;
+    }
+    crate::storage::atomic_write(&copy, backup.as_bytes()).map_err(|e| format!("io: {e}"))?;
+    // Making the copy takes a moment: the file must still be the same.
+    if files_sha256(path.clone())? != expected {
+        return Err(format!("changed: {path}"));
+    }
+    crate::storage::atomic_write(p, text.as_bytes()).map_err(|e| format!("io: {e}"))?;
+    files_sha256(path)
+}
+
 /// The bytes of a file the user chose (a PDF of slides), up to 512 MB, as a binary response.
 #[tauri::command(async)]
 pub fn files_read_bytes(path: String) -> Result<tauri::ipc::Response, String> {
@@ -253,5 +285,29 @@ mod tests {
         assert!(files_sha256(missing).unwrap_err().starts_with("missing: "));
         std::fs::write(&p, [0xff, 0xfe, 0x00]).unwrap();
         assert!(files_read_text(p.to_string_lossy().to_string()).unwrap_err().starts_with("not-text: "));
+    }
+
+    #[test]
+    fn a_linked_file_is_written_only_if_it_is_still_the_one_that_was_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("Luci.sera.granvelo");
+        let path = p.to_string_lossy().to_string();
+        std::fs::write(&p, "old").unwrap();
+        let sha = files_sha256(path.clone()).unwrap();
+        let write = |text: &str, expected: &str| files_write_source(path.clone(), text.into(), expected.into(), "2026-12-23_221500".into(), "backup".into());
+        let new = write("new", &sha).unwrap();
+        assert_eq!(new, files_sha256(path.clone()).unwrap());
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), "new");
+        let versions = dir.path().join("Luci.sera.versions");
+        assert_eq!(std::fs::read_to_string(versions.join("2026-12-23_221500_auto.granvelo")).unwrap(), "backup");
+        // Saved by the other app meanwhile: refused, nothing changes and no useless copy is made.
+        assert!(write("newer", &sha).unwrap_err().starts_with("changed: "));
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), "new");
+        assert_eq!(std::fs::read_dir(&versions).unwrap().count(), 1);
+        write("again", &new).unwrap();
+        assert!(versions.join("2026-12-23_221500_auto-2.granvelo").exists());
+        // Only the files of the two apps, and no path in the stamp.
+        assert!(files_write_source("x.txt".into(), "".into(), "".into(), "1".into(), "".into()).is_err());
+        assert!(files_write_source(path.clone(), "".into(), new, "../x".into(), "".into()).is_err());
     }
 }

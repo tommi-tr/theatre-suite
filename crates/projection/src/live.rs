@@ -311,7 +311,7 @@ mod tests {
     #[test]
     #[cfg(not(windows))]
     fn says_windows_only_elsewhere() {
-        let l = Live::default();
+        let l = Live;
         assert_eq!(l.start("a.pptx", 1, None).unwrap_err(), "windows-only");
         assert_eq!(l.command(Op::Next).unwrap_err(), "windows-only");
         l.stop();

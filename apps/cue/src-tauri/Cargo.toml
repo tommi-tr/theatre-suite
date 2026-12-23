@@ -1,6 +1,6 @@
 [package]
 name = "cue"
-version = "0.6.4"
+version = "0.7.0"
 description = "Cue — the stage manager's digital prompt book: script, GOs and live show control (Theatre Suite)"
 authors = ["Theatre Suite"]
 edition = "2024"
@@ -31,6 +31,8 @@ audio-engine = { path = "../../../crates/audio-engine" }
 dmx-engine = { path = "../../../crates/dmx-engine" }
 # Primary/secondary link (src/net): signed messages, pairing code, interface list for discovery.
 hmac = "0.13.0"
+# The pairing code (SPAKE2, RustCrypto): who records the exchange cannot try the codes on it.
+spake2 = "0.4.0"
 getrandom = "0.4.3"
 if-addrs = "0.16.0"
 

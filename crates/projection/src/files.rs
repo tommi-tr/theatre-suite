@@ -37,11 +37,9 @@ pub fn sha256_known(path: &str) -> Result<String, String> {
         .lock()
         .ok()
         .and_then(|k| k.as_ref()?.get(path).cloned())
-    {
-        if (len, at) == stamp {
+        && (len, at) == stamp {
             return Ok(sha);
         }
-    }
     let sha = sha256_file(path)?;
     if let Ok(mut k) = KNOWN.lock() {
         k.get_or_insert_default()

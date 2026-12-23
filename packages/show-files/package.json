@@ -8,7 +8,9 @@
     "./granvelo": "./src/granvelo/index.ts",
     "./granvelo/*": "./src/granvelo/*.ts",
     "./diaframma": "./src/diaframma/index.ts",
-    "./diaframma/*": "./src/diaframma/*.ts"
+    "./diaframma/*": "./src/diaframma/*.ts",
+    "./bardo": "./src/bardo/index.ts",
+    "./bardo/*": "./src/bardo/*.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

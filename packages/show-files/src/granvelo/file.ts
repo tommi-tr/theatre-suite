@@ -88,9 +88,9 @@ export function newDocument(opts: { title?: string; stage?: Partial<Stage> } = {
 /* Writing                                                              */
 /* ------------------------------------------------------------------ */
 
-/** Pretty JSON, but arrays of plain numbers (DMX values) on one line, so a memory stays readable. */
-function stringify(value: unknown): string {
-  return JSON.stringify(value, null, 2).replace(/\[\s+(-?[\d.eE+-]+(?:,\s+-?[\d.eE+-]+)*)\s+\]/g, (_, inner: string) => `[${inner.split(/,\s+/).join(", ")}]`);
+/** Pretty JSON, but arrays of plain numbers (DMX values) on one line, so a memory stays readable. (The raw line breaks keep the texts of the user out of it.) */
+export function stringify(value: unknown): string {
+  return JSON.stringify(value, null, 2).replace(/\[\n\s+(-?[\d.eE+-]+(?:,\n\s+-?[\d.eE+-]+)*)\n\s+\]/g, (_, inner: string) => `[${inner.split(/,\s+/).join(", ")}]`);
 }
 
 export function serialize(doc: GranveloDoc, app: { name: string; version: string }, now = new Date()): string {

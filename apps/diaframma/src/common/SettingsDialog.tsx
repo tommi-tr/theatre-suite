@@ -139,8 +139,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
             {tab === "show" ? (
               <>
-                <Row label={t("Audio output (Show mode)")} hint={t("Where the cue list plays.")}>
-                  <select className="ts-select" style={{ width: 240 }} value={s.outputDevice ?? ""} onChange={(e) => set({ outputDevice: e.currentTarget.value || null })} aria-label={t("Audio output (Show mode)")}>
+                <Row label={t("Audio output (Show and Console)")} hint={t("Where the cue list and the decks play. A deck can have its own output.")}>
+                  <select className="ts-select" style={{ width: 240 }} value={s.outputDevice ?? ""} onChange={(e) => set({ outputDevice: e.currentTarget.value || null })} aria-label={t("Audio output (Show and Console)")}>
                     <option value="">{t("Windows default output")}</option>
                     {devices.map((d) => (
                       <option key={d} value={d}>
@@ -148,6 +148,17 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                       </option>
                     ))}
                     {s.outputDevice && !devices.includes(s.outputDevice) ? <option value={s.outputDevice}>{s.outputDevice} ({t("not connected")})</option> : null}
+                  </select>
+                </Row>
+                <Row label={t("Headphones (Console)")} hint={t("The output only you hear, to listen to a deck before the others do.")}>
+                  <select className="ts-select" style={{ width: 240 }} value={s.prelistenDevice ?? ""} onChange={(e) => set({ prelistenDevice: e.currentTarget.value || null })} aria-label={t("Headphones (Console)")}>
+                    <option value="">{t("Not chosen")}</option>
+                    {devices.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                    {s.prelistenDevice && !devices.includes(s.prelistenDevice) ? <option value={s.prelistenDevice}>{s.prelistenDevice} ({t("not connected")})</option> : null}
                   </select>
                 </Row>
                 <Row label={t("Test output")} hint={t("Plays a short, soft chime on this output: left, then right, then both. Use it to check that the sound goes where it should.")}>
@@ -184,7 +195,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 <Row label={t("Markers attract")} hint={t("While you drag IN, OUT, loop points and curve points in the editor, they stick to the markers (M puts a marker at the play position).")}>
                   <Switch checked={s.snapMarkers} onChange={(v) => set({ snapMarkers: v })} label={t("Markers attract")} />
                 </Row>
-                <Row label={t("Automatic equalizer")} hint={t("Moves the volume fader of every track so they sound the same (it never makes a track clip). You can undo it with the undo shortcut.")}>
+                <Row label={t("Same volume for every track")} hint={t("Moves the volume fader of every track so they sound the same (it never makes a track clip). You can undo it with the undo shortcut.")}>
                   <Button
                     variant="sm"
                     icon="volume"

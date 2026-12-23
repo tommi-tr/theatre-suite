@@ -613,6 +613,11 @@ button.cx-dot {
 #cn-print {
   display: none;
 }
+/* As in lib/exports.ts (printDoc). */
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+}
 @media print {
   body > *:not(#cn-print) {
     display: none !important;

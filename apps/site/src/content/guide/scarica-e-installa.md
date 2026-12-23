@@ -8,24 +8,24 @@ next: il-tuo-primo-spettacolo
 
 1. **Scarica il launcher**
 
-   Vai alla pagina [Scarica](/scarica/) e premi **Scarica per Windows**. È un solo file.
+   Vai alla pagina [Scarica](/scarica/) e premi il pulsante per il tuo computer, **Windows** o **Mac**. È un solo file.
 
-2. **Avvia l'installer**
+2. **Installalo**
 
-   Apri il file che hai scaricato e segui le istruzioni. L'installer non modifica gli altri programmi del computer.
+   Su **Windows** apri il file e segui le istruzioni. Su **Mac** apri il file e trascina Theatre Suite in Applicazioni. Gli altri programmi del computer non vengono toccati, e non serve essere amministratore.
 
    <div class="callout callout--warn">
-   <p class="callout__t">Compare «Windows ha protetto il PC»?</p>
-   <p>Windows avvisa per prudenza, perché il programma non ha ancora la «firma» a pagamento. Clicca <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>.</p>
+   <p class="callout__t">Il computer ti avvisa?</p>
+   <p>È normale: il programma non ha ancora la «firma» a pagamento. Ti mostriamo cosa fare <a href="/guide/windows-ha-protetto-il-pc/">su Windows</a> e <a href="/guide/primo-avvio-su-mac/">su Mac</a>.</p>
    </div>
 
 3. **Apri Theatre Suite**
 
-   È la casa dei tuoi spettacoli. Da qui crei il primo spettacolo, oppure apri una cartella che hai già.
+   Trovi tutte le app, una scheda per ognuna, con quello che serve sapere: cosa fa, se è installata, se è uscita una versione nuova.
 
 4. **Installa le app che ti servono**
 
-   Nella pagina Theatre Suite scegli le app: si installano e si aggiornano da lì, una per una.
+   Premi **Installa** sulla scheda dell'app. Da lì la apri e la aggiorni, e se una versione nuova non ti convince puoi tornare a una vecchia.
 
    <div class="callout callout--info">
    <p class="callout__t">Dopo, non serve internet</p>

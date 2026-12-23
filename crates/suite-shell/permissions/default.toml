@@ -1,0 +1,3 @@
+[default]
+description = "Language of the macOS menu bar, printing, and a computer that stays awake during the show."
+permissions = ["allow-set-language", "allow-print", "allow-keep-awake"]
