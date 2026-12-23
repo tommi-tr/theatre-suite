@@ -1,4 +1,4 @@
-//! Writes three PDF files from a real web view and ends: used by the CI on macOS to measure what printing produces.
+//! Writes three PDF files from a real web view and ends: to measure on a Mac what printing produces.
 //! `cargo run -p suite-shell --example print_probe -- <folder>`
 
 use suite_shell::print::{Paper, save_pdf};

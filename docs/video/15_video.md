@@ -2,7 +2,8 @@
 
 ## Stato attuale (aggiornare a fine lavoro)
 **Video** (`it.theatresuite.video`, file `.tvideo`, porta 1427), **0.2.0** (23/12/2026): prima versione completa.
-- **Provato**: test automatici; interfaccia nel browser (`/?demo`); programma vero su Linux con due monitor simulati (la finestra va sul secondo, a tutto schermo, la tastiera resta a Video anche cliccando sul proiettore); diapositive con LibreOffice.
+- **Provato**: test automatici; interfaccia nel browser (`/?demo`); programma vero su Linux con due monitor simulati (la finestra va sul secondo, a tutto schermo; staccandolo compare l'avviso, riattaccandolo l'immagine torna; la tastiera resta a Video anche cliccando sul proiettore); diapositive con LibreOffice. A ogni build la CI controlla su Windows e su Mac che un MP4 (H.264 + AAC, anche lungo) parta e si sposti (`crates/projection/examples/video_probe.rs`).
+- Un video che il computer non riproduce si vede subito: fascia rossa e riga segnata, già quando il passo è in standby.
 - **Da provare su Windows**: proiettore vero, video dentro il programma installato, diapositive e PowerPoint dal vivo con PowerPoint, telecamera, staccare e riattaccare il proiettore, computer lenti.
 - **Da provare su Mac**: tutto (il codice si compila; niente PowerPoint dal vivo).
 - Cue legge i `.tvideo` dalla 0.8.0 (Prepara → File collegati).
