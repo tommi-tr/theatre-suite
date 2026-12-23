@@ -44,7 +44,7 @@ export const LAUNCHER: AppInfo = {
   tag: "launcher",
   role: "Il launcher",
   accent: "#14151a",
-  summary: "La casa dei tuoi spettacoli: da qui installi, aggiorni e apri tutto.",
+  summary: "La casa delle app: da qui le installi, le aggiorni e le apri.",
   about: [],
   logo: {
     stroke: 7.5,
@@ -56,7 +56,7 @@ export const LAUNCHER: AppInfo = {
       { d: "M58 72H78", color: "#c2349f" },
     ],
   },
-  en: { role: "The launcher", summary: "Home of your shows: install, update and open everything from here.", about: [] },
+  en: { role: "The launcher", summary: "Home of the apps: install, update and open them from here.", about: [] },
 };
 
 export const APPS: AppInfo[] = [
@@ -145,6 +145,26 @@ export const APPS: AppInfo[] = [
       ],
     },
   en: { role: "Lighting", summary: "The lighting desk: memories, faders, DMX output.", about: ["You prepare the lighting of the show in memories and send them on stage from the desk or in Show mode.", "With Blind you edit a memory without the stage changing. The DMX output goes through a USB cable."] },
+  },
+  {
+    slug: "video",
+    name: "Video",
+    tag: "video",
+    role: "Le proiezioni",
+    accent: "#0a7082",
+    summary: "Diapositive, immagini e video, in ordine e al momento giusto.",
+    about: [
+      "Metti in fila immagini, video, scritte e le diapositive di PowerPoint, e scegli come passare dall'una all'altra.",
+      "In sala il pubblico vede solo la proiezione e tu il pannello con quello che viene dopo. Oppure fai tutto da Cue, senza aprire Video.",
+    ],
+    logo: {
+      stroke: 6,
+      marks: [
+        { d: "M20 41V59M80 22V78", color: INK },
+        { d: "M35 43L64 28M35 57L64 72", color: "#0e8fa3" },
+      ],
+    },
+    en: { role: "Projections", summary: "Slides, pictures and videos, in order and at the right moment.", about: ["You line up pictures, videos, titles and PowerPoint slides, and choose how to go from one to the next.", "In the theatre the audience sees only the projection and you see the panel with what comes next. Or you do everything from Cue, without opening Video."] },
   },
   {
     slug: "cue",

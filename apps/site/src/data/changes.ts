@@ -43,6 +43,7 @@ export const FIRST_RELEASE_QUOTES: Record<string, { text: string; by: string }> 
   diaframma: { text: "If music be the food of love, play on.", by: "Twelfth Night" },
   bardo: { text: "The play's the thing!", by: "Hamlet" },
   cantinella: { text: "We few, we happy few, we band of brothers.", by: "Henry V" },
+  video: { text: "Piece out our imperfections with your thoughts.", by: "Henry V" },
   granvelo: { text: "O, she doth teach the torches to burn bright!", by: "Romeo and Juliet" },
   cue: { text: "The readiness is all.", by: "Hamlet" },
 };

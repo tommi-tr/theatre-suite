@@ -2,7 +2,7 @@
 title: Your first show
 description: How to create a show in Theatre Suite and find everything in one place.
 section: Getting started
-order: 3
+order: 4
 ---
 
 A show, in Theatre Suite, is a folder on your computer. Inside are all the files you prepare with the apps, and the launcher shows them together.

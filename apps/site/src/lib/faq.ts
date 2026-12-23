@@ -31,7 +31,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: "Are my files really mine?",
-            a: "Yes. They stay on your computer, in the show folder, in readable formats. The launcher links them but does not hold them hostage: if you stop using it one day, your files stay where they are.",
+            a: "Yes. They stay on your computer, in the folders you choose, in readable formats. If you stop using the apps one day, your files stay where they are.",
           },
           {
             q: "Is there artificial intelligence?",
@@ -55,7 +55,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         title: "Getting started",
         items: [
           { q: "Do I need internet?", a: "Only to download and update. In the theatre everything works on its own." },
-          { q: "Can I use just one app?", a: "Yes. Every app also opens on its own. The launcher is for installing them and finding your shows." },
+          { q: "Can I use just one app?", a: "Yes. Every app also opens on its own. The launcher is for installing and updating them." },
           { q: "Does it work on Mac and Linux?", a: ON_MAC ? "On Windows 10 and 11 and on Mac. Linux is postponed, not excluded." : "For now only on Windows 10 and 11. Mac and Linux are postponed, not excluded." },
           {
             q: "Windows says \u201cWindows protected your PC\u201d. Is that normal?",
@@ -72,7 +72,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: "How do I uninstall an app?",
-            a: "Like any Windows program: Settings, Apps, Installed apps, then Uninstall. Your shows live in your folders, not inside the program.",
+            a: "From the launcher: the “…” menu on the card of the app, then Uninstall. Only the program goes away: your shows live in your folders and stay there.",
           },
           {
             q: "I found a problem. What do I do?",
@@ -93,7 +93,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: "I miei file sono davvero miei?",
-          a: "Sì. Stanno sul tuo computer, nella cartella dello spettacolo, in formati leggibili. Il launcher li collega ma non li tiene prigionieri: se un giorno smetti di usarlo, i tuoi file restano dove sono.",
+          a: "Sì. Stanno sul tuo computer, nelle cartelle che scegli tu, in formati leggibili. Se un giorno smetti di usare le app, i tuoi file restano dove sono.",
         },
         {
           q: "C'è l'intelligenza artificiale?",
@@ -119,7 +119,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         { q: "Serve internet?", a: "Solo per scaricare e aggiornare. In sala funziona tutto da solo." },
         {
           q: "Posso usare una sola app?",
-          a: "Sì. Ogni app si apre anche da sola. Il launcher serve per installarle e per ritrovare i tuoi spettacoli.",
+          a: "Sì. Ogni app si apre anche da sola. Il launcher serve per installarle e aggiornarle.",
         },
         { q: "Funziona su Mac e su Linux?", a: ON_MAC ? "Su Windows 10 e 11 e su Mac. Linux è rimandato, non escluso." : "Per ora solo su Windows 10 e 11. Mac e Linux sono rimandati, non esclusi." },
         {
@@ -137,7 +137,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: "Come disinstallo un'app?",
-          a: "Come ogni programma di Windows: Impostazioni, App, App installate, poi Disinstalla. I tuoi spettacoli stanno nelle tue cartelle, non dentro il programma.",
+          a: "Dal launcher: il menu «…» sulla scheda dell'app, poi Disinstalla. Si toglie solo il programma: i tuoi spettacoli stanno nelle tue cartelle e restano lì.",
         },
         {
           q: "Ho trovato un problema. Cosa faccio?",
