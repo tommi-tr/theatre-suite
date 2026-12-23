@@ -35,7 +35,7 @@ function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const [tab, setTab] = useState<Tab>("dates");
   const [open, setOpen] = useState<"" | "invite" | "settings">("");
-  const [toast, setToast] = useState<ToastData | null>(null);
+  const [toast, setToast] = useState<(ToastData & { at: number }) | null>(null);
   const [gone, setGone] = useState(false);
   const sid = sidOf(store.token);
   const [kept, setKept] = useState(() => !!recall(sid, "organiser")?.kept);
@@ -65,7 +65,7 @@ function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
   }, [!view]);
 
   const board = useMemo<Board | null>(() => view && { ...view.doc, people: view.people }, [view]);
-  const show = useCallback((d: ToastData) => setToast(d), []);
+  const show = useCallback((d: ToastData) => setToast({ ...d, at: store.changes }), [store]);
   const home = `${lang === "en" ? "/en" : ""}/prove/`;
 
   if (gone) return <Notice title={t.sDeleted} text="" href={home} link={t.goHome} />;
@@ -84,14 +84,18 @@ function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
     answers: view.people.length ? `${answered}/${view.people.length}` : "",
     plan: String(doc.dates.filter((d) => d.status === "confirmed").length || ""),
   };
+  const goTo = (k: Tab) => {
+    setTab(k);
+    setToast(null);
+  };
   const names: Record<Tab, string> = { dates: t.tabDates, scenes: t.tabScenes, answers: t.tabAnswers, plan: t.tabPlan };
-  const props: TabProps = { t, lang, today, store, view, board, toast: show, goTo: setTab, invite: () => setOpen("invite") };
+  const props: TabProps = { t, lang, today, store, view, board, toast: show, goTo, invite: () => setOpen("invite") };
   const Content = { dates: Dates, scenes: Scenes, answers: Answers, plan: Plan }[tab];
   const move = (e: KeyboardEvent) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
     const next = TABS[(TABS.indexOf(tab) + step + TABS.length) % TABS.length];
-    setTab(next);
+    goTo(next);
     document.getElementById(`tab-${next}`)?.focus();
   };
 
@@ -149,7 +153,7 @@ function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
 
       <div class="pv-tabs" role="tablist" aria-label={t.tabs} onKeyDown={move}>
         {TABS.map((k, i) => (
-          <button key={k} id={`tab-${k}`} type="button" role="tab" aria-selected={k === tab} aria-controls="panel" tabIndex={k === tab ? 0 : -1} onClick={() => setTab(k)}>
+          <button key={k} id={`tab-${k}`} type="button" role="tab" aria-selected={k === tab} aria-controls="panel" tabIndex={k === tab ? 0 : -1} onClick={() => goTo(k)}>
             <span class="pv-tabs__n mono" aria-hidden="true">
               {i + 1}
             </span>
@@ -164,7 +168,7 @@ function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
 
       {open === "invite" && <Invite {...props} onClose={() => setOpen("")} />}
       {open === "settings" && <Settings {...props} onClose={() => setOpen("")} onDeleted={() => (forget(sid, "organiser"), setGone(true))} />}
-      <Toast t={t} toast={toast} onClose={() => setToast(null)} />
+      <Toast t={t} toast={toast && (!toast.undo || toast.at === store.changes) ? toast : null} onClose={() => setToast(null)} />
     </div>
   );
 }

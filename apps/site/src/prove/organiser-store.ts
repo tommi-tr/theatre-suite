@@ -24,6 +24,8 @@ export class OrganiserStore {
   problem = "";
   save: SaveState = "saved";
   view: OrganiserView | null = null;
+  /** Counts the changes made here: an "undo" is offered only until the next one. */
+  changes = 0;
 
   constructor(token: string) {
     this.token = token;
@@ -62,6 +64,7 @@ export class OrganiserStore {
 
   change(f: DocChange): void {
     this.queue.push(f);
+    this.changes += 1;
     this.save = "saving";
     this.emit();
     this.schedule(500);

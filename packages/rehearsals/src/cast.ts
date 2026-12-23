@@ -80,7 +80,8 @@ export function calledFor(scenes: readonly Scene[], dateId: string, people: read
   };
   for (const s of scenes) for (const cid of s.needed) pick(cid).forEach((p) => pushNew(call.needed, p.id));
   for (const s of scenes) for (const cid of s.welcome) pick(cid).forEach((p) => !call.needed.includes(p.id) && pushNew(call.welcome, p.id));
-  return call;
+  const inOrder = (ids: string[]) => people.filter((p) => ids.includes(p.id)).map((p) => p.id);
+  return { needed: inOrder(call.needed), welcome: inOrder(call.welcome) };
 }
 
 export interface Totals {

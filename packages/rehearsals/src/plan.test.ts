@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calledFor, cycleRole, dropCharacter, fitOn, missingPeople, shortNames, totalsFor } from "./cast";
 import { fitText, inviteMessage, myScenes, planEvents, planMessage, problemText, reminderMessage } from "./messages";
-import { planProblems, proposePlan, reasonFor } from "./plan";
+import { itemsOn, planProblems, proposePlan, reasonFor } from "./plan";
 import { googleCalendarUrl, icsCalendar } from "./ics";
 import type { Board, Person, Reply } from "./types";
 
@@ -210,5 +210,24 @@ describe("messages and calendar", () => {
     expect(ics).toContain("SUMMARY:Prova · Amore\\, morte\\; e così via");
     for (const line of ics.split("\r\n")) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
     expect(googleCalendarUrl(events[0], "Europe/Rome")).toContain("dates=20261111T180000%2F20261111T200000");
+  });
+});
+
+describe("what the organiser reads", () => {
+  it("lists the scenes of a date in the order of the show, and says who has never answered", () => {
+    const scene = (id: string, needed: string[]) => ({ id, name: id, act: "", needed, welcome: [], minutes: 30, times: 1, bardoId: "" });
+    const board: Board = {
+      dates: [{ id: "d", day: "2027-01-05", time: "21:00", minutes: 120, place: "", note: "", status: "open" }],
+      characters: [{ id: "a", name: "A", bardoId: "" }, { id: "b", name: "B", bardoId: "" }],
+      scenes: [scene("one", ["a"]), scene("two", ["a"]), scene("three", ["b"])],
+      plan: [{ dateId: "d", sceneId: "two", locked: false }, { dateId: "d", sceneId: "one", locked: true }],
+      people: [
+        { id: "p", name: "Ada", roles: ["a"], answers: { d: { state: "yes", note: "" } } },
+        { id: "q", name: "Ugo", roles: ["b"], answers: {} },
+      ],
+      allowMaybe: false,
+    };
+    expect(itemsOn(board, "d").map((i) => i.sceneId)).toEqual(["one", "two"]);
+    expect(planProblems(board, "2027-01-01")).toEqual([{ kind: "never-answered", sceneId: "three", placed: 0, people: ["q"] }]);
   });
 });

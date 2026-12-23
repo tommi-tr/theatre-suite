@@ -6,7 +6,11 @@ import type { Board, PlanItem, RehearsalDate, Scene } from "./types";
 
 const used = (scenes: Map<string, Scene>, items: readonly PlanItem[]) => items.reduce((n, i) => n + (scenes.get(i.sceneId)?.minutes ?? 0), 0);
 
-export const itemsOn = (board: Pick<Board, "plan">, dateId: string): PlanItem[] => board.plan.filter((p) => p.dateId === dateId);
+/** The scenes of a date, in the order of the show. */
+export function itemsOn(board: Pick<Board, "plan" | "scenes">, dateId: string): PlanItem[] {
+  const order = new Map(board.scenes.map((s, i) => [s.id, i]));
+  return board.plan.filter((p) => p.dateId === dateId).sort((a, b) => (order.get(a.sceneId) ?? 0) - (order.get(b.sceneId) ?? 0));
+}
 
 /** Minutes taken by the scenes of a date. */
 export const minutesUsed = (board: Pick<Board, "plan" | "scenes">, dateId: string): number => used(new Map(board.scenes.map((s) => [s.id, s])), itemsOn(board, dateId));
@@ -94,7 +98,7 @@ export type Problem =
   | { kind: "overtime"; dateId: string; used: number; max: number }
   /** The scene is not in the plan (or not enough times) and this is why. */
   | { kind: "no-dates" | "empty" | "too-long" | "no-room" | "never-together"; sceneId: string; placed: number }
-  | { kind: "always-missing"; sceneId: string; placed: number; people: string[] }
+  | { kind: "always-missing" | "never-answered"; sceneId: string; placed: number; people: string[] }
   | { kind: "uncast"; sceneId: string; placed: number; characters: string[] }
   | { kind: "only-maybe"; sceneId: string; placed: number };
 
@@ -133,5 +137,7 @@ function whyNot(board: Board, scene: Scene, placed: number, dates: RehearsalDate
   if (good.length) return { kind: good.some((f) => scene.minutes <= f.d.minutes) ? "no-room" : "too-long", ...base };
   const missingOn = (f: SceneFit) => [...f.absent, ...f.silent];
   const always = missingOn(fits[0].fit).filter((id) => fits.every((f) => missingOn(f.fit).includes(id)));
+  const silent = always.filter((id) => fits.every((f) => f.fit.silent.includes(id)));
+  if (silent.length && silent.length === always.length) return { kind: "never-answered", ...base, people: silent };
   return always.length ? { kind: "always-missing", ...base, people: always } : { kind: "never-together", ...base };
 }

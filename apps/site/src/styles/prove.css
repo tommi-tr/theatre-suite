@@ -1059,6 +1059,11 @@ textarea.pv-input {
   outline: none;
 }
 
+.pv-scroll:has(.pv-matrix) {
+  width: fit-content;
+  max-width: 100%;
+}
+
 .pv-scroll table {
   border-collapse: separate;
   border-spacing: 0;
@@ -1320,7 +1325,12 @@ textarea.pv-input {
 }
 
 .pv-cast .pv-assign:not(.is-empty) {
-  width: 44px;
+  appearance: none;
+  width: 34px;
+  padding: 0;
+  border-radius: 17px;
+  text-align: center;
+  text-align-last: center;
 }
 
 .pv-status {
@@ -1350,7 +1360,7 @@ textarea.pv-input {
 
 .pv-grid__d {
   display: inline-block;
-  min-width: 82px;
+  min-width: 92px;
   font-weight: 600;
   font-size: 15px;
 }
@@ -2449,11 +2459,22 @@ textarea.pv-input {
 
 /* Session pages: a small header, so the tool comes first. */
 .top--tool .top__in {
+  flex-wrap: nowrap;
+  max-width: 1280px;
   min-height: 60px;
 }
 
 .top--tool {
   border-bottom: 1px solid var(--border);
+}
+
+.top--tool .brand {
+  white-space: nowrap;
+}
+
+.top--tool .nav {
+  width: auto;
+  justify-content: flex-end;
 }
 
 /* ---------- Smaller screens ---------- */
@@ -2493,12 +2514,11 @@ textarea.pv-input {
 @media (hover: none) {
   .pv-pool__grip,
   .pv-nodrag {
-    visibility: hidden;
-    height: 0;
-    width: 0;
+    display: none;
   }
 
   .pv-pool li {
+    grid-template-columns: minmax(0, 1fr) auto;
     cursor: default;
   }
 }
@@ -2508,6 +2528,24 @@ textarea.pv-input {
   .pv-actor {
     padding-left: 16px;
     padding-right: 16px;
+  }
+
+  .pv-top__side,
+  .pv-top__side .pv-save {
+    width: 100%;
+  }
+
+  .pv-top__side .btn {
+    flex: 1;
+  }
+
+  .pv-publish p {
+    flex-basis: 200px;
+  }
+
+  .pv-bar .btn {
+    height: 42px;
+    padding: 0 14px;
   }
 
   .pv-tabs {
@@ -2554,7 +2592,7 @@ textarea.pv-input {
 
   .pv-grid tbody .pv-stick {
     min-width: 0;
-    padding: 0 10px 0 12px;
+    padding: 0 22px 0 12px;
   }
 
   .pv-grid__d,
@@ -2594,6 +2632,15 @@ textarea.pv-input {
   .pv-pdate {
     padding: 14px 12px;
     gap: 10px;
+  }
+
+  .pv-pdate__head .btn--plain {
+    padding: 0;
+    font-size: 13px;
+  }
+
+  .pv-pdate__head .pv-row {
+    gap: 0 18px;
   }
 
   .pv-pdate .pv-day {

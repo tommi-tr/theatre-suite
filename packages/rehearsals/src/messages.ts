@@ -147,6 +147,10 @@ export function problemText(p: Problem, board: Board, lang: Lang): string {
       const ids = (p as { people: string[] }).people;
       return it ? `${people(ids)} ${ids.length > 1 ? "mancano" : "manca"} in tutte le date.` : `${people(ids)} ${ids.length > 1 ? "are" : "is"} missing on every date.`;
     },
+    "never-answered": () => {
+      const ids = (p as { people: string[] }).people;
+      return it ? `${people(ids)} ${ids.length > 1 ? "non hanno" : "non ha"} ancora risposto.` : `${people(ids)} ${ids.length > 1 ? "have" : "has"} not answered yet.`;
+    },
     uncast: () => {
       const who = joinNames((p as { characters: string[] }).characters.map((id) => board.characters.find((c) => c.id === id)?.name ?? "?"), lang);
       return it ? `nessuno ha ancora scelto ${who}.` : `nobody has chosen ${who} yet.`;

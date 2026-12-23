@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { addDays, dayLabel, dayShort, durationLabel, endTime, isDay, isTime, minutesBetween, monthLabel, seriesDates, sortDates, timeRange, totalsFor, WEEKDAYS, type RehearsalDate } from "@theatre-suite/rehearsals";
+import { addDays, capital, dayLabel, dayShort, durationLabel, endTime, isDay, isTime, minutesBetween, monthLabel, seriesDates, sortDates, timeRange, totalsFor, WEEKDAYS, type RehearsalDate } from "@theatre-suite/rehearsals";
 import { LIMITS, newId } from "../lib/prove/model";
 import type { TabProps } from "./organiser";
 import { Button, Dialog, Empty, Field, IconButton, Mark, Segmented } from "./ui";
@@ -160,7 +160,7 @@ function AddDates({ t, lang, today, view, store, toast }: TabProps) {
         </fieldset>
       )}
       <div class="pv-two">
-        <Field label={mode === "one" ? t.dDay : t.dFrom} class={mode === "one" ? "pv-two__all" : ""}>
+        <Field label={mode === "one" ? t.dDay : t.dFrom} hint={mode === "one" && isDay(day) ? capital(dayLabel(day, lang)) : undefined} class={mode === "one" ? "pv-two__all" : ""}>
           {(id) => <input id={id} type="date" required class="pv-input" min={today} value={day} onInput={(e) => setDay(e.currentTarget.value)} />}
         </Field>
         {mode === "many" && <Field label={t.dUntil}>{(id) => <input id={id} type="date" required class="pv-input" min={day} value={until} onInput={(e) => setUntil(e.currentTarget.value)} />}</Field>}
@@ -211,7 +211,7 @@ function EditDate({ t, lang, view, board, store, date, onClose }: TabProps & { d
       }
     >
       <div class="pv-two">
-        <Field label={t.dDay} class="pv-two__all">
+        <Field label={t.dDay} hint={isDay(day) ? capital(dayLabel(day, lang)) : undefined} class="pv-two__all">
           {(id) => <input id={id} type="date" class="pv-input" value={day} onInput={(e) => setDay(e.currentTarget.value)} />}
         </Field>
         <Field label={t.dStart}>{(id) => <input id={id} type="time" class="pv-input" value={start} onInput={(e) => setStart(e.currentTarget.value)} />}</Field>
