@@ -6,7 +6,13 @@
 //! - **The macOS menu bar.** The system draws it in any case and copy and paste in the text fields work only if it has
 //!   an Edit menu. Quit and Close go through the window, so the app can ask about unsaved changes.
 //!
+//! - **Printing** with a paper size and margins, and PDF files without asking ([`print`]).
+//!
 //! On Windows and Linux the plugin does nothing but answer [`startup_file`].
+
+#[cfg(target_os = "macos")]
+mod mac_print;
+pub mod print;
 
 use std::sync::Mutex;
 

@@ -9,7 +9,36 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: macos-probe
+  cancel-in-progress: true
+
 jobs:
+  print:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: ". -> target", key: "print-${{ matrix.os }}" }
+      - run: |
+          mkdir -p shots; sw_vers > shots/system.txt
+          cargo build -p suite-shell --example print_probe
+          (cargo run -q -p suite-shell --example print_probe -- "$PWD/shots" 2>&1 | tee shots/print.txt) & p=$!
+          sleep 60; kill $p 2>/dev/null || true; ls -la shots
+      - name: Save the results
+        if: always()
+        run: |
+          mkdir /tmp/out && cp -R shots/. /tmp/out/ && cd /tmp/out
+          git init -q -b ci-print && git config user.name ci && git config user.email ci@users.noreply.github.com
+          echo "${{ github.sha }} run ${{ github.run_id }}" > run.txt
+          git add -A && git commit -qm "ci: print probe"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-print:ci-print-${{ matrix.os }}
   probe:
     runs-on: macos-latest
     timeout-minutes: 90
