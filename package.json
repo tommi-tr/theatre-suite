@@ -22,7 +22,10 @@
     "granvelo:test": "pnpm --filter granvelo test",
     "cue:dev": "pnpm --filter cue tauri dev",
     "cue:build": "pnpm --filter cue tauri build",
-    "cue:test": "pnpm --filter cue test"
+    "cue:test": "pnpm --filter cue test",
+    "video:dev": "pnpm --filter video tauri dev",
+    "video:build": "pnpm --filter video tauri build",
+    "video:test": "pnpm --filter @theatre-suite/projection --filter video test"
   },
   "pnpm": {
     "overrides": {

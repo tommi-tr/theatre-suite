@@ -74,3 +74,8 @@
 2026-12-23 · Diaframma · Cambiare modalità non ferma il suono: ogni modalità comanda solo i propri suoni, una riga mostra quelli delle altre, Stop all e Pause all valgono per tutto.
 2026-12-23 · Diaframma · Un solo equalizzatore per le tre modalità, con otto suoni pronti in parole semplici; anche frequenze, tagli, eco, distorsione e mono si salvano nella traccia (campi facoltativi, formato 3 invariato).
 2026-12-23 · Diaframma · Prove: il lettore interno unico è sostituito da fino a 12 file preparati, che partono insieme e restano alla riapertura; l'equalizzatore generale di Prove è tolto, ogni file ha il suo.
+2026-12-23 · Video · Nuova app per tutto ciò che si proietta (richiesta di Tommaso), file `.tvideo`. La sera si apre solo Cue: chi disegna e comanda gli schermi sta in `packages/projection` e `crates/projection`, che Video usa e Cue userà uguali.
+2026-12-23 · Video · Tre soli livelli con un nome (Sfondo, Sopra, Testo): un passo di sfondo toglie ciò che ha sopra, salvo "Lascia ciò che è sopra". Più livelli sarebbero difficili da capire durante lo spettacolo.
+2026-12-23 · Video · Immagini e diapositive dentro il file, video fuori in `video/` accanto al file: si copiano da soli, anche salvando in un'altra cartella.
+2026-12-23 · Video · PowerPoint: di norma diapositive ferme (sicure, veloci, con titoli e note); "PowerPoint dal vivo" solo per chi vuole le animazioni e solo su Windows. Le macro sono sempre disattivate.
+2026-12-23 · Video · L'immagine non va mai sul monitor dove c'è la finestra di Video, e la finestra del proiettore non prende mai la tastiera.
