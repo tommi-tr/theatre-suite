@@ -21,9 +21,12 @@ export interface LogEntry {
 /** Marks a text for translation (read by the i18n test); translated when the checklist is built. */
 const t = (s: string) => s;
 
+/** The item of the sound test (ticked from its window too). */
+export const AUDIO_CHECK = "sg-audio";
+
 /** Suggested checklist items (ids are stable so ticks survive a reload of the suggestions). */
 export const SUGGESTED_CHECKS: readonly { id: string; text: string }[] = [
-  { id: "sg-audio", text: t("Audio output tested (Controlli → Audio → Prova)") },
+  { id: AUDIO_CHECK, text: t("Audio output tested from both sides") },
   { id: "sg-lights", text: t("Lights checked (Controlli → Luci DMX → Prova)") },
   { id: "sg-projector", text: t("Test pattern on the projector") },
   { id: "sg-secondary", text: t("Secondary computer connected") },

@@ -27,14 +27,27 @@ export interface Anchor {
   /** A few words before and after the quote. */
   before: string;
   after: string;
-  /** With a Bardo script: the id of the line (phase 5). */
-  lineId?: string;
 }
 
-/** The script: one PDF inside the file, or a Bardo script among the sources (phase 5). */
-export type ScriptRef =
-  | { kind: "pdf"; part: string; fileName: string; sha256: string; pageCount: number }
-  | { kind: "bardo"; sourceId: string };
+/**
+ * The script: one PDF inside the file. When it comes from a Bardo script, Cue made the pages from the `.bardo` (with the
+ * list of its lines inside the PDF, bardo/lines.ts) and `bardo` says where that file is, to update from it.
+ */
+export interface ScriptRef {
+  kind: "pdf";
+  part: string;
+  fileName: string;
+  sha256: string;
+  pageCount: number;
+  bardo?: BardoLink;
+}
+
+export interface BardoLink {
+  /** Relative to the `.tcue` (`/`), or absolute. */
+  path: string;
+  /** SHA-256 of the `.bardo` the pages were made from. */
+  sha256: string;
+}
 
 /** The part name of the script PDF inside the file (one PDF per show). */
 export const SCRIPT_PART = "script.pdf";
@@ -219,7 +232,6 @@ function script(v: unknown): ScriptRef | null {
   if (!isObj(v)) return null;
   if (v.kind === "pdf" && typeof v.part === "string")
     return { ...v, kind: "pdf", part: v.part, fileName: str(v.fileName), sha256: str(v.sha256), pageCount: Math.round(num(v.pageCount, 0, 0)) } as ScriptRef;
-  if (v.kind === "bardo" && typeof v.sourceId === "string") return { ...v, kind: "bardo", sourceId: v.sourceId } as ScriptRef;
   // A kind this Cue does not know: kept as it is.
   return v as unknown as ScriptRef;
 }

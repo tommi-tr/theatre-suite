@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { create } from "zustand";
-import { PAD_HOLD_MS, padButtonName, pads, usePadState, useT, type PadButton, type TFunc } from "@theatre-suite/core";
-import { Icon, PadGlyph } from "@theatre-suite/ui";
-import { needsHold, padActionLabel, padBlock, padMeaning, type PadAction, type PadBlock } from "../../lib/pad";
+import { padCommands, pads, usePadState, useT, type PadButton, type TFunc } from "@theatre-suite/core";
+import { PadChip as Chip, PadHoldBar } from "@theatre-suite/ui";
+import { needsHold, padActionLabel, padBlock, type PadAction, type PadBlock } from "../../lib/pad";
 import { useSettings } from "../../store/settings";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
@@ -28,8 +28,9 @@ function run(t: TFunc, a: PadAction) {
     case "pause":
       return pause(t);
     case "top":
-      // The one command here that Lock stops, as its button on the screen.
-      return lockedSays(t) ? undefined : fromTheTop(t);
+      // Its button on the screen is stopped by Lock too.
+      if (!lockedSays(t)) fromTheTop(t);
+      return;
     case "blackout":
       return blackout(t);
     case "ftb":
@@ -45,30 +46,20 @@ function run(t: TFunc, a: PadAction) {
 /** The controller in the Show: its buttons (Settings → Controller) do the commands of the evening. */
 export function usePadKeys() {
   const t = useT();
-  useEffect(() => {
-    const endHold = () => usePadHold.getState().hold && usePadHold.setState({ hold: null });
-    const stop = pads.listen({
-      enabled: () => {
-        const ok = blockNow() === null;
-        if (!ok) endHold();
-        return ok;
-      },
-      onEvent: (e) => {
-        const s = useSettings.getState().settings;
-        const m = padMeaning(s.padButtons, e);
-        if (!m) return;
-        if (m.what === "hold") return usePadHold.setState({ hold: { action: m.action, button: e.button } });
-        if (needsHold(m.action)) endHold();
-        if (m.what === "end") return;
-        run(t, m.action);
-        if (s.padVibrate) pads.vibrate(needsHold(m.action) ? { ms: 220, strong: 0.8, weak: 0.6 } : { ms: 70, strong: 0.3, weak: 0.5 });
-      },
-    });
-    return () => {
-      stop();
-      endHold();
-    };
-  }, [t]);
+  useEffect(
+    () =>
+      padCommands<PadAction>({
+        enabled: () => blockNow() === null,
+        map: () => useSettings.getState().settings.padButtons,
+        kind: (a) => (needsHold(a) ? "hold" : "press"),
+        onHold: (hold) => usePadHold.setState({ hold }),
+        run: (a) => {
+          run(t, a);
+          if (useSettings.getState().settings.padVibrate) pads.vibrate(needsHold(a) ? { ms: 220, strong: 0.8, weak: 0.6 } : { ms: 70, strong: 0.3, weak: 0.5 });
+        },
+      }),
+    [t],
+  );
 
   // The controller goes away in the middle of the show (battery, cable): say it, do not let the operator find out at the GO.
   const on = useSettings((s) => s.settings.gamepad);
@@ -76,7 +67,6 @@ export function usePadKeys() {
   const before = useRef<string | null>(null);
   useEffect(() => {
     if (on && before.current && !name) {
-      usePadHold.setState({ hold: null });
       useUi.getState().showToast(t("{name}: the controller is no longer connected. Use the keyboard or the buttons on the screen.", { name: before.current }), "error");
     }
     before.current = name;
@@ -88,23 +78,14 @@ export function PadChip() {
   const t = useT();
   const on = useSettings((s) => s.settings.gamepad);
   const { pad } = usePadState();
-  const locked = useShow((s) => s.locked);
   if (!on) return null;
-  const state = pad ? "ok" : "off";
-  const text = pad ? pad.name : t("Controller not connected");
   return (
-    <button
-      type="button"
-      className="gv-padchip"
-      data-state={state}
-      disabled={locked}
-      onMouseDown={(e) => e.preventDefault()}
+    <Chip
+      state={!pad ? "off" : "ok"}
+      text={!pad ? t("Controller not connected") : pad.name}
       onClick={() => useUi.getState().openSettings("controller")}
       title={!pad ? t("Connect it by USB or Bluetooth and press any button on it.") : t("The controller is connected. Click to see what each button does.")}
-    >
-      <Icon name="gamepad" size={15} />
-      <span className="gv-padchip__text">{text}</span>
-    </button>
+    />
   );
 }
 
@@ -115,10 +96,8 @@ export function PadHold() {
   const kind = usePadState().pad?.kind;
   if (!hold) return null;
   return (
-    <div className="gv-padhold" role="status">
-      <PadGlyph button={hold.button} layout={kind === "xbox" ? "xbox" : "playstation"} size={20} title={padButtonName(hold.button, kind)} />
-      <span>{t("Keep holding: {action}", { action: padActionLabel(t, hold.action) })}</span>
-      <span className="gv-padhold__bar" key={hold.action} style={{ animationDuration: `${PAD_HOLD_MS}ms` }} />
-    </div>
+    <PadHoldBar button={hold.button} kind={kind}>
+      {t("Keep holding: {action}", { action: padActionLabel(t, hold.action) })}
+    </PadHoldBar>
   );
 }

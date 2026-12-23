@@ -1,13 +1,10 @@
+import { DOC_WORDS } from "@theatre-suite/show-files/bardo/words";
 import type { DocIndex } from "../model/derive";
 import { buildList, orderedCharacters, type ListBlock, type PageOf } from "../model/lists";
 import type { CastConfig, CharactersConfig, DocData, ImageConfig, ListConfig, TitleConfig } from "../model/types";
 import { DEFAULT_CAST_CONFIG, DEFAULT_CHARACTERS_CONFIG, DEFAULT_TITLE_CONFIG, defaultListConfig } from "../model/defaults";
 
-/** Words printed in the script (in the script language, not the interface language). */
-export const DOC_WORDS = {
-  it: { basedOn: "liberamente ispirato a", by: "di", actors: "Interpreti", version: "Versione", untitled: "Titolo dell’opera", continued: "(segue)", noCharacters: "Aggiungi i personaggi dalla scheda, oppure scrivi un nome a inizio riga e premi Tab." },
-  en: { basedOn: "freely based on", by: "by", actors: "Cast", version: "Version", untitled: "Title of the play", continued: "(cont’d)", noCharacters: "Add characters from their sheet, or type a name at the start of a line and press Tab." },
-};
+export { DOC_WORDS };
 
 export function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

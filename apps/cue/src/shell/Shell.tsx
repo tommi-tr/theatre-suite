@@ -22,6 +22,8 @@ import { ControlsMode } from "../modes/ControlsMode";
 import { ShowMode } from "../modes/ShowMode";
 import { ReplaceScriptDialog } from "../script/ReplaceScriptDialog";
 import { addNoteHere } from "../script/ScriptStage";
+import { ProposalsDialog } from "../prepare/ProposalsDialog";
+import { startBardoWatch, updateScript, useBardoNews } from "../lib/script";
 import { startScriptSync, useScriptDoc } from "../script/store";
 import { applySavedOutputs } from "../settings/outputStatus";
 import { startAudioSync, startLibrarySync } from "../store/library";
@@ -30,6 +32,7 @@ import { startRunSync } from "../show/run";
 import { startLink } from "../lib/linkRuntime";
 import { startFollow } from "../script/follow";
 import { LockButton, LockVeil, ShowStatusLine } from "../show/ShowParts";
+import { PadHold, usePad } from "../show/pad";
 import { LinkBorder, UnavailableVeil } from "../show/LinkPanel";
 import { lockBlocks } from "../show/useShowKeys";
 
@@ -45,8 +48,10 @@ export function Shell() {
   const instance = useUi((s) => s.instance);
   const [maximized, setMaximized] = useState(false);
 
+  usePad();
   // The PDF of the script follows the open show.
   useEffect(() => startScriptSync(), []);
+  useEffect(() => startBardoWatch(), []);
   // The memories and tracks of the linked files follow the show; the sound output chosen last time is asked again.
   useEffect(() => {
     void applySavedOutputs();
@@ -240,6 +245,7 @@ export function Shell() {
           </Button>
         </div>
       ) : null}
+      {show ? <BardoBand /> : null}
       {show ? <VideoBand /> : null}
       <main className="cue-body">
         {!show ? <StartScreen /> : mode === "prepare" ? <PrepareMode /> : mode === "projections" ? <ProjectionsMode /> : mode === "controls" ? <ControlsMode /> : <ShowMode />}
@@ -249,14 +255,34 @@ export function Shell() {
       </StatusBar>
       {dialog === "settings" ? <SettingsDialog /> : null}
       {dialog === "versions" ? <VersionsDialog /> : null}
+      {dialog === "proposals" ? <ProposalsDialog onClose={() => useUi.getState().closeDialog()} /> : null}
       {dialog === "newShow" ? <NewShowDialog /> : null}
       <ReplaceScriptDialog />
       <LockVeil />
+      <PadHold />
       {show && mode === "show" ? <LinkBorder /> : null}
       {show && mode === "show" ? <UnavailableVeil /> : null}
       <ConfirmHost />
       <AppToast />
     </div>
+  );
+}
+
+/** In Prepara: the script was saved again in Bardo after Cue made its pages. Never during the show. */
+function BardoBand() {
+  const t = useT();
+  const mode = useUi((s) => s.mode);
+  const news = useBardoNews((s) => (s.sha256 !== s.later ? s.sha256 : null));
+  if (!news || mode !== "prepare") return null;
+  return (
+    <AlertBand
+      tone="warn"
+      title={t("The script was changed in Bardo.")}
+      action={{ label: t("Update the script"), icon: "sync", onClick: () => void updateScript(t) }}
+      dismiss={{ label: t("Later"), onClick: () => useBardoNews.setState({ later: news }) }}
+    >
+      {t("You see what changed, and where notes and GOs go, before applying.")}
+    </AlertBand>
   );
 }
 

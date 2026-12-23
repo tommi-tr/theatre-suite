@@ -106,13 +106,14 @@ describe("library", () => {
     expect(lib.emergencyValues()!.slice(0, 4)).toEqual([255, 255, 255, 200]);
   });
 
-  it("gives the audio engine every track, with a copy for each sound changed in Cue", () => {
+  it("gives the audio engine every track, with a copy for each sound of a GO", () => {
     const sync = demoLibrary().audioSync(DEMO_GOS);
     expect(sync).toHaveLength(1);
     expect(sync[0].sourceId).toBe(DEMO_SOUNDS_ID);
     const ids = sync[0].tracks.map((t) => t.id);
-    expect(ids).toEqual(["trk-campane", "trk-minuetto", "trk-valzer", "trk-pioggia", "trk-tuono", "trk-applausi", "trk-applausi#a12s"]);
-    const copy = sync[0].tracks[6];
+    expect(ids.slice(0, 6)).toEqual(["trk-campane", "trk-minuetto", "trk-valzer", "trk-pioggia", "trk-tuono", "trk-applausi"]);
+    expect(ids.length).toBe(6 + DEMO_GOS.flatMap((g) => g.actions).filter((a) => a.kind === "audio").length);
+    const copy = sync[0].tracks.find((x) => x.id === "trk-applausi#a12s")!;
     expect(copy.volumeDb).toBe(-1);
     expect(copy.path).toBe("C:\\Spettacoli\\La locandiera\\audio\\Applausi.wav");
     // Times made explicit.

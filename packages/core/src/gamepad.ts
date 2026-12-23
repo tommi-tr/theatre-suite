@@ -8,6 +8,8 @@ import { useSyncExternalStore } from "react";
  * - `createPadTracker`: from raw readings to press / hold / release events (pure, tested).
  * - `createPadMonitor`: finds the controller, polls it, gives its state to the interface and the events to who listens.
  * - `pads`: the monitor of the app (one poll, however many listen); `usePadState()` in React.
+ * - `padCommands`: from the buttons to the commands of an app (its own map and its own list of actions).
+ * - the sticks (`onSticks`, `pads.sticks()`) are analog, with a dead zone and a gentle start (`stickCurve`).
  *
  * Rules that hold for every app: a button already down when the controller appears, or while its listener is not
  * enabled (a dialog open, Lock on…), does nothing until it is released and pressed again.
@@ -155,6 +157,40 @@ export function createPadTracker(holdMs = PAD_HOLD_MS): PadTracker {
 }
 
 /* ------------------------------------------------------------------ */
+/* The sticks                                                           */
+/* ------------------------------------------------------------------ */
+
+/** The two analog sticks, −1 … 1 (right and down are positive), 0 inside the dead zone. */
+export interface PadSticks {
+  lx: number;
+  ly: number;
+  rx: number;
+  ry: number;
+}
+
+export const STICKS_AT_REST: Readonly<PadSticks> = { lx: 0, ly: 0, rx: 0, ry: 0 };
+/** A worn stick rests a little off centre: below this it is at rest. */
+export const STICK_DEAD = 0.14;
+
+/** One axis as a speed: nothing in the dead zone, then slow at first (fine movements) and 1 at the end of the travel. */
+export function stickCurve(raw: number, dead = STICK_DEAD): number {
+  const a = Math.min(1, Math.abs(raw));
+  if (!Number.isFinite(raw) || a <= dead) return 0;
+  const k = (a - dead) / (1 - dead);
+  return Math.sign(raw) * k * k;
+}
+
+/** With an unknown layout only the first stick is trusted: the other axes may be triggers, which rest at −1. */
+const readSticks = (axes: readonly number[], standard: boolean): PadSticks => ({
+  lx: stickCurve(axes[0] ?? 0),
+  ly: stickCurve(axes[1] ?? 0),
+  rx: standard ? stickCurve(axes[2] ?? 0) : 0,
+  ry: standard ? stickCurve(axes[3] ?? 0) : 0,
+});
+const sameSticks = (a: PadSticks, b: PadSticks) => a.lx === b.lx && a.ly === b.ly && a.rx === b.rx && a.ry === b.ry;
+const resting = (s: PadSticks) => sameSticks(s, STICKS_AT_REST);
+
+/* ------------------------------------------------------------------ */
 /* The monitor                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -184,6 +220,10 @@ export interface PadListener {
   onEvent: (e: PadEvent) => void;
   /** After how long a button held down gives `hold` (default 1 s). */
   holdMs?: number;
+  /** The sticks moved. Always told when they are back at rest, also because the listener was disabled or the controller went away. */
+  onSticks?: (s: PadSticks) => void;
+  /** The buttons down were made void: the listener was disabled, or the controller went away. No `release` follows. */
+  onMuted?: () => void;
 }
 
 export interface PadVibration {
@@ -198,6 +238,8 @@ export interface PadMonitor {
   /** Called when the state changes. */
   subscribe(fn: () => void): () => void;
   listen(l: PadListener): () => void;
+  /** Where the sticks are now (not in the state: they move all the time). */
+  sticks(): PadSticks;
   /** A short vibration, where the controller and the system can do it. */
   vibrate(v?: PadVibration): void;
 }
@@ -243,8 +285,29 @@ const browserSource: PadSource = {
 export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
   let state = NONE;
   let current: string | null = null;
+  let sticks: PadSticks = STICKS_AT_REST;
   const watchers = new Set<() => void>();
-  const listeners = new Map<PadListener, PadTracker>();
+  interface Entry {
+    tracker: PadTracker;
+    /** What this listener was last told of the sticks. */
+    told: PadSticks;
+    /** It heard of a button going down that has not come up yet. */
+    pressed: Set<PadButton>;
+  }
+  const listeners = new Map<PadListener, Entry>();
+  const tellSticks = (l: PadListener, e: Entry, s: PadSticks) => {
+    if (!l.onSticks || sameSticks(e.told, s)) return;
+    e.told = s;
+    l.onSticks(s);
+  };
+  /** Nothing of this listener goes on: buttons down are void, the sticks are at rest for it. */
+  const silence = (l: PadListener, e: Entry) => {
+    e.tracker.mute();
+    tellSticks(l, e, STICKS_AT_REST);
+    if (!e.pressed.size) return;
+    e.pressed.clear();
+    l.onMuted?.();
+  };
   let stopTimer: (() => void) | null = null;
   let stopEvents: (() => void) | null = null;
 
@@ -264,9 +327,13 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
     const fresh = key !== current;
     if (fresh) {
       current = key;
-      for (const t of listeners.values()) t.reset();
+      for (const [l, e] of [...listeners]) {
+        silence(l, e);
+        e.tracker.reset();
+      }
     }
     if (!p) {
+      sticks = STICKS_AT_REST;
       if (state !== NONE) set(NONE);
       stopTimer?.();
       stopTimer = null;
@@ -282,20 +349,20 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
         last: pressed.at(-1) ?? (fresh ? null : state.last),
       });
     const now = src.now();
-    for (const [l, tracker] of [...listeners]) {
-      const events = tracker.read(raw, now);
-      if (!l.enabled()) {
-        tracker.mute();
-        continue;
-      }
+    sticks = readSticks(p.axes ?? [], p.mapping === "standard");
+    for (const [l, entry] of [...listeners]) {
+      const events = entry.tracker.read(raw, now);
+      let open = l.enabled();
       for (const e of events) {
         // The action of a button may close the door for the next one (it opened a dialog).
-        if (!l.enabled()) {
-          tracker.mute();
-          break;
-        }
+        if (!open) break;
+        if (e.type === "press") entry.pressed.add(e.button);
+        else if (e.type === "release") entry.pressed.delete(e.button);
         l.onEvent(e);
+        open = l.enabled();
       }
+      if (open) tellSticks(l, entry, resting(sticks) ? STICKS_AT_REST : sticks);
+      else silence(l, entry);
     }
   };
 
@@ -316,10 +383,12 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
     stopTimer = stopEvents = null;
     current = null;
     state = NONE;
+    sticks = STICKS_AT_REST;
   };
 
   return {
     getState: () => state,
+    sticks: () => sticks,
     subscribe(fn) {
       watchers.add(fn);
       begin();
@@ -329,9 +398,11 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
       };
     },
     listen(l) {
-      listeners.set(l, createPadTracker(l.holdMs));
+      listeners.set(l, { tracker: createPadTracker(l.holdMs), told: STICKS_AT_REST, pressed: new Set() });
       begin();
       return () => {
+        const e = listeners.get(l);
+        if (e) silence(l, e);
         listeners.delete(l);
         end();
       };
@@ -384,4 +455,80 @@ export function readPadMap<A extends string>(raw: unknown, defaults: Record<A, P
   for (const a of actions) if (r[a] === null || isPadButton(r[a])) take(a, r[a] as PadButton | null);
   for (const a of actions) if (!(a in out)) take(a, defaults[a]);
   return Object.fromEntries(actions.map((a) => [a, out[a]])) as Record<A, PadButton | null>;
+}
+
+/* ------------------------------------------------------------------ */
+/* From buttons to commands                                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * How a button gives its command: `press` at once; `hold` after the button was held for `PAD_HOLD_MS` (what changes the
+ * whole stage); `while` for as long as it is down (it ends when the button comes up, or when it can no longer act).
+ */
+export type PadActionKind = "press" | "hold" | "while";
+
+export type PadMeaning<A extends string> = {
+  action: A;
+  /** `run` the command; `hold`: the button of a held command went down (show how much is left); `end`: it came up. */
+  what: "run" | "hold" | "end";
+};
+
+/** What an event of the controller means for an app. */
+export function padMeaning<A extends string>(map: Record<A, PadButton | null>, kind: (a: A) => PadActionKind, e: PadEvent): PadMeaning<A> | null {
+  const action = padAction(map, e.button);
+  if (!action) return null;
+  const k = kind(action);
+  if (e.type === "release") return k === "press" ? null : { action, what: "end" };
+  if (e.type === "hold") return k === "hold" ? { action, what: "run" } : null;
+  return { action, what: k === "hold" ? "hold" : "run" };
+}
+
+export interface PadCommands<A extends string> {
+  /** May the controller act now? */
+  enabled: () => boolean;
+  map: () => Record<A, PadButton | null>;
+  kind: (a: A) => PadActionKind;
+  run: (a: A) => void;
+  /** A `while` command ends. */
+  end?: (a: A) => void;
+  /** The button of a held command went down (for the bar that fills up), null = no longer. */
+  onHold?: (h: { action: A; button: PadButton } | null) => void;
+  onSticks?: (s: PadSticks) => void;
+}
+
+/** Gives the commands of an app from its controller, until the returned function is called. */
+export function padCommands<A extends string>(o: PadCommands<A>, monitor: PadMonitor = pads): () => void {
+  let holding: PadButton | null = null;
+  /** The `while` commands running, by button: they end with that button even if the map changed meanwhile. */
+  const active = new Map<PadButton, A>();
+  const setHold = (h: { action: A; button: PadButton } | null) => {
+    if (!h && !holding) return;
+    holding = h?.button ?? null;
+    o.onHold?.(h);
+  };
+  return monitor.listen({
+    enabled: o.enabled,
+    onSticks: o.onSticks,
+    onMuted: () => {
+      setHold(null);
+      const ending = [...active.values()];
+      active.clear();
+      for (const a of ending) o.end?.(a);
+    },
+    onEvent: (e) => {
+      if (e.type === "release") {
+        const a = active.get(e.button);
+        if (a !== undefined) {
+          active.delete(e.button);
+          return o.end?.(a);
+        }
+      }
+      const m = padMeaning(o.map(), o.kind, e);
+      if (m?.what === "hold") return setHold({ action: m.action, button: e.button });
+      if (holding === e.button) setHold(null);
+      if (m?.what !== "run") return;
+      if (o.kind(m.action) === "while") active.set(e.button, m.action);
+      o.run(m.action);
+    },
+  });
 }

@@ -22,6 +22,7 @@ import {
   sortGos,
   updateAction,
   type Action,
+  type AudioAction,
   type Go,
   type GoAnchor,
 } from "./gos";
@@ -199,12 +200,10 @@ describe("departments and engine ids", () => {
     expect(goDepts(mk("a", 1, 0, [sound("s", "t"), { id: "p", kind: "projection" }]))).toEqual(["audio", "video"]);
   });
 
-  it("gives a changed sound its own engine copy", () => {
-    expect(audioEngineTrackId({ id: "a1", kind: "audio", ref: { sourceId: "d", itemId: "t1" } })).toBe("t1");
-    expect(audioEngineTrackId({ id: "a1", kind: "audio", ref: { sourceId: "d", itemId: "t1" }, levelDb: -3 })).toBe("t1#a1");
-    expect(audioEngineTrackId({ id: "a1", kind: "audio", ref: { sourceId: "d", itemId: "t1" }, times: { fade: 2 } })).toBe("t1#a1");
-    // A delay alone does not change the track.
-    expect(audioEngineTrackId({ id: "a1", kind: "audio", ref: { sourceId: "d", itemId: "t1" }, times: { delay: 2 } })).toBe("t1");
+  it("gives every sound its own engine copy, the same whatever its level (it can move while it plays)", () => {
+    expect(audioEngineTrackId({ id: "a1", ref: { sourceId: "d", itemId: "t1" } })).toBe("t1#a1");
+    const louder: AudioAction = { id: "a1", kind: "audio", ref: { sourceId: "d", itemId: "t1" }, levelDb: -3, times: { fade: 2 } };
+    expect(audioEngineTrackId(louder)).toBe("t1#a1");
   });
 
   it("lists the actions that point to items", () => {

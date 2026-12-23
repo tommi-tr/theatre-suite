@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { PAD_BUTTONS, assignPad, createPadMonitor, createPadTracker, isPlayStation, padAction, padButtonName, padKind, padName, readPadMap, type PadButton, type PadEvent, type PadSource } from "./gamepad";
+import { PAD_BUTTONS, assignPad, createPadMonitor, createPadTracker, isPlayStation, padAction, padCommands, stickCurve, padButtonName, padKind, padName, readPadMap, type PadButton, type PadEvent, type PadSource } from "./gamepad";
 
 const SENSE = "DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)";
 const XBOX = "Xbox 360 Controller (XInput STANDARD GAMEPAD)";
@@ -87,6 +87,11 @@ function bench() {
       time += ms;
       tick?.();
     },
+    tilt: (id: string, ms: number, axes: number[], extra: object = {}) => {
+      list = [pad(id, [], { axes, ...extra })];
+      time += ms;
+      tick?.();
+    },
     unplug: () => {
       list = [null];
       conn();
@@ -171,5 +176,100 @@ describe("which button does what", () => {
     expect(readPadMap(null, map)).toEqual(map);
     expect(readPadMap({ go: "circle", back: "banana", blackout: "up" }, map)).toEqual({ go: "circle", back: null, blackout: "up" });
     expect(readPadMap({ go: null }, map)).toEqual({ go: null, back: "circle", blackout: null });
+  });
+});
+
+describe("the sticks", () => {
+  it("rest inside the dead zone, start gently and arrive at full speed", () => {
+    expect(stickCurve(0.1)).toBe(0);
+    expect(stickCurve(NaN)).toBe(0);
+    expect(stickCurve(0.4)).toBeGreaterThan(0);
+    expect(stickCurve(0.4)).toBeLessThan(0.2);
+    expect(stickCurve(-1)).toBe(-1);
+    expect(stickCurve(1.02)).toBe(1);
+  });
+  it("tells the movement, and always that it ended", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    let on = true;
+    const got: number[] = [];
+    m.listen({ enabled: () => on, onEvent: () => {}, onSticks: (s) => got.push(s.ly) });
+    b.connect(SENSE);
+    b.tilt(SENSE, 20, [0, 1, 0, 0]);
+    b.tilt(SENSE, 20, [0, 1, 0, 0]);
+    expect(got).toEqual([1]);
+    b.tilt(SENSE, 20, [0, 0.05, 0, 0]);
+    expect(got).toEqual([1, 0]);
+    b.tilt(SENSE, 20, [0, -1, 0, 0]);
+    on = false;
+    b.tilt(SENSE, 20, [0, -1, 0, 0]);
+    expect(got).toEqual([1, 0, -1, 0]);
+    on = true;
+    b.tilt(SENSE, 20, [0, -1, 0, 0]);
+    b.unplug();
+    expect(got).toEqual([1, 0, -1, 0, -1, 0]);
+  });
+  it("trusts only the first stick of an unknown layout", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    m.listen({ enabled: () => true, onEvent: () => {} });
+    b.connect("odd pad");
+    b.tilt("odd pad", 20, [0, 1, -1, -1], { mapping: "" });
+    expect(m.sticks()).toEqual({ lx: 0, ly: 1, rx: 0, ry: 0 });
+  });
+});
+
+describe("from buttons to commands", () => {
+  type A = "go" | "blackout" | "reserve";
+  const setup = () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    const log: string[] = [];
+    const s = { on: true, map: { go: "cross", blackout: "l2", reserve: "l1" } as Record<A, PadButton | null> };
+    const stop = padCommands<A>({ enabled: () => s.on, map: () => s.map, kind: (a) => (a === "go" ? "press" : a === "blackout" ? "hold" : "while"), run: (a) => log.push(a), end: (a) => log.push(`end ${a}`), onHold: (h) => log.push(h ? `hold ${h.action}` : "hold no") }, m);
+    b.connect(SENSE);
+    return { b, s, log, stop };
+  };
+  it("GO at once, Blackout after a second, the reservation while it is held", () => {
+    const { b, log } = setup();
+    b.press(SENSE, 20, "cross");
+    b.press(SENSE, 20);
+    expect(log.splice(0)).toEqual(["go"]);
+    b.press(SENSE, 20, "l2");
+    b.press(SENSE, 300);
+    expect(log.splice(0)).toEqual(["hold blackout", "hold no"]);
+    b.press(SENSE, 20, "l2");
+    b.press(SENSE, 1000, "l2");
+    b.press(SENSE, 20);
+    expect(log.splice(0)).toEqual(["hold blackout", "hold no", "blackout"]);
+    b.press(SENSE, 20, "l1");
+    b.press(SENSE, 5000, "l1", "cross");
+    b.press(SENSE, 20, "l1");
+    b.press(SENSE, 20);
+    expect(log).toEqual(["reserve", "go", "end reserve"]);
+  });
+  it("lets the reservation go when a dialog opens, the controller goes away, or nobody listens any more", () => {
+    const { b, s, log, stop } = setup();
+    b.press(SENSE, 20, "l1");
+    s.on = false;
+    b.press(SENSE, 20, "l1");
+    s.on = true;
+    b.press(SENSE, 20, "l1");
+    b.press(SENSE, 20);
+    expect(log.splice(0)).toEqual(["reserve", "end reserve"]);
+    b.press(SENSE, 20, "l1");
+    b.unplug();
+    expect(log.splice(0)).toEqual(["reserve", "end reserve"]);
+    b.connect(SENSE);
+    b.press(SENSE, 20, "l1");
+    stop();
+    expect(log).toEqual(["reserve", "end reserve"]);
+  });
+  it("ends what the button started, even with another map", () => {
+    const { b, s, log } = setup();
+    b.press(SENSE, 20, "l1");
+    s.map = { go: "l1", blackout: null, reserve: null };
+    b.press(SENSE, 20);
+    expect(log).toEqual(["reserve", "end reserve"]);
   });
 });

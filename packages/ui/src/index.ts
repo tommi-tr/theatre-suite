@@ -4,3 +4,4 @@ export * from "./launcherLink";
 export * from "./system";
 export * from "./confirm";
 export * from "./padGlyph";
+export * from "./pad";

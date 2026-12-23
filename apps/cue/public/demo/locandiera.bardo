@@ -1,0 +1,1654 @@
+{
+ "format": "bardo",
+ "formatVersion": 1,
+ "app": "Bardo",
+ "savedAt": "2026-11-20T00:00:00.000Z",
+ "data": {
+  "items": [
+   {
+    "id": "item-1",
+    "cat": "luce",
+    "name": "Sera",
+    "description": ""
+   },
+   {
+    "id": "item-2",
+    "cat": "suono",
+    "name": "Tuono",
+    "description": ""
+   },
+   {
+    "id": "item-3",
+    "cat": "luce",
+    "name": "Luce calda",
+    "description": ""
+   }
+  ],
+  "lang": "it",
+  "meta": {
+   "title": "La locandiera",
+   "subtitle": "Atto primo (estratto)",
+   "basedOn": "",
+   "authors": "Carlo Goldoni",
+   "translation": ""
+  },
+  "characters": [
+   {
+    "id": "marchese",
+    "name": "Il Marchese di Forlipopoli",
+    "short": "",
+    "long": "",
+    "actor": "",
+    "cue": "Marchese"
+   },
+   {
+    "id": "conte",
+    "name": "Il Conte d’Albafiorita",
+    "short": "",
+    "long": "",
+    "actor": "",
+    "cue": "Conte"
+   },
+   {
+    "id": "cavaliere",
+    "name": "Il Cavaliere di Ripafratta",
+    "short": "",
+    "long": "",
+    "actor": "",
+    "cue": "Cavaliere"
+   },
+   {
+    "id": "mirandolina",
+    "name": "Mirandolina",
+    "short": "locandiera",
+    "long": "",
+    "actor": "",
+    "cue": "Mirandolina"
+   },
+   {
+    "id": "fabrizio",
+    "name": "Fabrizio",
+    "short": "cameriere di locanda",
+    "long": "",
+    "actor": "",
+    "cue": "Fabrizio"
+   }
+  ],
+  "version": "1.0",
+  "versionLabel": "copione di scena"
+ },
+ "content": [
+  {
+   "type": "auto",
+   "attrs": {
+    "id": "auto-title",
+    "kind": "title",
+    "config": {}
+   }
+  },
+  {
+   "type": "auto",
+   "attrs": {
+    "id": "auto-characters",
+    "kind": "characters",
+    "config": {
+     "show": "short",
+     "order": "manual",
+     "title": "Personaggi"
+    }
+   }
+  },
+  {
+   "type": "act",
+   "attrs": {
+    "id": "act-1",
+    "title": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "scene",
+   "attrs": {
+    "id": "scene-1",
+    "title": "",
+    "place": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-2"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sala di locanda. Il Marchese di Forlipopoli ed il Conte d’Albafiorita."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-4",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Fra voi e me vi è qualche differenza."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-6",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sulla locanda tanto vale il vostro denaro, quanto vale il mio."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-8",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Ma se la locandiera usa a me delle distinzioni, mi si convengono più che a voi."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-10",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Per qual ragione?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-12",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Io sono il Marchese di Forlipopoli."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-14",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Ed io sono il Conte d’Albafiorita."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-16",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sì, Conte! Contea comprata."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-18",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Io ho comprata la contea, quando voi avete venduto il marchesato."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-20",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Oh basta: son chi sono, e mi si deve portar rispetto."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-22",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Chi ve lo perde il rispetto? Voi siete quello, che con troppa libertà parlando..."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-24",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Io sono in questa locanda, perché amo la locandiera. Tutti lo sanno, e tutti devono rispettare una giovane che piace a me."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-26",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Oh, questa è bella! Voi mi vorreste impedire ch’io amassi Mirandolina? Perché credete ch’io sia in Firenze? Perché credete ch’io sia in questa locanda?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-28",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Oh bene. Voi non farete niente."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-30",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Io no, e voi sì?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-32",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Io sì, e voi no. Io son chi sono. Mirandolina ha bisogno della mia protezione."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-34",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Mirandolina ha bisogno di denari, e non di protezione."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-36",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Denari?... non ne mancano."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-38",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Io spendo uno zecchino il giorno, signor Marchese, e la regalo continuamente."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-40",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Ed io quel che fo non lo dico."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-42",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Voi non lo dite, ma già si sa."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-44",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Non si sa tutto."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-46",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sì! caro signor Marchese, si sa. I camerieri lo dicono. Tre paoletti il giorno."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-48",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "A proposito di camerieri; vi è quel cameriere che ha nome Fabrizio, mi piace poco. Parmi che la locandiera lo guardi assai di buon occhio."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-50",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Può essere che lo voglia sposare. Non sarebbe cosa mal fatta. Sono sei mesi che è morto il di lei padre. Sola una giovane alla testa di una locanda si troverà imbrogliata. Per me, se si marita, le ho promesso trecento scudi."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-52",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Se si mariterà, io sono il suo protettore, e farò io... E so io quello che farò."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-54",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Venite qui: facciamola da buoni amici. Diamole trecento scudi per uno."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-56",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Quel ch’io faccio, lo faccio segretamente, e non me ne vanto. Son chi sono. Chi è di là?"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(chiama)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-59",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "(Spiantato! Povero e superbo!)"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(da sé)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "attrs": {
+    "id": "scene-61",
+    "title": "",
+    "place": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-62"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Fabrizio e detti."
+    },
+    {
+     "type": "text",
+     "text": " Entra la "
+    },
+    {
+     "type": "text",
+     "text": "luce della sera",
+     "marks": [
+      {
+       "type": "cat",
+       "attrs": {
+        "cat": "luce",
+        "item": "item-1"
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-64",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Mi comandi, signore."
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(al Marchese)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-67",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Signore? Chi ti ha insegnato la creanza?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-69",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "La perdoni."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-71",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Ditemi: come sta la padroncina?"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(a Fabrizio)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-74",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sta bene, illustrissimo."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-76",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "È alzata dal letto?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-78",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Illustrissimo sì."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-80",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Asino."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-82",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Perché, illustrissimo signore?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-84",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Che cos’è questo illustrissimo?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-86",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "È il titolo che ho dato anche a quell’altro Cavaliere."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-88",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Tra lui e me vi è qualche differenza."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-90",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sentite?"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(a Fabrizio)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-93",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "(Dice la verità. Ci è differenza: me ne accorgo nei conti.)"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(piano al Conte)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-96",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Di’ alla padrona che venga da me, che le ho da parlare."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-98",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Eccellenza sì. Ho fallato questa volta?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-100",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Va bene. Sono tre mesi che lo sai; ma sei un impertinente."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-102",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Come comanda, Eccellenza."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-104",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Vuoi vedere la differenza che passa fra il Marchese e me?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-106",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Che vorreste dire?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-108",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Tieni. Ti dono uno zecchino. Fa che anch’egli te ne doni un altro."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-110",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Grazie, illustrissimo. Eccellenza..."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-112",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Non getto il mio, come i pazzi. Vattene."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-114",
+    "speaker": "fabrizio",
+    "name": "Fabrizio"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Illustrissimo signore, il cielo la benedica. Eccellenza. (Rifinito. Fuor del suo paese non vogliono esser titoli per farsi stimare, vogliono esser quattrini.)"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(parte)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "attrs": {
+    "id": "scene-116",
+    "title": "",
+    "place": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-117"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Il Marchese ed il Conte."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-119",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Voi credete di soverchiarmi con i regali, ma non farete niente. Il mio grado val più di tutte le vostre monete."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-121",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Io non apprezzo quel che vale, ma quello che si può spendere."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-123",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Spendete pure a rotta di collo. Mirandolina non fa stima di voi."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-125",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Con tutta la vostra gran nobiltà, credete voi di essere da lei stimato? Vogliono esser denari."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-127",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Che denari? Vuol esser protezione. Esser buono in un incontro di far un piacere."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-129",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sì, esser buono in un incontro di prestar cento doppie."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-131",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Farsi portar rispetto bisogna."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-133",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Quando non mancano denari, tutti rispettano."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-135",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Voi non sapete quel che vi dite."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-137",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "L’intendo meglio di voi."
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "attrs": {
+    "id": "scene-138",
+    "title": "",
+    "place": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-139"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Il Cavaliere di Ripafratta dalla sua camera, e detti."
+    },
+    {
+     "type": "text",
+     "text": " Lontano, un "
+    },
+    {
+     "type": "text",
+     "text": "tuono",
+     "marks": [
+      {
+       "type": "cat",
+       "attrs": {
+        "cat": "suono",
+        "item": "item-2"
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-141",
+    "speaker": "cavaliere",
+    "name": "Cavaliere"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Amici, che cos’è questo romore? Vi è qualche dissensione fra di voi altri?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-143",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Si disputava sopra un bellissimo punto."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-145",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Il Conte disputa meco sul merito della nobiltà."
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(ironico)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-148",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Io non levo il merito alla nobiltà: ma sostengo, che per cavarsi dei capricci, vogliono esser denari."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-150",
+    "speaker": "cavaliere",
+    "name": "Cavaliere"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Veramente, Marchese mio..."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-152",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Orsù, parliamo d’altro."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-154",
+    "speaker": "cavaliere",
+    "name": "Cavaliere"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Perché siete venuti a simil contesa?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-156",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Per un motivo il più ridicolo della terra."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-158",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sì, bravo! il Conte mette tutto in ridicolo."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-160",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Il signor Marchese ama la nostra locandiera. Io l’amo ancor più di lui. Egli pretende corrispondenza, come un tributo alla sua nobiltà. Io la spero, come una ricompensa alle mie attenzioni. Pare a voi che la questione non sia ridicola?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-162",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Bisogna sapere con quanto impegno io la proteggo."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-164",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Egli la protegge, ed io spendo."
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(al Cavaliere)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-167",
+    "speaker": "cavaliere",
+    "name": "Cavaliere"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "In verità non si può contendere per ragione alcuna che lo meriti meno. Una donna vi altera? vi scompone? Una donna? che cosa mai mi convien sentire? Una donna? Io certamente non vi è pericolo che per le donne abbia che dir con nessuno. Non le ho mai amate, non le ho mai stimate, e ho sempre creduto che sia la donna per l’uomo una infermità insopportabile."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-169",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "In quanto a questo poi, Mirandolina ha un merito estraordinario."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-171",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sin qua il signor Marchese ha ragione. La nostra padroncina della locanda è veramente amabile."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-173",
+    "speaker": "cavaliere",
+    "name": "Cavaliere"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Quando l’amo, è molto più di una donna. Che cosa ha ella di straordinario, che non abbiano l’altre donne?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-175",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Ha un tratto nobile, che incanta."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-177",
+    "speaker": "conte",
+    "name": "Conte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "È bella, parla bene, veste con pulizia, è di un ottimo gusto."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-179",
+    "speaker": "cavaliere",
+    "name": "Cavaliere"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Tutte cose che non vagliono un fico. Sono tre giorni ch’io sono in questa locanda, e non mi ha fatto specie veruna."
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "attrs": {
+    "id": "scene-180",
+    "title": "",
+    "place": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-181"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Mirandolina e detti."
+    },
+    {
+     "type": "text",
+     "text": " La scena si fa "
+    },
+    {
+     "type": "text",
+     "text": "più calda",
+     "marks": [
+      {
+       "type": "cat",
+       "attrs": {
+        "cat": "luce",
+        "item": "item-3"
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-183",
+    "speaker": "mirandolina",
+    "name": "Mirandolina"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "M’inchino a questi cavalieri. Chi mi domanda di lor signori?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-185",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Io vi domando, ma non qui."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-187",
+    "speaker": "mirandolina",
+    "name": "Mirandolina"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Dove mi vuole, Eccellenza?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-189",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Nella mia camera."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-191",
+    "speaker": "mirandolina",
+    "name": "Mirandolina"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Nella sua camera? Se ha bisogno di qualche cosa verrà il cameriere a servirla."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-193",
+    "speaker": "marchese",
+    "name": "Marchese"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "(Che dite di quel contegno?)"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(al Cavaliere)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-196",
+    "speaker": "cavaliere",
+    "name": "Cavaliere"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "(Quello che voi chiamate contegno, io lo chiamerei temerità, impertinenza.)"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(al Marchese)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "versions": []
+}

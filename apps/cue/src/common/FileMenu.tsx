@@ -3,7 +3,7 @@ import { basename, useT } from "@theatre-suite/core";
 import { Button, Icon, Kbd, type IconName } from "@theatre-suite/ui";
 import { api, appWindow, isDemo, isTauri } from "../lib/api";
 import { newDocDialog, openDemo, openDocDialog, openRecent, saveDoc } from "../lib/files";
-import { exportScript, loadScript, replaceScript } from "../lib/script";
+import { exportScript, loadScript, replaceScript, updateScript } from "../lib/script";
 import { useDoc } from "../store/doc";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
@@ -17,6 +17,7 @@ export function FileMenu() {
   const filePath = useDoc((s) => s.filePath);
   const hasDoc = useDoc((s) => s.show !== null);
   const hasScript = useDoc((s) => s.show?.script?.kind === "pdf");
+  const fromBardo = useDoc((s) => !!s.show?.script?.bardo);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
@@ -64,6 +65,8 @@ export function FileMenu() {
           {item("saveAs", "save", t("Save as…"), "Ctrl Shift S", () => saveDoc(t, true), { disabled: !hasDoc })}
           {item("versions", "history", t("Versions…"), null, () => useUi.getState().openDialog("versions"), { disabled: !hasDoc })}
           <div className="cue-menu__sep" />
+          {fromBardo ? item("updateScript", "sync", t("Update the script from Bardo"), null, () => void updateScript(t)) : null}
+          {fromBardo ? item("proposals", "sparkle", t("GOs from the script…"), null, () => useUi.getState().openDialog("proposals")) : null}
           {hasScript
             ? item("replaceScript", "upload", t("Replace the script…"), null, () => void replaceScript(t))
             : item("loadScript", "upload", t("Load the script…"), null, () => void loadScript(t), { disabled: !hasDoc })}

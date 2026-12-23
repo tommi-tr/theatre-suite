@@ -338,14 +338,14 @@ export class Library {
 
   /**
    * The audio engine's tracks, per Diaframma source (ids as in the file; the native side adds the source prefix):
-   * every track with its own times made explicit, plus one copy `trackId#actionId` for each sound of a GO that
-   * changes its fade in or level (`audioEngineTrackId`).
+   * every track with its own times made explicit, plus one copy `trackId#actionId` for each sound of a GO, with
+   * its fade in and level (`audioEngineTrackId`).
    */
   audioSync(gos: readonly Go[]): { sourceId: string; tracks: SyncTrack[] }[] {
     const variants = new Map<string, AudioAction[]>();
     for (const g of gos)
       for (const a of g.actions)
-        if (a.kind === "audio" && audioEngineTrackId(a) !== a.ref.itemId) {
+        if (a.kind === "audio") {
           const list = variants.get(a.ref.sourceId) ?? [];
           list.push(a);
           variants.set(a.ref.sourceId, list);

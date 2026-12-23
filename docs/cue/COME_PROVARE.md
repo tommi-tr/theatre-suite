@@ -1,15 +1,14 @@
-# Cue 0.6.1 — Come provare (test globale)
+# Cue 0.7.0 — Come provare (test globale)
 
 Cue lavora con i file di Diaframma (suono) e Granvelo (luci). Prima di iniziare tieni a portata di mano uno spettacolo con un copione in PDF, un file `.diaframma` con qualche traccia e un file `.granvelo` con qualche memoria (vanno bene quelli di prova).
 
 ## 0. Installare
-1. GitHub → **Actions** → "Cue · Windows installer" → l'ultimo run verde del ramo `cue-dev` → in fondo **Artifacts** → scarica `Cue-Windows-installer` ed estrai lo zip.
-2. Doppio clic su `Cue_0.6.1_x64-setup.exe`. Se compare "Windows ha protetto il PC": **Ulteriori informazioni → Esegui comunque**.
-3. Allo stesso modo installa, dallo stesso ramo, il **launcher 0.4.4** ("Launcher · Windows installer"), **Granvelo 0.6.1** e **Diaframma 0.3.2**: hanno i motori spostati e devono comportarsi esattamente come prima (una prova veloce: apri un file, un GO, un fade).
+1. Installa Cue 0.7.0 dal launcher (pagina Theatre Suite), oppure da GitHub → **Releases** → `cue-v0.7.0` → `Cue_0.7.0_x64-setup.exe`. Se compare "Windows ha protetto il PC": **Ulteriori informazioni → Esegui comunque**.
+2. Aggiorna anche Diaframma, Granvelo e Bardo. **Se usi due computer, Cue 0.7.0 va installato su entrambi.**
 
 ## 1. Un solo PC
 1. Apri Cue: "Da dove vuoi iniziare?" → **Nuovo spettacolo**, salvalo (Ctrl S) nella cartella dello spettacolo, accanto ai file di Diaframma e Granvelo.
-2. **Prepara** → **Carica il copione** → scegli il PDF. Prova rotella, W/S, ←/→ (zoom); tieni premuto **Ctrl** e scorri: lasciando Ctrl il copione torna dov'era. Premi **K** per una nota: compare la colonna Note a sinistra.
+2. **Prepara** → **Carica il copione** → scegli il PDF (o un copione `.bardo`, vedi punto 6). Prova rotella, W/S, ←/→ (zoom); tieni premuto **Ctrl** e scorri: lasciando Ctrl il copione torna dov'era. Premi **K** per una nota: compare la colonna Note a sinistra.
 3. A sinistra **File collegati** → aggiungi il `.diaframma` e il `.granvelo`. Nelle schede **Luci** e **Audio** compaiono memorie e tracce: **trascinale sul copione**. Un elemento lasciato vicino a un GO esistente si unisce a quel GO. A destra, nel pannello del GO, prova "Chi lo dà", i tempi (diventano ambra), "Parte da sola".
 4. Impostazioni (ingranaggio) → **Uscite**: scegli la scheda audio; per le luci collega l'interfaccia DMX (**chiudi prima Granvelo**: il cavo lo usa un programma alla volta, e Cue te lo dice).
 5. **Show**: Spazio = GO, Backspace = Indietro; clic su un GO futuro = diventa standby (non parte). Prova P (pausa), B (blackout), F (fade to black), E E (emergenza), Esc (ferma l'audio), Ctrl L (blocco; si sblocca tenendo premuto). Le linee verde (ultimo GO) e ambra (standby) devono essere in primo piano e le scatole allineate ai pulsanti.
@@ -24,7 +23,7 @@ Cue lavora con i file di Diaframma (suono) e Granvelo (luci). Prima di iniziare 
    `"C:\Users\<nome>\AppData\Local\Cue\cue.exe" --instance 2`
    poi, in un secondo Prompt, lo stesso con `--instance 3`. Nella barra del titolo vedi "Istanza 2" e "Istanza 3".
 3. Nella prima: Impostazioni → **Collegamento** → **Primario** (leggi l'avviso del firewall, poi "Ho capito, attiva"; se Windows chiede, consenti sulle **reti private**). Compare un codice di 6 cifre.
-4. Nella seconda: **Secondario** → scegli il primario trovato → scrivi il codice. Il secondario riceve lo spettacolo ("Spettacolo ricevuto dal primario").
+4. Nella seconda: **Secondario** → scegli il primario trovato → scrivi il codice (chi aveva già abbinato i computer con una versione precedente deve rifarlo una volta). Il secondario riceve lo spettacolo ("Spettacolo ricevuto dal primario").
 5. Prova: GO da entrambi; tieni premuto **C** su uno (prenotazione blu, l'altro vede "Prenotato…" con la linea grigia); "Togli i comandi" sul primario; "Non disponibile" sul secondario (velo blu, si torna tenendo premuto); chat; chiudi il primario → il secondario diventa rosso "Il primario non risponde".
 6. **Premuti insieme** (servono due mani o due persone): premi **P** (o B, o E E) sui due computer nello stesso istante: la pausa (il blackout, l'emergenza) deve restare **attiva**, non annullarsi. Premi **Backspace** insieme: si torna indietro **di un solo GO**. Premi **Spazio** insieme: parte **un solo GO** e chi arriva secondo legge "Quel GO è già partito".
 
@@ -33,8 +32,13 @@ Cue lavora con i file di Diaframma (suono) e Granvelo (luci). Prima di iniziare 
 2. Installa Cue su entrambi, apri lo **stesso** spettacolo solo sul primario (il secondario lo riceve).
 3. Stessi passi del punto 2 (senza `--instance`). Controlla il bordo verde e "Connesso · x ms". Stacca il cavo: bordo e pannello rossi "Scollegato da…", il primario continua normalmente; riattacca: torna verde. Tieni premuto **C** sul secondario e stacca il cavo: la prenotazione decade subito e il primario può dare il GO. Se hai il Wi-Fi su entrambi, prova "Wi-Fi di riserva" (ambra "Ora su Wi-Fi di riserva" quando stacchi il cavo).
 
-## 4. Pedale
-Arduino non si aggiunge più: al suo posto c'è "Controller PlayStation · In sviluppo" (Impostazioni → Tasti). Un qualunque pedale o tastiera che manda **F13** funziona già come GO, anche con il campo della chat attivo.
+## 4. Controller PlayStation
+1. Collega il controller con il cavo USB (o via Bluetooth) e premi un tasto qualsiasi. **Controlli** → scheda "Controller PlayStation" → **Prova i tasti**: ogni tasto premuto si accende e dice cosa fa.
+2. In **Show**: ✕ = GO, ○ = Indietro, □ = Pausa, ↓/↑ = standby, →/← = pagine. Tieni premuto per circa un secondo: L2 Blackout, R2 Fade to black, Options Emergenza, Share ferma l'audio.
+3. Metti il **Lock** (Ctrl L): il controller deve continuare a dare i GO.
+4. Apri le Impostazioni: ora ✕ **non** deve dare il GO. Lo stesso se davanti c'è un altro programma.
+5. Stacca il cavo durante lo Show: compare una fascia e lo spettacolo continua; riattaccalo e premi un tasto.
+6. I tasti si cambiano in Impostazioni → **Controller**. Funziona ancora anche un pedale che manda **F13** (= GO).
 
 ## 5. Proiettore
 1. Collega il proiettore come **secondo schermo** (Windows: Win P → Estendi).
@@ -44,14 +48,29 @@ Arduino non si aggiunge più: al suo posto c'è "Controller PlayStation · In sv
 5. **Immagini tolte**: aggiungi un'immagine e salva; toglila e salva; chiudi e riapri lo spettacolo, cambia una cosa qualsiasi e salva: il file `.tcue` torna più piccolo. (Finché Ctrl Z può riportare l'immagine, l'immagine resta nel file.)
 6. PowerPoint: consigliato esportare la presentazione in PDF e importarla come immagini; il comando dal vivo (avanti/indietro) richiede PowerPoint installato e aperto.
 
+## 6. Copione di Bardo
+1. In Bardo segna qualche parola come **Luce** o **Suono** e salva. In Cue: File → **Carica il copione** → scegli il file `.bardo`.
+2. Prepara, a destra → **GO dal copione**: elenco delle luci e dei suoni segnati; quelli con lo stesso nome di una memoria o traccia sono già collegati. Scegli e premi **Aggiungi**.
+3. In Bardo cambia una battuta che ha un GO, aggiungine una più in alto, salva. Torna in Cue: fascia "Il copione è cambiato in Bardo" → **Aggiorna il copione**. I GO devono restare sulle loro battute.
+
+## 7. Prova del suono
+**Controlli** → Audio → **Prova il suono**: Sinistra deve uscire solo dalla cassa sinistra, Destra solo dalla destra. Poi "Si sente dai lati giusti" spunta la prima voce della lista.
+
+## 8. Scrivere le modifiche nei file
+**Fallo con una copia dei file di Diaframma e Granvelo.**
+1. In Show, mentre suona una traccia, premi **+** o **−** tre volte (volume); cambia anche il tempo di una luce.
+2. **Controlli** → **Fine spettacolo** → **Scrivi nei file di Diaframma e Granvelo**: controlla i valori "adesso → nuovo", scegli, **Scrivi**.
+3. Apri i file nelle loro app: i valori devono esserci. Accanto a ogni file la cartella `Nome.versions` contiene la copia di prima.
+4. Prova a rifiutare: apri la finestra con l'elenco, salva il file da Diaframma, poi premi Scrivi: Cue deve dire che è cambiato e non scrivere nulla.
+
 ## Cosa dirmi
 Per ogni punto: funziona / non funziona / strano, con una foto dello schermo se qualcosa non torna. Utilissimi: il ritardo che vedi con il cavo, se i video partono, se il proiettore si apre sullo schermo giusto, se Granvelo e Diaframma si comportano come prima.
 
 ## Limiti noti di questa versione
 - Mai provato su Windows reale: finestre di sistema, recupero dopo crash, uscita sul secondo schermo, video, PowerPoint, rete vera.
-- **Bardo come copione** non c'è ancora: per ora esporta il copione da Bardo in PDF e caricalo.
-- "Fine spettacolo" tiene le modifiche nel file di Cue; non le riscrive nei file di Diaframma e Granvelo.
+- Se Diaframma o Granvelo sono aperti mentre Cue scrive nei loro file, vanno riaperti i file lì: salvando da lì senza riaprire si riscrivono i valori vecchi.
+- Le pagine di un copione di Bardo possono non coincidere con quelle stampate da Bardo (Cue non sillaba).
+- La batteria del controller non si vede.
 - Il registro della serata sopravvive a un crash (sta nel salvataggio automatico), ma chiudendo Cue normalmente si perde se non lo esporti (Cue lo chiede).
-- Il codice di abbinamento a 6 cifre basta per un cavo diretto, ma i messaggi sono firmati e non cifrati.
-- Nessun tono di prova audio.
+- In rete i messaggi sono firmati, non cifrati: chi è sullo stesso Wi-Fi può leggerli, non cambiarli.
 - Se premi C sul primario mentre la prenotazione del secondario sta arrivando (pochi millesimi), può partire un tuo GO: la prenotazione si decide sul primario e lo schermo la mostra un istante dopo.

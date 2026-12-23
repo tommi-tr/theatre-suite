@@ -2,7 +2,7 @@ import type { Dict } from "@theatre-suite/core";
 
 /** Italian of the phase 2 core: sources of the show (lib/sources.ts) and the DMX output (lib/dmx.ts). */
 export const itCore: Dict = {
-  "Bardo scripts come in a later version.": "I copioni di Bardo arrivano in una prossima versione.",
+  "A Bardo script is loaded as the script: File → Load the script…": "Un copione di Bardo si carica come copione: File → Carica il copione…",
   "Changed since the last save: check the GOs that use it.": "Cambiato dopo l'ultimo salvataggio: controlla i GO che lo usano.",
   "Check that the cable is plugged in, or choose the automatic choice in Settings → Outputs.":
     "Controlla che il cavo sia collegato, oppure scegli la scelta automatica in Impostazioni → Uscite.",

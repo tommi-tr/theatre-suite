@@ -111,7 +111,14 @@ Errors of `files_*` are `missing: …`, `too-big: …`, `not-text: …`, `io: �
 4. Draw with `layoutTimeline(show.gos, { anchorToY, audioHeights: show.layout.audioBoxHeights, endY })`, colours from
    `goViews` and `columns` (green in scene, amber standby). Resize: `draggedAudioHeight` → `layout.audioBoxHeights`.
 
-## Open points
-- Done in 0.3.0: `show.ts` re-exports the GO types of `gos.ts`; FORMAT.md documents them. The Show UI is in
-  `src/show/` (run store, keys, bottom bar, Lock), `src/timeline/` (overlay) and `src/script/follow.ts` (follow + auto scroll).
-- Phase 3: the primary runs the engines; a secondary's GO request is applied with `go(…, { role: "secondary" })`.
+## Commands, controller, levels (0.7.0)
+- `src/show/commands.ts`: `runShowAction` is the one door for keys and controller (same rules, Lock included). `model/pad.ts`: the buttons;
+  `padBlock` says why the controller does nothing now (off, mode, dialog, unavailable, background): never because of Lock.
+- Engine ids: a sound of a GO plays the copy `<sourceId>:<trackId>#<actionId>` with its own fade and level; the plain id is the track of the file.
+- `model/writeback.ts`: `fileChanges` (what can go into the files) → `editSourceText` (new text) → `withoutWritten` (the GOs after).
+- `audio_test(left, right)`: the engine's `Tone`, mixed over the voices; "stop everything" ends it too.
+
+## Notes
+- FORMAT.md documents the GO types. The Show UI is in `src/show/` (run store, keys, bottom bar, Lock), `src/timeline/` (overlay) and
+  `src/script/follow.ts` (follow + auto scroll).
+- The primary runs the engines; a secondary's GO request is applied with `go(…, { role: "secondary" })`.

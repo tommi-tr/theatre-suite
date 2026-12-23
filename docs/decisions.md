@@ -66,3 +66,7 @@
 2026-12-23 · Sito · Conferme, annullamenti e scene arrivano agli attori solo con "Pubblica"; le date proposte si vedono subito. Le risposte degli altri sono nascoste, salvo scelta di chi organizza.
 2026-12-23 · Sito · Archivio Redis di Upstash (piano gratuito, via Vercel) usato con semplici richieste HTTPS; tutto si cancella 60 giorni dopo l'ultima data. Preact per le pagine interattive (leggero, licenza MIT), regole in `packages/rehearsals`.
 2026-12-23 · Sito · Versioni e download passano dal sito (`/api/releases.json`, `/api/download/`), attivi anche con i download spenti nelle pagine perché li usa il launcher. Tolti i link ai rilasci di GitHub.
+2026-12-23 · Cue · Controller PlayStation con gli stessi comandi dei tasti (stesso codice): il Lock non lo ferma; i comandi pericolosi (blackout, fade to black, emergenza, ferma audio) si danno tenendo premuto.
+2026-12-23 · Cue · Il copione di Bardo diventa un PDF impaginato da Cue dentro il `.tcue`, con l'elenco delle battute: lo spettacolo resta un file solo e i GO seguono la battuta, non la pagina. Niente sillabazione.
+2026-12-23 · Cue · Le modifiche della serata si scrivono nei file di Diaframma e Granvelo solo su richiesta, valore per valore, con copia nelle versioni e rifiuto se il file è cambiato; dopo la scrittura annulla/ripeti riparte da capo.
+2026-12-23 · Cue · Abbinamento con SPAKE2 (`spake2` 0.4.0, RustCrypto; mai verificato da un ente indipendente, ma è la scelta mantenuta) e protocollo 2: solo versioni uguali si collegano, gli abbinamenti vecchi si rifanno una volta.

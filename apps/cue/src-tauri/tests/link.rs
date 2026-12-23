@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use cue_lib::net::{Configure, Holder, Link, LinkConfig, Phase, Role, SendShow, Sink, health::Status, ports_for_instance};
+use cue_lib::net::{crypto, wire, Configure, Holder, Link, LinkConfig, Phase, Role, SendShow, Sink, health::Status, ports_for_instance};
 use serde_json::{Value, json};
 
 type Events = Arc<Mutex<Vec<(String, Value)>>>;
@@ -182,4 +182,162 @@ fn remembered_pairing_and_silent_loss() {
     let info = p.forget();
     assert!(info.pairing_code.is_some());
     assert!(info.paired_with.is_none());
+}
+
+/// Another computer of the network that speaks the protocol by hand (a socket and the crate's own functions).
+struct Stranger {
+    socket: std::net::UdpSocket,
+    to: std::net::SocketAddr,
+    id: String,
+    seq: u64,
+}
+
+impl Stranger {
+    fn new(instance: u32) -> Self {
+        let socket = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        socket.set_read_timeout(Some(Duration::from_millis(400))).unwrap();
+        Stranger { socket, to: ([127, 0, 0, 1], ports_for_instance(instance).0).into(), id: crypto::new_id(), seq: 0 }
+    }
+    fn bytes(&mut self, v: u32, kind: &str, payload: Value, key: &[u8]) -> Vec<u8> {
+        self.seq += 1;
+        wire::encode(&wire::Envelope { v, kind: kind.into(), seq: self.seq, sender: self.id.clone(), ts: 1, payload }, key)
+    }
+    fn send(&mut self, kind: &str, payload: Value, key: &[u8]) -> Vec<u8> {
+        let b = self.bytes(wire::VERSION, kind, payload, key);
+        self.socket.send_to(&b, self.to).unwrap();
+        b
+    }
+    /// The next answer of one of these kinds (others are skipped).
+    fn answer(&self, kinds: &[&str]) -> Option<wire::Unverified> {
+        let mut buf = [0u8; 65536];
+        for _ in 0..50 {
+            let (n, _) = self.socket.recv_from(&mut buf).ok()?;
+            if let Ok(u) = wire::parse(&buf[..n])
+                && kinds.contains(&u.env.kind.as_str())
+            {
+                return Some(u);
+            }
+        }
+        None
+    }
+    fn text(u: &wire::Unverified, k: &str) -> String {
+        u.env.payload[k].as_str().unwrap_or("").to_string()
+    }
+    /// First half of a pairing with this code: the keys and the nonce of the run.
+    fn begin(&mut self, code: &str) -> Option<(crypto::PairKeys, String)> {
+        self.send("hello", json!({ "name": "?", "nonce": "00".repeat(16), "paired": false }), crypto::OPEN_KEY);
+        let offer = self.answer(&["offer"])?;
+        let nonce_s = crypto::random::<16>();
+        let (pake, msg) = crypto::Pake::secondary(code, &offer.env.sender, &self.id);
+        self.send("pair", json!({ "nonceP": Self::text(&offer, "nonce"), "nonceS": crypto::to_hex(&nonce_s), "msg": crypto::to_hex(&msg) }), crypto::OPEN_KEY);
+        let key = self.answer(&["pairKey", "pairFail"]).filter(|u| u.env.kind == "pairKey")?;
+        let nonce_p = crypto::from_hex_array(&Self::text(&key, "nonce"))?;
+        Some((pake.finish(&crypto::from_hex(&Self::text(&key, "msg"))?, &nonce_p, &nonce_s)?, crypto::to_hex(&nonce_s)))
+    }
+    fn proof(&mut self, keys: &crypto::PairKeys, nonce_s: &str) -> Vec<u8> {
+        self.send("pairProof", json!({ "name": "Stranger", "nonceS": nonce_s }), &keys.proof_s)
+    }
+}
+
+const ONE_TRY: Duration = Duration::from_millis(1100);
+
+#[test]
+fn guessing_replaying_and_tampering_do_not_pair() {
+    let dir = tempfile::tempdir().unwrap();
+    let (p, _) = node(21, 22, dir.path(), "guarded");
+    let code = p.configure(role(Role::Primary)).pairing_code.unwrap();
+    let wrong = if code == "000000" { "111111" } else { "000000" };
+    let left = || p.info().attempts_left;
+    let mut x = Stranger::new(21);
+
+    // Runs left halfway say nothing about the code and cost nothing: the guess is checked only by the primary.
+    for _ in 0..3 {
+        assert!(x.begin(wrong).is_some());
+    }
+    assert_eq!(left(), Some(5));
+
+    // A wrong proof costs one try, and the run is over: a second proof on it is not even looked at.
+    let (keys, nonce) = x.begin(wrong).unwrap();
+    x.proof(&keys, &nonce);
+    assert_eq!(x.answer(&["pairFail", "welcome"]).unwrap().env.payload["reason"], "code");
+    assert_eq!(left(), Some(4));
+    std::thread::sleep(ONE_TRY);
+    let good = x.begin(&code).unwrap();
+    x.proof(&good.0, &nonce);
+    assert!(x.answer(&["pairFail", "welcome"]).is_none());
+    assert_eq!((left(), p.info().paired_with), (Some(4), None));
+
+    // Tampering: the right keys, but the message was changed on the way.
+    let mut bytes = x.bytes(wire::VERSION, "pairProof", json!({ "name": "Stranger", "nonceS": good.1 }), &good.0.proof_s);
+    let at = bytes.windows(8).position(|w| w == b"Stranger").unwrap();
+    bytes[at] = b'X';
+    x.socket.send_to(&bytes, x.to).unwrap();
+    assert_eq!(x.answer(&["pairFail", "welcome"]).unwrap().env.payload["reason"], "code");
+    assert_eq!(left(), Some(3));
+
+    // One try per second: the next one is not looked at before.
+    let (keys, nonce) = x.begin(wrong).unwrap();
+    x.proof(&keys, &nonce);
+    assert!(x.answer(&["pairFail", "welcome"]).is_none());
+    assert_eq!(left(), Some(3));
+    std::thread::sleep(ONE_TRY);
+    x.proof(&keys, &nonce);
+    assert!(x.answer(&["pairFail"]).is_some());
+
+    // Five wrong ones: the code is withdrawn, and the right one no longer works.
+    for _ in 0..2 {
+        std::thread::sleep(ONE_TRY);
+        let (keys, nonce) = x.begin(wrong).unwrap();
+        x.proof(&keys, &nonce);
+        assert!(x.answer(&["pairFail"]).is_some());
+    }
+    assert_eq!((p.info().pairing_code, p.info().pairing_error.as_deref()), (None, Some("attempts")));
+    assert!(x.begin(&code).is_none());
+
+    // A real pairing, recorded: sent again word for word (even by who has the same id) it opens nothing.
+    let code = p.new_code().pairing_code.unwrap();
+    std::thread::sleep(ONE_TRY);
+    let (keys, nonce) = x.begin(&code).unwrap();
+    let recorded = x.proof(&keys, &nonce);
+    let welcome = x.answer(&["welcome", "pairFail"]).unwrap();
+    assert!(welcome.env.kind == "welcome" && welcome.verify(&keys.proof_p), "the primary proves it knew the code too");
+    assert_eq!(p.info().paired_with.as_deref(), Some("Stranger"));
+    p.forget();
+    assert!(p.info().pairing_code.is_some());
+    std::thread::sleep(ONE_TRY);
+    x.socket.send_to(&recorded, x.to).unwrap();
+    assert!(x.answer(&["welcome"]).is_none());
+    assert_eq!(p.info().paired_with, None);
+    p.shutdown();
+}
+
+#[test]
+fn a_cue_of_another_version_is_told_apart_and_never_connected() {
+    let dir = tempfile::tempdir().unwrap();
+    let (p, _) = node(23, 24, dir.path(), "new");
+    p.configure(role(Role::Primary));
+    let mut old = Stranger::new(23);
+    let hello = json!({ "name": "Old laptop", "nonce": "00".repeat(16), "paired": false });
+    for (v, older) in [(1, true), (wire::VERSION + 1, false)] {
+        let b = old.bytes(v, "hello", hello.clone(), crypto::OPEN_KEY);
+        old.socket.send_to(&b, old.to).unwrap();
+        wait("the other version is reported", 3, || p.info().other_cue.is_some_and(|o| o.older == older && o.name == "Old laptop"));
+    }
+    assert!(old.answer(&["offer"]).is_none(), "nothing is offered to it");
+    // Garbage with another version is not a Cue.
+    let (q, _) = node(25, 26, dir.path(), "quiet");
+    q.configure(role(Role::Primary));
+    let mut noise = Stranger::new(25);
+    let b = noise.bytes(1, "hello", hello, b"another key");
+    noise.socket.send_to(&b, noise.to).unwrap();
+    std::thread::sleep(Duration::from_millis(200));
+    assert_eq!(q.info().other_cue, None);
+    // A secondary of this version, on the contrary, is never taken for an old one (it also calls in the old form).
+    let (s, _) = node(26, 25, dir.path(), "second");
+    s.configure(role(Role::Secondary));
+    wait("the secondary finds the primary", 5, || s.info().found.is_some_and(|f| f.pairing));
+    assert_eq!((q.info().other_cue, s.info().other_cue), (None, None));
+    p.shutdown();
+    q.shutdown();
+    s.shutdown();
 }

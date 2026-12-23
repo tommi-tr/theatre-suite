@@ -10,7 +10,6 @@ import {
   findConflicts,
   keyActionInfo,
   KEY_ACTIONS,
-  PEDAL_CHORD,
   sameKeymap,
   type KeyAction,
   type KeyGroup,
@@ -185,17 +184,6 @@ export function KeysPane() {
             ) : null}
           </Fragment>
         ))}
-      </div>
-      <div className="cue-pedal">
-        <span className="cue-pedal__icon">
-          <Icon name="flag" size={18} />
-        </span>
-        <div>
-          <div className="ts-set-row__label">
-            {t("PlayStation controller")} · <span className="ts-muted">{t("In development")}</span>
-          </div>
-          <div className="ts-field__hint">{t("GO and the other commands from a PlayStation controller (USB or Bluetooth) are being built. A key that types {key} already works as GO, even while the chat is open.", { key: PEDAL_CHORD })}</div>
-        </div>
       </div>
     </>
   );

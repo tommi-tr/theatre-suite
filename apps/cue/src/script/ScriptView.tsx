@@ -1,6 +1,7 @@
 import { memo, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useT } from "@theatre-suite/core";
+import { MOD_KEY_NAME, modKey, useT } from "@theatre-suite/core";
 import { Button, Icon, Kbd } from "@theatre-suite/ui";
+import { chordFromEvent, matchAction } from "../model/keys";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
 import type { PageSize, PdfComment, PDFDocumentProxy } from "./pdf";
@@ -206,11 +207,6 @@ export function ScriptView({ onNoteKey, overlay }: ScriptViewProps) {
     [stopAnim, tick],
   );
 
-  useEffect(() => {
-    scriptLive.setController({ tweenTo, tweening: () => anim.current.tween !== null });
-    return () => scriptLive.setController(null);
-  }, [tweenTo]);
-
   /** Zoom keeping a point of the view in place (the pointer, or the centre). */
   const zoomBy = useCallback(
     (factor: number, at?: { x: number; y: number }) => {
@@ -243,6 +239,11 @@ export function ScriptView({ onNoteKey, overlay }: ScriptViewProps) {
     [pageAt, tweenTo],
   );
 
+  useEffect(() => {
+    scriptLive.setController({ tweenTo, tweening: () => anim.current.tween !== null, stop: stopAnim, goPage });
+    return () => scriptLive.setController(null);
+  }, [tweenTo, stopAnim, goPage]);
+
   /* ---------------- Keys and peek ---------------- */
 
   const pointerInView = useRef<{ x: number; y: number } | null>(null);
@@ -261,11 +262,12 @@ export function ScriptView({ onNoteKey, overlay }: ScriptViewProps) {
       } else st.setPeek(null);
     };
     const onDown = (e: KeyboardEvent) => {
-      if (useUi.getState().dialog || isTyping(e.target) || e.altKey || e.metaKey) return;
+      if (useUi.getState().dialog || isTyping(e.target) || e.altKey) return;
       const st = useScriptView.getState();
       const el = scrollRef.current;
       if (!el) return;
-      if (e.key === "Control") {
+      // The peek key is the command key of the system: Ctrl, ⌘ on a Mac.
+      if (e.key === MOD_KEY_NAME) {
         if (e.repeat || st.peek) return;
         stopAnim();
         st.setPeek({ fromTop: el.scrollTop, visible: false, moved: false, returning: false });
@@ -275,7 +277,7 @@ export function ScriptView({ onNoteKey, overlay }: ScriptViewProps) {
         }, PEEK_SHOW_MS);
         return;
       }
-      if (e.ctrlKey) {
+      if (modKey(e)) {
         // While peeking ↑ ↓ scroll; any other Ctrl shortcut (Ctrl+L, Ctrl+S…) is not a peek.
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           e.preventDefault();
@@ -292,33 +294,33 @@ export function ScriptView({ onNoteKey, overlay }: ScriptViewProps) {
         }
         return;
       }
-      if (e.shiftKey && e.key.length === 1) return;
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      const arrows = useSettings.getState().settings.arrowKeys;
-      if (k === "ArrowDown" || k === "s") {
+      if (e.ctrlKey || e.metaKey) return;
+      const { arrowKeys, keymap } = useSettings.getState().settings;
+      const chord = chordFromEvent(e);
+      const action = chord ? matchAction(keymap, chord, onNoteKey ? "prepare" : "show") : null;
+      switch (action) {
+        case "scrollDown":
+        case "scrollUp":
+          e.preventDefault();
+          return scrollStep(action === "scrollDown" ? STEP : -STEP);
+        case "zoomIn":
+        case "zoomOut":
+          e.preventDefault();
+          if (arrowKeys === "zoom") zoomBy(action === "zoomIn" ? ZOOM_STEP : 1 / ZOOM_STEP, pointerInView.current ?? undefined);
+          else if (!e.repeat) goPage(action === "zoomIn" ? 1 : -1);
+          return;
+        case "note":
+          e.preventDefault();
+          if (!e.repeat) onNoteKey?.();
+          return;
+      }
+      if (action === null && (e.key === "PageDown" || e.key === "PageUp")) {
         e.preventDefault();
-        scrollStep(STEP);
-      } else if (k === "ArrowUp" || k === "w") {
-        e.preventDefault();
-        scrollStep(-STEP);
-      } else if (k === "ArrowRight" || k === "d") {
-        e.preventDefault();
-        if (arrows === "zoom") zoomBy(ZOOM_STEP, pointerInView.current ?? undefined);
-        else if (!e.repeat) goPage(1);
-      } else if (k === "ArrowLeft" || k === "a") {
-        e.preventDefault();
-        if (arrows === "zoom") zoomBy(1 / ZOOM_STEP, pointerInView.current ?? undefined);
-        else if (!e.repeat) goPage(-1);
-      } else if (k === "PageDown" || k === "PageUp") {
-        e.preventDefault();
-        scrollStep((k === "PageDown" ? 1 : -1) * el.clientHeight * 0.85);
-      } else if (k === "k" && onNoteKey && !e.repeat) {
-        e.preventDefault();
-        onNoteKey();
+        scrollStep((e.key === "PageDown" ? 1 : -1) * el.clientHeight * 0.85);
       }
     };
     const onUp = (e: KeyboardEvent) => {
-      if (e.key === "Control") endPeek();
+      if (e.key === MOD_KEY_NAME) endPeek();
     };
     const onBlur = () => endPeek();
     window.addEventListener("keydown", onDown);
@@ -342,15 +344,15 @@ export function ScriptView({ onNoteKey, overlay }: ScriptViewProps) {
       const stage = el.closest(".cue-stage");
       const inside = el.contains(e.target as Node);
       const follower = !inside && !!stage?.contains(e.target as Node) && !(e.target as HTMLElement).closest(".cue-panel, .cue-library, textarea");
-      if (!e.ctrlKey && !follower) {
+      const peeking = modKey(e);
+      if (!peeking && !follower) {
         if (inside) stopAnim();
         return;
       }
-      if (!inside && !follower && !e.ctrlKey) return;
       e.preventDefault();
       const dy = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * el.clientHeight : e.deltaY;
       const st = useScriptView.getState();
-      if (e.ctrlKey) {
+      if (peeking) {
         if (st.peek?.returning) return;
         stopAnim();
         if (!st.peek) st.setPeek({ fromTop: el.scrollTop, visible: true, moved: true, returning: false });

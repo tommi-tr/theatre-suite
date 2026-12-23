@@ -2,6 +2,39 @@ import type { Dict } from "@theatre-suite/core";
 
 /** Italian: the script, notes, the stage of Show and Prepara (Cue 0.2). */
 export const itScript: Dict = {
+  // Bardo as the script.
+  "{name} · {n} pages (before: {old}). Notes and GOs stay on their line: check only the ones on lines that changed.":
+    "{name} · {n} pagine (prima: {old}). Note e GO restano sulla loro battuta: controlla solo quelli sulle battute cambiate.",
+  "1 note or GO stays on its line": "1 nota o GO resta sulla sua battuta",
+  "{n} notes and GOs stay on their line": "{n} note e GO restano sulla loro battuta",
+  "A PDF (the script or the score) or a Bardo script. It goes inside the show file and Cue never changes it; underlines and comments already in the PDF stay visible.":
+    "Un PDF (copione o partitura) o un copione di Bardo. Va dentro il file dello spettacolo e Cue non lo modifica mai; sottolineature e commenti già nel PDF restano visibili.",
+  "Added": "Aggiunta",
+  "Removed": "Tolta",
+  "Rewritten": "Riscritta",
+  "Could not read the Bardo script.": "Impossibile leggere il copione di Bardo.",
+  "Line removed: goes after the one before": "Battuta tolta: va dopo la precedente",
+  "Line rewritten: check": "Battuta riscritta: controlla",
+  "Lines of the script:": "Battute del copione:",
+  "Notes and GOs to check": "Note e GO da controllare",
+  "Script (PDF or Bardo)": "Copione (PDF o Bardo)",
+  "Script updated: no line changed.": "Copione aggiornato: nessuna battuta cambiata.",
+  "Script updated: {n} of {total} notes and GOs on their line.": "Copione aggiornato: {n} note e GO su {total} rimessi al loro posto.",
+  "The Bardo script is not where it was: choose it.": "Il copione di Bardo non è più dov'era: scegli il file.",
+  "The file is damaged.": "Il file è danneggiato.",
+  "The lines are the same: only the layout or other details changed.": "Le battute sono le stesse: cambiano solo l'impaginazione o altri dettagli.",
+  "The script is already up to date.": "Il copione è già aggiornato.",
+  "The script was changed in Bardo.": "Il copione è cambiato in Bardo.",
+  "This is not a Bardo script.": "Questo non è un copione di Bardo.",
+  "This script was written with a newer Bardo: something may show as plain text.": "Copione scritto con un Bardo più recente: qualcosa può apparire come testo semplice.",
+  "Unticked ones keep their page and height, which in the new pages may be another line.": "Quelli senza spunta tengono pagina e altezza, che nelle nuove pagine possono cadere su un'altra battuta.",
+  "Update the script": "Aggiorna il copione",
+  "Update the script from Bardo": "Aggiorna il copione da Bardo",
+  "You see what changed, and where notes and GOs go, before applying.": "Prima di applicare vedi che cosa è cambiato e dove vanno note e GO.",
+  "line before": "battuta prima",
+  "{n} added": "aggiunte {n}",
+  "{n} removed": "tolte {n}",
+  "{n} rewritten": "riscritte {n}",
   "(no text at this point)": "(nessun testo in questo punto)",
   "{n} notes": "{n} note",
   "{name} · {n} pages (before: {old}). Notes and GOs are looked for in the new script by their text: check them before applying.":

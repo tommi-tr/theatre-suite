@@ -1,9 +1,11 @@
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from "fflate";
 import type { Node as PMNode } from "prosemirror-model";
-import { normalizeFormat } from "../format/model";
-import { defaultCategories, emptyData, newId } from "./defaults";
+import { normalizeData, sanitizeContent } from "@theatre-suite/show-files/bardo/read";
+import { newId } from "./defaults";
 import { schema, ID_NODES } from "./schema";
-import type { DocData, DocLang } from "./types";
+import type { DocData } from "./types";
+
+export { normalizeData, sanitizeContent };
 
 /**
  * The .bardo file: readable JSON.
@@ -51,100 +53,6 @@ function base64ToBytes(b64: string): Uint8Array {
   const s = atob(b64);
   const out = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
-  return out;
-}
-
-/**
- * Fills missing fields (older or partly damaged files) with sensible values.
- * Fields this version does not know are kept as they are, so that a file
- * written by a newer Bardo loses nothing when it is saved again here.
- */
-export function normalizeData(raw: unknown): DocData {
-  const r = (raw && typeof raw === "object" ? raw : {}) as Partial<DocData> & Record<string, unknown>;
-  const lang: DocLang = r.lang === "en" ? "en" : "it";
-  const def = emptyData(lang);
-  const arr = <T,>(v: unknown, f: (x: Record<string, unknown>) => T | null): T[] =>
-    Array.isArray(v) ? (v.map((x) => (x && typeof x === "object" ? f(x as Record<string, unknown>) : null)).filter(Boolean) as T[]) : [];
-  const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
-  const cats = arr(r.categories, (c) => (typeof c.id === "string" && c.id ? { ...c, id: c.id, name: str(c.name, c.id), icon: (str(c.icon, "tag") as DocData["categories"][number]["icon"]), builtin: !!c.builtin } : null));
-  // Built-in categories are always there.
-  for (const b of defaultCategories(lang)) if (!cats.some((c) => c.id === b.id)) cats.push(b);
-  const printed = r.printed && typeof r.printed === "object" && Array.isArray((r.printed as { pages?: unknown }).pages) ? (r.printed as DocData["printed"]) : undefined;
-  const spellIgnore = Array.isArray(r.spellIgnore) ? (r.spellIgnore as unknown[]).filter((x): x is string => typeof x === "string") : undefined;
-  const { printed: _p, spellIgnore: _s, ...rest } = r;
-  void _p;
-  void _s;
-  return {
-    ...rest,
-    lang,
-    meta: {
-      ...(r.meta && typeof r.meta === "object" ? r.meta : {}),
-      title: str(r.meta?.title),
-      subtitle: str(r.meta?.subtitle),
-      basedOn: str(r.meta?.basedOn),
-      authors: str(r.meta?.authors),
-      translation: str(r.meta?.translation),
-    },
-    characters: arr(r.characters, (c) => (typeof c.id === "string" && c.id ? { ...c, id: c.id, name: str(c.name), short: str(c.short), long: str(c.long), actor: str(c.actor), ...(typeof c.cue === "string" ? { cue: c.cue } : {}) } : null)),
-    cast: arr(r.cast, (c) => ({ ...c, id: str(c.id) || newId("role"), role: str(c.role), people: str(c.people) })),
-    categories: cats,
-    items: arr(r.items, (c) => (typeof c.id === "string" && c.id && typeof c.cat === "string" ? { ...c, id: c.id, cat: c.cat, name: str(c.name), description: str(c.description) } : null)),
-    notes: arr(r.notes, (c) => (typeof c.id === "string" && c.id ? { ...c, id: c.id, text: str(c.text), author: str(c.author), created: str(c.created) } : null)),
-    version: str(r.version, def.version),
-    versionLabel: str(r.versionLabel, def.versionLabel),
-    format: normalizeFormat(r.format),
-    sends: arr(r.sends, (c) => ({ at: str(c.at), version: str(c.version), format: str(c.format), audience: str(c.audience) })),
-    ...(printed ? { printed } : {}),
-    ...(spellIgnore ? { spellIgnore } : {}),
-  };
-}
-
-type JsonNode = { type?: unknown; attrs?: unknown; content?: unknown; marks?: unknown; text?: unknown };
-
-/** Text inside a piece of JSON content (for elements this version does not know). */
-function jsonText(n: JsonNode): string {
-  if (typeof n.text === "string") return n.text;
-  return Array.isArray(n.content) ? n.content.map((c) => (c && typeof c === "object" ? jsonText(c as JsonNode) : "")).join("") : "";
-}
-
-/** Inline content: unknown marks are dropped, unknown inline nodes become their text. */
-function cleanInlineJson(content: unknown): unknown[] {
-  if (!Array.isArray(content)) return [];
-  const out: unknown[] = [];
-  for (const c of content) {
-    if (!c || typeof c !== "object") continue;
-    const n = c as JsonNode;
-    const marks = Array.isArray(n.marks) ? n.marks.filter((m) => m && typeof m === "object" && typeof (m as { type?: unknown }).type === "string" && (m as { type: string }).type in schema.marks) : undefined;
-    if (n.type === "text") {
-      if (typeof n.text === "string" && n.text) out.push({ ...n, marks });
-    } else if (typeof n.type === "string" && n.type in schema.nodes && schema.nodes[n.type].isInline) out.push({ ...n, marks });
-    else {
-      const text = jsonText(n);
-      if (text) out.push({ type: "text", text });
-    }
-  }
-  return out;
-}
-
-/**
- * Makes the content readable by this version: elements written by a newer
- * Bardo that this one does not know become plain text (or are left out),
- * instead of making the whole file unreadable.
- */
-export function sanitizeContent(content: unknown[]): unknown[] {
-  const out: unknown[] = [];
-  for (const c of content) {
-    if (!c || typeof c !== "object") continue;
-    const n = c as JsonNode;
-    const known = typeof n.type === "string" && n.type in schema.nodes && n.type !== "doc" && n.type !== "text" && !schema.nodes[n.type].isInline;
-    if (known) {
-      const type = schema.nodes[n.type as string];
-      out.push(type.isTextblock ? { ...n, content: cleanInlineJson(n.content) } : { ...n, content: undefined });
-    } else {
-      const text = jsonText(n);
-      if (text.trim()) out.push({ type: "paragraph", content: [{ type: "text", text }] });
-    }
-  }
   return out;
 }
 

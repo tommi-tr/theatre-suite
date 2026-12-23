@@ -1,14 +1,17 @@
 //! What the link remembers on this computer: `link.json` in Cue's data folder (per instance).
 //!
 //! `{ version, id, role, name?, wifiBackup, manualPeer?, firewallNoticeSeen, pairing? }` where
-//! `pairing = { peerId, peerName, key }` (key: 64 hex digits). The key is the pairing key derived from the
-//! code: with it the two computers reconnect without a code; "Dimentica" removes it.
+//! `pairing = { peerId, peerName, key }` (key: 64 hex digits). The key is the pairing key that came out
+//! of the pairing: with it the two computers reconnect without a code; "Dimentica" removes it.
 
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
 use super::crypto;
+
+/// 2: the key comes from SPAKE2 (`crypto::Pake`).
+const STORE_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -53,7 +56,7 @@ pub struct Stored {
 
 impl Default for Stored {
     fn default() -> Self {
-        Self { version: 1, id: String::new(), role: Role::None, name: None, wifi_backup: false, manual_peer: None, firewall_notice_seen: false, pairing: None }
+        Self { version: STORE_VERSION, id: String::new(), role: Role::None, name: None, wifi_backup: false, manual_peer: None, firewall_notice_seen: false, pairing: None }
     }
 }
 
@@ -78,7 +81,11 @@ impl Stored {
         if s.pairing.as_ref().is_some_and(|p| p.key().is_none()) {
             s.pairing = None;
         }
-        s.version = 1;
+        // Until version 1 the key came straight from the 6-digit code: the two computers pair again, once.
+        if s.version < STORE_VERSION {
+            s.pairing = None;
+        }
+        s.version = STORE_VERSION;
         s
     }
 
@@ -105,6 +112,9 @@ mod tests {
         s2.pairing = Some(StoredPairing { peer_id: "b".repeat(32), peer_name: "Regia".into(), key: "ab".repeat(32) });
         s2.save(Some(&p)).unwrap();
         assert_eq!(Stored::load(Some(&p)), s2);
+        // A pairing of the old protocol is forgotten, the rest stays.
+        std::fs::write(&p, serde_json::to_string(&s2).unwrap().replace("\"version\":2", "\"version\":1")).unwrap();
+        assert_eq!(Stored::load(Some(&p)), Stored { pairing: None, ..s2 });
         std::fs::write(&p, "{ not json").unwrap();
         let s3 = Stored::load(Some(&p));
         assert_eq!(s3.role, Role::None);
