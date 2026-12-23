@@ -57,7 +57,7 @@ La scaletta `.diaframma` è un documento del progetto di spettacolo (vedi 07): i
 
 ## Equalizzatore (uguale in Spettacolo, Console e Prove)
 - Un pulsante **EQ / Equalizzatore** apre il pannello: suoni pronti, curva, eco, distorsione, mono. Quando un suono è attivo il pulsante ne porta il nome.
-- **Curva** sopra lo spettro dal vivo (Console e Prove): cinque punti (di partenza 60, 230, 910 Hz, 4 e 14 kHz; estremi a scaffale) da trascinare, di lato la frequenza e su e giù il livello (±12 dB); i due bordi si trascinano verso l'interno per tagliare bassi o alti. Doppio clic: zero.
+- **Curva** sopra lo spettro dal vivo (Console e Prove): cinque punti (di partenza 60, 230, 910 Hz, 4 e 14 kHz; estremi a scaffale) da trascinare, di lato la frequenza e su e giù il livello (±18 dB); i due bordi si trascinano verso l'interno per tagliare bassi o alti. Doppio clic: zero.
 - **Suoni pronti**: Voce chiara · Meno bassi · Telefono · Vecchia radio · Stanza accanto · All'aperto · Sott'acqua · Salone. Si possono salvare i propri con un nome (restano nelle impostazioni dell'app).
 - In Spettacolo è salvato nella traccia e si annulla con Ctrl Z; con il Lock si vede ma non si cambia.
 
