@@ -5,7 +5,8 @@
 - **Provato** su Linux: test Rust e vitest, schermate chiaro/scuro, lettura dei rilasci veri di GitHub e download di un installer vero con SHA-256.
 - **Da provare su Windows**: installare, aggiornare, tornare a una versione vecchia, disinstallare, "Mostra nella cartella", "Aggiorna tutto" con due app (una aperta), aggiornamento del launcher da 0.4.x a 0.5 (deve sparire l'associazione dei file `.theatre`, non i file), "Torna al launcher".
 - **Da provare quando il sito è online**: elenco e download dal sito (finché non risponde si usa GitHub da solo).
-- **Limiti**: solo Windows installa davvero; il feedback usa ancora le issue pubbliche di GitHub (da spostare sul sito prima di rendere privata la repository).
+- **Da provare su un Mac vero**: primo avvio con "Apri comunque", installare e aggiornare un'app, disinstallare (va nel Cestino).
+- **Limiti**: il feedback usa ancora le issue pubbliche di GitHub (da spostare sul sito prima di rendere privata la repository).
 
 Note tecniche: `docs/launcher/ARCHITECTURE.md`. Porta di sviluppo 1424.
 

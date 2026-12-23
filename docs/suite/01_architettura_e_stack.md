@@ -20,7 +20,7 @@ Se un'app ha esigenze particolari (per esempio audio, video, MIDI, DMX, rete) si
 
 **Server dei telefoni (18/12/2026)**: `crates/phone-server`, solo libreria standard, usato da Diaframma e Granvelo per la pagina del telefono: al massimo 16 richieste insieme, 5 s per richiesta, solo indirizzi della rete locale, richieste piccole, una richiesta per connessione. Sostituisce `tiny_http`.
 
-**Piattaforme**: oggi **solo Windows 10 e 11**, per tutta la suite. macOS è rimandato (15/11/2026): si scrive il codice in modo che non lo precluda (percorsi, nomi di file, niente chiamate Windows fuori dai moduli che servono), ma non si costruiscono né si provano pacchetti macOS.
+**Piattaforme**: Windows 10 e 11, macOS 13 o successivo (dal 23/12/2026). Il codice che dipende dal sistema sta in un solo modulo per funzione, con una versione per ciascuno; ciò che serve a tutte le app (menu, stampa, computer sveglio, file aperti con doppio clic) è in `crates/suite-shell`.
 
 ## Organizzazione del codice: monorepo
 Un unico repository GitHub che contiene launcher, app e parti in comune:

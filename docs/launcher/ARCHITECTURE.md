@@ -17,7 +17,7 @@
 | `install` | Verified download, installers kept in `<data>/installers/<app>/<version>/`. |
 | `versions`, `view` | Comparison, status of each app, what the interface receives. |
 | `settings` | `settings.json`; fields of older or newer launchers are kept untouched. |
-| `platform` | What depends on the system: find, start, show in folder, install, uninstall, update the launcher. `windows.rs` is the real one; `other.rs` answers "not on this system yet". macOS = a sibling `macos.rs` with the same functions, plus its `Target` in `sources`. |
+| `platform` | What depends on the system: find, start, show in folder, install, uninstall, update the launcher. `windows.rs` and `macos.rs` have the same functions, plus their `Target` in `sources`; `other.rs` (Linux, for development) answers "not on this system". |
 
 ## Installing on Windows
 

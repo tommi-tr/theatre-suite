@@ -1,6 +1,6 @@
 # Theatre Suite — istruzioni per Claude Code
 
-Famiglia di app desktop per il teatro (Windows 10/11), coordinate da un launcher unico. Repository pubblico
+Famiglia di app desktop per il teatro (Windows 10/11 e macOS 13 o successivo), coordinate da un launcher unico. Repository pubblico
 `tommi-tr/theatre-suite`. Tommaso non è uno sviluppatore: spiega cosa eseguire, dove e cosa dovrebbe vedere.
 
 ## Prima di lavorare
@@ -19,7 +19,8 @@ Gli altri documenti si aprono solo se servono. Il codice vince sempre sui docume
 - Testi: l'inglese è la chiave, l'italiano nel dizionario dell'app; un test controlla che ogni chiave sia tradotta.
 - File dell'utente: formati leggibili e versionati, campi sconosciuti conservati, scritture atomiche. Nessuna retrocompatibilità fino alla prima pubblicazione (vedi 00).
 - Offline, nessun dato fuori dal computer senza scelta esplicita, installazione innocua (per utente, senza amministratore).
-- Mai due file che differiscono solo per le maiuscole (Windows).
+- Mai due file che differiscono solo per le maiuscole (Windows e Mac).
+- **Mac**: menu, stampa, computer sveglio e file aperti dal Finder passano da `crates/suite-shell` e `packages/ui`; le differenze di testo sono chiavi `@mac` nei dizionari; dopo aver cambiato permessi, tipi di file o CSP di un'app si lancia `node tools/mac/config.mjs`.
 - Prima di scegliere versioni di librerie, controlla quelle attuali e dillo.
 - Ogni consegna cambia la versione dell'app (`package.json`, `src-tauri/Cargo.toml`, `tauri.conf.json`, riga in `Cargo.lock`) e deve avere la build verde su GitHub Actions: dopo ogni push controlla l'esito.
 - Rilasci: li crea la CI dai tag `<app>-v<versione>`, che spinge l'utente uno alla volta. Non creare tag né rilasci, non unire PR senza richiesta.
@@ -27,16 +28,16 @@ Gli altri documenti si aprono solo se servono. Il codice vince sempre sui docume
 
 ## Comandi
 `pnpm install` · `pnpm -r typecheck` · `pnpm --filter <app> exec vitest run` ·
-`cargo test -p suite-link -p launcher-core -p audio-engine -p dmx-engine -p phone-server -p cue` ·
-anteprima di un'app nel browser: `/?demo` (porte: Diaframma 1420, Bardo 1421, Cantinella 1422, Granvelo 1423, launcher 1424, Cue 1425, sito 1426).
+`cargo test -p suite-link -p launcher-core -p audio-engine -p dmx-engine -p phone-server -p suite-shell -p projection -p cue -p video` ·
+anteprima di un'app nel browser: `/?demo` (porte: Diaframma 1420, Bardo 1421, Cantinella 1422, Granvelo 1423, launcher 1424, Cue 1425, sito 1426, Video 1427).
 Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libsoup-3.0-dev librsvg2-dev libudev-dev`.
 
 ## Flusso di lavoro
 1. **Ramo**: un ramo per lavoro, partendo da `main` aggiornato (`claude/<tema>` o il ramo assegnato dalla sessione). Niente rami lunghi: si lavora a pezzi che si uniscono presto.
 2. **Commit** in inglese, piccoli, con il messaggio che spiega il perché. Push a ogni fase finita (le chat lunghe non devono perdere lavoro).
-3. **Verifica prima del push**: `pnpm -r typecheck`, test dell'app toccata, anteprima `/?demo` se cambia l'interfaccia. La verifica Windows la fa la CI (10–25 minuti): dopo il push controlla l'esito con `gh api "repos/tommi-tr/theatre-suite/actions/runs?branch=<ramo>"`.
+3. **Verifica prima del push**: `pnpm -r typecheck`, test dell'app toccata, anteprima `/?demo` se cambia l'interfaccia. La verifica su Windows e Mac la fa la CI (10–40 minuti; i Mac di GitHub a volte si fanno aspettare): dopo il push controlla l'esito con `gh api "repos/tommi-tr/theatre-suite/actions/runs?branch=<ramo>"`.
 4. **PR**: la apri solo se Tommaso lo chiede; non si unisce nulla senza richiesta esplicita. Descrizione breve: cosa cambia per chi usa l'app, come provarlo ("Come provare" in parole semplici), cosa non è stato provato (Windows reale, cavo DMX, due PC).
-5. **Rilascio**: lo fa Tommaso con il tag `<app>-v<versione>`, **un tag alla volta**; la CI pubblica l'installer. Non creare tag né rilasci.
+5. **Rilascio**: lo fa Tommaso con il tag `<app>-v<versione>`, **un tag alla volta**; la CI pubblica i file per Windows e per Mac, insieme o per niente. Non creare tag né rilasci.
 6. **Nuova app nel launcher**: una riga in `crates/launcher-core/src/apps.rs`, una in `apps/launcher/src/lib/apps.ts` (con la frase tradotta in `i18n/it.ts`), nuova versione del launcher. **Nel sito**: una voce in `apps/site/src/lib/apps.ts` (logo e testi in italiano e inglese), una in `FIRST_RELEASE_QUOTES`, una riga in `changes.ts`.
 7. **Sito**: `pnpm --filter site build` poi `pnpm --filter site preview` (porta 1426; la ricerca funziona solo sul sito costruito; nella sandbox `NODE_USE_ENV_PROXY=1`). Ogni testo nuovo in italiano e in inglese.
 8. `cargo fmt` mai su tutto il crate, solo sui file toccati.

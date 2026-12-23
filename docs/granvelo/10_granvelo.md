@@ -9,7 +9,7 @@ Stato: sezione "Stato attuale" qui sotto. Specifica approvata dall'utente il 15/
 ## Cos'è
 Software che **sostituisce il banco luci**: il computer comanda le luci tramite un **cavo USB-DMX**. Disegna il palco in 3D con le luci, le comanda con un banco virtuale e manda in scena le memorie durante lo spettacolo.
 - **Utenti**: soprattutto **compagnie amatoriali**. Deve essere chiarissima per chi non è un tecnico: parole semplici, nessun gergo da banco professionale non spiegato.
-- **Piattaforme**: **solo Windows 10/11** per ora, come tutta la suite. **macOS è rimandato** (deciso il 15/11/2026, sera): si scrive il codice senza precluderlo (la porta seriale e il 3D sono già multipiattaforma), ma non si costruiscono né si provano pacchetti macOS e non serve un workflow CI macOS.
+- **Piattaforme**: Windows 10/11 e macOS 13 o successivo (dalla 0.7.0). Sul Mac il cavo USB-DMX si vede con i driver già presenti nel sistema.
 - **Un universo DMX** (512 canali) basta. Il formato prevede comunque il numero di universo (sempre 1), per non chiudere la strada a dopo.
 - Tema predefinito **scuro** (app di scena). Lingua italiana, interfaccia predisposta per l'inglese.
 - **Da sola**: per ora **nessun collegamento** con Diaframma, Bardo e Cantinella, e quindi niente "Torna al launcher" (vedi 02) finché non sarà nel launcher. L'inserimento nel launcher (aprire, creare, installare) si decide più avanti con l'utente. Nella pagina Theatre Suite del launcher compare già come segnaposto "Luci (In arrivo)".
