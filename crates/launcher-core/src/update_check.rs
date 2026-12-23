@@ -1,279 +1,106 @@
+//! The check for new versions: when it is due, whom to ask, what is remembered of the answer.
+
 use crate::Result;
-use crate::net::fetch_text;
-use crate::settings::UpdateSource;
+use crate::files::atomic_write;
+use crate::net::codes;
+use crate::sources::{SOURCES, Source, Target};
+use crate::versions::Releases;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::path::Path;
-use theatre_project::manifest::atomic_write;
-use theatre_project::model::now_secs;
-use theatre_project::updates::{
-    Latest, Release, keep_newest, parse_github_all, parse_manifest, sort_releases,
-};
+use std::time::{SystemTime, UNIX_EPOCH};
 
-pub const WEEK_SECS: u64 = 7 * 24 * 3600;
+const WEEK_SECS: u64 = 7 * 24 * 3600;
 
-/// Public repository whose releases carry the installers and are read by the check.
-/// It is the code repository itself (public since 16/11/2026): the CI publishes a release
-/// for every tag `<app>-v<version>`. Reading releases needs no account.
-pub const PUBLIC_RELEASES_REPO: &str = "tommi-tr/theatre-suite";
-
-/// The separate releases repository used until launcher 0.4.0, now retired. A saved setting
-/// that still names it is replaced by the default (see `Settings::load`).
-pub const RETIRED_RELEASES_REPO: &str = "tommi-tr/theatre-suite-releases";
-
+/// The last list of versions received (`updates-cache.json`), so that the page is complete without internet too.
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Cache {
-    pub checked_at: u64,
-    pub latest: HashMap<String, Latest>,
-    /// Every published version of each app, newest first (to install an older one too).
-    pub releases: HashMap<String, Vec<Release>>,
-    /// Why the last attempt failed (shown quietly; offline is normal).
-    pub error: Option<String>,
+    pub releases: Releases,
 }
 
 impl Cache {
     pub fn load(file: &Path) -> Cache {
-        std::fs::read_to_string(file)
-            .ok()
-            .and_then(|t| serde_json::from_str(&t).ok())
-            .unwrap_or_default()
+        std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
     }
+
     pub fn save(&self, file: &Path) -> Result<()> {
         let text = serde_json::to_string_pretty(self).map_err(|e| e.to_string())?;
-        atomic_write(file, text.as_bytes()).map_err(|e| e.to_string())
+        atomic_write(file, text.as_bytes())
     }
 }
 
-/// Is a weekly check due? `last` = seconds of the last successful check.
+pub fn now_secs() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+/// Is a weekly check due? `last` = seconds of the last successful check (0 = never). A date in the future (a clock
+/// that was wrong) does not stop the checks.
 pub fn is_due(last: u64, now: u64) -> bool {
-    last == 0 || now.saturating_sub(last) >= WEEK_SECS
+    last == 0 || last > now || now - last >= WEEK_SECS
 }
 
-pub fn url_for(source: &UpdateSource) -> Result<String> {
-    match source.kind.as_str() {
-        "github" => {
-            let v = source.value.trim();
-            let parts: Vec<&str> = v.split('/').collect();
-            let ok = parts.len() == 2
-                && parts.iter().all(|p| {
-                    !p.is_empty()
-                        && !p.starts_with('.')
-                        && p.chars()
-                            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
-                });
-            if !ok {
-                return Err("The GitHub address must look like owner/repository".into());
-            }
-            Ok(format!(
-                "https://api.github.com/repos/{v}/releases?per_page=50"
-            ))
-        }
-        "url" => Ok(source.value.trim().to_string()),
-        other => Err(format!("Unknown update source: {other}")),
-    }
-}
-
-/// The places to look, in order: the one in the settings, then the public releases
-/// repository (so a custom source never leaves the person without the official one).
-pub fn sources_for(source: &UpdateSource) -> Vec<UpdateSource> {
-    let mut list = vec![source.clone()];
-    let fallback = UpdateSource {
-        kind: "github".into(),
-        value: PUBLIC_RELEASES_REPO.into(),
-    };
-    if !(source.kind == "github"
-        && source
-            .value
-            .trim()
-            .eq_ignore_ascii_case(PUBLIC_RELEASES_REPO))
-    {
-        list.push(fallback);
-    }
-    list
-}
-
-/// An installer is offered only if it comes from the releases of the repository that was asked (not a link to any
-/// other GitHub repository) and GitHub gives its SHA-256: the installers are not signed, so the checksum is what
-/// proves the file is the one published. Releases without it stay visible but cannot be installed.
-fn keep_verifiable_installers(all: &mut HashMap<String, Vec<Release>>, repo: &str) {
-    let prefix = format!("https://github.com/{repo}/releases/download/").to_ascii_lowercase();
-    for r in all.values_mut().flatten() {
-        let ok = r
-            .installer
-            .as_ref()
-            .is_some_and(|i| i.sha256.is_some() && i.url.to_ascii_lowercase().starts_with(&prefix));
-        if !ok {
-            r.installer = None;
+/// Asks the sources in order and takes the first good list. If none answers, the reason given is the most useful one:
+/// "offline" only if nobody could be reached at all.
+fn first_answer(mut ask: impl FnMut(Source) -> Result<Releases>) -> Result<Releases> {
+    let mut reason = codes::OFFLINE.to_string();
+    for source in SOURCES {
+        match ask(source) {
+            Ok(list) => return Ok(list),
+            Err(e) if e != codes::OFFLINE => reason = e,
+            Err(_) => {}
         }
     }
+    Err(reason)
 }
 
-fn check_one(source: &UpdateSource) -> Result<HashMap<String, Vec<Release>>> {
-    let url = url_for(source)?;
-    let text = fetch_text(&url, 8 * 1024 * 1024)?;
-    if source.kind == "github" {
-        let mut all = parse_github_all(&text).map_err(|e| e.to_string())?;
-        keep_verifiable_installers(&mut all, source.value.trim());
-        Ok(all)
-    } else {
-        let m = parse_manifest(&text).map_err(|e| e.to_string())?;
-        Ok(m.into_iter()
-            .map(|(k, l)| {
-                (
-                    k,
-                    vec![Release {
-                        version: l.version,
-                        url: l.url,
-                        notes: l.notes,
-                        published: String::new(),
-                        installer: None,
-                    }],
-                )
-            })
-            .collect())
-    }
-}
-
-/// The newest version of each app in a list of releases.
-pub fn newest(releases: &HashMap<String, Vec<Release>>) -> HashMap<String, Latest> {
-    let mut out = HashMap::new();
-    for (app, list) in releases {
-        for r in list {
-            keep_newest(&mut out, app.clone(), r.latest());
-        }
-    }
-    out
-}
-
-/// Fetches the newest version of every app from every source that answers, keeping the
-/// newest of each. It fails only if no source answered (the first reason is reported).
-/// Does a network request: call it only when the user asked or the weekly check is on.
-pub fn check(source: &UpdateSource) -> Result<HashMap<String, Vec<Release>>> {
-    let mut merged: HashMap<String, Vec<Release>> = HashMap::new();
-    let mut first_error: Option<String> = None;
-    let mut answered = false;
-    // The official releases go in first, so that for the same version their installer is the one kept
-    // (`sort_releases` keeps the first of equal versions); the error reported is the one of the chosen source.
-    for src in sources_for(source).into_iter().rev() {
-        match check_one(&src) {
-            Ok(found) => {
-                answered = true;
-                for (app, list) in found {
-                    merged.entry(app).or_default().extend(list);
-                }
-            }
-            Err(e) => {
-                first_error = Some(e);
-            }
-        }
-    }
-    for v in merged.values_mut() {
-        sort_releases(v);
-    }
-    if answered {
-        Ok(merged)
-    } else {
-        Err(first_error.unwrap_or_else(|| "NOT_FOUND".into()))
-    }
-}
-
-/// Runs a check and stores the result next to the previous one. On failure the old
-/// list is kept and the reason is recorded.
-pub fn run(source: &UpdateSource, cache_file: &Path) -> Cache {
-    let mut cache = Cache::load(cache_file);
-    match check(source) {
-        Ok(releases) => {
-            cache.latest = newest(&releases);
-            cache.releases = releases;
-            cache.checked_at = now_secs();
-            cache.error = None;
-        }
-        Err(e) => cache.error = Some(e),
-    }
-    let _ = cache.save(cache_file);
-    cache
+/// Goes online: call it only when the person asked or the weekly check is on.
+pub fn check() -> Result<Releases> {
+    first_answer(|s| s.fetch(Target::current()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use theatre_project::updates::Installer;
-
-    #[test]
-    fn only_checked_installers_of_the_asked_repository() {
-        let rel = |url: &str, sha: Option<&str>| Release {
-            version: "1.0.0".into(),
-            url: String::new(),
-            notes: String::new(),
-            published: String::new(),
-            installer: Some(Installer {
-                url: url.into(),
-                name: "x.exe".into(),
-                size: 1,
-                sha256: sha.map(String::from),
-            }),
-        };
-        let h = Some("ab");
-        let mut all = HashMap::from([(
-            "cue".to_string(),
-            vec![
-                rel(
-                    "https://github.com/Tommi-TR/Theatre-Suite/releases/download/cue-v1.0.0/x.exe",
-                    h,
-                ),
-                rel(
-                    "https://github.com/evil/repo/releases/download/cue-v1.0.0/x.exe",
-                    h,
-                ),
-                rel(
-                    "https://github.com/tommi-tr/theatre-suite/releases/download/cue-v1.0.0/x.exe",
-                    None,
-                ),
-            ],
-        )]);
-        keep_verifiable_installers(&mut all, "tommi-tr/theatre-suite");
-        let kept: Vec<bool> = all["cue"].iter().map(|r| r.installer.is_some()).collect();
-        assert_eq!(kept, [true, false, false]);
-    }
+    use std::collections::HashMap;
 
     #[test]
     fn weekly_rule() {
         assert!(is_due(0, 100));
         assert!(!is_due(1000, 1000 + WEEK_SECS - 1));
         assert!(is_due(1000, 1000 + WEEK_SECS));
+        assert!(is_due(5000, 1000));
     }
 
     #[test]
-    fn sources_are_checked() {
-        let gh = |v: &str| UpdateSource {
-            kind: "github".into(),
-            value: v.into(),
+    fn the_site_first_then_github_quietly() {
+        let list = || HashMap::from([("cue".to_string(), vec![])]);
+        let run = |site: Result<Releases>, github: Result<Releases>| {
+            let mut asked = vec![];
+            let r = first_answer(|s| {
+                asked.push(s);
+                if s == Source::Site { site.clone() } else { github.clone() }
+            });
+            (r, asked)
         };
-        assert!(
-            url_for(&gh("tommi-tr/theatre-suite"))
-                .unwrap()
-                .starts_with("https://api.github.com/repos/tommi-tr/theatre-suite/")
-        );
-        assert!(url_for(&gh("../etc")).is_err());
-        assert!(url_for(&gh("a/b/c")).is_err());
-        assert!(fetch_text("http://example.com/x", 10).is_err());
+        let err = |c: &str| Err(c.to_string());
+        assert_eq!(run(Ok(list()), err("NOT_FOUND")), (Ok(list()), vec![Source::Site]));
+        assert_eq!(run(err(codes::OFFLINE), Ok(list())), (Ok(list()), vec![Source::Site, Source::GitHub]));
+        assert_eq!(run(err(codes::BAD_LIST), Ok(list())).0, Ok(list()));
+        assert_eq!(run(err(codes::OFFLINE), err(codes::OFFLINE)).0, err("OFFLINE"));
+        // The private repository answers "not found" while the site does not answer: this is not "no internet".
+        assert_eq!(run(err(codes::OFFLINE), err(codes::NOT_FOUND)).0, err("NOT_FOUND"));
+        assert_eq!(run(err(codes::SERVER), err(codes::OFFLINE)).0, err("SERVER"));
     }
 
     #[test]
-    fn the_public_releases_repository_is_always_a_fallback() {
-        let gh = |v: &str| UpdateSource {
-            kind: "github".into(),
-            value: v.into(),
-        };
-        let l = sources_for(&gh("someone/else"));
-        assert_eq!(l.len(), 2);
-        assert_eq!(l[1].value, PUBLIC_RELEASES_REPO);
-        assert_eq!(sources_for(&gh(PUBLIC_RELEASES_REPO)).len(), 1);
-        let own = UpdateSource {
-            kind: "url".into(),
-            value: "https://example.org/u.json".into(),
-        };
-        assert_eq!(sources_for(&own).len(), 2);
+    fn the_list_of_an_older_launcher_is_still_read() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("updates-cache.json");
+        std::fs::write(&f, r#"{"checkedAt":5,"latest":{"cue":{"version":"0.6.3","url":"u","notes":""}},"error":"x",
+            "releases":{"cue":[{"version":"0.6.3","url":"u","notes":"n","published":"p","installer":{"url":"https://github.com/x","name":"a.exe","size":1,"sha256":"ab"}}]}}"#).unwrap();
+        let c = Cache::load(&f);
+        assert_eq!(c.releases["cue"][0].installer.as_ref().unwrap().name, "a.exe");
+        std::fs::write(&f, "garbage").unwrap();
+        assert!(Cache::load(&f).releases.is_empty());
     }
 }
