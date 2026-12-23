@@ -410,7 +410,9 @@ mod tests {
         assert!(got.lock().len() > 3);
         e.cmd(serde_json::from_str(r#"{"op":"stopAll","immediate":true}"#).unwrap())
             .unwrap();
-        until("it stops", &|l| !l.decks[0].playing && l.decks[0].pos == 0.0);
+        until("it stops", &|l| {
+            !l.decks[0].playing && l.decks[0].pos == 0.0
+        });
         e.shutdown();
     }
 }

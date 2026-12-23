@@ -91,14 +91,7 @@ fn make_voice(
     if let Some(info) = inner.infos.lock().get(path) {
         duration = info.duration_sec;
     }
-    let mut v = Voice::new(
-        id.to_string(),
-        path.to_string(),
-        start,
-        rate,
-        h,
-        duration,
-    );
+    let mut v = Voice::new(id.to_string(), path.to_string(), start, rate, h, duration);
     let tone = inner.state.lock().track(id).map(|t| t.tone_params());
     if let Some(p) = tone {
         v.tone.configure(&p);
