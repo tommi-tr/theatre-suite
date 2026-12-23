@@ -31,6 +31,7 @@ import { useLibrary } from "../store/library";
 import { useLink } from "../store/link";
 import { useUi, type SettingsTab } from "../store/ui";
 import { byName, exportReport, printReport } from "../lib/report";
+import { useFileChanges, WriteBackDialog } from "./WriteBackDialog";
 import "./controls.css";
 
 type PillState = "ok" | "warn" | "stop" | "info" | "idle";
@@ -330,6 +331,8 @@ function Evening() {
   const log = useEvening((s) => s.log);
   const interval = useEvening((s) => s.intervalSince);
   const [end, setEnd] = useState(false);
+  const [write, setWrite] = useState(false);
+  const pending = useFileChanges().changes.length;
   return (
     <section className="cue-ctl__box cue-ctl__box--grow">
       <div className="cue-ctl__boxhead">
@@ -352,6 +355,9 @@ function Evening() {
         <Button variant="sm" onClick={() => printReport(t)} disabled={!log.length}>
           {t("Print")}
         </Button>
+        <Button variant="sm" onClick={() => setWrite(true)} disabled={!pending} title={t("Values changed in Cue (levels, fades, times) go into the files of Diaframma and Granvelo")}>
+          {t("Write in the files…")}
+        </Button>
         <Button variant="primary" onClick={() => setEnd(true)}>
           {t("End of show")}
         </Button>
@@ -365,6 +371,7 @@ function Evening() {
           </li>
         ))}
       </ol>
+      {write ? <WriteBackDialog onClose={() => setWrite(false)} /> : null}
       {end ? <EndOfShow onClose={() => setEnd(false)} /> : null}
     </section>
   );
@@ -378,6 +385,8 @@ function EndOfShow({ onClose }: { onClose: () => void }) {
   const changed = show ? changedTonight(baseline, show.gos) : [];
   const numbers = new Map(numberGos(show?.gos ?? []).map((n) => [n.id, n.text]));
   const [note, setNote] = useState("");
+  const [write, setWrite] = useState(false);
+  const pending = useFileChanges().changes.filter((c) => c.tonight).length;
   const finish = (text: string) => {
     logEvent("end", text);
     onClose();
@@ -403,6 +412,7 @@ function EndOfShow({ onClose }: { onClose: () => void }) {
     resetEvening();
     onClose();
   };
+  if (write) return <WriteBackDialog onClose={() => setWrite(false)} />;
   return (
     <Dialog title={t("End of show")} icon="flag" onClose={onClose} closeLabel={t("Close")}>
       <div className="cue-ctl__end">
@@ -430,7 +440,14 @@ function EndOfShow({ onClose }: { onClose: () => void }) {
                 {t("Save as a new version")}
               </Button>
             </div>
-            <p className="cue-ctl__text">{t("Changes are kept in this Cue show; the Diaframma and Granvelo files are not modified.")}</p>
+            {pending ? (
+              <div className="cue-ctl__row">
+                <Button variant="sm" icon="save" onClick={() => setWrite(true)}>
+                  {t("Write in the files of Diaframma and Granvelo…")}
+                </Button>
+              </div>
+            ) : null}
+            <p className="cue-ctl__text">{t("“Keep the changes” keeps them in this Cue show. To have them also when you open Diaframma or Granvelo, write them in their files: you choose which ones.")}</p>
           </>
         )}
         <div className="cue-ctl__row">

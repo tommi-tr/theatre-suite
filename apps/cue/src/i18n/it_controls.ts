@@ -2,12 +2,36 @@ import type { Dict } from "@theatre-suite/core";
 
 /** Italian texts of the Controlli mode, the checklist, the dry run and the log of the evening. */
 export const itControls: Dict = {
+  // Writing the changes in the files of Diaframma and Granvelo.
+  "Before the changes written by Cue": "Prima delle modifiche scritte da Cue",
+  "Every value is already the one of the files.": "Tutti i valori sono già quelli dei file.",
+  "GO {number} · {item}: the fade when it is stopped (this track does not end with a fade out)":
+    "GO {number} · {item}: la dissolvenza quando viene fermato (la traccia non finisce in dissolvenza)",
+  "GO {number} · {item}: the wait before the sound (Diaframma has none)": "GO {number} · {item}: l'attesa prima del suono (in Diaframma non c'è)",
+  "GO {number}: the fade of “stop every sound”": "GO {number}: la dissolvenza di \"ferma tutti i suoni\"",
+  "It could not be written.": "Non è stato possibile scriverlo.",
+  "It was changed meanwhile: nothing was written. Look at the values again.": "È cambiato nel frattempo: non è stato scritto nulla. Ricontrolla i valori.",
+  "The chosen values go into the files. Before writing, a copy of each file is kept in its versions. If a file is open in its app, open it again there afterwards.":
+    "I valori scelti vanno nei file. Prima di scrivere, una copia di ogni file resta tra le sue versioni. Se un file è aperto nella sua app, dopo riaprilo lì.",
+  "The file is not there any more.": "Il file non c'è più.",
+  "These stay only in Cue": "Queste restano solo in Cue",
+  "This is the secondary computer: write from the primary, which has the original files.": "Questo è il computer secondario: scrivi dal primario, che ha i file originali.",
+  "Values changed in Cue (levels, fades, times) go into the files of Diaframma and Granvelo": "I valori cambiati in Cue (volumi, dissolvenze, tempi) vanno nei file di Diaframma e Granvelo",
+  "Write 1 change": "Scrivi 1 modifica",
+  "Write in the files of Diaframma and Granvelo": "Scrivi nei file di Diaframma e Granvelo",
+  "Write in the files of Diaframma and Granvelo…": "Scrivi nei file di Diaframma e Granvelo…",
+  "Write in the files…": "Scrivi nei file…",
+  "Write {n} changes": "Scrivi {n} modifiche",
+  "changed tonight": "cambiato stasera",
+  "changes GO {list} too": "vale anche per il GO {list}",
+  "{n} changes written in the files of Diaframma and Granvelo": "Modifiche scritte nei file di Diaframma e Granvelo: {n}",
+  "“Keep the changes” keeps them in this Cue show. To have them also when you open Diaframma or Granvelo, write them in their files: you choose which ones.":
+    "\"Tieni le modifiche\" le conserva in questo spettacolo di Cue. Per averle anche aprendo Diaframma o Granvelo, scrivile nei loro file: scegli tu quali.",
   "Add your own item…": "Aggiungi una tua voce…",
   Add: "Aggiungi",
   "Before the changes of the evening": "Prima delle modifiche della serata",
   "Before the curtain": "Prima del sipario",
   "Blackout ended": "Fine del Blackout",
-  "Changes are kept in this Cue show; the Diaframma and Granvelo files are not modified.": "Le modifiche restano in questo spettacolo di Cue; i file di Diaframma e Granvelo non cambiano.",
   "Changes of the evening": "Modifiche della serata",
   Checked: "Spuntato",
   "Checklist before the curtain": "Lista di controllo prima del sipario",

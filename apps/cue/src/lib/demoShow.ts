@@ -138,6 +138,10 @@ export const DEMO_GOS: Go[] = [
   { id: "go12", anchor: at(5, 0.9), actions: [S("a12s", "applausi", { levelDb: 2 })], givenBy: "primary" },
 ];
 
+/** The GOs as they were at the first GO of the evening: two values were changed since. */
+export const demoBaseline = (gos: readonly Go[]): Go[] =>
+  gos.map((g) => ({ ...g, actions: g.actions.map((a) => (a.id === "a10l" ? { ...a, times: undefined } : a.id === "a12s" ? { ...a, levelDb: undefined } : a)) as Go["actions"] }));
+
 /** Heights of the audio boxes the user "dragged" in the demo. */
 export const DEMO_AUDIO_HEIGHTS: Record<string, number> = { a01s: 96, a07s: 120 };
 

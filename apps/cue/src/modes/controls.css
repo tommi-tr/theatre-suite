@@ -33,3 +33,20 @@
 .cue-ctl__end { display: flex; flex-direction: column; gap: 12px; min-width: 420px; font-size: 13px; }
 .cue-ctl__end p { margin: 0; }
 @media (max-width: 1100px) { .cue-ctl { grid-template-columns: 1fr; overflow: auto; } }
+
+/* Write in the files of Diaframma and Granvelo. */
+.cue-wb { display: flex; flex-direction: column; gap: 12px; max-height: 50vh; overflow: auto; }
+.cue-wb p { margin: 0; }
+.cue-wb__warn { padding: 8px 10px; border: 1px solid var(--sb-line); border-radius: var(--r-md); background: var(--sb-soft); font-size: 12.5px; }
+.cue-wb__file { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.cue-wb__file legend { padding: 0 0 6px; color: var(--text-2); font-size: 12px; font-weight: 600; }
+.cue-wb__row { display: grid; grid-template-columns: 18px 62px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); cursor: pointer; }
+.cue-wb__row input { accent-color: var(--accent); }
+.cue-wb__go { color: var(--text-2); font-size: 12px; font-weight: 600; }
+.cue-wb__what { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 13px; }
+.cue-wb__sub { display: flex; gap: 10px; color: var(--text-3); font-size: 11.5px; }
+.cue-wb__tonight { color: var(--sb); }
+.cue-wb__values { color: var(--text-2); font-size: 12.5px; white-space: nowrap; }
+.cue-wb__values strong { color: var(--text); }
+.cue-wb__only { color: var(--text-2); font-size: 12px; }
+.cue-wb__only ul { margin: 4px 0 0; padding-left: 18px; }

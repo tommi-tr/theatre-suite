@@ -164,6 +164,7 @@ pub fn run() {
             storage::version_delete,
             files::files_read_text,
             files::files_sha256,
+            files::files_write_source,
             files::files_read_bytes,
             files::files_resolve_relative,
             files::files_relative_to,

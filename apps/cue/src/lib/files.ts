@@ -116,7 +116,7 @@ async function doSave(t: TFunc, saveAs: boolean): Promise<boolean> {
     if (show !== seen) {
       // Edits made while the file was being written keep their own state, with the new paths too.
       const now = useDoc.getState().show;
-      useDoc.getState().repath(now === seen || !now ? show : await movePaths(now, filePath, path));
+      useDoc.getState().rebase(now === seen || !now ? show : await movePaths(now, filePath, path));
     }
     useDoc.getState().markSaved(path, saved.parts, saved.sha256, show, pending);
     useSettings.getState().addRecent(path);
@@ -225,7 +225,9 @@ export async function openDemo(): Promise<void> {
   afterLoad();
   // A moment of the evening: GO 6 given, GO 7 in standby, twelve minutes in.
   if (!new URLSearchParams(location.search).has("many")) {
-    const { DEMO_PLAYBACK } = await import("./demoShow");
+    const { DEMO_PLAYBACK, demoBaseline } = await import("./demoShow");
+    // Two values were changed tonight (the fade of GO 9, the volume of the applause).
+    useEvening.setState({ baseline: demoBaseline(show.gos) });
     resetRun(show.gos, DEMO_PLAYBACK);
     useRun.setState({ startedAt: Date.now() - 12 * 60_000 - 40_000 });
     // The picture of GO 2 is on the (simulated) output.
@@ -249,6 +251,8 @@ const autoDone = new Set<string>();
 export const versionsDirOf = (filePath: string) => filePath.replace(EXT, "") + ".versions";
 const two = (n: number) => String(n).padStart(2, "0");
 const stampOf = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
+
+export const stampNow = () => stampOf();
 
 export async function writeVersion(filePath: string, kind: "named" | "auto", note: string): Promise<string> {
   const path = await api.versionSave(filePath, `${stampOf()}${kind === "auto" ? "_auto" : ""}.tcue`, kind, note);
