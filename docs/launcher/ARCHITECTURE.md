@@ -1,77 +1,32 @@
 # Launcher — how it is built
 
-## Pieces
-
 | Where | What |
 |---|---|
-| `crates/theatre-project` | The show model: `progetto.theatre`, folder scan, copy of a show, readiness check ("tutto pronto per la serata"), list of known shows, update comparison. No window code, fully tested. |
-| `crates/launcher-core` | Launcher logic: settings, detection of installed apps, starting programs, weekly update check, cover images. Tested. |
-| `apps/launcher/src-tauri` | The Tauri shell: commands the interface calls, window, file association `.theatre`, single instance. |
-| `apps/launcher/src` | The interface (React + zustand). `lib/api.ts` calls the commands; outside Tauri it answers with sample data (`lib/demo.ts`). |
+| `crates/launcher-core` | All the logic, no window code, tested. |
+| `apps/launcher/src-tauri` | The Tauri shell: commands for the interface, window, single instance, NSIS hook. |
+| `apps/launcher/src` | The interface (React + zustand). `lib/api.ts` calls the commands; in a browser `lib/demo.ts` answers with sample data (`/?demo`, options listed in that file). |
 
-## The show file
+## `launcher-core`
 
-`<show folder>/progetto.theatre` is JSON with `format: "theatre.project"` and `formatVersion`.
-It lists the documents (id, app, title, relative path, phase), the cover
-(`copertina.jpg` and/or a colour) and, for copies, the parent. Fields the launcher does not know
-are kept when it saves. "Open everything for the show" opens the documents whose phase is `show`.
-Files written by launcher 0.1 may still carry `inShow` / `archived` on documents: on reading, a
-starred, non-archived document without a phase becomes `show` and both fields are dropped.
-Writes are atomic (temporary file, then rename). If the index is damaged
-it is set aside as `progetto.theatre.damaged` and rebuilt by scanning the folder.
+| Module | What |
+|---|---|
+| `apps` | The known apps (id, name). |
+| `sources` | `SITE_URL`, the GitHub repository, how both lists are read, which addresses are accepted (`is_our_file`). |
+| `net` | https only, manual redirects (GitHub hosts only), size limits, error codes `OFFLINE` `NOT_FOUND` `SERVER` `BAD_LIST`. |
+| `update_check` | Weekly check, site first then GitHub, list kept in `updates-cache.json`. |
+| `install` | Verified download, installers kept in `<data>/installers/<app>/<version>/`. |
+| `versions`, `view` | Comparison, status of each app, what the interface receives. |
+| `settings` | `settings.json`; fields of older or newer launchers are kept untouched. |
+| `platform` | What depends on the system: find, start, show in folder, install, uninstall, update the launcher. `windows.rs` is the real one; `other.rs` answers "not on this system yet". macOS = a sibling `macos.rs` with the same functions, plus its `Target` in `sources`. |
 
-## Copies
+## Installing on Windows
 
-A copy is staged in `.<name>.copying` and renamed only when complete. Nested shows and symbolic
-links are not followed. The copy gets a new id and remembers its parent.
+- Apps are found in the registry (`Uninstall\<Name>`, HKCU then HKLM), then in `%LOCALAPPDATA%\<Name>`.
+- Apps install with `/S` (per user, silent); the launcher updates itself with `/P /UPDATE /R` and closes, the installer opens it again.
+- Uninstall runs the app's own `uninstall.exe /S`: the app's data stays.
+- `installer-hooks.nsh` removes the `.theatre` association registered by launchers up to 0.4 (never the files).
 
-## Updates and installing
+## Interface
 
-Installers are published as releases of the public code repository `tommi-tr/theatre-suite`
-(tags `<app>-v<semver>`, e.g. `launcher-v0.4.0`, `diaframma-v0.3.0`, `bardo-v0.2.0`; one Windows
-`*-setup.exe` per release; drafts and pre-releases ignored). The separate repository
-`theatre-suite-releases` is retired (16/11/2026): the app and the launcher no longer read it.
-
-- **Check**: reads the list of releases (source in the settings, then the public repository),
-  keeps every version of every app (`updates-cache.json`: `latest` + `releases`). Weekly at start
-  if allowed (silent when offline), or "Check now". Checking never downloads anything.
-- **Install** (only when the person presses Install and confirms): the installer is downloaded
-  from `https://github.com/…` (redirects allowed), checked against the SHA-256 GitHub publishes
-  for the asset when present, kept in `<data>/installers/<app>/<version>/` (so it can be
-  installed again offline) and run: apps with `/S` (silent, per-user NSIS; closes the app if open),
-  the launcher itself with its normal windows, after which the launcher exits.
-- **Older versions**: every published version can be installed (Tauri NSIS allows downgrades).
-- **Use an old version** (formerly "Keep this version", inside "All versions"; `settings.held`: app → version): no update is offered for that app while
-  the installed version is that one.
-- Publishing: pushing a tag `<app>-v<version>` makes the workflow of that app build the installer and
-  publish the release in this same repository (built-in `GITHUB_TOKEN`, no secret needed).
-
-## Home order
-
-`settings.showSort`: `modified` (default), `name` or `custom` (`settings.showOrder`, show ids,
-set by dragging cards; dragging switches to `custom`). `settings.production` (show ids): those shows
-(or a show with a copy marked so) are listed first, under "In production".
-
-## Exports of Bardo scripts
-
-`crates/theatre-project/src/exports.rs`: files `.pdf .docx .odt .txt .rtf` in the show folder
-(subfolders up to 3 levels, not nested shows) whose name starts with the script's file name, or
-with "<title in the script> - ". Found at every look, never stored.
-
-## Feedback
-
-"Explore, install and update" → "Send feedback". Nothing is sent by the launcher: the text (kind,
-app, message, optionally app versions and OS, always shown before use) opens in the person's mail
-program (`FEEDBACK_EMAIL` in `src/lib/feedback.ts`, hidden while empty), as a new issue in the
-public repository `tommi-tr/theatre-suite` (the default: no e-mail address is published; the dialog
-warns that issues are public), or is copied.
-
-## Installed apps
-
-Windows: registry `Uninstall\<AppName>` (HKCU, then HKLM), then `%LOCALAPPDATA%\<Name>\<exe>`.
-(`settings.appPaths` for a program chosen by hand still works but is no longer shown.)
-
-## Not yet done
-
-- App header band + show colour gradient inside the apps (design is in `docs/` of the project; apps need to read `progetto.theatre`).
-- macOS build.
+One screen (`screens/Apps.tsx`), one dialog at a time (`dialogs/`). `lib/view.ts` holds the pure decisions (headline, which updates to propose), `state/store.ts` the actions; one installation at a time.
+Errors arrive as English sentences or codes: `lib/text.ts` turns them into something the person can act on, and a test checks that every sentence of the Rust side has its Italian.

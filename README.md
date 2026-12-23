@@ -5,7 +5,7 @@ and all of them share the same look and the same building blocks.
 
 | App | What it does | Status |
 |---|---|---|
-| **Theatre Suite launcher** (`apps/launcher`) | One place for the shows: each show is a folder; the launcher lists what was made for it with every app, opens it, copies a show for tour versions, and shows which apps and versions are installed | in development |
+| **Theatre Suite launcher** (`apps/launcher`) | Installs, opens and updates the apps, one screen for all of them; goes back to an earlier version when needed | in development |
 | **Diaframma** (`apps/diaframma`) | Sound cues for shows (GO with the space bar) and control of the audio players open on the computer during rehearsals | in development |
 | **Cantinella** (`apps/cantinella`) | Production of a show: rehearsals and availability, budget, departments and contacts, tour, calendar. Local and offline | in development |
 | **Bardo** (`apps/bardo`) | Writing scripts on live pages: speeches, stage directions, acts and scenes, characters and automatic lists; formatting models; PDF, Word, LibreOffice and text export | in development |
@@ -19,7 +19,7 @@ and all of them share the same look and the same building blocks.
 apps/            one folder per app
 packages/ui      shared visual identity: colours, fonts, icons, components
 packages/core    shared logic: languages, themes, undo/redo, formatting
-crates/          shared Rust code: show model (`theatre-project`), launcher logic (`launcher-core`), audio and DMX engines, `suite-link`
+crates/          shared Rust code: launcher logic (`launcher-core`), audio and DMX engines, `suite-link`
 docs/            specifications, project status (`docs/00_indice_e_stato.md`, read first) and decisions
 ```
 
@@ -35,7 +35,7 @@ pnpm diaframma:dev      # run Diaframma in development
 pnpm diaframma:build    # build the Windows installer
 pnpm launcher:dev       # run the launcher in development
 pnpm launcher:build     # build the launcher installer
-cargo test -p theatre-project -p launcher-core   # tests of the show model and launcher logic
+cargo test -p launcher-core -p suite-link       # tests of the launcher logic
 pnpm bardo:dev          # run Bardo in development
 pnpm bardo:test         # Bardo's tests
 pnpm bardo:build        # build Bardo's Windows installer
