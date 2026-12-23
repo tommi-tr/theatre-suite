@@ -57,7 +57,9 @@ Quando si lavora a un'app, il suo schermo di prova è servito da un piccolo prog
 | Granvelo | 1423 |
 | Launcher | 1424 |
 | Cue | 1425 |
-| prossima app | 1426 |
+| Sito | 1426 |
+| Video | 1427 |
+| prossima app | 1428 |
 
 Il numero sta in `vite.config.ts` e in `src-tauri/tauri.conf.json` (`devUrl`) di ogni app. Una nuova app prende il numero successivo e lo annota qui. (Le porte di rete di Cue tra primario e secondario sono un'altra cosa: si scelgono nella fase 3 e si annotano in 13.)
 

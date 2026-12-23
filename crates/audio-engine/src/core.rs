@@ -158,7 +158,7 @@ const TONE_EDGE_SEC: f64 = 0.03;
 /// The test sound of an output: two soft notes, on the left, on the right or on both sides. Not a track: it needs no
 /// file and is not in the live state.
 #[derive(Clone, Copy, Debug)]
-pub struct Tone {
+pub struct TestTone {
     pub left: bool,
     pub right: bool,
     frame: u64,
@@ -167,9 +167,9 @@ pub struct Tone {
     gain: f32,
 }
 
-impl Tone {
+impl TestTone {
     pub fn new(left: bool, right: bool) -> Self {
-        Tone {
+        TestTone {
             left,
             right,
             frame: 0,
@@ -200,7 +200,7 @@ impl Tone {
 }
 
 pub struct State {
-    pub tone: Option<Tone>,
+    pub tone: Option<TestTone>,
     pub tracks: Vec<TrackParams>,
     pub config: Config,
     /// The track GO will start.
@@ -765,7 +765,7 @@ mod tests {
                 .fold(0f32, |a, s| a.max(s.abs()))
         };
         for (left, right) in [(true, false), (false, true), (true, true)] {
-            st.tone = Some(Tone::new(left, right));
+            st.tone = Some(TestTone::new(left, right));
             let mut out = vec![0f32; 48000 * 2];
             render(&mut st, &mut out, 2);
             assert_eq!(peak(&out, 0) > 0.2, left);
@@ -777,7 +777,7 @@ mod tests {
             assert!(st.tone.is_none());
         }
         // One channel only: heard anyway. And "stop all" takes it away at once.
-        st.tone = Some(Tone::new(true, false));
+        st.tone = Some(TestTone::new(true, false));
         let mut out = vec![0f32; 4800];
         render(&mut st, &mut out, 1);
         assert!(out.iter().any(|s| s.abs() > 0.2));

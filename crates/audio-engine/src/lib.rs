@@ -515,7 +515,7 @@ impl Engine {
         }
     }
 
-    /// Plays the test sound of the output (see [`Tone`]), over what is playing.
+    /// Plays the test sound of the output (see [`TestTone`]), over what is playing.
     pub fn test_tone(&self, left: bool, right: bool) -> Result<(), String> {
         let mut st = self.inner.state.lock();
         if st.rate == 0 {
@@ -525,7 +525,7 @@ impl Engine {
                 .clone()
                 .unwrap_or_else(|| "The audio output is not available".into()));
         }
-        st.tone = Some(Tone::new(left, right));
+        st.tone = Some(TestTone::new(left, right));
         Ok(())
     }
 

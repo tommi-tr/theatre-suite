@@ -58,7 +58,10 @@ jobs:
           cargo check --workspace --keep-going 2>&1 | tail -400 > shots/check.txt || true
           grep -E "^(error|warning: unused)" shots/check.txt | sort | uniq -c || true
       - name: Rust tests
-        run: cargo test --workspace --no-fail-fast 2>&1 | grep -E "^(test result|test .*FAILED|error|failures|     Running|---- )" > shots/tests.txt || true
+        run: |
+          clang -O1 -o /tmp/sleep_probe ci/sleep_probe.c && /tmp/sleep_probe > shots/sleep.txt 2>&1 || true
+          cargo test -p dmx-engine --lib the_real_clock -- --nocapture 2>&1 | tail -15 >> shots/sleep.txt || true
+          cargo test --workspace --no-fail-fast 2>&1 | grep -E "^(test result|test .*FAILED|error|failures|     Running|---- )|panicked|frames in" > shots/tests.txt || true
       - name: A screen as wide as a real one
         run: |
           brew install -q displayplacer || true

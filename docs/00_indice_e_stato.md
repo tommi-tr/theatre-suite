@@ -30,6 +30,7 @@ Si apre solo quello che serve.
 | Granvelo (luci): specifica, hardware, prova del cavo | `docs/granvelo/10_granvelo.md` |
 | Granvelo: cosa c'è, scelte, limiti, come provarlo | `docs/granvelo/12_granvelo_avanzamento.md` (+ `README.md` per gli sviluppatori) |
 | Cue (regia dal vivo, primario e secondario) | `docs/cue/13_cue.md` (+ `WORKPLAN.md`, `FORMAT.md`, `NETWORK.md`, `COME_PROVARE.md`, `README.md`, `design/`) |
+| Video (tutto ciò che si proietta: immagini, video, PowerPoint, sopratitoli) | `docs/video/15_video.md` (+ `FORMAT.md`; per usarlo da un'altra app `packages/projection/README.md`) |
 | Sito di download, guide, FAQ, dominio, Vercel | `docs/site/14_sito.md` (+ `apps/site/README.md`) |
 | Istruzioni brevi del Progetto Claude | `docs/suite/istruzioni-progetto-claude-ai.md` |
 
@@ -42,9 +43,10 @@ Si apre solo quello che serve.
 | Granvelo (luci) | `it.theatresuite.granvelo` / `.granvelo` (1) | 1423 | 10, 12 |
 | Launcher | `progetto.theatre` | 1424 | 07 |
 | Cue (regia dal vivo) | `it.theatresuite.cue` / `.tcue` (1, zip) | 1425 | 13 |
+| Video (proiezioni) | `it.theatresuite.video` / `.tvideo` (1, zip) | 1427 | 15 |
 | Sito (`apps/site`, Astro) | — (`suite.tomru.it` provvisorio) | 1426 | 14 |
 
-Prossima porta libera: 1427. Cue legge Diaframma 3 e Granvelo 1 tramite `packages/show-files`, e Bardo 1;
+Prossima porta libera: 1428. Cue legge Diaframma 3 e Granvelo 1 tramite `packages/show-files`, e Bardo 1;
 Cantinella legge i copioni di Bardo 1. Il launcher crea i documenti di ogni app nel formato attuale
 (`crates/theatre-project/src/apps.rs`, con test): se un formato cambia, si aggiorna nello stesso giro.
 
