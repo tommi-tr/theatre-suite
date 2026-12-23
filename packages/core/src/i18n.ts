@@ -1,10 +1,11 @@
 import { createContext, createElement, useContext, useEffect, type ReactNode } from "react";
-import { keysText, menuLanguage } from "./platform";
+import { isMac, keysText, menuLanguage } from "./platform";
 
 /**
  * Minimal, dependency-free i18n shared by the suite.
  * Each app defines one dictionary per language with the same keys.
  * Placeholders use {name} syntax.
+ * A text that only fits Windows has a second one for the Mac, in both languages, under the same key followed by "@mac".
  */
 export type Lang = "en" | "it";
 export const LANGS: { value: Lang; label: string }[] = [
@@ -15,10 +16,14 @@ export const LANGS: { value: Lang; label: string }[] = [
 export type Dict = Record<string, string>;
 export type TFunc = (key: string, vars?: Record<string, string | number>) => string;
 
-export function makeT(dicts: Record<Lang, Dict>, lang: Lang): TFunc {
+/** What a key of a dictionary translates, without the "@mac" of the second text. */
+export const baseKey = (key: string): string => key.replace(/@mac$/, "");
+
+export function makeT(dicts: Record<Lang, Dict>, lang: Lang, mac: boolean = isMac): TFunc {
   const d = dicts[lang] ?? dicts.en;
   return (key, vars) => {
-    let s = keysText(d[key] ?? dicts.en[key] ?? key);
+    const own = mac ? (d[`${key}@mac`] ?? dicts.en[`${key}@mac`]) : undefined;
+    let s = keysText(own ?? d[key] ?? dicts.en[key] ?? key);
     if (vars) {
       for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
     }
