@@ -12,7 +12,7 @@ import { isTyping, questionOpen } from "./desk/parts";
 import { Nastro } from "./show/Nastro";
 import { DeskBar, GoBar, ShowBands, ShowFooter } from "./show/ShowBars";
 import { back, blackout, emergency, fadeToBlack, go, pause, showBlind, toggleLock } from "./show/actions";
-import { startGamepad } from "../lib/gamepad";
+import { PadHold, usePadKeys } from "./show/pad";
 import "./desk/desk.css";
 import "./show/show.css";
 
@@ -66,6 +66,7 @@ export function ShowMode() {
         </div>
       )}
       <ShowFooter />
+      <PadHold />
     </div>
   );
 }
@@ -133,21 +134,4 @@ function useShowKeys() {
       window.removeEventListener("keyup", onKeyUp, true);
     };
   }, [t]);
-}
-
-/** The PlayStation controller in the Show (in development, Settings → General): ✕ GO, ○ Back, □ Pause. Not while a dialog is open. */
-function usePadKeys() {
-  const t = useT();
-  useEffect(
-    () =>
-      startGamepad(
-        () => useSettings.getState().settings.gamepad && !useUi.getState().dialog && !questionOpen(),
-        (b) => {
-          if (b === "cross") go(t);
-          else if (b === "circle") back(t);
-          else if (b === "square") pause(t);
-        },
-      ),
-    [t],
-  );
 }
