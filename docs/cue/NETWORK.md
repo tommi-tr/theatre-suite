@@ -104,7 +104,7 @@ the sender's inbound loss count). On loss: the secondary's reservation ends at o
   go/back/standby/reserve refused (safety commands still pass); unavailable → go/back/standby/reserve/edit refused.
   Accepted ones (except reserve/release/availability, handled natively) arrive as `cue-link-event {type:"request"}`;
   the UI applies them with role `"secondary"` and calls `reply(requestId, false, reason)` if playback refuses them.
-  `checkRemoteGo` refuses a GO whose `standbyId` already started (both pressed at once): see open points.
+  `checkRemoteGo` refuses a GO whose `standbyId` already started (both pressed at once).
 - **Pressed on both computers at once** (0.6.1): a GO carries the standby it meant, a Back the last GO it saw, and the
   safety commands the state wanted (`on`); the primary applies them only if they still change something, so two
   GOs never fire two cues, two Backs go back once, and Pausa/Blackout/Fade to black/Emergenza never cancel out.
@@ -172,8 +172,7 @@ with safety commands still accepted, chat, file transfer, bye and silent loss, r
   `show/RemotePointer.tsx`. Keys are off on a secondary "Non disponibile".
 
 ## Open points
-- `checkRemoteGo` refuses a secondary GO for a standby already started (prevents a double GO when both press at once):
-  confirm with the director (13 says "no time-based safety net"; this check is not time-based).
+- (Decided, 0.6.1) `checkRemoteGo` refuses a secondary GO for a standby already started: both pressed at once = one GO.
 - (Decided) Safety commands (Pausa, Blackout, Fade to black, Emergenza) are accepted from the secondary even with the commands taken away.
 - Encryption of the messages: not planned.
 - Several primaries on one network: the secondary keeps the first found (a primary showing a code wins).

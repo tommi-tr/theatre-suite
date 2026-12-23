@@ -72,14 +72,14 @@ Known fields (status: **used** = read/written by the current version, otherwise 
 | `id` | string (any non-empty string: Cue writes 32 hex digits, the launcher a 36-character UUID) | generated if missing | used |
 | `title` | string | `""` | used |
 | `savedWith` | `{ app, version }` | — | used (written at each save) |
-| `script` | `Script` \| `null` | `null` | used (PDF; Bardo: phase 5) |
+| `script` | `Script` \| `null` | `null` | used (a PDF, or a Bardo script laid out as a PDF) |
 | `sources` | `Source[]` | `[]` | used |
 | `gos` | `Go[]` | `[]` | used |
 | `notes` | `Note[]` | `[]` | used |
 | `speedZones` | `SpeedZone[]` | `[]` | used (auto scroll) |
 | `layout` | `Layout` | `{ scriptWidth: null, audioBoxHeights: {} }` | used |
 | `projection` | `Projection` | `{ blank: { kind: "black" }, screen: null, items: [] }` | phase 4 (0.5.0) |
-| `checklist` | `ChecklistItem[]` | `[]` | planned, phase 5 |
+| `checklist` | `ChecklistItem[]` | `[]` | used |
 | `settings` | `ShowSettings` | `{ autoScrollSpeed: 1, ftbSeconds: 3 }` | used |
 
 ### Shapes
@@ -88,15 +88,15 @@ Known fields (status: **used** = read/written by the current version, otherwise 
 // A point of the script (apps/cue/src/model/anchor.ts).
 Anchor = { page: number /* from 1 */, y: number /* 0 top … 1 bottom */, x?: number /* 0 left … 1 right */,
            quote: string /* the line nearest to the point; "" on a page without text */,
-           before: string, after: string /* ~80 characters of text before and after the quote */,
-           lineId?: string /* Bardo line id, phase 5 */ }
+           before: string, after: string /* ~80 characters of text before and after the quote */ }
 
 Script = { kind: "pdf", part: "script.pdf", fileName: string /* original file name */,
-           sha256: string /* of the PDF */, pageCount: number }
-       | { kind: "bardo", sourceId: string }
+           sha256: string /* of the PDF */, pageCount: number,
+           bardo?: { path: string /* the .bardo it was made from, relative to the .tcue */,
+                     sha256: string /* of the .bardo then: a different one = "the script changed in Bardo" */ } }
 
 // A file of another app, path relative to the .tcue.
-Source = { id: string, app: "granvelo" | "diaframma" | "bardo", path: string, docId?: string, name?: string,
+Source = { id: string, app: "granvelo" | "diaframma", path: string, docId?: string, name?: string,
            sha256?: string /* fingerprint at the last load: a different one = "changed since" */ }
 ItemRef = { sourceId: string, itemId: string }   // stable id of the memory / track
 
@@ -129,7 +129,7 @@ ProjectionItem = { id: string, kind: "image" | "video" | "slide", name: string,
 Color = { brightness, contrast, temperature, saturation }   /* integers -100..100, 0 = untouched */
 
 Slides imported from a PDF or from PowerPoint are ordinary items of kind "slide" (PNG, 1920 wide); nothing of the
-original presentation is kept. Images of removed items stay in the file until a later clean-up.
+original presentation is kept. Images no item uses any more leave the file at the next save.
 GO actions: { kind: "projection", projectionItemId } | { kind: "projection", step: "next" | "previous" } |
             { kind: "powerpoint", powerpoint: "next" | "previous" | <slide number> } (live control of an open PowerPoint, Windows).
 
@@ -161,3 +161,14 @@ history }` and the mode: after a crash Cue restarts on that standby without firi
   from) or **not found** (keeps page and height). Nothing changes until the user applies the preview.
 - `notes`: `{ id, anchor, text }`, shown in the Notes column left of the script (only when there are notes).
 
+## The script made from Bardo
+Cue lays a `.bardo` out as an ordinary PDF (`script.pdf`; any PDF reader opens it) with an attachment `cue-lines.json`:
+`{ format: "cue-lines", formatVersion: 1, lines: [{ id, kind, name, text, page, y, endPage, endY, cues? }] }`, one entry per block
+of the script in order; `id` is Bardo's (never changes), `page` from 1, `y` 0 top … 1 bottom;
+`cues = [{ dept: "light" | "audio" | "video", name, text }]` are the words marked with those categories. At an update a GO goes back
+to the line with the same id. Without the attachment (any other PDF) anchors are found by their text.
+
+## Files of the other apps
+Cue reads `.granvelo`, `.diaframma` and `.bardo`, and writes only the first two, only from "Scrivi nei file": the JSON is edited in place
+(`volumeDb`, `entry`/`entrySec`, `exitSec` of a track; `transition.fadeIn/fadeOut/delay` of a memory), everything else as it was,
+after a copy in `<Name>.versions/<YYYY-MM-DD_HHMMSS>_auto.<ext>` with `versionKind: "auto"` and `versionNote`.

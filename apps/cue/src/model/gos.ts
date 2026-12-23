@@ -17,10 +17,7 @@
  * GO or of an action are kept: every change copies the object (`{ ...go, x }`).
  */
 
-/**
- * A point of the script. Same shape as `ScriptAnchor` of model/anchor.ts (phase 1): when that lands in cue-dev,
- * this becomes `import type { ScriptAnchor as GoAnchor } from "./anchor"`. Only `page` and `y` are used here.
- */
+/** A point of the script: the shape of `ScriptAnchor` of model/anchor.ts. Only `page` and `y` are used here. */
 export interface GoAnchor {
   /** Page, from 1. */
   page: number;
