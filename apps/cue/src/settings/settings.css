@@ -229,3 +229,21 @@
   line-height: 1.5;
   color: var(--text-2);
 }
+
+/* Controlli → controller: try the buttons. */
+.cue-padtest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.cue-padtest__say {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.5;
+}

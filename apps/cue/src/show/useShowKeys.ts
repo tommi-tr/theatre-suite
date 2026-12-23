@@ -3,27 +3,10 @@ import { useT } from "@theatre-suite/core";
 import { chordFromEvent } from "../model/keys";
 import { showKeyAction } from "./keys";
 import { useSettings } from "../store/settings";
-import { useLink } from "../store/link";
 import { useUi } from "../store/ui";
-import {
-  runBack,
-  runBlackout,
-  runBlank,
-  runEmergencyPress,
-  runFadeToBlack,
-  runGo,
-  runPause,
-  runPreset,
-  runStopAudio,
-  setReserved,
-  toggleLock,
-  useRun,
-} from "./run";
+import { runShowAction, shortcutsOff, type ShowAction } from "./commands";
+import { setReserved, toggleLock, useRun } from "./run";
 
-const shortcutsOff = () => {
-  const i = useLink.getState().info;
-  return i.role === "secondary" && i.status === "unavailable";
-};
 
 export const isTyping = (t: EventTarget | null) => !!(t as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable='true']");
 
@@ -45,30 +28,9 @@ export function useShowKeys() {
       e.preventDefault();
       e.stopPropagation();
       if (e.repeat) return;
-      switch (id) {
-        case "go":
-          return runGo(t);
-        case "back":
-          return runBack(t);
-        case "pause":
-          return runPause(t);
-        case "preset":
-          return runPreset(t);
-        case "blank":
-          return runBlank(t);
-        case "blackout":
-          return runBlackout(t);
-        case "fadeToBlack":
-          return runFadeToBlack(t);
-        case "emergency":
-          return runEmergencyPress(t);
-        case "stopAudio":
-          return runStopAudio(t);
-        case "reserve":
-          return setReserved(true);
-        case "lock":
-          return toggleLock();
-      }
+      if (id === "reserve") return setReserved(true);
+      if (id === "lock") return toggleLock();
+      void runShowAction(t, id as ShowAction);
     };
     const onUp = (e: KeyboardEvent) => {
       // A focused button must not be "clicked" by the space bar after a GO (that would be a second action).

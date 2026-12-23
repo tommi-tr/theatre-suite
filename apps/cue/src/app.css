@@ -436,27 +436,6 @@
   display: inline-flex;
   gap: 3px;
 }
-.cue-pedal {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 16px;
-  padding: 14px 16px;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--r-lg);
-}
-.cue-pedal__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  color: var(--text-2);
-}
-
 /* ---------- Versions ---------- */
 .cue-versions__new {
   display: flex;

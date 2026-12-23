@@ -111,9 +111,4 @@ export const itControls: Dict = {
   "{n} actions skipped: their memory or track is missing (see the dry run in Controlli).": "{n} azioni saltate: manca la loro memoria o traccia (vedi la prova a secco in Controlli).",
 
   "This show has no GOs yet: create them in Prepare.": "Questo spettacolo non ha ancora GO: creali in Prepara.",
-  "PlayStation controller": "Controller PlayStation",
-  "In development": "In sviluppo",
-  "GO from a PlayStation controller is being built.": "Il GO da un controller PlayStation è in costruzione.",
-  "GO and the other commands from a PlayStation controller (USB or Bluetooth) are being built. A key that types {key} already works as GO, even while the chat is open.":
-    "Il GO e gli altri comandi da un controller PlayStation (USB o Bluetooth) sono in costruzione. Un tasto che scrive {key} funziona già come GO, anche con la chat aperta.",
 };

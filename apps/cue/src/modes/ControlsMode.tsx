@@ -22,6 +22,8 @@ import {
 import { usable } from "../model/sources";
 import { numberGos } from "../model/gos";
 import { sourceStatusText } from "../lib/sources";
+import { PadTestDialog, usePadWords } from "../settings/ControllerPane";
+import { useSettings } from "../store/settings";
 import { useAudioStatus, useDmxStatus } from "../settings/outputStatus";
 import { useDoc } from "../store/doc";
 import { endInterval, logEvent, resetEvening, startInterval, useEvening } from "../store/evening";
@@ -46,7 +48,7 @@ export function ControlsMode() {
           <ProjectorCard />
           <SecondaryCard />
           <PptCard />
-          <Card icon="keyboard" title={t("PlayStation controller")} state="idle" label={t("In development")} text={t("GO from a PlayStation controller is being built.")} />
+          <PadCard />
         </div>
         <DryRun />
       </section>
@@ -169,6 +171,27 @@ function SecondaryCard() {
   const state: PillState = info.status === "stable" ? "ok" : info.status === "unstable" || info.status === "backup" ? "warn" : info.status === "lost" ? "stop" : info.status === "unavailable" ? "info" : "idle";
   const action = info.role === "none" || !info.pairedWith ? { label: t("Pair a computer"), onClick: () => useUi.getState().openSettings("link") } : undefined;
   return <Card icon="plug" title={t("Secondary")} state={state} label={p.title} text={p.detail || undefined} action={action} tab="link" />;
+}
+
+function PadCard() {
+  const t = useT();
+  const on = useSettings((s) => s.settings.gamepad);
+  const pad = usePadWords();
+  const [testing, setTesting] = useState(false);
+  return (
+    <>
+      <Card
+        icon="gamepad"
+        title={t("PlayStation controller")}
+        state={on ? pad.state : "idle"}
+        label={on ? pad.label : t("Not in use")}
+        text={!on ? t("Turn it on in the settings to give the GO from the controller.") : pad.state === "ok" ? undefined : t("Connect it by USB or Bluetooth and press any button on it.")}
+        action={on ? { label: t("Try the buttons"), onClick: () => setTesting(true) } : { label: t("Open the settings"), onClick: () => useUi.getState().openSettings("controller") }}
+        tab="controller"
+      />
+      {testing ? <PadTestDialog onClose={() => setTesting(false)} /> : null}
+    </>
+  );
 }
 
 function PptCard() {

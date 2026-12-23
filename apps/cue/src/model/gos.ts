@@ -138,19 +138,19 @@ export function goDepts(go: Pick<Go, "actions">): Dept[] {
   return DEPTS.filter((d) => go.actions.some((a) => actionDept(a) === d));
 }
 
+/** The range of the level of a sound over its own volume (dB). */
+export const LEVEL_MIN = -40;
+export const LEVEL_MAX = 12;
+
 /** Kinds of which a GO holds at most one (a second one replaces the first). */
 const SINGLE: Record<ActionKind, boolean> = { light: true, audio: false, audioStop: false, projection: true, powerpoint: true };
 
 /**
- * The id the audio engine knows a sound by, inside its source: the track id, or `trackId#actionId` when the action
- * changes its times or level (that action plays its own copy of the track). The native side prefixes the source id
- * (`sourceId:trackId[#actionId]`).
+ * The id the audio engine knows a sound by, inside its source: `trackId#actionId`. Every action plays its own copy of
+ * the track, with its times and level: the id never changes, so a level moved while the sound plays is heard at once.
+ * The native side prefixes the source id (`sourceId:trackId#actionId`).
  */
-export function audioEngineTrackId(a: AudioAction): string {
-  const t = a.times;
-  const changed = a.levelDb !== undefined || (t !== undefined && (t.fade !== undefined || t.fadeIn !== undefined || t.fadeOut !== undefined));
-  return changed ? `${a.ref.itemId}#${a.id}` : a.ref.itemId;
-}
+export const audioEngineTrackId = (a: Pick<AudioAction, "id" | "ref">): string => `${a.ref.itemId}#${a.id}`;
 
 /* ------------------------------------------------------------------ */
 /* Order                                                                */

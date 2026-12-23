@@ -10,6 +10,7 @@ import { useDoc } from "../store/doc";
 import { useOutputs } from "../store/outputs";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
+import { PadChip } from "./pad";
 import { FACTOR_STEP, useAutoScroll } from "../script/follow";
 import { scriptLive } from "../script/view";
 import {
@@ -82,6 +83,7 @@ export function ShowStatusLine() {
         )}
       </span>
       <OutputPills />
+      <PadChip />
       <span className="ts-spacer" />
       <KeyCommandBar className="cue-showbar__cmds">
         <KeyCommand keys={k("pause")} active={pb.paused} onMouseDown={noFocus} onClick={() => runPause(t)} title={t("Stops light fades and sounds where they are; again to go on")}>

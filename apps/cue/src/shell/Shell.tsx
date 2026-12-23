@@ -30,6 +30,7 @@ import { startRunSync } from "../show/run";
 import { startLink } from "../lib/linkRuntime";
 import { startFollow } from "../script/follow";
 import { LockButton, LockVeil, ShowStatusLine } from "../show/ShowParts";
+import { PadHold, usePad } from "../show/pad";
 import { LinkBorder, UnavailableVeil } from "../show/LinkPanel";
 import { lockBlocks } from "../show/useShowKeys";
 
@@ -45,6 +46,7 @@ export function Shell() {
   const instance = useUi((s) => s.instance);
   const [maximized, setMaximized] = useState(false);
 
+  usePad();
   // The PDF of the script follows the open show.
   useEffect(() => startScriptSync(), []);
   // The memories and tracks of the linked files follow the show; the sound output chosen last time is asked again.
@@ -252,6 +254,7 @@ export function Shell() {
       {dialog === "newShow" ? <NewShowDialog /> : null}
       <ReplaceScriptDialog />
       <LockVeil />
+      <PadHold />
       {show && mode === "show" ? <LinkBorder /> : null}
       {show && mode === "show" ? <UnavailableVeil /> : null}
       <ConfirmHost />

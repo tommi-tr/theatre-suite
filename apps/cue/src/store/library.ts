@@ -88,7 +88,7 @@ export function startAudioSync(): () => void {
   const b = useDoc.subscribe((s, prev) => {
     if (s.show?.gos === prev.show?.gos) return;
     if (timer) clearTimeout(timer);
-    timer = setTimeout(syncAudio, 250);
+    timer = setTimeout(syncAudio, 60);
   });
   return () => {
     a();

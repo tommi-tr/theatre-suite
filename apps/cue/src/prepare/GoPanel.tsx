@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useT } from "@theatre-suite/core";
 import { Button, confirmYesNo, Icon, NumberField, Segmented, Switch } from "@theatre-suite/ui";
-import { actionDept, numberGos, type Action, type AudioAction, type AudioStopAction, type Dept, type GivenBy, type Go, type LightAction } from "../model/gos";
+import { actionDept, LEVEL_MAX, LEVEL_MIN, numberGos, type Action, type AudioAction, type AudioStopAction, type Dept, type GivenBy, type Go, type LightAction } from "../model/gos";
 import type { Library } from "../model/sources";
 import { useDoc } from "../store/doc";
 import { useLibrary } from "../store/library";
@@ -309,8 +309,8 @@ function AudioTimes({ go, action, library, lang }: { go: Go; action: AudioAction
         value={action.levelDb}
         base={0}
         text={(n) => fmtDb(n, lang)}
-        min={-40}
-        max={12}
+        min={LEVEL_MIN}
+        max={LEVEL_MAX}
         onSet={(v) => changeLevel(go.id, action.id, v)}
         onReset={() => changeLevel(go.id, action.id, undefined)}
       />

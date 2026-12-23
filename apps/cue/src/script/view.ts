@@ -88,6 +88,10 @@ export interface ScrollController {
   tweenTo(top: number, done?: () => void): void;
   /** A glide started by `tweenTo` is running. */
   tweening(): boolean;
+  /** Stops any movement of its own (something else moves the script now). */
+  stop(): void;
+  /** Glides to the page after (+1) or before (−1) the one at the top. */
+  goPage(delta: number): void;
 }
 let controller: ScrollController | null = null;
 
@@ -124,6 +128,8 @@ export const scriptLive = {
     else done?.();
   },
   tweening: () => controller?.tweening() ?? false,
+  stop: () => controller?.stop(),
+  goPage: (delta: number) => controller?.goPage(delta),
   /** Content point under the pointer (null when the pointer is not on the script). */
   setPointer(p: { x: number; y: number } | null) {
     pointer = p;

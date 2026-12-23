@@ -7,7 +7,7 @@ export const MODES: Mode[] = ["prepare", "projections", "controls", "show"];
 export type DialogKind = "settings" | "versions" | "newShow";
 
 /** Categories of the Settings window (13_cue.md, "Impostazioni"). */
-export type SettingsTab = "general" | "script" | "keys" | "link" | "outputs" | "projections" | "test" | "about";
+export type SettingsTab = "general" | "script" | "keys" | "controller" | "link" | "outputs" | "projections" | "test" | "about";
 
 export interface Toast {
   message: string;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { initialState } from "../model/playback";
 import { DEMO_GOS } from "../lib/demoShow";
 import { followTarget, zoneAt } from "../script/follow";
-import { clockText, reconcile, runningMs } from "./run";
+import { clockText, reconcile, runningMs, standbyBeside } from "./run";
 
 describe("the evening", () => {
   it("keeps the standby when GOs are edited, and moves it when its GO is deleted", () => {
@@ -13,6 +13,18 @@ describe("the evening", () => {
     const noLast = DEMO_GOS.filter((g) => g.id !== "go06");
     const r = reconcile(s, noLast);
     expect([r.lastGoId, r.standbyId, r.history]).toEqual(["go05", "go07", ["go05"]]);
+  });
+
+  it("moves the standby by one GO, and stops at the ends", () => {
+    expect(standbyBeside(DEMO_GOS, "go07", 1)).toBe("go08");
+    expect(standbyBeside(DEMO_GOS, "go07", -1)).toBe("go06");
+    expect(standbyBeside(DEMO_GOS, "go01", -1)).toBeNull();
+    const last = DEMO_GOS[DEMO_GOS.length - 1].id;
+    expect(standbyBeside(DEMO_GOS, last, 1)).toBeNull();
+    // After the last GO there is no standby: back to the last one.
+    expect(standbyBeside(DEMO_GOS, null, -1)).toBe(last);
+    expect(standbyBeside(DEMO_GOS, null, 1)).toBeNull();
+    expect(standbyBeside([], null, -1)).toBeNull();
   });
 
   it("counts the running time without the pauses", () => {
