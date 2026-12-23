@@ -1,0 +1,31 @@
+name: macOS · rehearsal probe
+on:
+  push:
+    branches: ["ci/rehearsal-mac"]
+permissions:
+  contents: write
+concurrency:
+  group: rehearsal-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: "ci/rhprobe -> target", key: rhprobe }
+      - run: bash ci/run.sh
+        timeout-minutes: 30
+      - name: Save
+        if: always()
+        run: |
+          cd /tmp/out; rm -rf .git; git init -q -b r && git config user.name ci && git config user.email ci@users.noreply.github.com
+          echo "${{ github.sha }} run ${{ github.run_id }}" > run.txt
+          git add -A && git commit -qm "ci: rehearsal probe"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" r:ci-rehearsal-results-${{ matrix.os }}
