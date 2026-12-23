@@ -59,6 +59,15 @@ jobs:
           grep -E "^(error|warning: unused)" shots/check.txt | sort | uniq -c || true
       - name: Rust tests
         run: cargo test --workspace --no-fail-fast 2>&1 | grep -E "^(test result|test .*FAILED|error|failures|     Running|---- )" > shots/tests.txt || true
+      - name: A screen as wide as a real one
+        run: |
+          brew install -q displayplacer || true
+          displayplacer list > shots/screen.txt 2>&1 || true
+          id=$(grep -m1 "Persistent screen id" shots/screen.txt | awk '{print $4}')
+          for r in 1920x1080 1680x1050 1600x900 1440x900; do
+            displayplacer "id:$id res:$r scaling:off origin:(0,0) degree:0" >> shots/screen.txt 2>&1 && break
+          done
+          system_profiler SPDisplaysDataType >> shots/screen.txt || true
       - name: Build and photograph each app
         run: |
           for app in launcher diaframma bardo cantinella granvelo cue video; do
