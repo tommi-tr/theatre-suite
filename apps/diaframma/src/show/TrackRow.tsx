@@ -6,10 +6,13 @@ import { confirmClearTrack, confirmDeleteTrack, pickAudioFiles, locateMissing } 
 import { effectiveIn, effectiveOut, useDoc, type InfoState } from "../state/doc";
 import { useSettings } from "../state/settings";
 import { useUi } from "../state/ui";
-import { EQ_BANDS, FLAT_EQ, type Entry, type Eq, type Exit, type Track, type Voice } from "../state/types";
+import { type Entry, type Exit, type Track, type Voice } from "../state/types";
 import { ENTRIES, EXITS, entrySeconds, exitSeconds, secs } from "./labels";
 import { WaveEditor, wavePath, type EditPhase } from "./WaveEditor";
 import { seekAllowed } from "./seek";
+import { flatTone, isFlat, type ToneSet } from "../lib/tone";
+import { EqCurve, type TonePhase } from "../tone/EqCurve";
+import { EqButton, usePresetName } from "../tone/TonePanel";
 
 let lastEdit = 0;
 /** Continuous edits (drags, faders) make a single undo step. */
@@ -23,8 +26,12 @@ function edit(id: string, patch: Partial<Track>, phase: EditPhase) {
 
 export { edit as editTrack };
 
-const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`;
-const bandLabel = (f: number) => (f >= 1000 ? `${f / 1000} kHz` : `${f} Hz`);
+/** The equalizer of a track: a gesture on the curve is one step of Undo. */
+function editTone(id: string, patch: Partial<ToneSet>, phase: TonePhase) {
+  if (Object.keys(patch).length) edit(id, patch, phase === "start" ? "start" : "move");
+  else if (phase === "start") lastEdit = 0;
+}
+
 const panText = (p: number) => (p === 0 ? "C" : p > 0 ? `R ${Math.round(p * 100)}` : `L ${Math.round(-p * 100)}`);
 
 export interface RowProps {
@@ -197,6 +204,7 @@ export const TrackRow = memo(function TrackRow(p: RowProps) {
       <span className="ts-spacer" />
       {!locked ? (
         <div style={{ display: "flex", gap: 4 }} data-nosb>
+          {track.file ? <EqButton short className="df-row__eq" value={track} onChange={(patch, phase) => editTone(track.id, patch, phase)} /> : null}
           <Button
             variant="sm"
             icon="fileAdd"
@@ -224,6 +232,8 @@ export const TrackRow = memo(function TrackRow(p: RowProps) {
             {t("Hide")}
           </Button>
         </div>
+      ) : track.file && !isFlat(track) ? (
+        <TonePill track={track} />
       ) : null}
     </div>
   );
@@ -355,6 +365,17 @@ export const TrackRow = memo(function TrackRow(p: RowProps) {
     </article>
   );
 });
+
+/** Locked show: the equalizer cannot be changed, but it is said that there is one. */
+function TonePill({ track }: { track: Track }) {
+  const { name } = usePresetName(track);
+  return (
+    <span className="ts-pill">
+      <Icon name="sliders" size={10} />
+      {name ?? "EQ"}
+    </span>
+  );
+}
 
 /** An optional behaviour (Entry / Exit): a toggle and, when it has a length, the length to edit right there. */
 function OptionRow({
@@ -557,12 +578,6 @@ function MiniWave({ track, dur, out, peaks, voice, locked, compact }: { track: T
 function TrackPanel({ track, dur, peaks, voice, failed }: { track: Track; dur: number | null; peaks: number[] | null; voice: Voice | null; failed: boolean }) {
   const t = useT();
   const waveStyle = useSettings((x) => x.settings.waveStyle);
-  const cur = () => useDoc.getState().tracks.find((x) => x.id === track.id) ?? track;
-  const setBand = (i: number, v: number, phase: EditPhase) => {
-    const eq = [...cur().eq] as Eq;
-    eq[i] = Math.max(-12, Math.min(12, Math.round(v * 2) / 2));
-    edit(track.id, { eq }, phase);
-  };
   const setPan = (v: number, phase: EditPhase) => edit(track.id, { pan: Math.max(-100, Math.min(100, Math.round(v))) / 100 }, phase);
   const panPct = Math.round(track.pan * 100);
   const curveOn = track.panEnvelope.length > 0 && !track.ignorePan;
@@ -572,33 +587,12 @@ function TrackPanel({ track, dur, peaks, voice, failed }: { track: Track; dur: n
         <div className="df-fgroup">
           <div className="df-fgroup__head">
             <Label>{t("Equalizer")}</Label>
-            <Button variant="sm" iconOnly icon="reset" aria-label={t("Reset equalizer")} title={t("Reset equalizer")} onClick={() => useDoc.getState().patchTrack(track.id, { eq: [...FLAT_EQ] })} />
+            <span className="ts-spacer" />
+            <EqButton value={track} onChange={(patch, phase) => editTone(track.id, patch, phase)} />
+            <Button variant="sm" iconOnly icon="reset" disabled={isFlat(track)} aria-label={t("Reset equalizer")} title={t("Reset equalizer")} onClick={() => useDoc.getState().patchTrack(track.id, flatTone())} />
           </div>
-          <div className="df-eq5">
-            {EQ_BANDS.map((f, i) => (
-              <div key={f} className="df-fader-col">
-                <NumberField
-                  className="df-fader-col__val"
-                  value={track.eq[i]}
-                  text={signed(track.eq[i])}
-                  label={`${t("Equalizer")} ${bandLabel(f)}`}
-                  min={-12}
-                  max={12}
-                  onCommit={(v) => setBand(i, v, "start")}
-                />
-                <VFader
-                  label={`${t("Equalizer")} ${bandLabel(f)}`}
-                  value={track.eq[i]}
-                  min={-12}
-                  max={12}
-                  zero={0}
-                  step={0.5}
-                  onChange={(v) => setBand(i, v, "move")}
-                  onReset={() => setBand(i, 0, "start")}
-                />
-                <span className="df-fader-col__name">{bandLabel(f)}</span>
-              </div>
-            ))}
+          <div style={{ width: 300 }}>
+            <EqCurve value={track} onChange={(patch, phase) => editTone(track.id, patch, phase)} height={132} />
           </div>
         </div>
         <div className="df-fgroup">

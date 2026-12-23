@@ -36,6 +36,30 @@ describe("reading a .diaframma cue list (format 3)", () => {
     expect(() => parseDoc(JSON.stringify({ app: "granvelo", format: 1 }))).toThrowError("not a Diaframma cue list");
   });
 
+  it("reads the tone and the bent curves, within their limits, and keeps the fields it does not know", () => {
+    const doc = {
+      format: "diaframma.cuelist",
+      formatVersion: 3,
+      tracks: [
+        {
+          id: "a",
+          eqFreqs: [50, 200, 900, 5000, 99999],
+          tone: { lowCut: 300, highCut: 3400, drive: 4, mono: true },
+          envelope: [{ t: 0, v: 1, b: 0.5 }, { t: 2, v: 0 }],
+          somethingNew: { kept: true },
+        },
+        { id: "b", eqFreqs: [1, 2], tone: "x" },
+      ],
+    };
+    const [a, b] = parseDoc(JSON.stringify(doc));
+    expect(a.eqFreqs).toEqual([50, 200, 900, 5000, 20000]);
+    expect(a.tone).toEqual({ lowCut: 300, highCut: 3400, drive: 1, mono: true, room: 0 });
+    expect(a.envelope).toEqual([{ t: 0, v: 1, b: 0.5 }, { t: 2, v: 0 }]);
+    expect((a as unknown as { somethingNew: unknown }).somethingNew).toEqual({ kept: true });
+    expect(b.eqFreqs).toBeNull();
+    expect(b.tone.lowCut).toBe(0);
+  });
+
   it("writes back what it reads", () => {
     const tracks = parseDoc(JSON.stringify(minimal));
     const again = parseDoc(JSON.stringify(docToFile(tracks, "0.3.1")));

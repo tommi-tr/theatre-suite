@@ -1,7 +1,9 @@
 import { formatTime, useT } from "@theatre-suite/core";
 import { Icon, NumberField, Range } from "@theatre-suite/ui";
 import { api } from "../lib/api";
-import { stopEverything } from "../lib/chime";
+import { StopPause } from "../common/AllSound";
+import { useAllSound } from "../state/allSound";
+import { dbLabel, dbToPos, posToDb } from "../lib/tone";
 import { useUi } from "../state/ui";
 import { effectiveOut, trackDuration, useDoc } from "../state/doc";
 import { useSettings } from "../state/settings";
@@ -9,10 +11,7 @@ import { entryIcon, entryText, exitText, transition } from "./labels";
 
 const go = () => api.engineGo().catch((e) => useUi.getState().showToast(String(e), "error"));
 
-/** Main volume: fader position (0…100) ↔ dB. */
-const toDb = (p: number) => (p <= 0 ? -60 : Math.round(((p / 100) * 70 - 60) * 2) / 2);
-const toPos = (db: number) => Math.max(0, Math.min(100, ((db + 60) / 70) * 100));
-const dbText = (db: number) => (db <= -60 ? "−∞ dB" : `${db > 0 ? "+" : db < 0 ? "−" : ""}${Math.abs(db).toFixed(1).replace(".", ",")} dB`);
+const dbText = (db: number) => `${dbLabel(db)} dB`;
 
 export function GoBar({ numbers, typed }: { numbers: Map<string, number>; typed: string }) {
   const t = useT();
@@ -31,8 +30,7 @@ export function GoBar({ numbers, typed }: { numbers: Map<string, number>; typed:
   const curOut = curTrack ? effectiveOut(curTrack, curDur) : null;
   const left = current && curOut !== null ? Math.max(0, curOut - current.positionSec) : null;
   const others = new Set(live.voices.map((v) => v.trackId)).size - (current ? 1 : 0);
-  const anyPlaying = live.voices.some((v) => !v.paused);
-  const pausedAll = live.pausedAll;
+  const { pausedAll } = useAllSound();
   const tr = transition(t, live, tracks, settings, left, formatTime);
 
   const kicker = !current
@@ -53,37 +51,7 @@ export function GoBar({ numbers, typed }: { numbers: Map<string, number>; typed:
 
   return (
     <section className="df-gobar" aria-label={t("Transport")}>
-      <div className="df-gobar__left">
-        <button
-          type="button"
-          className="df-stopall"
-          onClick={() => stopEverything(false)}
-          onDoubleClick={() => stopEverything(true)}
-          onKeyDown={(e) => e.key === " " && e.preventDefault()}
-          title={t("Fades out everything · twice: stops at once")}
-        >
-          <span className="df-stopall__label">
-            <Icon name="stopAll" size={15} />
-            <span className="df-bl">{t("Stop all")}</span>
-          </span>
-          <span className="df-kbd-stop">Esc</span>
-        </button>
-        <button
-          type="button"
-          className={pausedAll ? "df-pauseall df-pauseall--on" : "df-pauseall"}
-          disabled={!anyPlaying && !pausedAll}
-          onClick={() => api.enginePauseAll().catch(() => {})}
-          onKeyDown={(e) => e.key === " " && e.preventDefault()}
-          aria-pressed={pausedAll}
-          title={pausedAll ? t("Resume everything (P, or GO)") : t("Pause everything that plays (P)")}
-        >
-          <span className="df-stopall__label">
-            <Icon name={pausedAll ? "playF" : "pauseF"} size={14} />
-            <span className="df-bl">{pausedAll ? t("Resume all") : t("Pause all")}</span>
-          </span>
-          <span className="df-kbd-pause">P</span>
-        </button>
-      </div>
+      <StopPause />
 
       {current && curTrack ? (
         <div className={pausedAll ? "df-gobox df-gobox--go df-blink" : current.paused ? "df-gobox df-gobox--go df-gobox--paused" : "df-gobox df-gobox--go"}>
@@ -184,7 +152,7 @@ function MainVolume() {
   return (
     <div className="df-mainvol" title={t("Main volume of the show (double-click: 0 dB)")} onDoubleClick={() => set(0)}>
       <Icon name="volume" size={12} />
-      <Range label={t("Main volume")} value={Math.round(toPos(db))} min={0} max={100} width={74} onChange={(p) => set(toDb(p))} />
+      <Range label={t("Main volume")} value={Math.round(dbToPos(db))} min={0} max={100} width={74} onChange={(p) => set(posToDb(p))} />
       <NumberField className="df-mainvol__val" value={db} text={dbText(db)} label={t("Main volume")} min={-60} max={10} onCommit={set} />
     </div>
   );

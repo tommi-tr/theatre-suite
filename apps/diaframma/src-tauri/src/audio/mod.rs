@@ -66,8 +66,8 @@ pub async fn engine_seek(engine: tauri::State<'_, Engine>, track_id: String, sec
 
 /// Stops one track of the cue list at once (a few milliseconds of fade, so it never clicks).
 #[tauri::command]
-pub fn engine_stop_track(engine: tauri::State<'_, Engine>, track_id: String) {
-    engine.stop_track(&track_id, 0.0);
+pub fn engine_stop_track(engine: tauri::State<'_, Engine>, track_id: String, sec: Option<f64>) {
+    engine.stop_track(&track_id, sec.unwrap_or(0.0));
 }
 
 #[tauri::command]

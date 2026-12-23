@@ -694,13 +694,11 @@ impl Mixer {
                     }
                 }
             }
-            Cmd::Mixer { mixer } => {
-                if mixer.cross != self.params.cross {
-                    // Moved by hand: it wins over the automatic movement.
-                    self.cross_ride = None;
-                    self.cross = mixer.cross.clamp(-1.0, 1.0);
-                }
-                self.params = mixer;
+            Cmd::Mixer { mixer } => self.params = mixer,
+            Cmd::Cross { value } => {
+                // Moved by hand: it wins over the automatic movement.
+                self.cross_ride = None;
+                self.cross = value.clamp(-1.0, 1.0);
             }
             Cmd::CrossTo { to, sec } => {
                 let to = to.clamp(-1.0, 1.0);
@@ -900,11 +898,9 @@ impl Mixer {
         r.t += BLOCK as f64 / RATE;
         let u = (r.t / r.sec).min(1.0);
         self.cross = r.from + (r.to - r.from) * u;
-        self.params.cross = self.cross;
         self.cross_ride = Some(r);
         if u >= 1.0 {
             self.cross = r.to;
-            self.params.cross = r.to;
             self.cross_ride = None;
             let gone = if r.to >= 1.0 {
                 Side::A
@@ -1282,10 +1278,10 @@ mod tests {
         // Two different tones: their energies add up.
         assert!((rms(&x[4800..]) / LEVEL - std::f32::consts::SQRT_2).abs() < 0.03);
         assert_eq!(m.live().decks[0].pos, m.live().decks[1].pos, "same start");
-        mixer(&mut m, |p| p.cross = -1.0);
+        m.run(Cmd::Cross { value: -1.0 });
         let x = main(&mut m, 1.0);
         assert!((pitch(&x[9600..]) - 400.0).abs() < 0.5);
-        mixer(&mut m, |p| p.cross = 1.0);
+        m.run(Cmd::Cross { value: 1.0 });
         let x = main(&mut m, 1.0);
         assert!((pitch(&x[9600..]) - 1000.0).abs() < 0.5);
         assert!((rms(&x[9600..]) - LEVEL).abs() < 0.002);
@@ -1296,7 +1292,7 @@ mod tests {
         let mut m = two();
         set(&mut m, 0, |p| p.side = Side::A);
         set(&mut m, 1, |p| p.side = Side::B);
-        mixer(&mut m, |p| p.cross = -1.0);
+        m.run(Cmd::Cross { value: -1.0 });
         m.run(Cmd::Play { decks: vec![0] });
         main(&mut m, 0.5);
         m.run(Cmd::CrossTo { to: 1.0, sec: 2.0 });
@@ -1313,7 +1309,7 @@ mod tests {
         // By hand the movement stops where the hand puts it.
         m.run(Cmd::CrossTo { to: -1.0, sec: 5.0 });
         main(&mut m, 0.5);
-        mixer(&mut m, |p| p.cross = 0.3);
+        m.run(Cmd::Cross { value: 0.3 });
         main(&mut m, 0.5);
         assert_eq!(m.live().cross, 0.3);
         assert!(m.live().decks[0].playing && m.live().decks[1].playing);

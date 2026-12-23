@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { formatTime, useT } from "@theatre-suite/core";
-import { Button, Icon, Kbd, NumberField, Range, StatusBar, Switch, VFader, type IconName } from "@theatre-suite/ui";
-import { api, isTauri, type ExtTabs, type RhOutput, type RhSnapshot, type RhSource } from "../lib/api";
+import { Button, Icon, Kbd, NumberField, Range, StatusBar, Switch, type IconName } from "@theatre-suite/ui";
+import { api, appWindow, isTauri, type ExtTabs, type RhOutput, type RhSnapshot, type RhSource } from "../lib/api";
 import { pickAudioFiles } from "../lib/files";
-import { INTERNAL, addFavorite, mediaAction, mergeSources, pauseAllSources, tabIdOf } from "../lib/rhModel";
-import { useSettings } from "../state/settings";
-import { startPlayerEvents, usePlayer } from "../state/player";
+import { addFavorite, mediaAction, mergeSources, pauseAllSources, tabIdOf } from "../lib/rhModel";
+import { MAX_PREPARED, useSettings } from "../state/settings";
+import { usePlayerDecks } from "../state/decks";
+import { addPrepared, patchPrepared, pausePrepared, playPrepared, preparedId, rewindPrepared, sourceId, startPrepared, usePrepared } from "../state/prepared";
+import { OtherSound, StopPause } from "../common/AllSound";
+import { pauseEverything, stopEverything } from "../lib/chime";
+import { isTyping, plain } from "../lib/keys";
+import { isAudioPath } from "../state/doc";
+import { PreparedCard, pctParse } from "./PreparedCard";
 import { useRh } from "../state/rehearsal";
 import { useUi } from "../state/ui";
-import { EQ_BANDS, FLAT_EQ, type Eq } from "../state/types";
 
 type T = (k: string, v?: Record<string, string | number>) => string;
 
@@ -45,7 +50,7 @@ function kindText(t: T, s: RhSource): string {
     case "wmp":
       return t("Media keys");
     case "internal":
-      return t("Diaframma player · full control");
+      return "Diaframma";
     default:
       return s.canToggle ? t("Media controls") : t("Volume and output only");
   }
@@ -53,9 +58,9 @@ function kindText(t: T, s: RhSource): string {
 
 function speedReason(t: T, s: RhSource): string {
   if (s.kind === "spotify") return t("Spotify does not let other programs change its speed.");
-  if (s.kind === "vlc") return t("VLC does not let other programs set its speed. Open the file in Diaframma's player to change it.");
+  if (s.kind === "vlc") return t("VLC does not let other programs set its speed. Open the file here with “Open audio files” to change it.");
   if (s.kind === "browser") return t("A browser tab can change speed only with the Chrome extension (turn it on in Settings).");
-  return t("This player does not let other programs change its speed. Open the file in Diaframma's player to change it.");
+  return t("This player does not let other programs change its speed. Open the file here with “Open audio files” to change it.");
 }
 
 const pctText = (v: number) => `${Math.round(v * 100)}%`;
@@ -67,9 +72,11 @@ export function RehearsalMode() {
   const [dragFrom, setDragFrom] = useState<{ id: string; x: number; y: number } | null>(null);
   const [dragTo, setDragTo] = useState<{ x: number; y: number } | null>(null);
   const [hoverOut, setHoverOut] = useState<string | null>(null);
-  const [eqOpen, setEqOpen] = useState(false);
   const settings = useSettings((s) => s.settings);
-  const player = usePlayer();
+  const devices = useUi((s) => s.devices);
+  const prepared = settings.prepared;
+  const ownState = usePlayerDecks((s) => s.live);
+  const ownDecks = usePrepared((s) => s.deck);
   const levels = useRh((s) => s.levels);
 
   const refresh = useCallback(() => {
@@ -88,23 +95,33 @@ export function RehearsalMode() {
   }, []);
 
   useEffect(() => {
-    startPlayerEvents();
+    startPrepared();
+    useUi.getState().refreshDevices();
     refresh();
     const id = window.setInterval(refresh, 1000);
     return () => window.clearInterval(id);
   }, [refresh]);
 
-  const outputs = useMemo(() => snap?.outputs ?? [], [snap]);
+  // Without the Windows part (other systems) the outputs come from the audio engine: the files of Diaframma still work.
+  const outputs = useMemo<RhOutput[]>(
+    () =>
+      snap?.supported
+        ? snap.outputs
+        : devices.map((name) => ({ id: name, name, description: name, kind: /headphone|cuffie|airpods/i.test(name) ? "headphones" : "speakers", connected: true, volume: null, isDefault: false, peakL: 0, peakR: 0 })),
+    [snap, devices],
+  );
   const connected = useMemo(() => outputs.filter((o) => o.connected !== false), [outputs]);
   const defaultOut = useMemo(() => connected.find((o) => o.isDefault) ?? null, [connected]);
 
-  // The internal player and the Chrome tabs appear as sources like the others (same list as the phone).
+  // The prepared files and the Chrome tabs appear as sources like the others (same list as the phone).
   const chromeSource = (snap?.sources ?? []).find((x) => x.exe === "chrome.exe") ?? null;
   const sources: RhSource[] = useMemo(
     () => mergeSources(snap, ext, connected, t("Chrome tab")),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [snap, ext, player.playlist, player.index, player.speed, player.volume, player.device, player.live, connected, t],
+    [snap, ext, prepared, ownState, ownDecks, connected, t],
   );
+
+  const others = sources.filter((x) => !preparedId(x.id));
 
   // Levels start from what Windows has.
   useEffect(() => useRh.getState().adopt(sources), [sources]);
@@ -115,8 +132,6 @@ export function RehearsalMode() {
     mainRef.current = settings.rhMain;
     useRh.getState().resend(sources);
   }, [settings.rhMain, sources]);
-  // The equalizer applies to Diaframma's player.
-  useEffect(() => usePlayer.getState().refreshEq(), [settings.rhEq]);
 
   // Diaframma chooses every output itself: a program that follows the Windows
   // default is fixed on the output it uses now, so it does not jump when Windows
@@ -133,23 +148,20 @@ export function RehearsalMode() {
 
   const tabId = tabIdOf;
   const setSpeed = (s: RhSource, v: number) => {
-    if (s.id === INTERNAL) usePlayer.getState().setSpeed(v);
-    else if (tabId(s.id) !== null) api.extCommand(tabId(s.id)!, "speed", v).catch(() => {});
+    if (tabId(s.id) !== null) api.extCommand(tabId(s.id)!, "speed", v).catch(() => {});
     else api.rhSetSpeed([s.id], v).then(() => window.setTimeout(refresh, 250)).catch(() => {});
   };
 
   const media = (s: RhSource, action: "toggle" | "next" | "prev") => {
     mediaAction(s.id, action)
-      .then(() => window.setTimeout(refresh, s.id === INTERNAL ? 0 : 280))
+      .then(() => window.setTimeout(refresh, 280))
       .catch((e) => useUi.getState().showToast(String(e), "error"));
   };
 
   const route = (s: RhSource, out: RhOutput) => {
     if (!out.connected) return;
-    if (s.id === INTERNAL) {
-      usePlayer.getState().setDevice(out.name);
-      return;
-    }
+    const file = preparedId(s.id);
+    if (file) return patchPrepared(file, {}, { output: out.name });
     if (tabId(s.id) !== null) {
       if (!chromeSource) return;
       useUi.getState().showToast(t("Chrome tabs share one output: the whole of Chrome moves."));
@@ -176,19 +188,55 @@ export function RehearsalMode() {
     window.setTimeout(refresh, 300);
   };
 
+  const lastEsc = useRef(0);
+  const act = useRef({ pauseAll, together: () => {} });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (useUi.getState().dialog || useUi.getState().mode !== "rehearsal") return;
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-      if (e.code === "KeyP" && !e.ctrlKey && !e.altKey && !e.repeat) {
+      if (useUi.getState().dialog || isTyping(e.target) || !plain(e)) return;
+      if (e.key === "Escape") {
+        if (document.querySelector(".df-menu")) return;
         e.preventDefault();
-        pauseAll();
+        const now = Date.now();
+        stopEverything(now - lastEsc.current < 900);
+        lastEsc.current = now;
+      } else if (e.repeat) return;
+      else if (e.code === "KeyP") {
+        e.preventDefault();
+        if (e.shiftKey) act.current.pauseAll();
+        else pauseEverything();
+      } else if (e.code === "KeyT") {
+        e.preventDefault();
+        act.current.together();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, []);
+
+  const addFiles = (paths: string[]) => {
+    const files = paths.filter(isAudioPath);
+    if (files.length && addPrepared(files) > 0) useUi.getState().showToast(t("At most {n} files at once: remove one to add another.", { n: MAX_PREPARED }));
+  };
+  // Audio files dropped from the computer.
+  const add = useRef(addFiles);
+  add.current = addFiles;
+  useEffect(() => {
+    const un = appWindow.onDragDrop((paths) => useUi.getState().mode === "rehearsal" && add.current(paths));
+    return () => {
+      un.then((f) => f());
+    };
+  }, []);
+
+  const group = prepared.filter((p) => p.group && ownDecks[p.id] !== undefined).map((p) => p.id);
+  const groupPlaying = group.some((id) => ownState.decks[ownDecks[id]]?.playing);
+  const together = () => (groupPlaying ? pausePrepared(group) : playPrepared(group));
+  act.current = { pauseAll, together };
+  // Live spectrum of the source whose equalizer is open.
+  const [listening, setListening] = useState<number | null>(null);
+  const listen = (deck: number | null) => {
+    setListening(deck);
+    usePlayerDecks.getState().send({ op: "spectrum", deck });
+  };
 
   const roleOf = (o: RhOutput): "live" | "pre" | null => settings.outputRoles[o.name] ?? null;
   const setRole = (o: RhOutput, role: "live" | "pre" | null) => {
@@ -197,7 +245,12 @@ export function RehearsalMode() {
     else delete roles[o.name];
     useSettings.getState().update({ outputRoles: roles });
   };
-  const outputFor = (s: RhSource) => connected.find((o) => (s.outputId ? o.id === s.outputId : o.isDefault)) ?? null;
+  const outputFor = (s: RhSource) => {
+    const file = preparedId(s.id);
+    // A file on an output that is not connected plays nowhere: no line to the default one.
+    if (file && !s.outputId && prepared.find((p) => p.id === file)?.params.output) return null;
+    return connected.find((o) => (s.outputId ? o.id === s.outputId : o.isDefault)) ?? null;
+  };
 
   // ---------- Routing lines ----------
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -299,36 +352,20 @@ export function RehearsalMode() {
   const dragLine =
     dragFrom && dragTo ? `M${dragFrom.x} ${dragFrom.y} C${dragFrom.x} ${(dragFrom.y + dragTo.y) / 2} ${dragTo.x} ${(dragFrom.y + dragTo.y) / 2} ${dragTo.x} ${dragTo.y}` : null;
 
-  if (snap && !snap.supported && !location.search.includes("demo")) {
-    return (
-      <main className="df-rh" style={{ alignItems: "center", justifyContent: "center" }}>
-        <div className="df-empty" style={{ maxWidth: 520 }}>
-          {t("Rehearsal mode needs Windows 10 or 11: it controls the players open on the computer.")}
-        </div>
-      </main>
-    );
-  }
-
-  const playingCount = sources.filter((s) => s.status === "playing").length;
-  const eqOn = settings.rhEq.some((g) => g !== 0);
+  const supported = !snap || snap.supported;
+  const playingCount = others.filter((s) => s.status === "playing").length;
 
   return (
     <>
       <div className="df-toolbar">
-        <Button
-          icon="fileAdd"
-          onClick={async () => {
-            const files = await pickAudioFiles(t, true);
-            if (files.length) usePlayer.getState().open(files);
-          }}
-        >
-          {t("Open audio file")}
+        <Button icon="fileAdd" onClick={async () => addFiles(await pickAudioFiles(t, true))}>
+          <span>{t("Open audio files")}</span>
         </Button>
-        <button type="button" className="df-rh-pauseall" onClick={pauseAll} disabled={!playingCount} title={t("Pauses every source that plays (P)")}>
-          <Icon name="pauseF" size={14} />
-          {t("Pause all")}
-          <Kbd>P</Kbd>
-        </button>
+        {supported ? (
+          <Button icon="pauseF" onClick={pauseAll} disabled={!playingCount} title={`${t("Pauses Spotify, the browser and the other programs that play")} (Shift P)`}>
+            <span className="df-bl">{t("Pause the other programs")}</span>
+          </Button>
+        ) : null}
         <span className="ts-spacer" />
         <div className="df-ctl" role="group" aria-label={t("Main volume")} title={t("Main volume: moves every source together")}>
           <Icon name="volume" size={15} />
@@ -340,54 +377,98 @@ export function RehearsalMode() {
             text={pctText(settings.rhMain)}
             label={t("Main volume")}
             min={0}
-            max={100}
-            parse={(x) => {
-              const n = Number(x.replace(",", ".").replace(/[^0-9.]/g, ""));
-              return Number.isFinite(n) ? n / 100 : null;
-            }}
+            max={1}
+            parse={pctParse}
             onCommit={(v) => useSettings.getState().update({ rhMain: Math.max(0, Math.min(1, v)) })}
           />
         </div>
-        <div style={{ position: "relative" }}>
-          <Button icon="sliders" on={eqOn} onClick={() => setEqOpen(!eqOpen)} aria-expanded={eqOpen} title={t("Equalizer of Diaframma's player")}>
-            {t("Equalizer")}
-          </Button>
-          {eqOpen ? <RhEq t={t} onClose={() => setEqOpen(false)} /> : null}
-        </div>
         <Button icon="starF" iconColor="var(--sb-fill)" onClick={() => document.getElementById("df-favs")?.scrollIntoView({ behavior: "smooth" })}>
-          {t("Favorites")}
+          <span className="df-bl">{t("Favorites")}</span>
         </Button>
+        <StopPause row />
       </div>
+      <OtherSound />
 
       <main className="df-rh">
         <div ref={wrapRef} style={{ position: "relative" }}>
           <div className="df-section-head">
-            <span className="ts-label">{t("Sources")}</span>
-            <span style={{ fontSize: 11.5, color: "var(--text-3)" }}>{t("{n} playing on this computer", { n: playingCount })}</span>
+            <span className="ts-label">{t("Your audio files")}</span>
+            {prepared.length ? (
+              <>
+                <Button variant="sm" icon={groupPlaying ? "pauseF" : "playF"} disabled={!group.length} onClick={together} title={`${t("Starts the ticked files in the same instant")} (T)`}>
+                  {groupPlaying ? t("Pause them together") : t("Play together ({n})", { n: group.length })}
+                </Button>
+                <Button variant="sm" icon="prevF" disabled={!group.length} onClick={() => rewindPrepared(group)} title={t("The ticked files stop and go back to the start")}>
+                  {t("Back to the start")}
+                </Button>
+              </>
+            ) : null}
+            <span className="df-section-head__note">{t("Play them here: each with its own output, volume, speed and equalizer")}</span>
           </div>
-          {sources.length ? (
+          {prepared.length ? (
             <div className="df-sources">
-              {sources.map((s) => (
-                <SourceCard
-                  key={s.id}
-                  s={s}
-                  t={t}
-                  level={levels[s.id] ?? s.volume}
-                  onMedia={(a) => media(s, a)}
-                  onStar={() => star(s)}
-                  onLevel={(v) => useRh.getState().setLevel(s, v)}
-                  onSpeed={(v) => setSpeed(s, v)}
-                  onSeek={s.id === INTERNAL ? (sec) => usePlayer.getState().seek(sec) : undefined}
-                  onStartDrag={(e) => startDrag(s.id, e)}
-                  dragging={dragFrom?.id === s.id}
-                  outputs={connected}
-                  output={outputFor(s)}
-                  onRoute={(o) => route(s, o)}
-                />
-              ))}
+              {prepared.map((p) => {
+                const s = sources.find((x) => x.id === sourceId(p.id))!;
+                return (
+                  <PreparedCard
+                    key={p.id}
+                    p={p}
+                    outputs={connected}
+                    output={outputFor(s)}
+                    spectrum={listening !== null && listening === ownDecks[p.id] ? ownState.spectrum : null}
+                    onSpectrum={listen}
+                    onRoute={(o) => route(s, o)}
+                    onStar={() => star(s)}
+                    onStartDrag={(e) => startDrag(s.id, e)}
+                    dragging={dragFrom?.id === s.id}
+                  />
+                );
+              })}
             </div>
           ) : (
-            <div className="df-empty">{t("No player is making sound right now. Start Spotify, a browser or a media player, or press Open audio file.")}</div>
+            <button type="button" className="df-openfiles" onClick={async () => addFiles(await pickAudioFiles(t, true))}>
+              <Icon name="fileAdd" size={18} />
+              <span>
+                <b>{t("Open audio files")}</b>
+                <span>{t("Several at once, or drop them here: prepare them, then start them together")}</span>
+              </span>
+            </button>
+          )}
+
+          {supported ? (
+            <>
+              <div className="df-section-head">
+                <span className="ts-label">{t("Other programs")}</span>
+                <span className="df-section-head__note">
+                  {t("{n} playing on this computer", { n: playingCount })} · {t("output and volume only: Windows does not let a program equalize the others, and only some can change speed. For the rest, open the file above.")}
+                </span>
+              </div>
+              {others.length ? (
+                <div className="df-sources">
+                  {others.map((s) => (
+                  <SourceCard
+                    key={s.id}
+                    s={s}
+                    t={t}
+                    level={levels[s.id] ?? s.volume}
+                    onMedia={(a) => media(s, a)}
+                    onStar={() => star(s)}
+                    onLevel={(v) => useRh.getState().setLevel(s, v)}
+                    onSpeed={(v) => setSpeed(s, v)}
+                    onStartDrag={(e) => startDrag(s.id, e)}
+                    dragging={dragFrom?.id === s.id}
+                    outputs={connected}
+                    output={outputFor(s)}
+                    onRoute={(o) => route(s, o)}
+                  />
+                  ))}
+                </div>
+              ) : (
+                <div className="df-empty">{t("No other program is making sound right now. Start Spotify, a browser or a media player and it appears here.")}</div>
+              )}
+            </>
+          ) : (
+            <div className="df-empty">{t("The volume and the output of the other programs can be changed only on Windows 10 or 11.")}</div>
           )}
 
           <div className="df-routing">
@@ -404,11 +485,11 @@ export function RehearsalMode() {
               <span style={{ color: "var(--pre)", fontWeight: 600 }}>{t("PRE-LISTEN")}</span> {t("only you hear it")}
             </span>
             <span className="ts-spacer" />
-            <label className="df-pin" title={t("Every program stays on the output chosen here, even when Windows changes its default output (for example when headphones connect).")}>
+            {supported ? <label className="df-pin" title={t("Every program stays on the output chosen here, even when Windows changes its default output (for example when headphones connect).")}>
               <Icon name="pin" size={13} />
               {t("Automatic output choice")}
               <Switch checked={settings.pinOutputs} onChange={(v) => useSettings.getState().update({ pinOutputs: v })} label={t("Automatic output choice")} />
-            </label>
+            </label> : null}
           </div>
           <div className="df-outputs">
             {connected.map((o) => (
@@ -439,49 +520,10 @@ export function RehearsalMode() {
         </span>
         <span className="ts-spacer" />
         <span>
-          <Kbd>P</Kbd> {t("pause all")}
+          <Kbd>T</Kbd> {t("play together")} · <Kbd>P</Kbd> {t("pause all")} · <Kbd>Shift P</Kbd> {t("pause the other programs")} · <Kbd>Esc</Kbd> {t("stop all")}
         </span>
       </StatusBar>
     </>
-  );
-}
-
-function RhEq({ t, onClose }: { t: T; onClose: () => void }) {
-  const eq = useSettings((s) => s.settings.rhEq);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const onDown = (e: PointerEvent) => !ref.current?.parentElement?.contains(e.target as Node) && onClose();
-    window.addEventListener("pointerdown", onDown, true);
-    return () => window.removeEventListener("pointerdown", onDown, true);
-  }, [onClose]);
-  const set = (i: number, v: number) => {
-    const next = [...useSettings.getState().settings.rhEq] as Eq;
-    next[i] = Math.max(-12, Math.min(12, Math.round(v * 2) / 2));
-    useSettings.getState().update({ rhEq: next });
-  };
-  const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`;
-  return (
-    <div ref={ref} className="df-menu df-eqpop" role="dialog" aria-label={t("Equalizer")}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-        <b style={{ fontSize: 12.5 }}>{t("Equalizer")}</b>
-        <span className="ts-spacer" />
-        <Button variant="sm" icon="reset" onClick={() => useSettings.getState().update({ rhEq: [...FLAT_EQ] })}>
-          {t("Reset")}
-        </Button>
-      </div>
-      <div className="df-eq5">
-        {EQ_BANDS.map((f, i) => (
-          <div key={f} className="df-fader-col">
-            <NumberField className="df-fader-col__val" value={eq[i]} text={signed(eq[i])} label={`${t("Equalizer")} ${f} Hz`} min={-12} max={12} onCommit={(v) => set(i, v)} />
-            <VFader label={`${t("Equalizer")} ${f} Hz`} value={eq[i]} min={-12} max={12} zero={0} step={0.5} onChange={(v) => set(i, v)} onReset={() => set(i, 0)} />
-            <span className="df-fader-col__name">{f >= 1000 ? `${f / 1000} kHz` : `${f} Hz`}</span>
-          </div>
-        ))}
-      </div>
-      <div className="ts-field__hint" style={{ marginTop: 8, maxWidth: 230 }}>
-        {t("Works on the files played by Diaframma (Open audio file). Windows does not let a program equalize the others without installing an audio driver.")}
-      </div>
-    </div>
   );
 }
 
@@ -493,7 +535,6 @@ function SourceCard({
   onStar,
   onLevel,
   onSpeed,
-  onSeek,
   onStartDrag,
   dragging,
   outputs,
@@ -507,7 +548,6 @@ function SourceCard({
   onStar: () => void;
   onLevel: (v: number) => void;
   onSpeed: (v: number) => void;
-  onSeek?: (sec: number) => void;
   onStartDrag: (e: React.PointerEvent<HTMLElement>) => void;
   dragging: boolean;
   outputs: RhOutput[];
@@ -550,12 +590,7 @@ function SourceCard({
           {progress !== null ? (
             <>
               <div
-                style={{ position: "relative", height: 4, marginTop: 4, borderRadius: 2, background: "var(--surface-3)", overflow: "hidden", cursor: onSeek ? "pointer" : "default" }}
-                onClick={(e) => {
-                  if (!onSeek || !s.durationSec) return;
-                  const r = e.currentTarget.getBoundingClientRect();
-                  onSeek(((e.clientX - r.left) / r.width) * s.durationSec);
-                }}
+                style={{ position: "relative", height: 4, marginTop: 4, borderRadius: 2, background: "var(--surface-3)", overflow: "hidden" }}
               >
                 <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${progress}%`, background: s.status === "playing" ? "var(--go)" : "var(--text-3)" }} />
               </div>
@@ -583,10 +618,7 @@ function SourceCard({
           text={level === null ? "—" : pctText(level)}
           label={t("Volume of {name}", { name: s.app })}
           disabled={level === null}
-          parse={(x) => {
-            const n = Number(x.replace(",", ".").replace(/[^0-9.]/g, ""));
-            return Number.isFinite(n) ? n / 100 : null;
-          }}
+          parse={pctParse}
           min={0}
           max={1}
           onCommit={onLevel}
@@ -605,10 +637,7 @@ function SourceCard({
           text={speedOk ? pctText(speed) : "—"}
           label={t("Speed of {name}", { name: s.app })}
           disabled={!speedOk}
-          parse={(x) => {
-            const n = Number(x.replace(",", ".").replace(/[^0-9.]/g, ""));
-            return Number.isFinite(n) ? n / 100 : null;
-          }}
+          parse={pctParse}
           min={0.5}
           max={1.5}
           onCommit={onSpeed}
@@ -707,10 +736,7 @@ function OutputCard({ o, t, role, onRole, target }: { o: RhOutput; t: T; role: "
               text={vol === null ? "—" : pctText(vol)}
               label={t("Volume of {name}", { name: o.name })}
               disabled={vol === null}
-              parse={(x) => {
-                const n = Number(x.replace(",", ".").replace(/[^0-9.]/g, ""));
-                return Number.isFinite(n) ? n / 100 : null;
-              }}
+              parse={pctParse}
               min={0}
               max={1}
               onCommit={(v) => api.rhSetOutputVolume(o.id, v).catch(() => {})}

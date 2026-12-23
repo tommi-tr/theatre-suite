@@ -83,8 +83,6 @@ pub struct MixerParams {
     pub main_db: f64,
     /// Main output; None = the system's default.
     pub output: Option<String>,
-    /// -1 = side A … +1 = side B.
-    pub cross: f64,
     pub law: CrossLaw,
     /// Output for the private listening (headphones); None = not chosen.
     pub prelisten: Option<String>,
@@ -98,7 +96,6 @@ impl Default for MixerParams {
         Self {
             main_db: 0.0,
             output: None,
-            cross: 0.0,
             law: CrossLaw::Smooth,
             prelisten: None,
             prelisten_db: 0.0,
@@ -230,6 +227,10 @@ pub enum Cmd {
     },
     Mixer {
         mixer: MixerParams,
+    },
+    /// Crossfader moved by hand: -1 = side A … +1 = side B.
+    Cross {
+        value: f64,
     },
     /// Moves the crossfader by itself: the deck that arrives starts, the one that leaves is paused.
     CrossTo {
