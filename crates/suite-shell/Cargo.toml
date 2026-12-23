@@ -1,0 +1,11 @@
+[package]
+name = "suite-shell"
+version = "0.1.0"
+description = "What every app window of the suite needs from the system: files opened from the Finder, the macOS menu bar"
+authors = ["Theatre Suite"]
+edition = "2024"
+rust-version = "1.92"
+publish = false
+
+[dependencies]
+tauri = { version = "2.13.1", features = [] }

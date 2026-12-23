@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { keysText, modKey } from "@theatre-suite/core";
 import type { ShowBand } from "./components";
 
 /** What an app can do about the launcher (its own Tauri commands; in a browser demo, stand-ins). */
@@ -48,7 +49,7 @@ export function useBackToLauncher(
   useEffect(() => {
     if (!ready) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.code === "KeyL") {
+      if (modKey(e) && e.shiftKey && !e.altKey && !(e.ctrlKey && e.metaKey) && e.code === "KeyL") {
         e.preventDefault();
         e.stopPropagation();
         go();
@@ -59,5 +60,5 @@ export function useBackToLauncher(
   }, [ready, go]);
 
   if (!ready || !show) return {};
-  return { onHome: go, homeTitle: `${back(show.title)} · ${LAUNCHER_SHORTCUT}` };
+  return { onHome: go, homeTitle: `${back(show.title)} · ${keysText(LAUNCHER_SHORTCUT)}` };
 }

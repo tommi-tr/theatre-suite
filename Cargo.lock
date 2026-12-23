@@ -3861,6 +3861,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "suite-shell"
+version = "0.1.0"
+dependencies = [
+ "tauri",
+]
+
+[[package]]
 name = "swift-rs"
 version = "1.0.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"

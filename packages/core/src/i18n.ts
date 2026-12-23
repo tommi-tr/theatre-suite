@@ -1,4 +1,5 @@
 import { createContext, createElement, useContext, type ReactNode } from "react";
+import { keysText } from "./platform";
 
 /**
  * Minimal, dependency-free i18n shared by the suite.
@@ -17,7 +18,7 @@ export type TFunc = (key: string, vars?: Record<string, string | number>) => str
 export function makeT(dicts: Record<Lang, Dict>, lang: Lang): TFunc {
   const d = dicts[lang] ?? dicts.en;
   return (key, vars) => {
-    let s = d[key] ?? dicts.en[key] ?? key;
+    let s = keysText(d[key] ?? dicts.en[key] ?? key);
     if (vars) {
       for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
     }

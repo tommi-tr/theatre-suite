@@ -407,6 +407,9 @@ importers:
       typescript:
         specifier: 7.1.2
         version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(vite@8.4.4(@types/node@26.6.12)(yaml@2.9.1))
 
   packages/show-files:
     dependencies:
@@ -429,6 +432,9 @@ importers:
       '@fontsource/geist-sans':
         specifier: 5.3.1
         version: 5.3.1
+      '@theatre-suite/core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       '@types/react':
         specifier: 19.3.4

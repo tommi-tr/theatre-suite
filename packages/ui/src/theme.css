@@ -89,6 +89,14 @@ textarea {
   background: var(--bar);
   border-bottom: 1px solid var(--border);
 }
+/* On a Mac the system draws its three buttons over the left end of the bar (not in full screen). */
+.ts-titlebar--mac {
+  padding-left: 92px;
+  padding-right: 10px;
+}
+.ts-titlebar--mac.ts-titlebar--full {
+  padding-left: 14px;
+}
 .ts-titlebar__side {
   flex: 1 1 0;
   min-width: 0;

@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@fontsource/geist-mono": "5.3.1",
-    "@fontsource/geist-sans": "5.3.1"
+    "@fontsource/geist-sans": "5.3.1",
+    "@theatre-suite/core": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.3.0"
