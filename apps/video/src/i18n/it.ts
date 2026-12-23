@@ -62,6 +62,7 @@ export const it: Dict = {
   "Change": "Cambia",
   "Change the style": "Cambia lo stile",
   "changed": "cambiato",
+  "does not play": "non si riproduce",
   "Check again": "Controlla di nuovo",
   "Check everything": "Controlla tutto",
   "Check everything…": "Controlla tutto…",
@@ -255,6 +256,7 @@ export const it: Dict = {
   "ON SCREEN": "IN SCENA",
   "On the screen: its borders must all be seen and the circle must look round.":
     "Sullo schermo: i bordi si devono vedere tutti e il cerchio deve essere tondo.",
+  "On the screens it stays black. The check says what to do.": "Sugli schermi resta nero. Il controllo dice cosa fare.",
   "On which screens": "Su quali schermi",
   "Only the keys of the show work.": "Funzionano solo i tasti dello spettacolo.",
   "Only this": "Solo questo",
@@ -494,6 +496,7 @@ export const it: Dict = {
     "{name} è stato aggiunto, ma questo computer non riesce a mostrarlo. Apri “Controlla tutto” per vedere cosa fare.",
   "{name}: no projector.": "{name}: nessun proiettore.",
   "{n} files are missing:": "Mancano {n} file:",
+  "{n} videos do not play on this computer": "{n} video non si riproducono su questo computer",
   "{n} screens on": "{n} schermi accesi",
   "{n} steps": "{n} passi",
   "{n} steps have a transition of their own: they will follow the one of the show.":

@@ -39,6 +39,7 @@ export function Shell() {
   useKeepAwake(mode === "show" || projecting);
   const banner = useUi((s) => s.banner);
   const missing = useMedia((s) => s.missing);
+  const broken = useMedia((s) => s.broken);
   const [maximized, setMaximized] = useState(false);
 
   // Addresses of the media, the projector of the open show, files dropped on the window, changed presentations.
@@ -234,6 +235,11 @@ export function Shell() {
       {show && missing.length ? (
         <AlertBand tone="stop" title={missing.length === 1 ? t("A file is missing:") : t("{n} files are missing:", { n: missing.length })} action={{ label: t("Check everything"), icon: "check", onClick: () => useUi.getState().openDialog("check") }}>
           {missing.slice(0, 3).map((m) => basename(m)).join(", ")}
+        </AlertBand>
+      ) : null}
+      {show && broken.length ? (
+        <AlertBand tone="stop" title={broken.length === 1 ? t("{name} does not play on this computer", { name: basename(broken[0]!) }) : t("{n} videos do not play on this computer", { n: broken.length })} action={{ label: t("Check everything"), icon: "check", onClick: () => useUi.getState().openDialog("check") }}>
+          {broken.length > 1 ? broken.slice(0, 3).map((m) => basename(m)).join(", ") : t("On the screens it stays black. The check says what to do.")}
         </AlertBand>
       ) : null}
       <main className="vd-body">{!show ? <StartScreen /> : mode === "prepare" ? <PrepareMode /> : <ShowMode />}</main>

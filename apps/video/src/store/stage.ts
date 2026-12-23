@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { native, Projector, type LiveOp, type LiveStatus, type MonitorInfo, type OutputInfo, type OutState, type PlayState, flatten } from "@theatre-suite/projection";
+import { native, Projector, type LiveOp, type LiveStatus, type MonitorInfo, type OutputInfo, type OutState, type PlayState, findStep } from "@theatre-suite/projection";
 import type { TFunc } from "@theatre-suite/core";
 import { isDemo, isTauri } from "../lib/api";
 import { stageLabels } from "../lib/labels";
@@ -109,6 +109,16 @@ async function liveStart(path: string, output: string): Promise<LiveStatus> {
 }
 const live = isTauri ? { start: liveStart, command: (op: LiveOp, slide?: number) => native.liveCommand(op, slide), stop: () => native.liveStop() } : undefined;
 
+/** A screen could not play the video of a step: the operator must know, on the projector there is only black. */
+export function videoFailed(step: string): void {
+  const show = useDoc.getState().show;
+  const path = show ? findStep(show, step)?.step.video?.path : null;
+  if (!path || useMedia.getState().broken.includes(path)) return;
+  useMedia.setState((m) => ({ broken: [...m.broken, path] }));
+  // Perhaps the file is no longer there.
+  void syncMedia(true);
+}
+
 /** One projector for each open show, in step with every edit; the windows stay open from one show to the next. */
 export function startStage(t: TFunc): () => void {
   let stop: (() => void) | null = null;
@@ -155,13 +165,7 @@ export function startStage(t: TFunc): () => void {
     for (const listen of [
       native.onMonitors((monitors) => useStage.setState({ monitors })),
       native.onOutputs(setOutputs),
-      native.onReport((_, r) => {
-        const step = useDoc.getState().show && useStage.getState().projector && r.type === "media-error" ? r.step : null;
-        const path = step ? flatten(useDoc.getState().show!).find((f) => f.step.id === step)?.step.video?.path : null;
-        if (!path || useMedia.getState().broken.includes(path)) return;
-        useMedia.setState((m) => ({ broken: [...m.broken, path] }));
-        void syncMedia(true);
-      }),
+      native.onReport((_, r) => r.type === "media-error" && videoFailed(r.step)),
     ])
       void listen.then((f) => (gone ? f() : stops.push(f)));
   } else if (isDemo) useStage.setState({ monitors: DEMO_MONITORS });

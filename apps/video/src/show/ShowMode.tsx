@@ -4,10 +4,10 @@ import { AlertBand, Button, Icon, KeyCommand, KeyCommandBar, Range } from "@thea
 import { KIND_ICON, buildState, composeAt, currentCue, findStep, flatten, goMeans, remaining, stepLength, type Show, type Step } from "@theatre-suite/projection";
 import { ScreenView } from "@theatre-suite/projection/view";
 import { kindName, layerName, outputName, stageLabels, stepName } from "../lib/labels";
-import { useStepUrl } from "../lib/media";
+import { useMedia, useStepUrl } from "../lib/media";
 import { isTauri } from "../lib/api";
 import { useDoc } from "../store/doc";
-import { openScreens, useStage } from "../store/stage";
+import { openScreens, useStage, videoFailed } from "../store/stage";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
 import { Thumb } from "../prepare/StepList";
@@ -122,7 +122,7 @@ export function ShowMode() {
                   <strong>{live.status === "starting" ? t("PowerPoint is starting…") : t("PowerPoint · slide {n} of {total}", { n: live.slide, total: live.count })}</strong>
                 </div>
               ) : now ? (
-                <ScreenView state={now} flat />
+                <ScreenView state={now} flat onError={videoFailed} />
               ) : null}
             </ScreenBox>
             <Seek show={show} />
@@ -224,6 +224,7 @@ function ShowList({ show }: { show: Show }) {
   const play = useStage((s) => s.play)!;
   const list = useRef<HTMLDivElement>(null);
   const volume = play.volume;
+  const { missing, broken } = useMedia();
   // The current step stays in sight, with what comes after it.
   useEffect(() => {
     const el = list.current?.querySelector<HTMLElement>("[data-sb]") ?? list.current?.querySelector<HTMLElement>("[data-now]");
@@ -244,7 +245,11 @@ function ShowList({ show }: { show: Show }) {
                   <span className="vd-row__name ts-ellipsis">{stepName(t, s)}</span>
                   <span className="vd-row__sub">
                     <Icon name={KIND_ICON[s.kind]} size={12} />
-                    <span className="ts-ellipsis">{s.kind === "live" ? basename(s.live?.path ?? "") : stepLength(s) !== null ? formatTime(stepLength(s)) : s.layer !== "background" ? layerName(t, s.layer) : kindName(t, s.kind)}</span>
+                    {missing.includes(s.video?.path ?? s.live?.path ?? "\0") ? (
+                      <span className="vd-row__bad">{t("file missing")}</span>
+                    ) : broken.includes(s.video?.path ?? "\0") ? (
+                      <span className="vd-row__bad">{t("does not play")}</span>
+                    ) : <span className="ts-ellipsis">{s.kind === "live" ? basename(s.live?.path ?? "") : stepLength(s) !== null ? formatTime(stepLength(s)) : s.layer !== "background" ? layerName(t, s.layer) : kindName(t, s.kind)}</span>}
                   </span>
                 </span>
                 {play.current === s.id ? <span className="vd-onair">{t("ON SCREEN")}</span> : play.standby === s.id ? <span className="vd-sbtag">STANDBY</span> : null}

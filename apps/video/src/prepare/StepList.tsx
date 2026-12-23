@@ -161,6 +161,7 @@ export const Thumb = memo(function Thumb({ step }: { step: Step }) {
 const StepRow = memo(function StepRow({ step: s, n, group, index, parent, selected, live, line, onDown }: { step: Step; n: number; group: string | null; index: number; parent: number; selected: boolean; live: boolean; line: Line; onDown: Down }) {
   const t = useT();
   const missing = useMedia((m) => m.missing.includes(s.video?.path ?? s.live?.path ?? "\0"));
+  const broken = useMedia((m) => m.broken.includes(s.video?.path ?? "\0"));
   const len = stepLength(s);
   return (
     <div className="vd-row" data-row="step" data-id={s.id} data-group={group ?? undefined} data-index={index} data-parent={parent} data-line={line ?? undefined} data-skip={s.skip || undefined} role="option" aria-selected={selected} onPointerDown={(e) => onDown(e, s.id)}>
@@ -170,7 +171,7 @@ const StepRow = memo(function StepRow({ step: s, n, group, index, parent, select
         <span className="vd-row__name ts-ellipsis">{stepName(t, s)}</span>
         <span className="vd-row__sub">
           <Icon name={KIND_ICON[s.kind]} size={12} />
-          {missing ? <span className="vd-row__bad">{t("file missing")}</span> : <span className="ts-ellipsis">{s.kind === "video" && s.play?.end === "loop" ? t("Loop") : len !== null ? formatTime(len) : kindName(t, s.kind)}</span>}
+          {missing || broken ? <span className="vd-row__bad">{missing ? t("file missing") : t("does not play")}</span> : <span className="ts-ellipsis">{s.kind === "video" && s.play?.end === "loop" ? t("Loop") : len !== null ? formatTime(len) : kindName(t, s.kind)}</span>}
           {s.layer !== "background" && s.kind !== "text" && s.kind !== "black" ? <span className="vd-chip">{layerName(t, s.layer)}</span> : null}
         </span>
       </span>

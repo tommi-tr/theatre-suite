@@ -118,6 +118,8 @@ export async function gather(progress: (done: number, total: number) => void): P
       codec: isTauri && filePath && video ? await native.videoCodec(filePath, w.path).catch(() => null) : null,
     });
   }
+  // What was just tried counts more than what a screen said before.
+  useMedia.setState({ broken: files.filter((f) => f.there && !f.plays).map((f) => f.path) });
   const { useSlideChanges } = await import("./slides");
   return {
     files,

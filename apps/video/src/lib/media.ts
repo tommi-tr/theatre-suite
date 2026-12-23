@@ -98,7 +98,7 @@ export async function syncMedia(again = false): Promise<void> {
     else delete urls[k];
     if (k.startsWith("file:")) url ? missing.delete(k.slice(5)) : missing.add(k.slice(5));
   }
-  if (changed || missing.size !== old.missing.length) useMedia.setState({ urls, missing: [...missing] });
+  if (changed || missing.size !== old.missing.length) useMedia.setState((m) => ({ urls, missing: [...missing], broken: m.broken.filter((b) => urls[`file:${b}`]) }));
 }
 
 /** A live presentation has no address: it is only looked for. */
