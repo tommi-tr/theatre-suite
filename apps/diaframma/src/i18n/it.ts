@@ -521,7 +521,7 @@ export const it: Dict = {
   "This output is not connected: the deck cannot be heard": "Questa uscita non è collegata: il deck non si sente",
   "Where this deck is heard": "Dove si sente questo deck",
   "Drag up and down · click the name: takes this part away, again: gives it back": "Trascina su e giù · clic sul nome: toglie questa parte, di nuovo: la rimette",
-  "Gain": "Guadagno",
+  "Gain": "Gain",
   "Evens out tracks that are too quiet or too loud, before the fader": "Pareggia le tracce troppo piano o troppo forti, prima del fader",
   "Filter": "Filtro",
   "off": "no",

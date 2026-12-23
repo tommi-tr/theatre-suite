@@ -41,6 +41,9 @@ jobs:
       - name: Type check (all packages)
         run: pnpm -r typecheck
 
+      - name: Test the interface
+        run: pnpm --filter diaframma exec vitest run
+
       - name: Build installer
         run: pnpm --filter diaframma tauri build --bundles nsis
 

@@ -19,9 +19,13 @@ const toast = (m: string) => useUi.getState().showToast(m);
 const isLocked = () => useDoc.getState().locked;
 
 /** A deck that is making sound (or that Pause all is holding) never loses it by mistake. */
-function canLoad(t: T, deck: number): boolean {
+function canLoad(t: T, deck: number | null): deck is number {
   if (isLocked()) {
     toast(t("The show is locked: tracks cannot be loaded or changed."));
+    return false;
+  }
+  if (deck === null) {
+    toast(t("All the decks are playing: stop one before loading another track."));
     return false;
   }
   const d = useConsole.getState().live.decks[deck];
@@ -45,10 +49,6 @@ export function loadTrack(t: T, trackId: string, deck?: number): void {
   if (!track?.file) return;
   const { slots, live, load } = useConsole.getState();
   const to = deck ?? freeDeck(slots, live, consoleSettings().decks);
-  if (to === null) {
-    toast(t("All the decks are playing: stop one before loading another track."));
-    return;
-  }
   if (!canLoad(t, to)) return;
   if (useDoc.getState().missing[trackId]) {
     useUi.getState().showToast(t("“{name}” was not found on this computer.", { name: track.file.name }), "error");
@@ -62,10 +62,6 @@ export function loadTrack(t: T, trackId: string, deck?: number): void {
 export function loadFile(t: T, path: string, deck?: number): void {
   const { slots, live, load } = useConsole.getState();
   const to = deck ?? freeDeck(slots, live, consoleSettings().decks);
-  if (to === null) {
-    toast(t("All the decks are playing: stop one before loading another track."));
-    return;
-  }
   if (!canLoad(t, to)) return;
   useDoc.getState().ensureInfo(path);
   const slot = slotFromFile(path, to);

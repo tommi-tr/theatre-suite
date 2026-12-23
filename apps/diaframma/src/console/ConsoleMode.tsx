@@ -41,6 +41,8 @@ export function ConsoleMode() {
   const [ghost, setGhost] = useState<{ name: string; x: number; y: number; over: number | null } | null>(null);
   const { w, h } = useWindowSize();
   const roomy = count === 2 && h >= 700 && w >= 1240;
+  /** Rows that four decks can show under the knobs without a page of their own. */
+  const rows = count === 2 ? 2 : h >= 840 ? 3 : h >= 740 ? 1 : 0;
   const extra = roomy ? Math.max(0, Math.min(290, h - 740)) : 0;
   const lastEsc = useRef(0);
 
@@ -286,9 +288,9 @@ export function ConsoleMode() {
       <main className={["df-console", count === 4 ? "df-console--4" : "", roomy ? "df-console--roomy" : ""].join(" ")}>
         <div className="df-desk">
           {Array.from({ length: count }, (_, i) => (
-            <Deck key={i} index={i} roomy={roomy} waves={count === 2} extra={extra} target={ghost?.over === i} onOpenFile={openFile} />
+            <Deck key={i} index={i} roomy={roomy} waves={count === 2} rows={rows} extra={extra} target={ghost?.over === i} onOpenFile={openFile} />
           ))}
-          <Mixer decks={count} faderHeight={roomy ? 150 + Math.round(extra * 0.6) : count === 4 ? (h >= 700 ? 190 : 120) : 90} />
+          <Mixer decks={count} faderHeight={roomy ? 150 + Math.round(extra * 0.6) : count === 4 ? (h >= 700 ? rows === 3 ? 270 : 190 : 120) : 90} />
         </div>
         <ConsoleList decks={count} numbers={numbers} selected={selected} onSelect={setSelected} onDrag={onDrag} />
       </main>

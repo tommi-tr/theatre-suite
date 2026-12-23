@@ -103,6 +103,9 @@
   border-collapse: collapse;
   font-size: 12.5px;
 }
+.df-guide__keys td:first-child {
+  width: 124px;
+}
 .df-guide__keys td {
   padding: 4px 14px 4px 0;
   color: var(--text-2);
@@ -2991,6 +2994,10 @@
 }
 .df-source__eq {
   min-width: 0;
+  overflow: hidden;
+}
+.df-source__controls > .ts-btn:not(.df-source__eq) {
+  flex: none;
 }
 .df-source__meter {
   display: flex;

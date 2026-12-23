@@ -37,7 +37,7 @@ function Seconds({ value, onChange, label, max = 60 }: { value: number; onChange
 }
 
 /** One deck. `roomy`: everything on screen; otherwise the lower part is split in three pages. */
-export const Deck = memo(function Deck({ index, roomy, waves, extra, target, onOpenFile }: { index: number; roomy: boolean; /** With the moving waveform too. */ waves: boolean; /** Height to spare in a tall window. */ extra: number; target: boolean; onOpenFile: (deck: number) => void }) {
+export const Deck = memo(function Deck({ index, roomy, waves, rows, extra, target, onOpenFile }: { index: number; roomy: boolean; /** With the moving waveform too. */ waves: boolean; /** Rows shown under the knobs, always in view. */ rows: number; /** Height to spare in a tall window. */ extra: number; target: boolean; onOpenFile: (deck: number) => void }) {
   const t = useT();
   const slot = useConsole((s) => s.slots[index]);
   const live = useConsole((s) => s.live.decks[index]);
@@ -53,7 +53,7 @@ export const Deck = memo(function Deck({ index, roomy, waves, extra, target, onO
       onPointerDownCapture={() => useUi.getState().deck !== index && useUi.getState().selectDeck(index)}
     >
       {slot ? (
-        <Loaded index={index} slot={slot} live={live} roomy={roomy} waves={waves} extra={extra} />
+        <Loaded index={index} slot={slot} live={live} roomy={roomy} waves={waves} rows={rows} extra={extra} />
       ) : (
         <div className="df-deck__empty">
           <span className="df-letter df-letter--big">{letter}</span>
@@ -69,7 +69,7 @@ export const Deck = memo(function Deck({ index, roomy, waves, extra, target, onO
   );
 });
 
-function Loaded({ index, slot, live, roomy, waves, extra }: { index: number; slot: Slot; live: LiveDeck; roomy: boolean; waves: boolean; extra: number }) {
+function Loaded({ index, slot, live, roomy, waves, rows, extra }: { index: number; slot: Slot; live: LiveDeck; roomy: boolean; waves: boolean; rows: number; extra: number }) {
   const t = useT();
   const letter = DECK_NAMES[index];
   const locked = useDoc((s) => s.locked);
@@ -155,28 +155,37 @@ function Loaded({ index, slot, live, roomy, waves, extra }: { index: number; slo
                 ["speed", "fadeOut", "Fades and speed"],
               ] as [typeof page, IconName, string][]
             )
-              .filter(([id]) => !waves || id !== "speed")
+              .filter(([id]) => rows < 2 || id !== "speed")
               .map(([id, icon, name]) => (
               <button key={id} type="button" role="tab" aria-selected={page === id} aria-label={t(name)} title={t(name)} className={page === id ? "df-dtab df-dtab--on" : "df-dtab"} onClick={() => setPage(id)} onKeyDown={noSpace}>
                 <Icon name={icon} size={13} />
               </button>
             ))}
           </div>
-          {page === "tone" ? <Knobs index={index} slot={slot} /> : null}
+          {page === "tone" ? (
+            rows === 1 || rows === 3 ? (
+              <div className="df-deck__right">
+                <Knobs index={index} slot={slot} />
+                <ToneBar index={index} slot={slot} />
+              </div>
+            ) : (
+              <Knobs index={index} slot={slot} />
+            )
+          ) : null}
           {page === "eq" ? (
             <div className="df-deck__right">
               <ToneCurve index={index} slot={slot} height={waves ? 78 : 50} />
               <ToneBar index={index} slot={slot} />
             </div>
           ) : null}
-          {page === "speed" && !waves ? (
+          {page === "speed" && rows < 2 ? (
             <div className="df-deck__right">
               <SpeedRow index={index} slot={slot} />
               <FadeRow index={index} live={live} />
             </div>
           ) : null}
         </div>
-        {waves ? (
+        {rows > 1 ? (
           <>
             <SpeedRow index={index} slot={slot} />
             <FadeRow index={index} live={live} />
