@@ -14,10 +14,10 @@ Aggiornato il 3 dicembre 2026: **sito di download deciso (vedi 14)**. Prima: 16 
 
 ## Come si rilascia (deciso il 13/11/2026: rilasci per app; aggiornato il 16/11)
 Ogni app e il launcher hanno le proprie versioni e i propri rilasci, con tag `<app>-v<versione>`: `launcher-v0.4.2`, `diaframma-v0.3.1`, `bardo-v0.2.0`, `cantinella-v0.9.0`, in futuro `granvelo-v…`. Si pubblica **spingendo il tag sul commit giusto** (dopo l'unione in `main` della PR #6): la CI di quell'app costruisce l'installer e lo pubblica come rilascio **pubblico** di questo stesso repository. Claude non può creare rilasci con l'API di GitHub e non deve aggirarlo (vedi 00). Un tag spinto prima della PR #6 userebbe i vecchi workflow (che puntano al repository ritirato): non farlo.
-- Nomi dei file: `Diaframma_<v>_x64-setup.exe`, `Diaframma-Chrome-extension.zip` (solo Diaframma, nello stesso rilascio), `Bardo_<v>_x64-setup.exe`, `Cantinella_<v>_x64-setup.exe`, `Theatre.Suite_<v>_x64-setup.exe`, in futuro `Granvelo_<v>_x64-setup.exe`. Il launcher installa solo i file `.exe` (`windows_installer` in `crates/theatre-project/src/updates.rs`), lo zip non lo tocca.
+- Nomi dei file: `Diaframma_<v>_x64-setup.exe`, `Diaframma-Chrome-extension.zip` (solo Diaframma, nello stesso rilascio), `Bardo_<v>_x64-setup.exe`, `Cantinella_<v>_x64-setup.exe`, `Theatre.Suite_<v>_x64-setup.exe`, in futuro `Granvelo_<v>_x64-setup.exe`. Il launcher installa solo i file `.exe` (`crates/launcher-core/src/sources.rs`), lo zip non lo tocca.
 - Il pulsante "Estensione per Chrome" di Diaframma apre il rilascio della **versione in esecuzione** (`diaframma-v<versione>`), costruito dalla versione dell'app: non serve modificarlo a ogni rilascio, basta che la versione salga.
 - Ogni app dichiara con quali versioni del formato di progetto è compatibile, così non si è obbligati ad aggiornare tutto insieme.
-- Il launcher legge questi rilasci per mostrare le versioni, installare e aggiornare (vedi 07); ignora bozze e pre-rilasci. Un'impostazione salvata che nomina il vecchio repository dei rilasci viene sostituita da quella predefinita.
+- Il launcher legge le versioni **dal sito** (`/api/releases.json`), che le prende da questi rilasci; se il sito non risponde legge direttamente GitHub finché la repository è pubblica (vedi 07). Bozze e pre-rilasci sono ignorati.
 - Una versione di suite unica non esiste e non serve; si può riconsiderare più avanti.
 - Il link `releases/latest` di GitHub indica l'ultimo rilascio di **qualunque** app: non usarlo per puntare a un'app.
 

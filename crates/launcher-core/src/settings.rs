@@ -1,98 +1,61 @@
 use crate::Result;
+use crate::files::atomic_write;
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 use std::collections::HashMap;
 use std::path::Path;
-use theatre_project::manifest::atomic_write;
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-#[serde(rename_all = "camelCase")]
-pub struct UpdateSource {
-    /// `github` (value = `owner/repo`, reads the public releases) or `url` (value = address of an update file).
-    pub kind: String,
-    pub value: String,
-}
-
+/// What the person chooses in the interface.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
-pub struct Settings {
+pub struct Preferences {
     /// `it` or `en`.
     pub language: String,
     /// `dark`, `light` or `system`.
     pub theme: String,
-    /// Look for news once a week (only tells; installing is always the user's choice).
+    /// Look for news once a week (only tells; installing is always the person's choice).
     pub weekly_check: bool,
-    pub update_source: UpdateSource,
-    /// Folder chosen by hand for an app the launcher could not find (app id → program path).
-    pub app_paths: HashMap<String, String>,
-    /// Seconds since 1970 of the last successful check.
-    pub last_check: u64,
+    /// The first-run notice about the weekly check has been read: before that nothing goes online.
     pub update_notice_seen: bool,
-    /// Where new shows are created.
-    pub shows_dir: Option<String>,
-    /// Apps whose installed version the person wants to keep (no update offered): app id → version.
-    pub held: HashMap<String, String>,
-    /// Ids of the shows "in production": shown first in the Home.
-    pub production: Vec<String>,
-    /// Order of the shows in the Home: `name`, `modified` or `custom`.
-    pub show_sort: String,
-    /// Order chosen by dragging (show ids), used when `show_sort` is `custom`.
-    pub show_order: Vec<String>,
 }
 
-impl Default for Settings {
+impl Default for Preferences {
     fn default() -> Self {
-        Settings {
-            language: "it".into(),
-            theme: "system".into(),
-            weekly_check: true,
-            update_source: UpdateSource {
-                kind: "github".into(),
-                value: crate::update_check::PUBLIC_RELEASES_REPO.into(),
-            },
-            app_paths: HashMap::new(),
-            last_check: 0,
-            update_notice_seen: false,
-            shows_dir: None,
-            held: HashMap::new(),
-            production: vec![],
-            show_sort: "modified".into(),
-            show_order: vec![],
-        }
+        Preferences { language: "it".into(), theme: "system".into(), weekly_check: true, update_notice_seen: false }
     }
+}
+
+/// `settings.json` in the launcher's data folder.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Settings {
+    #[serde(flatten)]
+    pub preferences: Preferences,
+    /// Seconds since 1970 of the last successful check.
+    pub last_check: u64,
+    /// Apps kept on the installed version (no update offered): app id → version.
+    pub held: HashMap<String, String>,
+    /// Everything else found in the file: what other versions of the launcher wrote (up to 0.4 also the list of the
+    /// shows) is kept as it is and not used.
+    #[serde(flatten)]
+    pub other: Map<String, Value>,
 }
 
 impl Settings {
     /// A missing or damaged file gives the defaults (a damaged one is kept aside).
     pub fn load(file: &Path) -> Settings {
-        match std::fs::read_to_string(file) {
-            Ok(t) => serde_json::from_str::<Settings>(&t)
-                .map(Settings::without_retired_source)
-                .unwrap_or_else(|_| {
-                    let _ = std::fs::rename(file, file.with_extension("json.damaged"));
-                    Settings::default()
-                }),
-            Err(_) => Settings::default(),
-        }
-    }
-
-    /// A source saved by an older launcher that points to the retired releases repository
-    /// goes back to the default one (the releases now live in the code repository).
-    fn without_retired_source(mut self) -> Settings {
-        if self.update_source.kind == "github"
-            && self
-                .update_source
-                .value
-                .trim()
-                .eq_ignore_ascii_case(crate::update_check::RETIRED_RELEASES_REPO)
-        {
-            self.update_source = Settings::default().update_source;
-        }
-        self
+        let Ok(text) = std::fs::read_to_string(file) else {
+            return Settings::default();
+        };
+        serde_json::from_str(&text).unwrap_or_else(|_| {
+            let _ = std::fs::rename(file, file.with_extension("json.damaged"));
+            Settings::default()
+        })
     }
 
     pub fn save(&self, file: &Path) -> Result<()> {
         let text = serde_json::to_string_pretty(self).map_err(|e| e.to_string())?;
-        atomic_write(file, text.as_bytes()).map_err(|e| e.to_string())
+        atomic_write(file, text.as_bytes())
     }
 }
 
@@ -105,30 +68,30 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let f = d.path().join("settings.json");
         assert_eq!(Settings::load(&f), Settings::default());
-        std::fs::write(&f, r#"{"language":"en","somethingNew":1}"#).unwrap();
+        assert!(Settings::default().preferences.weekly_check);
+        std::fs::write(&f, r#"{"language":"en"}"#).unwrap();
         let s = Settings::load(&f);
-        assert_eq!(s.language, "en");
-        assert!(s.weekly_check);
-        s.save(&f).unwrap();
+        assert_eq!(s.preferences.language, "en");
+        assert!(s.preferences.weekly_check);
         std::fs::write(&f, "garbage").unwrap();
         assert_eq!(Settings::load(&f), Settings::default());
         assert!(d.path().join("settings.json.damaged").is_file());
     }
 
     #[test]
-    fn retired_releases_repository_is_replaced() {
+    fn the_settings_of_the_launcher_with_the_shows_still_load() {
         let d = tempfile::tempdir().unwrap();
         let f = d.path().join("settings.json");
-        std::fs::write(
-            &f,
-            r#"{"updateSource":{"kind":"github","value":"tommi-tr/Theatre-Suite-Releases"},"language":"en"}"#,
-        )
-        .unwrap();
+        let old = r#"{"language":"en","theme":"dark","weeklyCheck":false,"updateSource":{"kind":"github","value":"tommi-tr/theatre-suite-releases"},
+            "appPaths":{"cue":"D:\\Cue.exe"},"lastCheck":123,"updateNoticeSeen":true,"showsDir":"D:\\Spettacoli","held":{"bardo":"0.2.0"},
+            "production":["a"],"showSort":"custom","showOrder":["b","a"]}"#;
+        std::fs::write(&f, old).unwrap();
         let s = Settings::load(&f);
-        assert_eq!(s.update_source, Settings::default().update_source);
-        assert_eq!(s.language, "en");
-        // another source chosen by the person is left alone
-        std::fs::write(&f, r#"{"updateSource":{"kind":"github","value":"someone/else"}}"#).unwrap();
-        assert_eq!(Settings::load(&f).update_source.value, "someone/else");
+        assert_eq!(s.preferences, Preferences { language: "en".into(), theme: "dark".into(), weekly_check: false, update_notice_seen: true });
+        assert_eq!((s.last_check, s.held["bardo"].as_str()), (123, "0.2.0"));
+        // Saving loses nothing: going back to an older launcher finds its settings again.
+        s.save(&f).unwrap();
+        let (before, after): (Value, Value) = (serde_json::from_str(old).unwrap(), serde_json::from_str(&std::fs::read_to_string(&f).unwrap()).unwrap());
+        assert_eq!(before, after);
     }
 }

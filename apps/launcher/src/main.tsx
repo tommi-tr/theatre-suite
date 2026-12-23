@@ -10,7 +10,7 @@ window.addEventListener("contextmenu", (e) => {
   if (!el.closest("input, textarea")) e.preventDefault();
 });
 window.addEventListener("keydown", (e) => {
-  if (e.key === "F5" || (e.ctrlKey && e.key.toLowerCase() === "r") || (e.ctrlKey && e.key.toLowerCase() === "p")) e.preventDefault();
+  if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && ["r", "p"].includes(e.key.toLowerCase()))) e.preventDefault();
 });
 
 createRoot(document.getElementById("root")!).render(

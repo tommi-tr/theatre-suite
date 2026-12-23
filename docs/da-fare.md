@@ -14,9 +14,9 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 ## Problemi aperti
 - **Nessuna prova su Windows reale** di: rilevamento app del launcher, installazione silenziosa `/S`, aggiornamento del launcher, "Torna al launcher" (registro, primo piano, Ctrl+Maiusc+L), Windows "pulito" senza amministratore; Cantinella (Ctrl V fuori dai campi, stampa, trascinamento nel Piano, date, `.ics` e vCard); estensione Chrome di Diaframma; **Cue** (finestre di sistema, recupero dopo crash, secondo schermo, video, PowerPoint, rete vera con due PC).
 - **Cue, rimandati** (13): Bardo come sorgente del copione, riscrittura delle modifiche della serata nei file di Diaframma e Granvelo, suono di prova dell'audio, PAKE per l'abbinamento, pedale Arduino.
-- Bardo: le esportazioni compaiono nel launcher solo se salvate nella cartella dello spettacolo con il nome proposto; possibile anomalia tra due pagine con battuta vuota (non riprodotta). Diaframma: VLC solo con scorciatoie predefinite; MP3/AAC ~15 ms; linea del pallino sopra "USCITE".
+- Bardo: possibile anomalia tra due pagine con battuta vuota (non riprodotta). Diaframma: VLC solo con scorciatoie predefinite; MP3/AAC ~15 ms; linea del pallino sopra "USCITE".
 - **Dal controllo trasversale** (11): menu condiviso in `packages/ui`, icone import/export, contrasto dei testi tenui, componenti condivisi per chip / stati vuoti, `closeLabel` tradotto ovunque.
-- Diaframma e launcher non hanno test vitest (solo controllo dei tipi e test Rust).
+- Diaframma non ha test vitest (solo controllo dei tipi e test Rust).
 - **Porte di sviluppo**: Diaframma 1420, Bardo 1421, Cantinella 1422, Granvelo 1423, launcher 1424, Cue 1425, **sito 1426**; prossima 1427.
 - **Nomi di file**: mai due file che differiscono solo per le maiuscole.
 - Da decidere: firma digitale, licenza (per ora nessuna: tutti i diritti riservati), macOS e Linux. Granvelo e telefono: l'utente lo ha citato, ma nei documenti il collegamento al telefono esiste solo in Diaframma.
@@ -26,13 +26,12 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 1. Launcher a 0.4.2 o successivo **verificato installato** (i 0.3.x leggono ancora `theatre-suite-releases`).
 2. Cancellare il repository `tommi-tr/theatre-suite-releases` (Settings → Danger zone).
 3. Cancellare il secret `RELEASES_TOKEN` e **revocare il token personale** (profilo → Settings → Developer settings → Personal access tokens).
-4. Rimuovere `RETIRED_RELEASES_REPO` in `crates/launcher-core/src/update_check.rs` e `without_retired_source` in `crates/launcher-core/src/settings.rs` (con il test).
 5. Numerazione 1.0: decidere quali app salgono; versione in `package.json`, `Cargo.toml`, `tauri.conf.json`, `Cargo.lock`. Il formato dei file diventa la versione 1 pubblica; `HIDDEN = false` nel sito.
 
 ## Come provare (lista rapida)
 - **Granvelo**: `docs/granvelo/12_granvelo_avanzamento.md`, "Come provare la 0.6.0"; prova del cavo in `10_granvelo.md`. Anteprima del design: https://claude.ai/artifact/SKcCiWaAjvocz6wt9EEmiN
 - **Cue**: design https://claude.ai/artifact/TGUypUrghdLRvYDD167BME; test globale: `docs/cue/COME_PROVARE.md`.
-- **Launcher**: pagina Theatre Suite → 5 schede (Diaframma, Bardo, Cantinella, Granvelo, Cue) + "Altre app in arrivo"; Nuovo documento → Granvelo crea un `.granvelo` vuoto.
+- **Launcher 0.5**: una sola schermata con le 5 app; provare Installa, Aggiorna, una versione vecchia dal menu "…", Disinstalla.
 - **Giro del 16/11**: in ogni app logo + `Spettacolo / file` è il pulsante "Torna al launcher" (anche Ctrl+Maiusc+L); "Modifiche non salvate" con Annulla · Non salvare · Salva. Dettaglio in 11.
 - Cantinella: 09. Launcher: 07. Diaframma e Bardo: 05 e 08.
 - **Sito**: anteprima di stile (iniziale) https://claude.ai/artifact/MdpVAvZuwTgzdByFessu2G; il sito vero in locale: `pnpm --filter site build` e `preview`, http://localhost:1426/ (italiano) e `/en/`; online, nell'anteprima di Vercel una volta collegato il progetto.
@@ -41,3 +40,4 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Diaframma 0.3.3 su Windows (14/12)**: in Prove spostare Spotify, Chrome e il lettore interno su un'altra uscita, dall'elenco Uscita e trascinando il pallino, e controllare che restino lì; chiudere Diaframma e controllare che tornino com'erano.
 - **Revisione del 18/12** (dopo i rilasci): reinstallare l'estensione Chrome di Diaframma (0.2.0, nuova porta); provare su Windows l'installazione di un'app dal launcher e, con due PC, l'abbinamento di Cue (anche sbagliando il codice 5 volte); il telefono di Diaframma e di Granvelo (nuovo server interno).
 - **Sicurezza, lavori aperti** (18/12): PAKE per l'abbinamento di Cue; codice del telefono in chiaro negli indirizzi (Wi-Fi aperti). Diaframma: id fisso dell'estensione Chrome per controllare l'origine esatta.
+- **Prima di rendere privata la repository**: sito online con `/api/releases.json`, tutti i computer con il launcher 0.5 o successivo (gli altri leggono solo GitHub), feedback spostato sul sito (`FEEDBACK` in `apps/launcher/src/lib/feedback.ts`).

@@ -41,8 +41,11 @@ jobs:
       - name: Type check (all packages)
         run: pnpm -r typecheck
 
-      - name: Rust tests (show model and launcher logic)
-        run: cargo test -p theatre-project -p launcher-core
+      - name: Rust tests (launcher logic)
+        run: cargo test -p launcher-core -p suite-link
+
+      - name: Interface tests
+        run: pnpm --filter launcher exec vitest run
 
       - name: Build installer
         run: pnpm --filter launcher tauri build --bundles nsis
