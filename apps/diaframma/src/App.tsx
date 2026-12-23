@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { I18nProvider, findShow, useApplyTheme, useT, type ShowInfo } from "@theatre-suite/core";
-import { AppLogo, Button, Segmented, TitleBar, Toast, ConfirmHost, useBackToLauncher } from "@theatre-suite/ui";
+import { AppLogo, Button, Segmented, TitleBar, Toast, ConfirmHost, useBackToLauncher, useKeepAwake } from "@theatre-suite/ui";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { DICTS } from "./i18n";
 import { api, appWindow, isTauri, onEngineState, onEvent } from "./lib/api";
@@ -13,6 +13,7 @@ import { APP_NAME } from "./lib/version";
 import { useSettings } from "./state/settings";
 import { useDoc } from "./state/doc";
 import { useUi } from "./state/ui";
+import { useSoundLately } from "./state/allSound";
 import { ConsoleMode } from "./console/ConsoleMode";
 import { startDecks, useConsole, usePlayerDecks } from "./state/decks";
 import { onAir } from "./lib/decks";
@@ -53,6 +54,10 @@ function Shell() {
   const dirty = useDoc((s) => s.dirty);
   const phoneOn = useSettings((s) => s.settings.phoneEnabled);
   const [maximized, setMaximized] = useState(false);
+  // Awake while the show is locked or something plays, and through the silences between two cues.
+  const locked = useDoc((s) => s.locked);
+  const sound = useSoundLately();
+  useKeepAwake(locked || sound);
 
   // The show this cue list belongs to (the launcher's index next to the file), for the title bar.
   const [show, setShow] = useState<ShowInfo | null>(null);
@@ -252,7 +257,7 @@ function Shell() {
       {dialog === "phone" ? <PhoneDialog onClose={() => ui.closeDialog()} /> : null}
       {dialog === "versions" ? <VersionsDialog onClose={() => ui.closeDialog()} /> : null}
       <ConfirmHost />
-      {toast ? <Toast message={toast.message} kind={toast.kind} onDone={() => useUi.getState().clearToast()} /> : null}
+      {toast ? <Toast message={toast.message} kind={toast.kind} ms={Math.max(3500, toast.message.length * 60)} onDone={() => useUi.getState().clearToast()} /> : null}
     </div>
   );
 }

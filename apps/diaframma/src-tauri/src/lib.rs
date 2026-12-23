@@ -56,6 +56,7 @@ pub fn run() {
                 let _ = app.emit("open-file", file.clone());
             }
         }))
+        .plugin(suite_shell::init(&["diaframma"]))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let engine = audio::start(app.handle(), "engine-state", false, audio::model::Config::default());

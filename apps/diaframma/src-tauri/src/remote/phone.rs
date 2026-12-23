@@ -118,7 +118,7 @@ fn run(st: Arc<Mutex<State>>, app: AppHandle) {
                             "rhMain": s.rh_main,
                         }))
                     } else {
-                        // The app has not sent its view yet: what Windows reports.
+                        // The app has not sent its view yet: what the system reports.
                         let rh = {
                             let cached = st.lock().rh_cache.as_ref().filter(|(t, _)| t.elapsed() < Duration::from_millis(1500)).map(|(_, s)| s.clone());
                             match cached {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
-import { formatTime, useT } from "@theatre-suite/core";
+import { formatTime, isMac, useT } from "@theatre-suite/core";
 import { Button, Icon, Kbd, NumberField, Range, StatusBar, Switch, type IconName } from "@theatre-suite/ui";
 import { api, appWindow, isTauri, type ExtTabs, type RhOutput, type RhSnapshot, type RhSource } from "../lib/api";
 import { pickAudioFiles } from "../lib/files";
@@ -11,6 +11,7 @@ import { addPrepared, patchPrepared, pausePrepared, playPrepared, preparedId, re
 import { OtherSound, StopPause } from "../common/AllSound";
 import { pauseEverything, stopEverything } from "../lib/chime";
 import { isTyping, plain } from "../lib/keys";
+import { nativeText } from "../lib/nativeText";
 import { isAudioPath } from "../state/doc";
 import { PreparedCard, pctParse } from "./PreparedCard";
 import { useRh } from "../state/rehearsal";
@@ -87,7 +88,7 @@ export function RehearsalMode() {
     api
       .rhSnapshot()
       .then(setSnap)
-      .catch(() => setSnap({ supported: false, routingAvailable: false, sources: [], outputs: [], pendingRestore: 0 }));
+      .catch(() => setSnap({ supported: false, routingAvailable: false, sources: [], outputs: [], pendingRestore: 0, notice: null }));
     api
       .extTabs()
       .then(setExt)
@@ -102,7 +103,12 @@ export function RehearsalMode() {
     return () => window.clearInterval(id);
   }, [refresh]);
 
-  // Without the Windows part (other systems) the outputs come from the audio engine: the files of Diaframma still work.
+  const notice = snap?.notice ?? null;
+  useEffect(() => {
+    if (notice) useUi.getState().showToast(nativeText(t, notice));
+  }, [notice, t]);
+
+  // Without the native part (other systems) the outputs come from the audio engine: the files of Diaframma still work.
   const outputs = useMemo<RhOutput[]>(
     () =>
       snap?.supported
@@ -123,7 +129,7 @@ export function RehearsalMode() {
 
   const others = sources.filter((x) => !preparedId(x.id));
 
-  // Levels start from what Windows has.
+  // Levels start from what the system has.
   useEffect(() => useRh.getState().adopt(sources), [sources]);
   // The main volume moves every source.
   const mainRef = useRef(settings.rhMain);
@@ -135,10 +141,11 @@ export function RehearsalMode() {
 
   // Diaframma chooses every output itself: a program that follows the Windows
   // default is fixed on the output it uses now, so it does not jump when Windows
-  // changes its default (for example when headphones connect).
+  // changes its default (for example when headphones connect). Not on a Mac: there a program that stays
+  // still must pass through Diaframma, so only the ones moved by hand do.
   const pinned = useRef(new Set<string>());
   useEffect(() => {
-    if (!settings.pinOutputs || !snap?.routingAvailable || !defaultOut) return;
+    if (isMac || !settings.pinOutputs || !snap?.routingAvailable || !defaultOut) return;
     for (const s of snap.sources) {
       if (s.outputId || !s.pids.length || pinned.current.has(s.id)) continue;
       pinned.current.add(s.id);
@@ -155,7 +162,7 @@ export function RehearsalMode() {
   const media = (s: RhSource, action: "toggle" | "next" | "prev") => {
     mediaAction(s.id, action)
       .then(() => window.setTimeout(refresh, 280))
-      .catch((e) => useUi.getState().showToast(String(e), "error"));
+      .catch((e) => useUi.getState().showToast(nativeText(t, e), "error"));
   };
 
   const route = (s: RhSource, out: RhOutput) => {
@@ -171,11 +178,11 @@ export function RehearsalMode() {
       useUi.getState().showToast(t("Choosing the output of each program is not available on this version of Windows."), "error");
       return;
     }
-    // Always an explicit output: the Windows default never decides.
+    // Always an explicit output: the default one of the system never decides.
     api
       .rhRoute(s.id, out.id)
       .then(() => window.setTimeout(refresh, 150))
-      .catch((e) => useUi.getState().showToast(String(e), "error"));
+      .catch((e) => useUi.getState().showToast(nativeText(t, e), "error"));
   };
 
   const star = (s: RhSource) => {
@@ -451,7 +458,7 @@ export function RehearsalMode() {
               <span style={{ color: "var(--pre)", fontWeight: 600 }}>{t("PRE-LISTEN")}</span> {t("only you hear it")}
             </span>
             <span className="ts-spacer" />
-            {supported ? <label className="df-pin" title={t("Every program stays on the output chosen here, even when Windows changes its default output (for example when headphones connect).")}>
+            {supported && !isMac ? <label className="df-pin" title={t("Every program stays on the output chosen here, even when Windows changes its default output (for example when headphones connect).")}>
               <Icon name="pin" size={13} />
               {t("Automatic output choice")}
               <Switch checked={settings.pinOutputs} onChange={(v) => useSettings.getState().update({ pinOutputs: v })} label={t("Automatic output choice")} />
@@ -501,7 +508,7 @@ export function RehearsalMode() {
               </p>
             </>
           ) : (
-            <div className="df-empty">{t("The volume and the output of the other programs can be changed only on Windows 10 or 11.")}</div>
+            <div className="df-empty">{t("The volume and the output of the other programs can be changed only on Windows 10 or 11 and on macOS.")}</div>
           )}
 
           <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "none", overflow: "visible" }} aria-hidden="true">

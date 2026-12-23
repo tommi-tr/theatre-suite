@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { LANGS, useT, type Lang } from "@theatre-suite/core";
+import { isMac, LANGS, useT, type Lang } from "@theatre-suite/core";
 import { Button, Dialog, Icon, Segmented, Switch, type IconName } from "@theatre-suite/ui";
 import { api } from "../lib/api";
 import { APP_VERSION } from "../lib/version";
@@ -50,7 +50,8 @@ type Tab = "general" | "show" | "rehearsal" | "connections" | "test" | "about";
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: "general", label: "General", icon: "settings" },
   { id: "show", label: "Show", icon: "curtain" },
-  { id: "rehearsal", label: "Rehearsal", icon: "headphones" },
+  // Its only choice fixes the outputs Windows would change.
+  ...(isMac ? [] : [{ id: "rehearsal" as const, label: "Rehearsal", icon: "headphones" as const }]),
   { id: "connections", label: "Connections", icon: "wifi" },
   { id: "test", label: "Test", icon: "check" },
   { id: "about", label: "About", icon: "info" },

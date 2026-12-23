@@ -597,7 +597,7 @@ export const it: Dict = {
   "Other programs": "Altri programmi",
   "No other program is making sound right now. Start Spotify, a browser or a media player and it appears here.": "Nessun altro programma sta suonando. Avvia Spotify, un browser o un lettore e comparirà qui.",
   "Of the other programs you can change output and volume; the speed only in some browsers and players. Windows does not let a program equalize the others: for that, open the file in Diaframma.": "Degli altri programmi puoi cambiare uscita e volume; la velocità solo in alcuni browser e lettori. Windows non permette a un programma di equalizzare gli altri: per farlo, apri il file in Diaframma.",
-  "The volume and the output of the other programs can be changed only on Windows 10 or 11.": "Volume e uscita degli altri programmi si cambiano solo su Windows 10 o 11.",
+  "The volume and the output of the other programs can be changed only on Windows 10 or 11 and on macOS.": "Volume e uscita degli altri programmi si cambiano solo su Windows 10 o 11 e su macOS.",
   "play together": "suona insieme",
   "pause the other programs": "pausa agli altri programmi",
   "Drag up or down: bends this stretch": "Trascina su o giù: piega questo tratto",

@@ -985,6 +985,7 @@ dependencies = [
  "serde",
  "serde_json",
  "suite-link",
+ "suite-shell",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",

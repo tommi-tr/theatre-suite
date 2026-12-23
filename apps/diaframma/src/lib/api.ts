@@ -178,10 +178,10 @@ export interface RhSource {
 export interface RhOutput {
   id: string;
   name: string;
-  /** "Speakers", "Headphones"… as Windows describes it. */
+  /** "Speakers", "Headphones"… as the system describes it. */
   description: string;
   kind: "speakers" | "headphones" | "hdmi" | "digital" | "line" | "other";
-  /** Known to Windows but not connected now. */
+  /** Known to the system but not connected now. */
   connected: boolean;
   /** Volume of the output itself (0…1). */
   volume: number | null;
@@ -196,6 +196,8 @@ export interface RhSnapshot {
   sources: RhSource[];
   outputs: RhOutput[];
   pendingRestore: number;
+  /** Something to tell the user (macOS: the permission, a program that went back to normal). It stays a few seconds. */
+  notice: string | null;
 }
 
 export function onEngineState(cb: (s: LiveState) => void): Promise<UnlistenFn> {
