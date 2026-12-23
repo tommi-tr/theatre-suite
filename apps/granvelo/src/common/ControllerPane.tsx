@@ -16,7 +16,7 @@ export function ControllerPane() {
   const usual = PAD_ACTIONS.every((a) => map[a] === DEFAULT_PAD_MAP[a]);
   return (
     <>
-      <Row label={t("Use a controller in the Show")} hint={t("A PlayStation controller (or another one) gives GO and the other commands. It works only in the Show, never with a window open or with Lock on.")}>
+      <Row label={t("Use a controller in the Show")} hint={t("A PlayStation controller (or another one) gives GO and the other commands. It works only in the Show, also with Lock on, never with a window open.")}>
         <Switch checked={on} label={t("Use a controller in the Show")} onChange={(gamepad) => update({ gamepad })} />
       </Row>
       <div className="gv-pad__state" role="status">

@@ -1,9 +1,18 @@
-# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.6.3)
+# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.7.0)
 
 `10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.6.0**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
 
 ## Stato
-**Granvelo 0.6.3** (novità qui sotto). Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 306 test verdi, build Windows verde. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
+**Granvelo 0.7.0** (novità qui sotto; non ancora rilasciata). Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 277 test dell'interfaccia verdi in locale; la build Windows della 0.7.0 è da controllare. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
+
+## Novità della 0.7.0 (23/12/2026; provate solo nell'anteprima del browser)
+- **Schema luci rifatto**, con l'aspetto di Granvelo (scuro e chiaro, niente foglio bianco né Courier). Un solo disegno al posto di "per americane" e "pianta": contorno del palco, boccascena, fondo, lato del pubblico; americane alla loro profondità con nome, distanza e altezza; un simbolo per famiglia di luce, girato dove punta, con numero sopra e canali DMX sotto; luci a terra e su stativo; scenografia in ombra. Le scritte non si coprono mai: se le luci sono troppo vicine il disegno le allarga e un trattino segna il punto vero; se due americane sono troppo vicine le distanzia; la sala vuota è accorciata (linea spezzata).
+- **Uso**: clic seleziona (la stessa selezione delle altre viste, Ctrl o Maiusc per più luci), passando sopra compaiono i dettagli, doppio clic o "Canali DMX" apre la mappa degli indirizzi. Interruttori Indirizzi, Nomi, Colori, Puntamento; rotella per lo zoom, trascinare per spostarsi, "Adatta". La lente mostra il colore che la luce sta facendo.
+- **Stampa**: Tutti / Schema / Elenco. Schema in A4 o A3 orizzontale, con Nomi e Puntamento a scelta; in A3 l'elenco sta accanto al disegno se ci sta (circa 46 righe), altrimenti ha il suo foglio A4 verticale. Tutto in inchiostro, leggibile in bianco e nero.
+- **Telefono**: lo stesso disegno, con "Tutto" e "Grande".
+- **Controller di gioco** finito (Impostazioni → Controller): PlayStation, Xbox e simili, tasti assegnabili. Di base ✕ = GO, ○ = Indietro, □ = Pausa, △ tenuto premuto 1 secondo = Blackout. Funziona solo nello Show, con Granvelo in primo piano, anche con il Lock attivo (come la tastiera); avvisa se il controller si scollega. Vibrazione spenta di base.
+- Codice: `src/plot/` (`layout.ts` calcola le posizioni, `PlotDrawing.tsx` disegna per schermo, carta e telefono), `src/lib/pad.ts`, `packages/core/src/gamepad.ts`.
+- **Da provare**: controller vero, Windows, stampante vera, telefono vero. A 1024×600 lo schema è piccolo: serve lo zoom.
 
 ## Novità della 0.6.3 (12/12/2026, ramo `claude/stoic-ritchie-523zxm`; provate solo nell'anteprima del browser)
 - **Fader con il touchpad**: il fader segue le dita (prima era invertito). Il mouse resta com'era. Regola in `packages/ui` (`isTouchpadWheel`), vale per tutte le app.
@@ -19,7 +28,7 @@
 - **Test di affidabilità**: resta su "Test in corso…" almeno un secondo, poi mostra il rapporto con l'ora e il bordo del colore dell'esito (prima durava pochi millisecondi e sembrava non partire).
 
 ## Novità di dicembre 2026 (0.6.2, unite in main; provate su Windows e con il cavo)
-- **Schema luci**: Allestimento → scheda "Schema luci". In più rispetto a prima (pianta ed elenco restano): lo **schema per americane** nello stile di quello della Piccola Ribalta. Ogni americana è una linea con l'etichetta nera a sinistra, il fondo in alto e la sala in basso, il palco tratteggiato. Le luci sono nel loro ordine da sinistra a destra: i PC e i sagomatori hanno il numero dentro, gli altri il tipo sopra; sotto i canali DMX ("31·32·33", "41–56" se sono più di sei). Si stampa (Stampa → Per americane / Pianta / Elenco / Tutti) e si vede anche sul telefono. **Dallo schema ai canali e ritorno**: un clic (o un tocco sul telefono) su una luce dello schema apre la mappa DMX con i suoi canali evidenziati (sul telefono anche i cursori di ogni canale con il suo indirizzo) e il pulsante "Torna allo schema", che riporta alla luce evidenziata. Dalla mappa, toccando un canale, "Vedi nello schema" mostra dove si trova la sua luce. Codice: `src/print/rigData.ts`, `src/print/RigSheet.tsx`.
+- **Schema luci**: prima versione, sostituita nella 0.7.0 (vedi sopra).
 - **Telefono** (pulsante col telefono in alto, come in Diaframma): pagina sul Wi-Fi locale (porta 47813, QR e codice di accesso) con Banco (cursori di ogni luce, gruppi, Grand Master, GO / Indietro / Pausa), mappa DMX e schema luci. I cursori muovono le luci solo con Banco o Show aperti, mai con Lock o emergenza. Codice: `src/lib/phone.ts`, `src-tauri/src/remote/`.
 - **Banco**: altezza del banco regolabile (barra trascinabile, anche nello Show), pianta accanto alla vista frontale, pulsante Sequenza, "Gruppi e Main" mostra/nascondi; con più luci selezionate, cambiare un canale in una lo cambia nelle altre (stesso canale per funzione).
 - **Show**: banchi No · Gruppi · Compatto (senza numero sotto il cursore) · Stretto (tutti i canali per indirizzo, spazio minimo) · Esteso; pulsante **Dall'inizio** accanto a GO, Indietro, Pausa.
@@ -27,7 +36,7 @@
 - **Emergenza**: "Tutte le luci rosse o bianche al massimo" (chi può fare il rosso va rosso, le altre bianco).
 - **Tipi nuovi**: Lampadina dimmerabile (1 canale, sorgente puntiforme in scena) e Lampadina on/off (il cursore va solo a 0 o al massimo).
 - **Palco 3D**: assi X Y Z in un angolo che girano col palco; tenendo premuto X, Y o Z mentre si sposta o si orienta una luce quella coordinata resta ferma.
-- **Controller PlayStation** (in sviluppo, Impostazioni): nello Show ✕ = GO, ○ = Indietro, □ = Pausa.
+- **Controller PlayStation**: prima versione, completata nella 0.7.0.
 
 ## Allestimento (fasi 1, 2 e 5)
 - Elenco luci per posizione, proprietà, indirizzi con conflitti in ambra, **Numera a clic**, mappa dei 512 canali, Controllo luci.
@@ -35,7 +44,7 @@
 - Strumenti **Sposta** (luci e, dalla 0.6.0, **americane**: un passo di Annulla per trascinamento), **Orienta**, **Scenografia**. **Selezione a riquadro**: Maiusc o Ctrl + trascina nel 3D, trascina e basta nel 2D. Le americane automatiche rimaste vuote dopo un trascinamento si tolgono da sole.
 - Soglie del trascinamento: sotto 0,5 m la luce va a terra; zona alta da max(2 m, 60% dell'altezza): un'americana entro 0,6 m di profondità e 1 m di altezza la aggancia, altrimenti sopra il palco ne nasce una nuova; in sala resta fluttuante.
 - **Scenografia per memoria**: Scenografia → "Scenografia di una memoria": i pezzi entrano, escono e si spostano memoria per memoria (il formato 1 lo prevedeva già). Si modifica in Allestimento, non dal Banco.
-- **Stampe per gli elettricisti** (pulsante "Stampa" e File → Stampa…): anteprima con Pianta / Elenco / Tutte e due; pianta A4 orizzontale (numero e indirizzo sotto ogni luce, americane con nome e misure, legenda), elenco A4 verticale per posizione con "non usata"; nero su bianco, stampa di sistema ("Microsoft Print to PDF" per il PDF).
+- **Stampe per gli elettricisti** (pulsante "Stampa" e File → Stampa…): anteprima con Tutti / Schema / Elenco (dettaglio nelle novità della 0.7.0), stampa di sistema ("Microsoft Print to PDF" per il PDF).
 - **Dettaglio dell'anteprima**: Essenziale, Media, **Alta** (ombre della scenografia, fasci come nel fumo, alogeni più caldi quando si abbassano), **Automatica** (misura breve: al massimo 30 immagini o 2,5 s, su un palco di prova; sceglie il livello, lo salva sul computer, "Misura di nuovo" nelle Impostazioni).
 
 ## Banco (fase 3, rifinito nella 5)

@@ -58,3 +58,6 @@
 2026-12-23 · Launcher · Versioni dal sito, GitHub di riserva finché è pubblico. Si accetta solo l'indirizzo esatto previsto per app, versione e nome del file, con SHA-256 obbligatorio; la fonte non si può più cambiare dalle impostazioni.
 2026-12-23 · Launcher · Installando una versione vecchia "Resta su questa versione" è già acceso: chi torna indietro non vuole vedersi riproporre subito l'aggiornamento.
 2026-12-23 · Launcher · Disinstallazione dal launcher: toglie solo il programma, file e impostazioni restano.
+2026-12-23 · Granvelo · Un solo schema luci al posto di "per americane" e "pianta": lo stesso disegno (`src/plot`) per schermo, carta e telefono, con i colori in variabili `--gp-*`.
+2026-12-23 · Granvelo · Nello schema il clic seleziona, come nelle altre viste; la mappa degli indirizzi si apre con il doppio clic o con "Canali DMX".
+2026-12-23 · Granvelo · Controller di gioco: lettura condivisa in `packages/core`, tasti pericolosi solo tenuti premuti 1 secondo; attivo anche con il Lock, come la tastiera; fermo quando Granvelo non è in primo piano (evita il doppio GO con Cue).

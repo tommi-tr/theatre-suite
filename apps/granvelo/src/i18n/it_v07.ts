@@ -18,7 +18,6 @@ export const itV07: Dict = {
   "Axes: hold X, Y or Z while dragging to keep that coordinate still": "Assi: tieni premuto X, Y o Z mentre trascini per tenere ferma quella coordinata",
   "Hold X, Y or Z while dragging: that coordinate stays still.": "Tieni premuto X, Y o Z mentre trascini: quella coordinata resta ferma.",
   "Light plot": "Schema luci",
-  "Every light with its number and DMX address, where it is. It follows the show as you change it.": "Ogni luce con il suo numero e il suo indirizzo DMX, dove si trova. Segue lo spettacolo mentre lo cambi.",
 
   "Phone remote": "Telecomando dal telefono",
   "The technicians on stage move the lights, read the DMX addresses and see the light plot from their phone. The phone must be on the same Wi-Fi as this computer.":
@@ -40,12 +39,9 @@ export const itV07: Dict = {
   "On": "Acceso",
 
   "PAR": "PAR",
-  "Moving head": "Testa mobile",
   "Bulb": "Lampadina",
   "Smoke": "Fumo",
-  "Plot by truss": "Schema per americane",
 
-  "Click a light to see its DMX channels.": "Clicca una luce per vedere i suoi canali DMX.",
   "DMX channels": "Canali DMX",
   "Back to the light plot": "Torna allo schema luci",
   "Show on the light plot": "Vedi nello schema luci",

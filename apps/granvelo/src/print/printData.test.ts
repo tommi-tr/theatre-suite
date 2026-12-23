@@ -3,16 +3,16 @@ import { makeT } from "@theatre-suite/core";
 import { DICTS } from "../i18n";
 import { demoDoc } from "../model/demo";
 import { light, docWith } from "../model/testkit";
-import { addressRange, listData, planData, sheetTitle } from "./printData";
+import { addressRange, listData, sheetDate } from "./printData";
 
 const it_ = makeT(DICTS, "it");
 const en = makeT(DICTS, "en");
 
 describe("print data", () => {
-  it("writes the title with the show, the sheet and the date", () => {
+  it("writes the date in the language of the app", () => {
     const d = new Date(2026, 10, 16);
-    expect(sheetTitle("La locandiera", "Pianta delle luci", d, "it")).toBe("La locandiera · Pianta delle luci · 16 novembre 2026");
-    expect(sheetTitle("  ", "Plan", d, "en")).toContain("—");
+    expect(sheetDate(d, "it")).toBe("16 novembre 2026");
+    expect(sheetDate(d, "en")).toBe("16 November 2026");
   });
 
   it("writes address ranges", () => {
@@ -50,26 +50,5 @@ describe("print data", () => {
   it("handles a show with no lights", () => {
     const list = listData(docWith([]), en, "en");
     expect(list).toEqual({ groups: [], lights: 0, unused: 0 });
-    expect(planData(docWith([]), en, "en").lights).toEqual([]);
-  });
-
-  it("builds the plan: one entry per light, bars named and ordered front to back, legend by type", () => {
-    const doc = demoDoc();
-    const plan = planData(doc, it_, "it");
-    expect(plan.lights).toHaveLength(doc.fixtures.length);
-    expect(plan.trusses.map((t) => t.name)).toEqual(["1ª americana", "2ª americana"]);
-    expect(plan.trusses[0].y).toBeGreaterThan(plan.trusses[1].y); // screen y: further back = more negative
-    expect(plan.legend.reduce((n, e) => n + e.count, 0)).toBe(doc.fixtures.length);
-    const l = plan.lights[0];
-    expect(l.address).toMatch(/^\d{3}$/);
-    // Everything is inside the paper box.
-    for (const x of plan.lights) {
-      expect(x.x).toBeGreaterThanOrEqual(plan.box.minX);
-      expect(x.x).toBeLessThanOrEqual(plan.box.maxX);
-      expect(x.y).toBeGreaterThanOrEqual(plan.box.minY);
-      expect(x.y).toBeLessThanOrEqual(plan.box.maxY);
-    }
-    expect(plan.pieces).toHaveLength(doc.scenery.length);
-    expect(plan.box.maxX).toBeGreaterThan(doc.stage.width / 2 + 2); // room for the names of the bars
   });
 });

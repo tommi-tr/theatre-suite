@@ -1,24 +1,19 @@
 import type { Lang, TFunc } from "@theatre-suite/core";
-import { fixtureType, type SymbolKind } from "../model/fixtureTypes";
+import { fixtureType } from "../model/fixtureTypes";
 import { lastChannel } from "../model/addresses";
 import { listGroups, trussOrdinal, type PlaceKey } from "../model/ops";
 import type { Fixture, GranveloDoc, Id } from "../model/types";
 import { fmtAddress, fmtNum } from "../lib/format";
-import { facing, lightPosition, sceneryOutline, viewBounds, type Box2 } from "../stage";
-import { symbolOffset } from "../stage/scene";
+import { lightPosition } from "../stage/geometry";
+import { plotGlyph, type PlotGlyph } from "../plot/glyphs";
 
 /**
- * What the electricians' prints say, as plain data (pure, tested): the plan seen from above and the list of lights.
- * The sheets (PrintSheets.tsx) only draw it, on white paper.
+ * What the electricians' list says, as plain data (pure, tested); the drawing is `plot/layout`. The sheets
+ * (PrintSheets.tsx) only draw it, on white paper.
  */
 
-export type PrintKind = "plan" | "list";
-
-/** "La locandiera · 16 novembre 2026": the title line of every sheet. */
-export function sheetTitle(showTitle: string, what: string, date: Date, lang: Lang): string {
-  const when = new Intl.DateTimeFormat(lang === "it" ? "it-IT" : "en-GB", { dateStyle: "long" }).format(date);
-  return `${showTitle.trim() || "—"} · ${what} · ${when}`;
-}
+/** "16 novembre 2026": the date on every sheet. */
+export const sheetDate = (date: Date, lang: Lang): string => new Intl.DateTimeFormat(lang === "it" ? "it-IT" : "en-GB", { dateStyle: "long" }).format(date);
 
 /** Name of a truss: the user's, or the automatic one from its order front to back. */
 export function printTrussName(t: TFunc, doc: Pick<GranveloDoc, "trusses">, trussId: Id): string {
@@ -55,6 +50,7 @@ export interface ListRow {
   number: number;
   name: string;
   type: string;
+  glyph: PlotGlyph;
   channels: number;
   /** First DMX address ("021") or "—". */
   address: string;
@@ -97,6 +93,7 @@ export function listData(doc: GranveloDoc, t: TFunc, lang: Lang): ListData {
         number: f.number,
         name: f.name || t(fixtureType(f.typeId).name),
         type: t(fixtureType(f.typeId).name),
+        glyph: plotGlyph(f.typeId),
         channels: f.channels.length,
         address: f.address === null ? "—" : fmtAddress(f.address),
         range: addressRange(f),
@@ -107,96 +104,9 @@ export function listData(doc: GranveloDoc, t: TFunc, lang: Lang): ListData {
     groups.push({
       key: g.key.kind === "truss" ? `truss:${g.key.trussId}` : g.key.kind,
       title: placeName(t, doc, g.key),
-      detail: truss ? t("{y} m from the front edge, {z} m high", { y: n(truss.y), z: n(truss.z) }) : "",
+      detail: truss ? `${t(truss.y < 0 ? "{y} m from the stage" : "{y} m from the edge", { y: n(Math.abs(truss.y)) })}, ${t("{z} m high", { z: n(truss.z) })}` : "",
       rows,
     });
   }
   return { groups, lights: total, unused };
-}
-
-/* ------------------------------------------------------------------ */
-/* The plan                                                             */
-/* ------------------------------------------------------------------ */
-
-export interface PlanLight {
-  id: Id;
-  number: number;
-  /** First address, "021", or "" when it has none. */
-  address: string;
-  x: number;
-  /** Screen y of the plan (−depth). */
-  y: number;
-  symbol: SymbolKind;
-  /** Degrees, the symbol faces where the light points. */
-  rotate: number;
-  unused: boolean;
-}
-
-export interface PlanTruss {
-  id: Id;
-  name: string;
-  /** Screen y of the bar. */
-  y: number;
-  detail: string;
-}
-
-export interface PlanPiece {
-  id: Id;
-  name: string;
-  color: string;
-  points: string;
-}
-
-export interface PlanData {
-  /** The paper view, in metres: the stage, the lights, and room at the right for the names of the bars. */
-  box: Box2;
-  stage: { width: number; depth: number };
-  /** Size of a symbol in metres, so that numbers and symbols read the same on every stage size. */
-  symbol: number;
-  /** Where the names of the bars start (x, metres). */
-  nameX: number;
-  trusses: PlanTruss[];
-  lights: PlanLight[];
-  pieces: PlanPiece[];
-  /** Types used, for the legend (in the order of the list). */
-  legend: { typeId: Fixture["typeId"]; name: string; symbol: SymbolKind; count: number }[];
-}
-
-/** Everything the plan needs to be drawn on paper (metres; the sheet scales it). */
-export function planData(doc: GranveloDoc, t: TFunc, lang: Lang): PlanData {
-  const n = (v: number) => fmtNum(v, lang, 2);
-  const b = viewBounds(doc, "plan", 0.9);
-  const span = Math.max(b.maxX - b.minX, b.maxY - b.minY);
-  const symbol = Math.min(0.7, Math.max(0.34, span * 0.04));
-  // The names of the bars go at the right of everything that hangs or stands beside the stage; the measures below and at the left.
-  const half = doc.stage.width / 2;
-  const right = Math.max(half + 0.3, ...doc.fixtures.map((f) => lightPosition(f, doc).x + symbol / 2));
-  const nameX = right + 0.3;
-  const box: Box2 = { minX: b.minX - 0.6, minY: b.minY, maxX: doc.trusses.length ? Math.max(b.maxX, nameX) + 3.4 : b.maxX, maxY: b.maxY + 1.1 };
-  const lights: PlanLight[] = [...doc.fixtures]
-    .sort((a, c) => a.number - c.number)
-    .map((f) => {
-      const p = lightPosition(f, doc);
-      return {
-        id: f.id,
-        number: f.number,
-        address: f.address === null ? "" : fmtAddress(f.address),
-        x: p.x,
-        y: -p.y,
-        symbol: fixtureType(f.typeId).symbol,
-        rotate: facing(p, f.aim, "plan", 0) + symbolOffset(fixtureType(f.typeId).symbol),
-        unused: f.unused,
-      };
-    });
-  const trusses = [...doc.trusses]
-    .sort((a, c) => a.y - c.y)
-    .map((tr) => ({ id: tr.id, name: printTrussName(t, doc, tr.id), y: -tr.y, detail: t("{y} m from the front edge, {z} m high", { y: n(tr.y), z: n(tr.z) }) }));
-  const pieces = doc.scenery.map((s) => ({ id: s.id, name: s.name, color: s.color, points: sceneryOutline(s, "plan").map((q) => `${q.x},${q.y}`).join(" ") }));
-  const legend: PlanData["legend"] = [];
-  for (const f of doc.fixtures) {
-    const e = legend.find((x) => x.typeId === f.typeId);
-    if (e) e.count++;
-    else legend.push({ typeId: f.typeId, name: t(fixtureType(f.typeId).name), symbol: fixtureType(f.typeId).symbol, count: 1 });
-  }
-  return { box, stage: { width: doc.stage.width, depth: doc.stage.depth }, symbol, nameX, trusses, lights, pieces, legend };
 }

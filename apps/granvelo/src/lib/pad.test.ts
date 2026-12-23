@@ -19,12 +19,11 @@ describe("controller in the Show", () => {
     expect(normalizePadMap({ go: "r1", emergency: "cross" })).toMatchObject({ go: "r1", emergency: "cross", back: "circle" });
   });
 
-  it("does nothing when off, with a dialog open, with Lock on or behind another window", () => {
-    const ok = { on: true, dialog: false, locked: false, focused: true };
+  it("does nothing when off, with a dialog open or behind another window", () => {
+    const ok = { on: true, dialog: false, focused: true };
     expect(padBlock(ok)).toBeNull();
     expect(padBlock({ ...ok, on: false })).toBe("off");
     expect(padBlock({ ...ok, dialog: true })).toBe("dialog");
-    expect(padBlock({ ...ok, locked: true })).toBe("lock");
     expect(padBlock({ ...ok, focused: false })).toBe("background");
   });
 });

@@ -7,9 +7,10 @@
 <title>Granvelo</title>
 <style>
   :root { --bg:#0E0F12; --bar:#131418; --s1:#18191E; --s2:#202228; --s3:#2A2D35; --bd:#272A31; --bd2:#383C46; --t1:#ECEDF0; --t2:#A7AAB3; --t3:#878B95;
-          --go:#34D17B; --goInk:#04200F; --sb:#FFB224; --sbInk:#2B1B00; --stop:#FF5F5F; --acc:#E86FD8; --pre:#4FA8FF; }
+          --go:#34D17B; --goInk:#04200F; --sb:#FFB224; --sbInk:#2B1B00; --stop:#FF5F5F; --acc:#F06FCF; --accSoft:#33182D; --pre:#4FA8FF;
+          --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --font-mono: ui-monospace, "SF Mono", "Roboto Mono", Consolas, monospace; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg); color: var(--t1); font: 15px/1.35 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  html, body { margin: 0; background: var(--bg); color: var(--t1); font: 15px/1.35 var(--font-ui); }
   header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--bar); border-bottom: 1px solid var(--bd); }
   header b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .tabs { margin-left: auto; flex: none; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--bd); border-radius: 8px; background: var(--s1); }
@@ -61,22 +62,23 @@
   .cell.bad { outline: 2px solid var(--stop); outline-offset: -2px; }
   .cell.sel { outline: 2px solid #fff; outline-offset: -2px; }
   #mapinfo { min-height: 44px; }
-  .cell.focus { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #E86FD8; z-index: 1; }
+  .cell.focus { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #F06FCF; z-index: 1; }
   .jump { display: flex; gap: 8px; margin-top: 10px; }
   .jump button { flex: 1; height: 44px; border-radius: 10px; border: 1px solid var(--bd2); background: var(--s2); color: var(--t1); font: 600 14px system-ui; }
-  .jump button.pri { background: #E86FD8; color: #14060f; border: 0; }
+  .jump button.pri { background: #F06FCF; color: #14060f; border: 0; }
   .fch { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
-  .plot [data-light] { cursor: pointer; }
-  .plot .ph-hit { fill: rgba(232,111,216,.22); stroke: #E86FD8; stroke-width: 3px; vector-effect: non-scaling-stroke; }
   #list tr[data-light] { cursor: pointer; }
-  #list tr.hit td { background: rgba(232,111,216,.22); }
-  /* Plot */
-  .plot { background: #fff; color: #111; border-radius: 10px; padding: 6px; overflow: auto;
-          --gv-symbol-stroke:#2a2a2a; --gv-lens-off:#fff; --accent:#2a2a2a; --accent-soft:transparent; --sb:#b45309; }
+  #list tr.hit td { background: rgba(240,111,207,.2); }
+  /* Light plot: the drawing of the computer, in the colours of this page. */
+  .plot { background: var(--s1); border: 1px solid var(--bd); border-radius: 12px; overflow: auto; -webkit-overflow-scrolling: touch;
+          --gp-paper:var(--s1); --gp-floor:var(--s2); --gp-body:var(--bg); --gp-lens:var(--s3); --gp-piece:#2a2c33; --gp-line:var(--bd2); --gp-line-2:var(--t3);
+          --gp-bar:var(--t2); --gp-ink:var(--t1); --gp-ink-2:var(--t2); --gp-ink-3:var(--t3); --gp-accent:var(--acc); --gp-accent-soft:var(--accSoft); --gp-warn:var(--sb); }
+  .plot:empty { display: none; }
   .plot svg { width: 100%; height: auto; display: block; }
-  .plot .gv-sheet + .gv-sheet { margin-top: 14px; padding-top: 10px; border-top: 1px solid #ddd; }
-  .plot .gv-sheet--rig svg { min-width: 640px; }
-  .plot .gv-sheet__head, .plot .gv-sheet__legend, .plot aside { display: none; }
+  .plot [data-light] { cursor: pointer; }
+  .plot .hit .gp-hit { fill: var(--accSoft); stroke: var(--acc); }
+  .plotbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .plotbar p { flex: 1; margin: 0; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { text-align: left; font-size: 11px; color: var(--t3); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--bd2); }
   td { padding: 7px 4px; border-bottom: 1px solid var(--bd); color: var(--t2); }
@@ -120,8 +122,14 @@
     <div class="map" id="map"></div>
   </section>
   <section id="tab-plot" hidden>
+    <div class="plotbar">
+      <p class="muted" data-t="Tap a light to see its DMX channels."></p>
+      <div class="tabs" id="plotsize">
+        <button data-big="0" aria-pressed="true" data-t="Whole"></button>
+        <button data-big="1" aria-pressed="false" data-t="Large"></button>
+      </div>
+    </div>
     <div class="plot" id="plot"></div>
-    <p class="muted" data-t="Tap a light to see its DMX channels."></p>
     <h3 data-t="List of lights"></h3>
     <table><thead><tr><th>N.</th><th data-t="Name"></th><th>DMX</th><th data-t="Type"></th></tr></thead><tbody id="list"></tbody></table>
   </section>
@@ -133,7 +141,7 @@
   const IT = {
     "Tap a light to see its DMX channels.": "Tocca una luce per vedere i suoi canali DMX.",
     "Back to the light plot": "Torna allo schema", "Show on the light plot": "Vedi nello schema",
-    "DMX channels": "Canali DMX",
+    "DMX channels": "Canali DMX", "Whole": "Tutto", "Large": "Grande",
     "On air": "In onda", "Ready": "Pronta", "Back": "Indietro", "Pause": "Pausa", "Go on": "Riprendi", "Lights": "Luci",
     "Groups and Grand Master": "Gruppi e Grand Master", "List of lights": "Elenco delle luci", "Name": "Nome", "Type": "Tipo",
     "Search: number or name": "Cerca: numero o nome", "EMERGENCY: the emergency lights are on.": "EMERGENZA: le luci di emergenza sono accese.",
@@ -259,7 +267,7 @@
     m.replaceChildren();
     if (view) {
       for (const g of view.groups) m.appendChild(slider(`g:${g.id}`, g.name, null, g.level, undefined, (v) => send(`g:${g.id}`, { action: "group", id: g.id, v })));
-      m.appendChild(slider("gm", t("Grand Master"), "#E86FD8", view.gm, undefined, (v) => send("gm", { action: "gm", v })));
+      m.appendChild(slider("gm", t("Grand Master"), "#F06FCF", view.gm, undefined, (v) => send("gm", { action: "gm", v })));
     }
   }
 
@@ -286,7 +294,7 @@
     });
   }
 
-  const HUES = ["#E86FD8", "#4FA8FF", "#34D17B", "#FFB224", "#FF8A5C", "#9B8CFF", "#3FD0C9", "#F2D04B"];
+  const HUES = ["#F06FCF", "#4FA8FF", "#34D17B", "#FFB224", "#FF8A5C", "#9B8CFF", "#3FD0C9", "#F2D04B"];
   function renderMap() {
     const cells = new Array(512).fill(null);
     const bad = new Set();
@@ -357,28 +365,29 @@
   $("plot").addEventListener("click", (e) => { const g = e.target.closest("[data-light]"); if (g) toChannels(g.dataset.light); });
   $("list").addEventListener("click", (e) => { const r = e.target.closest("tr[data-light]"); if (r) toChannels(r.dataset.light); });
 
-  /** The chosen light highlighted on the plot (and scrolled into view when coming back from the channels). */
+  // The plot fitted to the width of the phone, or large (as on paper) to scroll with a finger.
+  let bigPlot = false;
+  function sizePlot() {
+    const svg = document.querySelector("#plot svg");
+    if (svg) svg.style.width = bigPlot ? Math.round(Math.max($("plot").clientWidth * 1.5, +svg.dataset.width * 1.15)) + "px" : "";
+    document.querySelectorAll("#plotsize button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.big === "1") === bigPlot)));
+  }
+  $("plotsize").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { bigPlot = b.dataset.big === "1"; sizePlot(); } });
+
+  /** The chosen light highlighted on the plot (and scrolled into view when coming back from the channels), the colours the lights are making. */
   function markPlot() {
-    document.querySelectorAll("#plot .ph-hit").forEach((x) => x.remove());
-    document.querySelectorAll("#list tr.hit").forEach((x) => x.classList.remove("hit"));
+    sizePlot();
+    document.querySelectorAll("#plot .hit, #list tr.hit").forEach((x) => x.classList.remove("hit"));
+    for (const l of (view ? view.lights : [])) {
+      const lens = document.querySelector(`#plot [data-light="${CSS.escape(l.id)}"] .gp-lens`);
+      if (lens) lens.setAttribute("fill", l.lens || "var(--gp-lens)");
+    }
     if (!focus) return;
-    let firstEl = null;
-    document.querySelectorAll(`#plot [data-light="${CSS.escape(focus)}"]`).forEach((g) => {
-      try {
-        const b = g.getBBox();
-        const pad = Math.max(b.width, b.height) * 0.12;
-        const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        r.setAttribute("class", "ph-hit");
-        r.setAttribute("x", b.x - pad); r.setAttribute("y", b.y - pad);
-        r.setAttribute("width", b.width + 2 * pad); r.setAttribute("height", b.height + 2 * pad);
-        r.setAttribute("rx", pad);
-        g.insertBefore(r, g.firstChild);
-        if (!firstEl) firstEl = g;
-      } catch {}
-    });
+    const g = document.querySelector(`#plot [data-light="${CSS.escape(focus)}"]`);
+    if (g) g.classList.add("hit");
     const row = document.querySelector(`#list tr[data-light="${CSS.escape(focus)}"]`);
     if (row) row.classList.add("hit");
-    if (scrollPlot && firstEl) { scrollPlot = false; firstEl.scrollIntoView({ block: "center", inline: "center" }); }
+    if (scrollPlot && g) { scrollPlot = false; g.scrollIntoView({ block: "center", inline: "center" }); }
   }
 
   async function renderPlot() {
@@ -432,13 +441,13 @@
 
   function goTab(name) {
     tab = name;
-    document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tab === name)));
+    document.querySelectorAll(".tabs [data-tab]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tab === name)));
     for (const k of ["desk", "map", "plot"]) $("tab-" + k).hidden = k !== tab;
     plotAt = 0;
     infoKey = "";
     render(true);
   }
-  document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { if (b.dataset.tab !== "map") fromPlot = false; goTab(b.dataset.tab); }));
+  document.querySelectorAll(".tabs [data-tab]").forEach((b) => (b.onclick = () => { if (b.dataset.tab !== "map") fromPlot = false; goTab(b.dataset.tab); }));
   $("q").addEventListener("input", () => renderLights());
   $("go").onclick = () => cmd({ action: "go" });
   $("back").onclick = () => cmd({ action: "back" });
