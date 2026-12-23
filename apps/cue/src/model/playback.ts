@@ -1,4 +1,4 @@
-import { actionDept, audioEngineTrackId, goDepts, sortGos, type Action, type AudioAction, type Dept, type Go, type ItemRef, type LightAction, type PowerPointAction, type ProjectionAction } from "./gos";
+import { actionDept, audioEngineTrackId, goDepts, sortGos, type Action, type AudioAction, type Dept, type Go, type ItemRef, type LightAction, type VideoDo } from "./gos";
 
 /**
  * The evening: what GO, a click on a GO, Indietro, Pausa, Blackout, Fade to black, Emergenza and Stop audio do
@@ -16,14 +16,15 @@ import { actionDept, audioEngineTrackId, goDepts, sortGos, type Action, type Aud
  * - **Click** on a future GO makes it standby (it never fires); on the standby, or on a past GO, nothing happens.
  * - **Indietro** undoes the last GO fired (one step, as Granvelo's): lights go back to the memory that was in scene
  *   before it, **with that memory's times** (dark, with the undone memory's times, if there was none); the sounds it
- *   started stop (`BACK_AUDIO_FADE` s); the projection goes back to the previous one; the undone GO becomes standby.
+ *   started stop (`BACK_AUDIO_FADE` s); the screens show again what they showed before it; the undone GO becomes standby.
  *   Sounds it stopped are not restarted.
  * - **What is in scene** per column is the last GO *fired* (history, not script order: GOs skipped with a click are
  *   not in scene) with an action of that column, even many GOs before; for audio, every sound started and not
  *   stopped since (by a stop action, Stop audio or the emergency). **Standby** per column = the standby GO's actions
  *   of that column.
- * - **Pausa**, **Blackout**, **Fade to black** are toggles and always work from both computers; Blackout and Fade to
- *   black act on the lights' output master only; Emergenza needs two presses within `EMERGENCY_WINDOW_MS`.
+ * - **Pausa**, **Blackout**, **Fade to black** are toggles and always work from both computers; Pausa also holds the
+ *   videos; Blackout and Fade to black act on the lights' output master only; Emergenza needs two presses within
+ *   `EMERGENCY_WINDOW_MS`.
  * - **Crash recovery**: `snapshot()` is saved often; `restore()` gives the state back on the same standby **without
  *   any command**.
  */
@@ -50,6 +51,8 @@ export interface PlaybackLookup {
   memory(ref: ItemRef): LightTimes | null;
   /** The track; null = missing. `playSec` null = length unknown. */
   track(ref: ItemRef): { playSec: number | null; exit: "fadeOut" | "crossfade" | "next" | null; exitSec: number; loop: boolean } | null;
+  /** The step of Video; null = missing. `playSec` null = it has no end (a picture, a loop: `endless`). */
+  video(ref: ItemRef): { playSec: number | null; endless: boolean } | null;
 }
 
 export type EngineCommand =
@@ -66,8 +69,14 @@ export type EngineCommand =
   | { kind: "dmxFadeToBlack"; on: boolean; seconds: number }
   /** Emergency on: emergency light at once. Off: give back Blackout / Fade to black as they were. */
   | { kind: "dmxEmergency"; on: boolean; blackout?: boolean; ftb?: boolean }
-  /** A projection / PowerPoint action (phase 4); `action` null = the blank image. */
-  | { kind: "projection"; goId: string | null; action: ProjectionAction | PowerPointAction | null };
+  /** A step of Video on the screens. */
+  | { kind: "videoPlay"; goId: string; actionId: string; ref: ItemRef }
+  | { kind: "videoDo"; goId: string; actionId: string; do: VideoDo }
+  /** The screens as they were before the GO `goId`; `ref` = the step given last before it, when they are not remembered (after a restart). */
+  | { kind: "videoBack"; goId: string; ref: ItemRef | null }
+  | { kind: "videoPause"; paused: boolean }
+  /** On: the safety image and no sound from the videos. Off: the screens as they were. */
+  | { kind: "videoEmergency"; on: boolean };
 
 export interface PlaybackState {
   /** The last GO fired (null before the first). */
@@ -168,6 +177,13 @@ export function lightTimes(action: Pick<LightAction, "times">, memory: LightTime
 
 const DARK: LightTimes = { fadeIn: 0, fadeOut: 3, delay: 0, moveInDark: false };
 
+/** Pausa on or off: light fades, sounds and videos. */
+const hold = (paused: boolean): EngineCommand[] => [
+  { kind: "dmxPause", paused },
+  { kind: "audioPause", paused },
+  { kind: "videoPause", paused },
+];
+
 /** The commands of one GO. */
 export function goCommands(go: Go, lookup: PlaybackLookup): { commands: EngineCommand[]; skipped: { goId: string; actionId: string }[] } {
   const commands: EngineCommand[] = [];
@@ -187,9 +203,12 @@ export function goCommands(go: Go, lookup: PlaybackLookup): { commands: EngineCo
       case "audioStop":
         commands.push({ kind: "audioStop", goId: go.id, ref: a.ref ?? null, fadeSec: typeof a.times?.fade === "number" ? Math.max(0, a.times.fade) : null });
         break;
-      case "projection":
-      case "powerpoint":
-        commands.push({ kind: "projection", goId: go.id, action: a });
+      case "video":
+        if (!lookup.video(a.ref)) skipped.push({ goId: go.id, actionId: a.id });
+        else commands.push({ kind: "videoPlay", goId: go.id, actionId: a.id, ref: a.ref });
+        break;
+      case "videoDo":
+        commands.push({ kind: "videoDo", goId: go.id, actionId: a.id, do: a.do });
         break;
     }
   }
@@ -199,8 +218,8 @@ export function goCommands(go: Go, lookup: PlaybackLookup): { commands: EngineCo
 /**
  * How long after `prev` fires the auto GO `next` starts: the end of what `prev` does in the columns of `next` (all
  * columns if `next` has no actions, or shares none with `prev`): light transition (delay + longer fade); sound to
- * its end (minus the crossfade with Exit "Crossfade"); stop fade. `afterSec` null when a sound's length is unknown or
- * it loops (then `trackEnd` names the sound, unless it loops).
+ * its end (minus the crossfade with Exit "Crossfade"); stop fade; video to its end. `afterSec` null when a sound's
+ * length is unknown or it loops (then `trackEnd` names the sound, unless it loops), and when a video never ends.
  */
 export function autoWait(prev: Go, next: Go, lookup: PlaybackLookup): Omit<Schedule, "goId"> {
   const depts = goDepts(next);
@@ -224,6 +243,11 @@ export function autoWait(prev: Go, next: Go, lookup: PlaybackLookup): Omit<Sched
         if (unknown === undefined) unknown = { ref: a.ref, engineTrackId: audioEngineTrackId(a), beforeEndSec: before };
       } else wait = Math.max(wait, delay + Math.max(0, tr.playSec - before));
     } else if (a.kind === "audioStop") wait = Math.max(wait, a.times?.fade ?? 0);
+    else if (a.kind === "video") {
+      const v = lookup.video(a.ref);
+      if (v?.endless) unknown = null;
+      else wait = Math.max(wait, v?.playSec ?? 0);
+    }
   }
   if (unknown !== undefined) return unknown ? { afterSec: null, trackEnd: unknown } : { afterSec: null };
   return { afterSec: Math.round(wait * 1000) / 1000 };
@@ -234,7 +258,7 @@ function fire(state: PlaybackState, list: readonly Go[], go: Go, lookup: Playbac
   const commands: EngineCommand[] = [];
   let s = state;
   if (s.paused) {
-    commands.push({ kind: "dmxPause", paused: false }, { kind: "audioPause", paused: false });
+    commands.push(...hold(false));
     s = { ...s, paused: false };
   }
   const own = goCommands(go, lookup);
@@ -403,10 +427,10 @@ export function back(state: PlaybackState, gos: readonly Go[], ctx: Pick<Playbac
     }
     for (const a of undone.actions)
       if (a.kind === "audio") commands.push({ kind: "audioStop", goId: undone.id, ref: a.ref, engineTrackId: audioEngineTrackId(a as AudioAction), fadeSec: BACK_AUDIO_FADE });
-    if (undone.actions.some((a) => a.kind === "projection" || a.kind === "powerpoint")) {
-      const prev = lastWith(history, byId, "video");
-      const prevAction = prev ? (byId.get(prev.goId)?.actions.find((a) => a.id === prev.actionIds[0]) as ProjectionAction | PowerPointAction | undefined) : undefined;
-      commands.push({ kind: "projection", goId: prev?.goId ?? null, action: prevAction ?? null });
+    if (undone.actions.some((a) => actionDept(a) === "video")) {
+      const prev = lastWith(history, byId, "video", ["video"]);
+      const action = prev && byId.get(prev.goId)?.actions.find((a) => a.id === prev.actionIds[0]);
+      commands.push({ kind: "videoBack", goId: undone.id, ref: action?.kind === "video" && ctx.lookup.video(action.ref) ? action.ref : null });
     }
   }
   const lastGoId = history.length ? history[history.length - 1] : null;
@@ -418,16 +442,16 @@ export function back(state: PlaybackState, gos: readonly Go[], ctx: Pick<Playbac
 /* Safety commands                                                      */
 /* ------------------------------------------------------------------ */
 
-/** Pausa on: light fades and every sound stop where they are. */
+/** Pausa on: light fades, sounds and videos stop where they are. */
 export function pause(state: PlaybackState): StepResult {
   if (state.paused) return nothing(state);
-  return { state: { ...state, paused: true }, commands: [{ kind: "dmxPause", paused: true }, { kind: "audioPause", paused: true }], fired: [], skipped: [] };
+  return { state: { ...state, paused: true }, commands: hold(true), fired: [], skipped: [] };
 }
 
 /** Pausa off: they go on. */
 export function resume(state: PlaybackState): StepResult {
   if (!state.paused) return nothing(state);
-  return { state: { ...state, paused: false }, commands: [{ kind: "dmxPause", paused: false }, { kind: "audioPause", paused: false }], fired: [], skipped: [] };
+  return { state: { ...state, paused: false }, commands: hold(false), fired: [], skipped: [] };
 }
 
 /** P: Pausa or back on. */
@@ -453,12 +477,12 @@ export function stopAudio(state: PlaybackState): StepResult {
   return { state: { ...state, audioClearedAt: state.history.length }, commands: [{ kind: "audioStopAll", immediate: false }], fired: [], skipped: [] };
 }
 
-/** Emergenza now: emergency light, every sound out at once, blank projection. */
+/** Emergenza now: emergency light, every sound out at once (videos too), the safety image on the screens. */
 export function emergency(state: PlaybackState): StepResult {
   if (state.emergency) return nothing(state);
   return {
     state: { ...state, emergency: true, emergencyArmedAt: null, paused: false, audioClearedAt: state.history.length },
-    commands: [{ kind: "dmxEmergency", on: true }, { kind: "audioStopAll", immediate: true }, { kind: "projection", goId: null, action: null }],
+    commands: [{ kind: "dmxEmergency", on: true }, { kind: "audioStopAll", immediate: true }, { kind: "videoEmergency", on: true }],
     fired: [],
     skipped: [],
   };
@@ -471,11 +495,11 @@ export function emergencyPress(state: PlaybackState, nowMs: number): StepResult 
   return { ...nothing({ ...state, emergencyArmedAt: nowMs }), armed: true };
 }
 
-/** Leaves the emergency: Blackout / Fade to black as they were, lights back to the memory in scene (its times), or dark. */
+/** Leaves the emergency: Blackout / Fade to black and the screens as they were, lights back to the memory in scene (its times), or dark. */
 export function leaveEmergency(state: PlaybackState, gos: readonly Go[], ctx: Pick<PlaybackContext, "lookup">): StepResult {
   if (!state.emergency) return nothing(state);
   const byId = new Map(gos.map((g) => [g.id, g]));
-  const commands: EngineCommand[] = [{ kind: "dmxEmergency", on: false, blackout: state.blackout, ftb: state.ftb }];
+  const commands: EngineCommand[] = [{ kind: "dmxEmergency", on: false, blackout: state.blackout, ftb: state.ftb }, { kind: "videoEmergency", on: false }];
   const slot = lastWith(state.history, byId, "lights");
   const action = slot ? (byId.get(slot.goId)?.actions.find((a) => a.id === slot.actionIds[0]) as LightAction | undefined) : undefined;
   const m = action ? ctx.lookup.memory(action.ref) : null;

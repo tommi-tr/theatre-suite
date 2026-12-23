@@ -1,13 +1,13 @@
 import { create } from "zustand";
 
-/** The four ways of working (selector at the top centre). */
-export type Mode = "prepare" | "projections" | "controls" | "show";
-export const MODES: Mode[] = ["prepare", "projections", "controls", "show"];
+/** The three ways of working (selector at the top centre). */
+export type Mode = "prepare" | "controls" | "show";
+export const MODES: Mode[] = ["prepare", "controls", "show"];
 
-export type DialogKind = "settings" | "versions" | "newShow";
+export type DialogKind = "settings" | "versions" | "newShow" | "proposals";
 
 /** Categories of the Settings window (13_cue.md, "Impostazioni"). */
-export type SettingsTab = "general" | "script" | "keys" | "link" | "outputs" | "projections" | "test" | "about";
+export type SettingsTab = "general" | "script" | "keys" | "controller" | "link" | "outputs" | "screens" | "test" | "about";
 
 export interface Toast {
   message: string;

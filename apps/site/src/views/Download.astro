@@ -5,21 +5,25 @@ import DownloadTicket from "../components/DownloadTicket.astro";
 import DownloadsNotice from "../components/DownloadsNotice.astro";
 import { DOWNLOADS_ENABLED } from "../config";
 import { APPS, LAUNCHER } from "../lib/apps";
-import { extrasOf, formatSize, installerOf, latestFor } from "../lib/releases";
+import { extrasOf, formatSize, installerOf, latestFor, macOf, ON_MAC } from "../lib/releases";
+import { guideBySlug } from "../lib/guides";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
 const everything = [LAUNCHER, ...APPS].map((app) => {
   const release = latestFor(app.tag);
-  return { app, release, installer: installerOf(release), extras: extrasOf(release) };
+  return { app, release, installer: installerOf(release), mac: macOf(release), extras: extrasOf(release) };
 });
+// The note for the Mac appears by itself when both exist: a file for the Mac and the guide with this name.
+const MAC_GUIDE = "primo-avvio-su-mac";
+const macGuide = DOWNLOADS_ENABLED && ON_MAC ? guideBySlug(lang, MAC_GUIDE) : undefined;
 const s = pick(
   lang,
   {
     title: "Scarica",
-    desc: "Scarica Theatre Suite per Windows 10 e 11. Da lì installi le altre app.",
+    desc: `Scarica Theatre Suite per Windows 10 e 11${ON_MAC ? " e per Mac" : ""}. Da lì installi le altre app.`,
     h1: "Scarica Theatre Suite.",
-    lead: "Si parte dal launcher. Da lì installi le altre app, quando ti servono. Per Windows 10 e 11, a 64 bit.",
+    lead: `Si parte dal launcher. Da lì installi le altre app, quando ti servono. Per Windows 10 e 11, a 64 bit${ON_MAC ? ", e per Mac" : ""}.`,
     warnT: "Compare «Windows ha protetto il PC»?",
     warn1: "Windows avvisa per prudenza, perché il programma non ha ancora la «firma» a pagamento. Clicca",
     warnB1: "Ulteriori informazioni",
@@ -33,13 +37,16 @@ const s = pick(
     paused: "Download non ancora attivo",
     chrome: "Scarica l'estensione per Chrome",
     only: "Scarica solo questa app",
+    win: "Per Windows",
+    mac: "Per Mac",
+    macT: "Il Mac blocca il primo avvio?",
     soon: "In arrivo",
   },
   {
     title: "Download",
-    desc: "Download Theatre Suite for Windows 10 and 11. From there you install the other apps.",
+    desc: `Download Theatre Suite for Windows 10 and 11${ON_MAC ? " and for Mac" : ""}. From there you install the other apps.`,
     h1: "Download Theatre Suite.",
-    lead: "You start from the launcher. From there you install the other apps, when you need them. For 64-bit Windows 10 and 11.",
+    lead: `You start from the launcher. From there you install the other apps, when you need them. For 64-bit Windows 10 and 11${ON_MAC ? ", and for Mac" : ""}.`,
     warnT: "Does “Windows protected your PC” appear?",
     warn1: "Windows warns as a precaution, because the program does not have the paid “signature” yet. Click",
     warnB1: "More info",
@@ -53,6 +60,9 @@ const s = pick(
     paused: "Download not active yet",
     chrome: "Download the Chrome extension",
     only: "Download only this app",
+    win: "For Windows",
+    mac: "For Mac",
+    macT: "Does the Mac block the first opening?",
     soon: "Coming soon",
   },
 );
@@ -75,6 +85,16 @@ const s = pick(
           {s.warn1} <b>{s.warnB1}</b>{s.warnMid} <b>{s.warnB2}</b>.{" "}
           <a href={lp(lang, "/guide/windows-ha-protetto-il-pc/")}>{s.more}</a>.
         </p>
+        {
+          macGuide && (
+            <>
+              <p class="callout__t">{s.macT}</p>
+              <p>
+                {macGuide.description} <a href={lp(lang, `/guide/${macGuide.slug}/`)}>{s.more}</a>.
+              </p>
+            </>
+          )
+        }
       </div>
     </div>
 
@@ -93,12 +113,12 @@ const s = pick(
           {
             everything
               .filter((e) => e.app.slug !== "launcher")
-              .map(({ app, release, installer, extras }) => (
+              .map(({ app, release, installer, mac, extras }) => (
                 <li class="row row--slim">
                   <AppLogo app={app} size={36} />
                   <span class="row__name row__name--sm">{app.name}</span>
                   <span class="row__meta">
-                    {!DOWNLOADS_ENABLED ? s.paused : installer && release ? `${release.version} · ${formatSize(installer.size, lang)}` : s.notYet}
+                    {!DOWNLOADS_ENABLED ? s.paused : (installer || mac) && release ? `${release.version} · ${formatSize((installer ?? mac)!.size, lang)}` : s.notYet}
                   </span>
                   {DOWNLOADS_ENABLED &&
                     extras.map((extra) => (
@@ -110,10 +130,21 @@ const s = pick(
                     <button type="button" class="row__solo btn--inert" aria-disabled="true">
                       {s.only}
                     </button>
-                  ) : installer ? (
+                  ) : installer && !mac ? (
                     <a class="row__solo" href={installer.url}>
                       {s.only}
                     </a>
+                  ) : mac ? (
+                    <>
+                      {installer && (
+                        <a class="row__solo" href={installer.url} aria-label={`${s.only}: ${app.name}, ${s.win}`}>
+                          {s.win}
+                        </a>
+                      )}
+                      <a class="row__solo" href={mac.url} aria-label={`${s.only}: ${app.name}, ${s.mac}`}>
+                        {s.mac}
+                      </a>
+                    </>
                   ) : (
                     <span class="btn btn--off btn--sm">{s.soon}</span>
                   )}

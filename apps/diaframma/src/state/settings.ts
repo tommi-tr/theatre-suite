@@ -2,7 +2,51 @@ import { create } from "zustand";
 import type { Lang, ThemePref } from "@theatre-suite/core";
 import { debounce } from "@theatre-suite/core";
 import { api } from "../lib/api";
-import { FLAT_EQ, type Eq, type OthersOnGo } from "./types";
+import type { OthersOnGo } from "./types";
+import type { CrossLaw, DeckParams, Side } from "../lib/decks";
+import { newDeckParams } from "../lib/decks";
+import type { FadeShape, ToneSet } from "../lib/tone";
+import { sanitizeParams, sanitizeTone } from "../lib/sanitize";
+
+/** How the Console was left: decks on screen, outputs, times. The sounds on the decks are not kept. */
+export interface ConsoleSettings {
+  decks: 2 | 4;
+  /** Output of every deck; null = the main output. */
+  outputs: (string | null)[];
+  sides: Side[];
+  keepPitch: boolean[];
+  law: CrossLaw;
+  crossSec: number;
+  loopSec: number;
+  fadeSec: number;
+  /** Level (0…1) of "fade to a level". */
+  fadeTo: number;
+  fadeShape: FadeShape;
+  /** Seconds of sound seen in the moving waveform. */
+  zoomSec: number;
+}
+
+/** A sound the user made with the equalizer and gave a name to. */
+export interface UserTone {
+  id: string;
+  name: string;
+  set: ToneSet;
+}
+
+/** A source prepared in Rehearsal mode. */
+export interface PreparedSource {
+  id: string;
+  path: string;
+  /** Ticked: starts together with the others. */
+  group: boolean;
+  loop: boolean;
+  /** Volume 0…1, before the main volume. */
+  level: number;
+  params: DeckParams;
+}
+
+/** As many as the decks the engine keeps for Rehearsal mode. */
+export const MAX_PREPARED = 12;
 
 export interface Settings {
   version: 3;
@@ -41,8 +85,13 @@ export interface Settings {
   mainDb: number;
   /** Rehearsal mode: main volume (0…1) applied on top of every source. */
   rhMain: number;
-  /** Rehearsal mode: equalizer of Diaframma's own player. */
-  rhEq: Eq;
+  /** Rehearsal mode: the audio files opened in Diaframma. */
+  prepared: PreparedSource[];
+  console: ConsoleSettings;
+  /** Output for the private listening of the Console (headphones); null = not chosen. */
+  prelistenDevice: string | null;
+  prelistenDb: number;
+  tonePresets: UserTone[];
   /** Rehearsal mode: Diaframma sets the output of every program itself (ignores the Windows default). */
   pinOutputs: boolean;
 }
@@ -62,6 +111,20 @@ export interface Favorite {
 function systemLanguage(): Lang {
   return typeof navigator !== "undefined" && /^it\b/i.test(navigator.language) ? "it" : "en";
 }
+
+export const DEFAULT_CONSOLE: ConsoleSettings = {
+  decks: 2,
+  outputs: [null, null, null, null],
+  sides: ["a", "b", "a", "b"],
+  keepPitch: [true, true, true, true],
+  law: "smooth",
+  crossSec: 4,
+  loopSec: 4,
+  fadeSec: 4,
+  fadeTo: 0.5,
+  fadeShape: { soft: true, bend: 0 },
+  zoomSec: 12,
+};
 
 export const DEFAULT_SETTINGS: Settings = {
   version: 3,
@@ -88,17 +151,57 @@ export const DEFAULT_SETTINGS: Settings = {
   followPlaying: false,
   mainDb: 0,
   rhMain: 1,
-  rhEq: [...FLAT_EQ],
+  prepared: [],
+  console: DEFAULT_CONSOLE,
+  prelistenDevice: null,
+  prelistenDb: 0,
+  tonePresets: [],
   pinOutputs: true,
 };
 
-function sanitize(raw: unknown): Settings {
-  const s = { ...DEFAULT_SETTINGS, rhEq: [...FLAT_EQ] as Eq };
+function sanitizeConsole(raw: unknown): ConsoleSettings {
+  const d = DEFAULT_CONSOLE;
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const num = (v: unknown, lo: number, hi: number, def: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def);
+  const four = <T>(v: unknown, ok: (x: unknown) => x is T, def: T[]): T[] => def.map((x, i) => (Array.isArray(v) && ok(v[i]) ? (v[i] as T) : x));
+  const shape = (r.fadeShape ?? {}) as Record<string, unknown>;
+  return {
+    decks: r.decks === 4 ? 4 : 2,
+    outputs: four(r.outputs, (x): x is string | null => x === null || typeof x === "string", d.outputs),
+    sides: four(r.sides, (x): x is Side => x === "a" || x === "b" || x === "thru", d.sides),
+    keepPitch: four(r.keepPitch, (x): x is boolean => typeof x === "boolean", d.keepPitch),
+    law: r.law === "linear" || r.law === "full" || r.law === "cut" ? r.law : "smooth",
+    crossSec: num(r.crossSec, 0.1, 60, d.crossSec),
+    loopSec: num(r.loopSec, 0.1, 60, d.loopSec),
+    fadeSec: num(r.fadeSec, 0.1, 120, d.fadeSec),
+    fadeTo: num(r.fadeTo, 0, 1, d.fadeTo),
+    fadeShape: { soft: shape.soft !== false, bend: num(shape.bend, -1, 1, 0) },
+    zoomSec: num(r.zoomSec, 4, 60, d.zoomSec),
+  };
+}
+
+function sanitizePrepared(raw: unknown): PreparedSource[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as unknown[])
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === "object" && typeof (x as Record<string, unknown>).path === "string")
+    .map((x, i) => ({
+      id: typeof x.id === "string" && x.id ? x.id : `prepared-${i}`,
+      path: x.path as string,
+      group: x.group !== false,
+      loop: x.loop === true,
+      level: typeof x.level === "number" ? Math.min(1, Math.max(0, x.level)) : 1,
+      params: x.params ? sanitizeParams(x.params) : newDeckParams(),
+    }))
+    .slice(0, MAX_PREPARED);
+}
+
+export function sanitize(raw: unknown): Settings {
+  const s: Settings = { ...DEFAULT_SETTINGS, console: { ...DEFAULT_CONSOLE } };
   if (!raw || typeof raw !== "object") return s;
   const r = raw as Record<string, unknown>;
   const num = (k: keyof Settings, lo: number, hi: number) => {
     const v = r[k];
-    if (typeof v === "number" && Number.isFinite(v)) (s as Record<string, unknown>)[k] = Math.min(hi, Math.max(lo, v));
+    if (typeof v === "number" && Number.isFinite(v)) (s as unknown as Record<string, unknown>)[k] = Math.min(hi, Math.max(lo, v));
   };
   if (r.language === "en" || r.language === "it") s.language = r.language;
   if (r.theme === "dark" || r.theme === "light" || r.theme === "system") s.theme = r.theme;
@@ -112,7 +215,15 @@ function sanitize(raw: unknown): Settings {
   if (typeof r.pinOutputs === "boolean") s.pinOutputs = r.pinOutputs;
   num("mainDb", -60, 10);
   num("rhMain", 0, 1);
-  if (Array.isArray(r.rhEq)) s.rhEq = [0, 1, 2, 3, 4].map((i) => (typeof (r.rhEq as unknown[])[i] === "number" ? Math.max(-24, Math.min(24, (r.rhEq as number[])[i])) : 0)) as Eq;
+  num("prelistenDb", -60, 10);
+  if (typeof r.prelistenDevice === "string") s.prelistenDevice = r.prelistenDevice;
+  s.console = sanitizeConsole(r.console);
+  s.prepared = sanitizePrepared(r.prepared);
+  if (Array.isArray(r.tonePresets))
+    s.tonePresets = (r.tonePresets as unknown[])
+      .filter((x): x is Record<string, unknown> => !!x && typeof x === "object" && typeof (x as Record<string, unknown>).name === "string")
+      .map((x, i) => ({ id: typeof x.id === "string" ? x.id : `tone-${i}`, name: (x.name as string).slice(0, 40), set: sanitizeTone(x.set) }))
+      .slice(0, 60);
 
   num("fadeInSec", 0, 60);
   num("fadeOutSec", 0, 60);

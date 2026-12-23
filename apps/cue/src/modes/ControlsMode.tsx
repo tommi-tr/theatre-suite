@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLang, useT } from "@theatre-suite/core";
+import { flatten } from "@theatre-suite/projection";
 import { Button, confirmYesNo, Dialog, StatusLight, type IconName } from "@theatre-suite/ui";
 import { dmxApi, dmxLinkText } from "../lib/dmx";
 import { saveDoc, writeVersion } from "../lib/files";
-import { openOutput, projErrorText, toggleTest, useProj } from "../lib/projection";
-import { usePpt } from "../lib/ppt";
+import { useMedia } from "../lib/media";
+import { screenName } from "../settings/ScreensPane";
+import { openScreens, screensState, useStage } from "../store/stage";
+import { stepTitle } from "../lib/steps";
 import { linkPanel } from "../model/link";
 import {
   addUserCheck,
+  AUDIO_CHECK,
   changedTonight,
   checklistCount,
   clock,
@@ -22,6 +26,9 @@ import {
 import { usable } from "../model/sources";
 import { numberGos } from "../model/gos";
 import { sourceStatusText } from "../lib/sources";
+import { SoundTestDialog } from "../settings/SoundTestDialog";
+import { PadTestDialog, usePadWords } from "../settings/ControllerPane";
+import { useSettings } from "../store/settings";
 import { useAudioStatus, useDmxStatus } from "../settings/outputStatus";
 import { useDoc } from "../store/doc";
 import { endInterval, logEvent, resetEvening, startInterval, useEvening } from "../store/evening";
@@ -29,6 +36,7 @@ import { useLibrary } from "../store/library";
 import { useLink } from "../store/link";
 import { useUi, type SettingsTab } from "../store/ui";
 import { byName, exportReport, printReport } from "../lib/report";
+import { useFileChanges, WriteBackDialog } from "./WriteBackDialog";
 import "./controls.css";
 
 type PillState = "ok" | "warn" | "stop" | "info" | "idle";
@@ -43,10 +51,9 @@ export function ControlsMode() {
         <div className="cue-ctl__grid">
           <AudioCard />
           <DmxCard />
-          <ProjectorCard />
+          <ScreensCard />
           <SecondaryCard />
-          <PptCard />
-          <Card icon="keyboard" title={t("PlayStation controller")} state="idle" label={t("In development")} text={t("GO from a PlayStation controller is being built.")} />
+          <PadCard />
         </div>
         <DryRun />
       </section>
@@ -94,16 +101,20 @@ function AudioCard() {
   const t = useT();
   const { simulated, engine } = useAudioStatus();
   const s: [PillState, string] = engine?.error ? ["stop", t("Problem")] : simulated ? ["idle", t("Simulated output")] : engine?.ready ? ["ok", t("Ready")] : ["warn", t("Starting")];
+  const [testing, setTesting] = useState(false);
   return (
-    <Card
-      icon="speaker"
-      title={t("Audio")}
-      state={s[0]}
-      label={s[1]}
-      text={engine?.device && String(engine.device) !== s[1] ? String(engine.device) : simulated ? t("No sound card here: Cue shows what it would play.") : undefined}
-      action={{ label: t("Choose the sound card"), onClick: () => useUi.getState().openSettings("outputs") }}
-      tab="outputs"
-    />
+    <>
+      <Card
+        icon="speaker"
+        title={t("Audio")}
+        state={s[0]}
+        label={s[1]}
+        text={engine?.device && String(engine.device) !== s[1] ? String(engine.device) : simulated ? t("No sound card here: Cue shows what it would play.") : undefined}
+        action={engine?.error ? { label: t("Choose the sound card"), onClick: () => useUi.getState().openSettings("outputs") } : { label: t("Test the sound"), onClick: () => setTesting(true) }}
+        tab="outputs"
+      />
+      {testing ? <SoundTestDialog onClose={() => setTesting(false)} /> : null}
+    </>
   );
 }
 
@@ -140,23 +151,45 @@ function DmxCard() {
   );
 }
 
-function ProjectorCard() {
+function ScreensCard() {
   const t = useT();
-  const open = useProj((s) => s.windowOpen);
-  const testing = useProj((s) => s.testing);
+  const show = useStage((s) => s.show);
+  const outputs = useStage((s) => s.outputs);
+  const pattern = useStage((s) => s.pattern);
+  const projector = useStage((s) => s.projector);
+  const state = useStage(screensState);
+  // The secondary receives the Video file but not the videos: nothing to report there.
+  const troubles = useMedia((s) => s.missing.length + s.broken.length) && state !== "away";
+  const look: Record<typeof state, [PillState, string, string?]> = {
+    none: ["idle", t("Not in use"), t("Link a Video file in Prepare to project images, videos and slides.")],
+    away: ["info", t("On the primary"), t("Only the primary computer projects.")],
+    closed: ["idle", t("Closed"), t("They open on the projector when you go to Show.")],
+    lost: ["stop", t("The projector is no longer connected"), t("Plug it back in: the picture comes back by itself.")],
+    waiting: ["warn", t("No projector found"), t("Connect it: the picture goes there by itself.")],
+    pattern: ["ok", t("Test grid on")],
+    on: ["ok", t("Open (state)"), show?.outputs.filter((o) => outputs.some((x) => x.id === o.id)).map((o) => screenName(t, o, show.outputs)).join(", ")],
+  };
+  const open = () =>
+    void openScreens().catch((e) => {
+      console.error("screens", e);
+      useUi.getState().showToast(t("The screen did not open: check the projector and try again."), "error");
+    });
+  const first = outputs[0]?.id;
   return (
     <Card
-      icon="image"
-      title={t("Projector")}
-      state={open ? "ok" : "idle"}
-      label={open ? t("Output open") : t("Output closed")}
-      text={open ? undefined : t("The output opens on the second screen (the projector).")}
+      icon="monitor"
+      title={t("Screens")}
+      state={troubles && look[state][0] !== "stop" ? "warn" : look[state][0]}
+      label={look[state][1]}
+      text={troubles ? t("Some files of the Video show are missing or do not play: see the settings.") : look[state][2]}
       action={
-        open
-          ? { label: testing ? t("Stop the test pattern") : t("Test pattern"), onClick: () => void toggleTest() }
-          : { label: t("Turn the output on"), onClick: () => void openOutput().catch((e) => useUi.getState().showToast(projErrorText(t, e), "error")) }
+        state === "none" || state === "away"
+          ? undefined
+          : first
+            ? { label: pattern ? t("Take the grid away") : t("Test grid"), onClick: () => projector?.setPattern(pattern ? null : first) }
+            : { label: t("Open the screens"), onClick: open }
       }
-      tab="projections"
+      tab={state === "none" || state === "away" ? undefined : "screens"}
     />
   );
 }
@@ -171,21 +204,24 @@ function SecondaryCard() {
   return <Card icon="plug" title={t("Secondary")} state={state} label={p.title} text={p.detail || undefined} action={action} tab="link" />;
 }
 
-function PptCard() {
+function PadCard() {
   const t = useT();
-  const ppt = usePpt();
-  const state: PillState = ppt.status === "on" ? "ok" : ppt.status === "error" ? "stop" : ppt.status === "connecting" ? "warn" : "idle";
-  const label = ppt.status === "on" ? (ppt.name || t("Connected")) : ppt.status === "error" ? t("Problem") : t("Not connected");
+  const on = useSettings((s) => s.settings.gamepad);
+  const pad = usePadWords();
+  const [testing, setTesting] = useState(false);
   return (
-    <Card
-      icon="image"
-      title="PowerPoint"
-      state={state}
-      label={label}
-      text={ppt.error ?? (ppt.status === "on" ? undefined : t("Recommended: import the slides as images in Projections."))}
-      action={{ label: t("Open Projections"), onClick: () => useUi.getState().setMode("projections") }}
-      tab="projections"
-    />
+    <>
+      <Card
+        icon="gamepad"
+        title={t("PlayStation controller")}
+        state={on ? pad.state : "idle"}
+        label={on ? pad.label : t("Not in use")}
+        text={!on ? t("Turn it on in the settings to give the GO from the controller.") : pad.state === "ok" ? undefined : t("Connect it by USB or Bluetooth and press any button on it.")}
+        action={on ? { label: t("Try the buttons"), onClick: () => setTesting(true) } : { label: t("Open the settings"), onClick: () => useUi.getState().openSettings("controller") }}
+        tab="controller"
+      />
+      {testing ? <PadTestDialog onClose={() => setTesting(false)} /> : null}
+    </>
   );
 }
 
@@ -195,6 +231,7 @@ function Checklist() {
   const t = useT();
   const show = useDoc((s) => s.show);
   const list = useMemo(() => withSuggestions(show?.checklist ?? [], t), [show?.checklist, t]);
+  const [testing, setTesting] = useState(false);
   const [text, setText] = useState("");
   const c = checklistCount(list);
   const set = (next: typeof list, key?: string) => useDoc.getState().change((s) => ({ ...s, checklist: next }), key);
@@ -221,6 +258,11 @@ function Checklist() {
               <input type="checkbox" checked={i.done} onChange={() => toggle(i.id)} />
               <span>{i.text}</span>
             </label>
+            {i.id === AUDIO_CHECK && !i.done ? (
+              <Button variant="ghost" onClick={() => setTesting(true)}>
+                {t("Try")}
+              </Button>
+            ) : null}
             {i.origin === "user" ? (
               <>
                 <span className="cue-ctl__yours">{t("yours")}</span>
@@ -245,6 +287,7 @@ function Checklist() {
       <Button variant="ghost" onClick={() => set(resetChecks(list))}>
         {t("Untick all")}
       </Button>
+      {testing ? <SoundTestDialog onClose={() => setTesting(false)} /> : null}
     </section>
   );
 }
@@ -259,7 +302,9 @@ function DryRun() {
   useEffect(() => setReport(null), [show?.gos, library]);
   if (!show) return null;
   const run = () => {
-    const items = new Set(show.projection.items.map((i) => i.id));
+    // The secondary receives the Video file, not the videos: only the primary can look for them.
+    const { away } = useStage.getState();
+    const { missing, broken } = useMedia.getState();
     const r = dryRun(show.gos, {
       hasLight: (sourceId, itemId) => !!library.light({ sourceId, itemId }),
       hasAudio: (sourceId, itemId) => !!library.track({ sourceId, itemId }),
@@ -268,7 +313,15 @@ function DryRun() {
         if (!s) return t("The linked file is missing from the show");
         return usable(s) ? null : sourceStatusText(t, s);
       },
-      hasProjectionItem: (id) => items.has(id),
+      hasVideo: !!library.videoSource,
+      videoProblem: (ref) => {
+        const step = library.video(ref);
+        if (!step) return t("The image or video is no longer in the Video file");
+        const file = flatten(library.videoSource!.video!.show).find((f) => f.step.id === ref.itemId)?.step.video?.path;
+        if (!file || away) return null;
+        if (missing.includes(file)) return t("{name}: the video file is missing", { name: stepTitle(t, step) });
+        return broken.includes(file) ? t("{name}: the video does not play on this computer", { name: stepTitle(t, step) }) : null;
+      },
       t,
     });
     setReport(r);
@@ -307,6 +360,8 @@ function Evening() {
   const log = useEvening((s) => s.log);
   const interval = useEvening((s) => s.intervalSince);
   const [end, setEnd] = useState(false);
+  const [write, setWrite] = useState(false);
+  const pending = useFileChanges().changes.length;
   return (
     <section className="cue-ctl__box cue-ctl__box--grow">
       <div className="cue-ctl__boxhead">
@@ -329,6 +384,9 @@ function Evening() {
         <Button variant="sm" onClick={() => printReport(t)} disabled={!log.length}>
           {t("Print")}
         </Button>
+        <Button variant="sm" onClick={() => setWrite(true)} disabled={!pending} title={t("Values changed in Cue (levels, fades, times) go into the files of Diaframma and Granvelo")}>
+          {t("Write in the files…")}
+        </Button>
         <Button variant="primary" onClick={() => setEnd(true)}>
           {t("End of show")}
         </Button>
@@ -342,6 +400,7 @@ function Evening() {
           </li>
         ))}
       </ol>
+      {write ? <WriteBackDialog onClose={() => setWrite(false)} /> : null}
       {end ? <EndOfShow onClose={() => setEnd(false)} /> : null}
     </section>
   );
@@ -355,6 +414,8 @@ function EndOfShow({ onClose }: { onClose: () => void }) {
   const changed = show ? changedTonight(baseline, show.gos) : [];
   const numbers = new Map(numberGos(show?.gos ?? []).map((n) => [n.id, n.text]));
   const [note, setNote] = useState("");
+  const [write, setWrite] = useState(false);
+  const pending = useFileChanges().changes.filter((c) => c.tonight).length;
   const finish = (text: string) => {
     logEvent("end", text);
     onClose();
@@ -380,6 +441,7 @@ function EndOfShow({ onClose }: { onClose: () => void }) {
     resetEvening();
     onClose();
   };
+  if (write) return <WriteBackDialog onClose={() => setWrite(false)} />;
   return (
     <Dialog title={t("End of show")} icon="flag" onClose={onClose} closeLabel={t("Close")}>
       <div className="cue-ctl__end">
@@ -407,7 +469,14 @@ function EndOfShow({ onClose }: { onClose: () => void }) {
                 {t("Save as a new version")}
               </Button>
             </div>
-            <p className="cue-ctl__text">{t("Changes are kept in this Cue show; the Diaframma and Granvelo files are not modified.")}</p>
+            {pending ? (
+              <div className="cue-ctl__row">
+                <Button variant="sm" icon="save" onClick={() => setWrite(true)}>
+                  {t("Write in the files of Diaframma and Granvelo…")}
+                </Button>
+              </div>
+            ) : null}
+            <p className="cue-ctl__text">{t("“Keep the changes” keeps them in this Cue show. To have them also when you open Diaframma or Granvelo, write them in their files: you choose which ones.")}</p>
           </>
         )}
         <div className="cue-ctl__row">

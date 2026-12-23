@@ -1,6 +1,6 @@
 [package]
 name = "cantinella"
-version = "0.9.1"
+version = "0.10.0"
 description = "Cantinella — production of a show: rehearsals, budget, departments, tour (Theatre Suite)"
 authors = ["Theatre Suite"]
 edition = "2024"
@@ -18,6 +18,7 @@ tauri-build = { version = "2.8.1", features = [] }
 tauri = { version = "2.13.1", features = [] }
 tauri-plugin-dialog = "2.9.0"
 suite-link = { path = "../../../crates/suite-link" }
+suite-shell = { path = "../../../crates/suite-shell" }
 tauri-plugin-single-instance = "2.5.5"
 tauri-plugin-clipboard-manager = "2.5.0"
 serde = { version = "1.0.229", features = ["derive"] }

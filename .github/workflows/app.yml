@@ -1,0 +1,163 @@
+name: App build
+
+# The one recipe every app uses: checks, the Windows installer, the macOS app, and the release when a tag is pushed.
+# Called by <app>.yml. A release appears only when both systems are ready, so the launcher never sees half of one.
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: Package name, folder in apps/ and prefix of the tags (<app>-v<version>)
+        type: string
+        required: true
+      product:
+        description: Product name, as in tauri.conf.json
+        type: string
+        required: true
+      js-tests:
+        description: pnpm filters of the packages whose tests run (empty = none)
+        type: string
+        default: ""
+      rust-tests:
+        description: Arguments of cargo test
+        type: string
+        required: true
+      chrome-extension:
+        description: Folder of a Chrome extension to publish next to the installers
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  checks:
+    name: Types and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Type check (all packages)
+        run: pnpm -r typecheck
+      - name: The macOS settings follow the ones of the app
+        run: node tools/mac/config.mjs --check
+      - name: Tests
+        if: inputs.js-tests != ''
+        run: pnpm ${{ inputs.js-tests }} test
+
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+      - run: pnpm install --frozen-lockfile
+      - name: Rust tests
+        run: cargo test ${{ inputs.rust-tests }}
+      - name: A video plays in the web view of this system
+        if: inputs.app == 'video'
+        run: cargo run -p projection --example video_probe
+      - name: Build installer
+        run: pnpm --filter ${{ inputs.app }} tauri build --bundles nsis
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.app }}-windows
+          path: target/release/bundle/nsis/${{ inputs.product }}_*.exe
+          if-no-files-found: error
+          retention-days: 2
+
+  macos:
+    name: macOS app
+    # Named, not "latest": the newest image often waits hours for a free computer. GitHub cancels a job that finds no Mac
+    # in 15 minutes: "Re-run failed jobs" then asks for the other kind, with an Intel processor (free as well; never the
+    # "-large" ones, which are paid). The app is the same: it is built for both processors.
+    runs-on: ${{ contains(fromJSON('[2, 4, 6, 8]'), fromJSON(github.run_attempt)) && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+      - run: pnpm install --frozen-lockfile
+      - name: Rust tests
+        run: cargo test ${{ inputs.rust-tests }}
+      - name: A video plays in the web view of this system
+        if: inputs.app == 'video'
+        run: cargo run -p projection --example video_probe
+      - name: Build the app (Apple silicon and Intel together, ad hoc signature)
+        run: pnpm --filter ${{ inputs.app }} tauri build --target universal-apple-darwin --bundles app
+      - name: Check, start and pack it
+        run: bash tools/mac/pack.sh "${{ inputs.app }}" "${{ inputs.product }}"
+      - name: Upload app
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.app }}-macos
+          path: |
+            out/*.dmg
+            out/*.app.tar.gz
+          if-no-files-found: error
+          retention-days: 2
+      - name: Upload the pictures of the first start
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.app }}-macos-pictures
+          path: out/pictures
+          if-no-files-found: ignore
+          retention-days: 2
+
+  publish:
+    name: Release
+    needs: [checks, windows, macos]
+    if: startsWith(github.ref, format('refs/tags/{0}-v', inputs.app))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.app }}-windows
+          path: files
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.app }}-macos
+          path: files
+          merge-multiple: true
+      - name: The tag must be the version of the app
+        run: |
+          version=$(node -p "require('./apps/${{ inputs.app }}/package.json').version")
+          test "$GITHUB_REF_NAME" = "${{ inputs.app }}-v$version" || { echo "Tag $GITHUB_REF_NAME, app $version"; exit 1; }
+      - name: Pack the Chrome extension
+        if: inputs.chrome-extension != ''
+        run: cd "${{ inputs.chrome-extension }}" && zip -qr "$GITHUB_WORKSPACE/files/${{ inputs.product }}-Chrome-extension.zip" .
+      - run: find files -type f -exec ls -la {} +
+      # The site and the launcher read these releases (tags <app>-v<version>) to show, install and update the apps.
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: files/**/*
+          fail_on_unmatched_files: true
+          draft: false

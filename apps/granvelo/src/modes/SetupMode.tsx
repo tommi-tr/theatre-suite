@@ -19,7 +19,8 @@ import { deleteLights, duplicateLights } from "./setup/actions";
 import { isTyping, questionOpen } from "./desk/parts";
 import { listOrder } from "../model/ops";
 import { useSetup, type SetupCentre } from "./setup/store";
-import { LightPlot, PlotJumpBar } from "../print/LightPlot";
+import { LightPlot } from "../plot/LightPlot";
+import { PlotJumpBar } from "../plot/PlotJumpBar";
 import "./setup/setup.css";
 
 export { trussName } from "./setup/common";
@@ -96,7 +97,7 @@ export function SetupMode() {
   return (
     <div className="gv-setup gv-su">
       <LightsList />
-      <main className={`gv-su-centre${centre === "stage" ? " gv-su-centre--stage" : ""}`}>
+      <main className={`gv-su-centre${centre === "map" ? "" : " gv-su-centre--stage"}`}>
         <StageLine />
         {centre === "stage" ? (
           <StagePanel />

@@ -37,6 +37,11 @@ interface DocStore {
   undo: () => void;
   redo: () => void;
   /**
+   * The show after something outside it changed too: the folder it is in ("Salva con nome": other relative paths), or
+   * the files it uses (changes written into them). Undo restarts from here: its older shows no longer match.
+   */
+  rebase: (show: CueShow) => void;
+  /**
    * After a save of `saved` (the show object that was written) with the pending parts `savedPending`. Edits made
    * while the file was being written keep the show dirty, and parts added meanwhile stay pending.
    */
@@ -46,18 +51,10 @@ interface DocStore {
    * Undo history restarts from here.
    */
   changeWithPart: (recipe: (s: CueShow) => CueShow, part: { name: string; staged: string }) => void;
-  /**
-   * A change that also adds parts (images of the projections). Undo history is kept: the parts of an undone change
-   * stay in the file (harmless) and are there again if it is redone.
-   */
-  changeWithParts: (recipe: (s: CueShow) => CueShow, parts: { name: string; staged: string }[]) => void;
   setBand: (band: ShowInfo | null) => void;
 }
 
 const history = new History<CueShow>(300);
-
-/** The shows an undo or redo could bring back (their parts must stay in the file). */
-export const historyShows = (): readonly CueShow[] => history.snapshots();
 let lastKey: string | null = null;
 let lastAt = 0;
 
@@ -107,6 +104,11 @@ export const useDoc = create<DocStore>((set, get) => ({
     lastKey = null;
     if (next) set({ show: next, dirty: true, canUndo: history.canUndo, canRedo: history.canRedo });
   },
+  rebase: (show) => {
+    history.clear();
+    lastKey = null;
+    set({ show, dirty: true, canUndo: false, canRedo: false });
+  },
   markSaved: (filePath, parts, sha256, saved, savedPending) =>
     set((s) => {
       const pending = Object.fromEntries(Object.entries(s.pending).filter(([name, path]) => savedPending[name] !== path));
@@ -118,19 +120,6 @@ export const useDoc = create<DocStore>((set, get) => ({
     history.clear();
     lastKey = null;
     set((s) => ({ show: recipe(prev), dirty: true, pending: { ...s.pending, [part.name]: part.staged }, canUndo: false, canRedo: false }));
-  },
-  changeWithParts: (recipe, parts) => {
-    const prev = get().show;
-    if (!prev) return;
-    history.record(prev);
-    lastKey = null;
-    set((s) => ({
-      show: recipe(prev),
-      dirty: true,
-      pending: { ...s.pending, ...Object.fromEntries(parts.map((p) => [p.name, p.staged])) },
-      canUndo: history.canUndo,
-      canRedo: history.canRedo,
-    }));
   },
   setBand: (band) => set({ band }),
 }));

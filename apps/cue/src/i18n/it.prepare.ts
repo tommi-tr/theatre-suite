@@ -2,6 +2,21 @@ import type { Dict } from "@theatre-suite/core";
 
 /** Italian of phase 2, Prepara part: linked files, libraries, selected GO, Uscite and Tasti. */
 export const itPrepare: Dict = {
+  // The GOs proposed by the lights and sounds marked in Bardo.
+  "1 proposal added to the script. {keys} takes it away.": "Aggiunta 1 proposta sul copione. {keys} la toglie.",
+  "Add {n}": "Aggiungi {n}",
+  "GOs from the script": "GO dal copione",
+  "GOs from the script…": "GO dal copione…",
+  "No light or sound is marked in this script. In Bardo, mark a word as Light or Sound, save, then update the script here.":
+    "In questo copione non ci sono luci o suoni segnati. In Bardo segna una parola come Luce o Suono, salva, poi aggiorna qui il copione.",
+  "Light cue": "Luce",
+  "Sound cue": "Suono",
+  "Reading the script…": "Lettura del copione…",
+  "The lights and sounds marked in Bardo. When the library has a memory or a track with the same name, the GO is ready; otherwise it says what is needed.":
+    "Le luci e i suoni segnati in Bardo. Se in libreria c'è una memoria o una traccia con lo stesso nome il GO è pronto, altrimenti dice cosa serve.",
+  "already in GO {n}": "già nel GO {n}",
+  "to be linked": "da collegare",
+  "{n} proposals added to the script. {keys} takes them away.": "Aggiunte {n} proposte sul copione. {keys} le toglie.",
   "(memory not found)": "(memoria non trovata)",
   "(no name)": "(senza nome)",
   "{key} is already used by {name}": "{key} è già usato da «{name}»",
@@ -24,15 +39,12 @@ export const itPrepare: Dict = {
   "by itself": "da sola",
   "Cannot be read": "Non leggibile",
   "Changed": "Cambiato",
-  "Choose a Diaframma (.diaframma) or Granvelo (.granvelo) file.": "Scegli un file di Diaframma (.diaframma) o di Granvelo (.granvelo).",
-  "Click a GO on the script, or drag a memory or a track from the library onto it.": "Clicca un GO sul copione, oppure trascina sul copione una memoria o una traccia dalla libreria.",
   "Click a key and press the new one. A key cannot do two things at the same time.": "Clicca un tasto e premi quello nuovo. Un tasto non può fare due cose nello stesso momento.",
   "Click, then press the new key": "Clicca, poi premi il tasto nuovo",
   "Connect": "Connetti",
   "Delay": "Ritardo",
   "Delete the GO": "Elimina il GO",
   "Delete the GO?": "Eliminare il GO?",
-  "Diaframma and Granvelo files": "File di Diaframma e Granvelo",
   "Discard changes": "Annulla le modifiche",
   "Disconnect": "Disconnetti",
   "Every sound": "Tutti i suoni",
@@ -52,14 +64,12 @@ export const itPrepare: Dict = {
   "In": "Entra",
   "In Show the script scrolls by itself to the next GO. Scrolling by hand pauses it until you press Follow.":
     "In Show il copione scorre da solo fino al prossimo GO. Scorrere a mano lo ferma finché non premi Segui.",
-  "In this preview files cannot be chosen: the demo show already has its two.": "In questa anteprima non si possono scegliere file: lo spettacolo di prova ha già i suoi due.",
   "It starts when the actions of the GO before it have finished": "Parte quando le azioni del GO precedente sono finite",
   "Its file is missing or changed: the action is skipped at the GO.": "Il suo file manca o è cambiato: al GO l'azione viene saltata.",
   "Later": "Più avanti",
   "Lights (DMX)": "Luci (DMX)",
   "Link a Diaframma file to see its sound tracks here.": "Collega un file di Diaframma per vedere qui le sue tracce.",
   "Link a Granvelo file to see its light memories here.": "Collega un file di Granvelo per vedere qui le sue memorie.",
-  "Link Diaframma or Granvelo files": "Collega file di Diaframma o Granvelo…",
   "Linked files": "File collegati",
   "Look for the cables again": "Cerca di nuovo i cavi",
   "Look for the outputs again": "Cerca di nuovo le uscite",
@@ -68,9 +78,6 @@ export const itPrepare: Dict = {
   "Memory {n}": "Memoria {n}",
   "Name on the button": "Nome sul pulsante",
   "Name (optional)": "Nome (facoltativo)",
-  "No actions yet: drag a memory or a track onto this GO.": "Ancora nessuna azione: trascina su questo GO una memoria o una traccia.",
-  "No file linked yet. Link a Granvelo file for the light memories and a Diaframma file for the sound tracks.":
-    "Nessun file collegato. Collega un file di Granvelo per le memorie delle luci e uno di Diaframma per le tracce audio.",
   "No memories in this file.": "Nessuna memoria in questo file.",
   "No speed change from here": "Nessun cambio di velocità da qui",
   "No tracks in this file.": "Nessuna traccia in questo file.",
@@ -124,11 +131,12 @@ export const itPrepare: Dict = {
   "The memory the Preset key brings up (house lights, a safe look). It belongs to this show.": "La memoria che il tasto Piazzato porta in scena (luci di sala, un quadro sicuro). Appartiene a questo spettacolo.",
   "The script follows the standby": "Il copione segue lo standby",
   "The selected item at the reading point of the script": "L'elemento scelto al punto di lettura del copione",
+  "The sound card the Diaframma tracks play on. The system default is the one chosen in Windows.@mac":
+    "L'uscita su cui suonano le tracce di Diaframma. Quella predefinita è la scelta in Impostazioni di Sistema → Suono.",
   "The sound card the Diaframma tracks play on. The system default is the one chosen in Windows.": "La scheda audio su cui suonano le tracce di Diaframma. Quella predefinita è la scelta in Windows.",
   "The sound output could not be changed: {error}": "Non è stato possibile cambiare l'uscita audio: {error}",
   "They stay on the script, with the missing item marked, and work again if you link the file again.":
     "Restano sul copione, con l'elemento mancante segnato, e tornano a funzionare se colleghi di nuovo il file.",
-  "To hear a track before the show, play it in Diaframma (Cue does not make a test sound yet).": "Per sentire una traccia prima dello spettacolo, suonala in Diaframma (Cue non fa ancora un suono di prova).",
   "Too new": "Troppo recente",
   "Track": "Traccia",
   "USB-DMX cable": "Cavo USB-DMX",
@@ -140,4 +148,10 @@ export const itPrepare: Dict = {
   "Zoom out (or previous page)": "Riduci (o pagina indietro)",
 
   "Connected, simulated or with a problem, in words. If Granvelo holds the cable, it says so here.": "Collegato, simulato o con un problema, in parole. Se il cavo lo tiene Granvelo, lo dice qui.",
+  "Click a GO on the script, or drag a memory, a track or an image from the library onto it.": "Clicca un GO sul copione, o trascinaci sopra una memoria, una traccia o un'immagine dalla libreria.",
+  "Diaframma, Granvelo and Video files": "File di Diaframma, Granvelo e Video",
+  "In this preview files cannot be chosen: the demo show already has its own.": "In questa anteprima non si possono scegliere file: lo spettacolo di prova ha già i suoi.",
+  "Link the files of the show": "Collega i file dello spettacolo",
+  "No actions yet: drag a memory, a track or an image onto this GO.": "Ancora nessuna azione: trascina su questo GO una memoria, una traccia o un'immagine.",
+  "No file linked yet. Link the Granvelo file for the lights, the Diaframma file for the sounds, the Video file for what is projected.": "Ancora nessun file collegato. Collega il file di Granvelo per le luci, quello di Diaframma per i suoni, quello di Video per le proiezioni.",
 };

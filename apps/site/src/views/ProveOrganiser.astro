@@ -1,0 +1,35 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/prove.css";
+import { pick, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = pick(
+  lang,
+  {
+    title: "Le tue prove",
+    description: "La pagina di chi organizza le prove: date, scene, risposte e piano.",
+    loading: "Un momento…",
+    noscript: "Questa pagina ha bisogno di JavaScript, che nel tuo browser è disattivato.",
+  },
+  {
+    title: "Your rehearsals",
+    description: "The page of whoever organises the rehearsals: dates, scenes, answers and plan.",
+    loading: "One moment…",
+    noscript: "This page needs JavaScript, which is turned off in your browser.",
+  },
+);
+---
+
+<Base title={s.title} description={s.description} lang={lang} tool>
+  <div id="app" data-lang={lang}>
+    <p class="wrap pv-loading">{s.loading}</p>
+    <noscript><p class="wrap">{s.noscript}</p></noscript>
+  </div>
+</Base>
+
+<script>
+  import { mount } from "../prove/organiser";
+  const app = document.getElementById("app");
+  if (app) mount(app, app.dataset.lang === "en" ? "en" : "it");
+</script>

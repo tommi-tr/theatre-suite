@@ -16,7 +16,6 @@ describe("show.json", () => {
     expect(s.speedZones).toEqual([]);
     expect(s.checklist).toEqual([]);
     expect(s.layout).toEqual({ scriptWidth: null, audioBoxHeights: {} });
-    expect(s.projection).toEqual({ blank: { kind: "black" }, screen: null, items: [] });
     expect(s.settings).toEqual({ autoScrollSpeed: 1, ftbSeconds: 3 });
   });
 
@@ -33,7 +32,6 @@ describe("show.json", () => {
       futureThing: { x: [1, 2, { y: null }] },
       gos: [{ id: "g1", anchor: { page: 3, y: 0.4, fromTheFuture: 7 }, actions: [{ id: "a1", kind: "light", extra: "keep" }], givenBy: "secondary", colour: "red" }],
       layout: { scriptWidth: 0.42, panes: { left: 1 } },
-      projection: { items: [], wallpaper: "x" },
       settings: { autoScrollSpeed: 1.5, secret: true },
     });
     const s = parseShow(text);
@@ -44,7 +42,6 @@ describe("show.json", () => {
     expect(again.gos[0].actions[0].extra).toBe("keep");
     expect(again.gos[0].givenBy).toBe("secondary");
     expect(again.layout).toEqual({ scriptWidth: 0.42, panes: { left: 1 }, audioBoxHeights: {} });
-    expect(again.projection.wallpaper).toBe("x");
     expect(again.settings).toEqual({ autoScrollSpeed: 1.5, secret: true, ftbSeconds: 3 });
     // An edit made by copying keeps them too.
     const edited: CueShow = { ...s, title: "Nuovo titolo", gos: s.gos.map((g) => ({ ...g, givenBy: "both" as const })) };

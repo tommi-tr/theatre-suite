@@ -14,7 +14,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 use phone_server::{Request, Response, code_ok};
 
-use crate::audio::Engine;
+use crate::audio::{self, Engine};
 use crate::rehearsal::{Rehearsal, Snapshot};
 
 pub const PORT: u16 = 47812;
@@ -99,7 +99,13 @@ fn run(st: Arc<Mutex<State>>, app: AppHandle) {
                 ("GET", "/") => Response::html(PAGE),
                 ("GET", "/api/state") => {
                     let engine = app.state::<Engine>();
-                    let show = engine.summary();
+                    let mut show = engine.summary();
+                    let decks = audio::decks_summary(&app);
+                    if decks.paused_all {
+                        show["pausedAll"] = true.into();
+                    }
+                    show["othersPlaying"] = decks.playing.into();
+                    show["console"] = decks.console.into();
                     let pushed = st.lock().rh.clone();
                     if let Some(rh) = pushed {
                         let s = st.lock();
@@ -112,7 +118,7 @@ fn run(st: Arc<Mutex<State>>, app: AppHandle) {
                             "rhMain": s.rh_main,
                         }))
                     } else {
-                        // The app has not sent its view yet: what Windows reports.
+                        // The app has not sent its view yet: what the system reports.
                         let rh = {
                             let cached = st.lock().rh_cache.as_ref().filter(|(t, _)| t.elapsed() < Duration::from_millis(1500)).map(|(_, s)| s.clone());
                             match cached {
@@ -141,11 +147,10 @@ fn run(st: Arc<Mutex<State>>, app: AppHandle) {
                 ("POST", "/api/cmd") => {
                     let v: serde_json::Value = serde_json::from_slice(&req.body).unwrap_or_default();
                     let action = v.get("action").and_then(|x| x.as_str()).unwrap_or("");
-                    let engine = app.state::<Engine>();
                     let result: Result<(), String> = match action {
-                        "go" => engine.go(),
+                        "go" => audio::go(&app),
                         "pause" | "pauseall" => {
-                            engine.pause_all();
+                            audio::pause_everything(&app);
                             Ok(())
                         }
                         "vol" => {
@@ -154,8 +159,7 @@ fn run(st: Arc<Mutex<State>>, app: AppHandle) {
                             Ok(())
                         }
                         "stopall" => {
-                            engine.stop_all(false);
-                            app.state::<crate::audio::Chime>().0.stop_all(false);
+                            audio::stop_everything(&app, false);
                             Ok(())
                         }
                         // Rehearsal commands go through the app, which knows the Chrome tabs and Diaframma's own player too.

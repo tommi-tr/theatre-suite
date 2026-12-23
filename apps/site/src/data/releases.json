@@ -1,18 +1,15 @@
 {
-  "repo": "tommi-tr/theatre-suite",
-  "fetchedAt": "2026-12-18T19:33:39.472Z",
+  "fetchedAt": "2026-12-23T04:35:34.745Z",
   "releases": [
     {
       "tag": "cue-v0.6.3",
       "app": "cue",
       "version": "0.6.3",
       "publishedAt": "2026-12-14T13:57:15Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/cue-v0.6.3",
       "assets": [
         {
           "name": "Cue_0.6.3_x64-setup.exe",
           "size": 8351029,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/cue-v0.6.3/Cue_0.6.3_x64-setup.exe",
           "sha256": "b201a8dd0af51ed3fd652df48fa14229520546524f754aa83413db098b855260"
         }
       ]
@@ -22,12 +19,10 @@
       "app": "granvelo",
       "version": "0.6.3",
       "publishedAt": "2026-12-14T13:50:36Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/granvelo-v0.6.3",
       "assets": [
         {
           "name": "Granvelo_0.6.3_x64-setup.exe",
           "size": 5129376,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/granvelo-v0.6.3/Granvelo_0.6.3_x64-setup.exe",
           "sha256": "d78dca953b36abd85e60cd1db9ef0d06e87fc8a0c13d4237e1060cdc513d4b1b"
         }
       ]
@@ -37,18 +32,15 @@
       "app": "diaframma",
       "version": "0.3.3",
       "publishedAt": "2026-12-14T13:44:36Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/diaframma-v0.3.3",
       "assets": [
         {
           "name": "Diaframma-Chrome-extension.zip",
           "size": 13431,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/diaframma-v0.3.3/Diaframma-Chrome-extension.zip",
           "sha256": "96b00d780ad07d9a0066e3e272fcc9560335b10c30aad589ad24df0ade9beec6"
         },
         {
           "name": "Diaframma_0.3.3_x64-setup.exe",
           "size": 5416740,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/diaframma-v0.3.3/Diaframma_0.3.3_x64-setup.exe",
           "sha256": "e33178defd906e8b87448e40d69f19128c47321e4fc28b7b3b6954119a5f51ac"
         }
       ]
@@ -58,12 +50,10 @@
       "app": "bardo",
       "version": "0.3.2",
       "publishedAt": "2026-12-14T13:38:12Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/bardo-v0.3.2",
       "assets": [
         {
           "name": "Bardo_0.3.2_x64-setup.exe",
           "size": 6321257,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/bardo-v0.3.2/Bardo_0.3.2_x64-setup.exe",
           "sha256": "e50b1842a55acb61d727f15f45c75f0f9309f300f1fa52de7f3d44d7f993aa08"
         }
       ]
@@ -73,12 +63,10 @@
       "app": "cue",
       "version": "0.6.2",
       "publishedAt": "2026-12-05T12:29:57Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/cue-v0.6.2",
       "assets": [
         {
           "name": "Cue_0.6.2_x64-setup.exe",
           "size": 8199207,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/cue-v0.6.2/Cue_0.6.2_x64-setup.exe",
           "sha256": "937e4f85047e2482e7d5de1894ca087fbd0251e390b28672a5cdf709dc5ff042"
         }
       ]
@@ -88,12 +76,10 @@
       "app": "granvelo",
       "version": "0.6.2",
       "publishedAt": "2026-12-05T10:29:51Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/granvelo-v0.6.2",
       "assets": [
         {
           "name": "Granvelo_0.6.2_x64-setup.exe",
           "size": 4976241,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/granvelo-v0.6.2/Granvelo_0.6.2_x64-setup.exe",
           "sha256": "ee9c7337a7d99aa1fcbcca926842d0f10e1374bbf702a2f408e749f0b3adbd84"
         }
       ]
@@ -103,12 +89,10 @@
       "app": "launcher",
       "version": "0.4.6",
       "publishedAt": "2026-12-04T11:52:01Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/launcher-v0.4.6",
       "assets": [
         {
           "name": "Theatre.Suite_0.4.6_x64-setup.exe",
           "size": 5482952,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/launcher-v0.4.6/Theatre.Suite_0.4.6_x64-setup.exe",
           "sha256": "4f0cc62a67088b0ce6792fa2bf2bbe0c7683818a8cffda0af8aa1ba7ac3d40b6"
         }
       ]
@@ -118,12 +102,10 @@
       "app": "bardo",
       "version": "0.3.1",
       "publishedAt": "2026-12-04T11:28:39Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/bardo-v0.3.1",
       "assets": [
         {
           "name": "Bardo_0.3.1_x64-setup.exe",
           "size": 6169512,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/bardo-v0.3.1/Bardo_0.3.1_x64-setup.exe",
           "sha256": "5ed3d4c27cd6a55748f5af0c8564e24c688b58dc6f88dc5af8b98a4b9a4a1462"
         }
       ]
@@ -133,18 +115,15 @@
       "app": "diaframma",
       "version": "0.3.2",
       "publishedAt": "2026-11-22T00:27:46Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/diaframma-v0.3.2",
       "assets": [
         {
           "name": "Diaframma-Chrome-extension.zip",
           "size": 13431,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/diaframma-v0.3.2/Diaframma-Chrome-extension.zip",
           "sha256": "30d718ba948e5bc1204a81d7789584132ff7044c4ef02d5d64132640d58099e9"
         },
         {
           "name": "Diaframma_0.3.2_x64-setup.exe",
           "size": 6106740,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/diaframma-v0.3.2/Diaframma_0.3.2_x64-setup.exe",
           "sha256": "a3deda4973ce73c11c53e3d836344b8e064a0767b53f68602aa652ab8302534b"
         }
       ]
@@ -154,12 +133,10 @@
       "app": "launcher",
       "version": "0.4.5",
       "publishedAt": "2026-11-22T00:26:23Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/launcher-v0.4.5",
       "assets": [
         {
           "name": "Theatre.Suite_0.4.5_x64-setup.exe",
           "size": 5461271,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/launcher-v0.4.5/Theatre.Suite_0.4.5_x64-setup.exe",
           "sha256": "4f3b58d89d5d4e39a414aebb9052c5832560e8bc1705c010222920e345c7be28"
         }
       ]
@@ -169,12 +146,10 @@
       "app": "cantinella",
       "version": "0.9.0",
       "publishedAt": "2026-11-22T00:24:18Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/cantinella-v0.9.0",
       "assets": [
         {
           "name": "Cantinella_0.9.0_x64-setup.exe",
           "size": 4539863,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/cantinella-v0.9.0/Cantinella_0.9.0_x64-setup.exe",
           "sha256": "22b07852370f1a36c4f280c3a4a68eeecb69362670fdb1c6a8fc1dd3490e2385"
         }
       ]
@@ -184,12 +159,10 @@
       "app": "cue",
       "version": "0.6.1",
       "publishedAt": "2026-11-22T00:12:01Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/cue-v0.6.1",
       "assets": [
         {
           "name": "Cue_0.6.1_x64-setup.exe",
           "size": 8174096,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/cue-v0.6.1/Cue_0.6.1_x64-setup.exe",
           "sha256": "508bda6537cbcc2c442a71ba6b32f488d9f76be5f990083114654389601eb0c9"
         }
       ]
@@ -199,12 +172,10 @@
       "app": "granvelo",
       "version": "0.6.1",
       "publishedAt": "2026-11-21T23:55:42Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/granvelo-v0.6.1",
       "assets": [
         {
           "name": "Granvelo_0.6.1_x64-setup.exe",
           "size": 4838839,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/granvelo-v0.6.1/Granvelo_0.6.1_x64-setup.exe",
           "sha256": "773cd95b369d7a9943ed093c4daf73c6b214b8854e63becbc3052ec9f4ce2998"
         }
       ]
@@ -214,12 +185,10 @@
       "app": "bardo",
       "version": "0.2.0",
       "publishedAt": "2026-11-20T22:13:31Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/bardo-v0.2.0",
       "assets": [
         {
           "name": "Bardo_0.2.0_x64-setup.exe",
           "size": 5517159,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/bardo-v0.2.0/Bardo_0.2.0_x64-setup.exe",
           "sha256": "4ea1b1d42eda0773d3244fa73a809f34c97b357a9a8c6cb82927d40b9e21d53d"
         }
       ]
@@ -229,12 +198,10 @@
       "app": "cantinella",
       "version": "0.2.0",
       "publishedAt": "2026-11-15T20:53:22Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/cantinella-v0.2.0",
       "assets": [
         {
           "name": "Cantinella_0.2.0_x64-setup.exe",
           "size": 4553615,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/cantinella-v0.2.0/Cantinella_0.2.0_x64-setup.exe",
           "sha256": "16b52726b2c075e3f4d1dddb8810fff0eab56b0b6f60be0ee2acdaeac4b29d84"
         }
       ]
@@ -244,12 +211,10 @@
       "app": "launcher",
       "version": "0.3.2",
       "publishedAt": "2026-11-15T20:50:23Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/launcher-v0.3.2",
       "assets": [
         {
           "name": "Theatre.Suite_0.3.2_x64-setup.exe",
           "size": 5422909,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/launcher-v0.3.2/Theatre.Suite_0.3.2_x64-setup.exe",
           "sha256": "755b5cd638d962d6e53c946bd1ca5133dddb1f1b3d752f7fda94a4da14b945fe"
         }
       ]
@@ -259,12 +224,10 @@
       "app": "diaframma",
       "version": "0.2.2",
       "publishedAt": "2026-11-15T18:31:35Z",
-      "url": "https://github.com/tommi-tr/theatre-suite/releases/tag/diaframma-v0.2.2",
       "assets": [
         {
           "name": "Diaframma_0.2.2_x64-setup.exe",
           "size": 6162093,
-          "url": "https://github.com/tommi-tr/theatre-suite/releases/download/diaframma-v0.2.2/Diaframma_0.2.2_x64-setup.exe",
           "sha256": "bd459f401b92128a76a84144ea6d87fcaba22db033f0298d04cce8a4e22cce20"
         }
       ]

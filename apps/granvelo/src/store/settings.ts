@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { debounce, type Lang, type ThemePref } from "@theatre-suite/core";
 import { api, isTauri } from "../lib/api";
+import { DEFAULT_PAD_MAP, normalizePadMap, type PadMap } from "../lib/pad";
 
 /** How intensities are written in the desk: DMX steps 0–255 or percent. */
 export type Units = "dmx" | "percent";
@@ -17,6 +18,14 @@ export interface AutoDetail {
 }
 /** The desk under the Show: none, groups only ("Gruppi"), one fader per light, every channel packed tight ("Stretto"), every channel. */
 export type ShowDesk = "none" | "mini" | "compact" | "narrow" | "extended";
+
+/** What is written on the light plot ("Schema luci"). */
+export interface PlotShow {
+  addresses: boolean;
+  names: boolean;
+  colours: boolean;
+  aim: boolean;
+}
 
 /**
  * Settings of this computer (saved in Granvelo's data folder, not in the show). What belongs to the show —
@@ -48,8 +57,14 @@ export interface Settings {
   deskGroups: boolean;
   /** Banco and Show: the Grand Master ("Main") is shown next to the lights. */
   deskMain: boolean;
-  /** PlayStation controller in the Show (in development): ✕ GO, ○ Back, □ Pause. */
+  /** What the light plot shows besides bars and lights. */
+  plot: PlotShow;
+  /** A game controller (PlayStation or another) gives the commands of the Show. */
   gamepad: boolean;
+  /** Which button does what (one button, one action). */
+  padButtons: PadMap;
+  /** A short vibration confirms the command. */
+  padVibrate: boolean;
   /** The phone remote is on (a page on the local Wi-Fi for the technicians on stage). */
   phoneEnabled: boolean;
   recentFiles: string[];
@@ -75,7 +90,10 @@ export const DEFAULT_SETTINGS: Settings = {
   showSplit: null,
   deskGroups: true,
   deskMain: true,
+  plot: { addresses: true, names: false, colours: true, aim: false },
   gamepad: false,
+  padButtons: DEFAULT_PAD_MAP,
+  padVibrate: false,
   phoneEnabled: false,
   recentFiles: [],
 };
@@ -94,6 +112,13 @@ function readAutoDetail(v: unknown): AutoDetail | null {
 
 const share = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? Math.round(Math.min(0.9, Math.max(0.1, v)) * 1000) / 1000 : null);
 
+function readPlotShow(v: unknown): PlotShow {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const d = DEFAULT_SETTINGS.plot;
+  const bit = (k: keyof PlotShow) => (typeof o[k] === "boolean" ? (o[k] as boolean) : d[k]);
+  return { addresses: bit("addresses"), names: bit("names"), colours: bit("colours"), aim: bit("aim") };
+}
+
 export function normalizeSettings(raw: unknown): Settings {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   return {
@@ -111,7 +136,10 @@ export function normalizeSettings(raw: unknown): Settings {
     showSplit: share(r.showSplit),
     deskGroups: r.deskGroups !== false,
     deskMain: r.deskMain !== false,
+    plot: readPlotShow(r.plot),
     gamepad: r.gamepad === true,
+    padButtons: normalizePadMap(r.padButtons),
+    padVibrate: r.padVibrate === true,
     phoneEnabled: r.phoneEnabled === true,
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x): x is string => typeof x === "string").slice(0, 10) : [],
   };

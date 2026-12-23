@@ -1,6 +1,6 @@
 [package]
 name = "diaframma"
-version = "0.3.4"
+version = "0.4.0"
 description = "Diaframma — sound for the theatre (Theatre Suite)"
 authors = ["Theatre Suite"]
 edition = "2024"
@@ -19,6 +19,7 @@ getrandom = "0.4.4"
 tauri = { version = "2.13.1", features = [] }
 tauri-plugin-dialog = "2.9.0"
 suite-link = { path = "../../../crates/suite-link" }
+suite-shell = { path = "../../../crates/suite-shell" }
 tauri-plugin-single-instance = "2.5.5"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
@@ -50,3 +51,13 @@ windows = { version = "0.62.2", features = [
   "Win32_Devices_FunctionDiscovery",
 ] }
 windows-core = "0.62.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6.2"
+libc = "0.2.191"
+objc2 = "0.6.5"
+objc2-core-audio = { version = "0.3.2", default-features = false, features = ["std", "AudioHardware", "objc2", "objc2-core-audio-types", "objc2-foundation"] }
+objc2-core-audio-types = { version = "0.3.2", default-features = false, features = ["std", "CoreAudioBaseTypes"] }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFString", "CFDictionary"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSBundle", "NSData", "NSDictionary", "NSEnumerator", "NSGeometry", "NSProcessInfo", "NSString", "NSURL", "NSUUID", "NSValue", "objc2-core-foundation"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSBitmapImageRep", "NSGraphics", "NSGraphicsContext", "NSImage", "NSImageRep", "NSRunningApplication", "NSWorkspace", "libc", "objc2-core-foundation"] }

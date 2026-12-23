@@ -5,6 +5,7 @@
  */
 import { AnnotationMode, getDocument, GlobalWorkerOptions, type PDFDocumentProxy, type PDFPageProxy } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import { LINES_FILE, readLines, type ScriptLine } from "../bardo/lines";
 import type { PageText, TextItem } from "../model/anchor";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
@@ -89,6 +90,16 @@ export async function allText(doc: PDFDocumentProxy): Promise<PageText[]> {
   const out: PageText[] = [];
   for (let i = 1; i <= doc.numPages; i++) out.push(await pageText(doc, i));
   return out;
+}
+
+/** The lines of a script Cue laid out from Bardo (null: a PDF from elsewhere). */
+export async function pdfLines(doc: PDFDocumentProxy): Promise<ScriptLine[] | null> {
+  const files = await doc.getAttachments().catch(() => null);
+  for (const [id, f] of files ?? []) {
+    if (f.filename !== LINES_FILE && f.rawFilename !== LINES_FILE) continue;
+    return readLines(f.content ?? (await doc.getAttachmentContent(id).catch(() => null)));
+  }
+  return null;
 }
 
 /** An annotation already in the PDF with a comment (highlight, sticky note…), shown read-only. */

@@ -3,7 +3,7 @@
 Aggiornato il 20 novembre 2026 (Cue e motori condivisi). Questo documento raccoglie un punto di partenza per ordinare il lavoro. Ciò che c'è scritto si può cambiare quando c'è un buon motivo: basta dirlo e annotare la decisione.
 
 ## Struttura della suite
-- Un **launcher** unico (vedi 07): punto d'ingresso, gestisce i progetti di spettacolo, dà accesso ai documenti di tutte le app e installa e aggiorna le app.
+- Un **launcher** unico (vedi 07): apre, installa e aggiorna le app (dal 23/12/2026 non gestisce più gli spettacoli).
 - Una famiglia di **app desktop**, ciascuna un programma a sé, riconoscibile come parte della stessa suite e utilizzabile anche da sola: **Diaframma** (suono), **Bardo** (copioni), **Cantinella** (produzione), **Granvelo** (luci), **Cue** (regia dello spettacolo dal vivo, vedi 13). Altre ne verranno (aiuto regia…).
 - I documenti di uno spettacolo sono collegabili tra loro; come, lo definiamo app per app. Oggi i collegamenti tra app sono facoltativi e a senso unico (vedi 09). **Cue è il primo collegamento forte**: legge i file di Diaframma, Granvelo e Bardo e li manda in scena con gli stessi motori.
 
@@ -20,7 +20,7 @@ Se un'app ha esigenze particolari (per esempio audio, video, MIDI, DMX, rete) si
 
 **Server dei telefoni (18/12/2026)**: `crates/phone-server`, solo libreria standard, usato da Diaframma e Granvelo per la pagina del telefono: al massimo 16 richieste insieme, 5 s per richiesta, solo indirizzi della rete locale, richieste piccole, una richiesta per connessione. Sostituisce `tiny_http`.
 
-**Piattaforme**: oggi **solo Windows 10 e 11**, per tutta la suite. macOS è rimandato (15/11/2026): si scrive il codice in modo che non lo precluda (percorsi, nomi di file, niente chiamate Windows fuori dai moduli che servono), ma non si costruiscono né si provano pacchetti macOS.
+**Piattaforme**: Windows 10 e 11, macOS 13 o successivo (dal 23/12/2026). Il codice che dipende dal sistema sta in un solo modulo per funzione, con una versione per ciascuno; ciò che serve a tutte le app (menu, stampa, computer sveglio, file aperti con doppio clic) è in `crates/suite-shell`.
 
 ## Organizzazione del codice: monorepo
 Un unico repository GitHub che contiene launcher, app e parti in comune:
@@ -28,7 +28,7 @@ Un unico repository GitHub che contiene launcher, app e parti in comune:
 ```
 theatre-suite/
 ├─ apps/          # launcher + una cartella per ogni app
-├─ crates/        # logica Rust condivisa e testata (theatre-project, launcher-core,
+├─ crates/        # logica Rust condivisa e testata (launcher-core,
 │                 # suite-link; con Cue anche i motori audio e DMX)
 ├─ packages/
 │  ├─ ui/         # identità visiva condivisa: colori, caratteri, componenti
@@ -57,7 +57,9 @@ Quando si lavora a un'app, il suo schermo di prova è servito da un piccolo prog
 | Granvelo | 1423 |
 | Launcher | 1424 |
 | Cue | 1425 |
-| prossima app | 1426 |
+| Sito | 1426 |
+| Video | 1427 |
+| prossima app | 1428 |
 
 Il numero sta in `vite.config.ts` e in `src-tauri/tauri.conf.json` (`devUrl`) di ogni app. Una nuova app prende il numero successivo e lo annota qui. (Le porte di rete di Cue tra primario e secondario sono un'altra cosa: si scelgono nella fase 3 e si annotano in 13.)
 

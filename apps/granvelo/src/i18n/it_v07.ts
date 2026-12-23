@@ -17,22 +17,14 @@ export const itV07: Dict = {
   "Stage seen from above": "Palco visto dall'alto",
   "Axes: hold X, Y or Z while dragging to keep that coordinate still": "Assi: tieni premuto X, Y o Z mentre trascini per tenere ferma quella coordinata",
   "Hold X, Y or Z while dragging: that coordinate stays still.": "Tieni premuto X, Y o Z mentre trascini: quella coordinata resta ferma.",
-  "PlayStation controller": "Controller PlayStation",
-  "in development": "in sviluppo",
-  "In the Show: ✕ GO, ○ Back, □ Pause. Connect the controller by USB or Bluetooth and press a button so that Windows shows it to Granvelo.":
-    "Nello Show: ✕ GO, ○ Indietro, □ Pausa. Collega il controller con USB o Bluetooth e premi un tasto perché Windows lo mostri a Granvelo.",
-  "PlayStation controller connected": "Controller PlayStation collegato",
-  "Controller connected (not PlayStation)": "Controller collegato (non PlayStation)",
-  "last button {b}": "ultimo tasto {b}",
-  "No controller seen: press a button on it.": "Nessun controller visto: premi un tasto.",
   "Light plot": "Schema luci",
-  "Every light with its number and DMX address, where it is. It follows the show as you change it.": "Ogni luce con il suo numero e il suo indirizzo DMX, dove si trova. Segue lo spettacolo mentre lo cambi.",
 
   "Phone remote": "Telecomando dal telefono",
   "The technicians on stage move the lights, read the DMX addresses and see the light plot from their phone. The phone must be on the same Wi-Fi as this computer.":
     "I tecnici sul palco muovono le luci, leggono gli indirizzi DMX e vedono lo schema luci dal telefono. Il telefono deve essere sullo stesso Wi-Fi di questo computer.",
   "The faders on the phone move the lights only while Desk or Show is open here, and never with Lock or the emergency on.":
     "I fader del telefono muovono le luci solo mentre qui è aperto Banco o Show, e mai con il Blocco o l'emergenza attivi.",
+  "The first time, macOS asks whether Granvelo may find devices on the local network: answer Allow.": "La prima volta macOS chiede se Granvelo può trovare dispositivi sulla rete locale: rispondi Consenti.",
   "The first time, Windows asks to allow Granvelo on private networks: answer Allow.": "La prima volta Windows chiede di consentire Granvelo sulle reti private: rispondi Consenti.",
   "Nothing leaves your local network.": "Niente esce dalla tua rete locale.",
   "Available in the installed app.": "Disponibile nell'app installata.",
@@ -48,12 +40,9 @@ export const itV07: Dict = {
   "On": "Acceso",
 
   "PAR": "PAR",
-  "Moving head": "Testa mobile",
   "Bulb": "Lampadina",
   "Smoke": "Fumo",
-  "Plot by truss": "Schema per americane",
 
-  "Click a light to see its DMX channels.": "Clicca una luce per vedere i suoi canali DMX.",
   "DMX channels": "Canali DMX",
   "Back to the light plot": "Torna allo schema luci",
   "Show on the light plot": "Vedi nello schema luci",

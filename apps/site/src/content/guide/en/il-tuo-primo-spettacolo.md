@@ -1,29 +1,41 @@
 ---
 title: Your first show
-description: How to create a show in Theatre Suite and find everything in one place.
+description: From the script to opening night, one app at a time. You do not need them all.
 section: Getting started
-order: 3
+order: 4
 ---
 
-A show, in Theatre Suite, is a folder on your computer. Inside are all the files you prepare with the apps, and the launcher shows them together.
+Every app prepares one thing and saves it in a file. On the night of the show **Cue** reads those files and runs them from the script, on its own. Use only the apps you need.
 
-1. **Create the show**
+1. **Make a folder for the show**
 
-   Open Theatre Suite and press **New show**. If you already have a folder with your files, use **Open a folder…** instead.
+   Create it wherever you like, for example in Documents, and save in it every file you prepare. Cue will always find them, even if you move the folder or copy it to another computer.
 
-2. **Add a document**
+2. **The script, with Bardo**
 
-   On the show page choose the app you need and create a document: it opens in the right app.
+   Write it or paste it in **Bardo**. If you already have a PDF, that works too: Cue reads both.
 
-3. **Work and go back**
+3. **The sounds, with Diaframma**
 
-   In every app, top left, the logo with the name of the show is a button: it takes you back to the launcher. The shortcut `Ctrl` `Shift` `L` does the same.
+   Add music and effects, choose where they start, where they end and how long the fade is.
 
-4. **Find everything at a glance**
+4. **The lights, with Granvelo**
 
-   The show page has a column for each app. Open a document with a double click, or all of them together with **Open all**. **In production** puts the show first in the list.
+   Draw the stage, place the lights and record a memory for every mood. You can do it at home: the DMX cable is needed only in the theatre.
+
+5. **The projections, with Video**
+
+   Line up pictures, videos and surtitles. If you drag in a PowerPoint, every slide becomes a step.
+
+6. **All together, in Cue**
+
+   Load the script, then in **Prepare** link the files of Diaframma, Granvelo and Video from **Linked files**. Drag lights, sounds and pictures onto the right line: every point becomes a GO.
+
+7. **On stage**
+
+   Close the other apps and switch to **Show**. The space bar gives the GO, `Backspace` goes back.
 
    <div class="callout callout--info">
-   <p class="callout__t">Your files are yours</p>
-   <p>They are in readable formats and stay in your folders. The launcher links them, but does not hold them hostage.</p>
+   <p class="callout__t">Before the dress rehearsal</p>
+   <p>In Cue, <strong>Controls</strong> has the dry run: it goes through every GO without starting anything and tells you what is missing.</p>
    </div>

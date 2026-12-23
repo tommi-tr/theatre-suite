@@ -1,14 +1,16 @@
 import { defaultChannels, newDocument, serialize, type Fixture, type GranveloDoc, type Memory, type Transition } from "@theatre-suite/show-files/granvelo";
 import { docToFile, newTrack, type Track } from "@theatre-suite/show-files/diaframma";
+import { defaultPlay, newGroup, newShow, newStep, serializeShow, type Show, type Step } from "@theatre-suite/projection";
 import type { Go, GoAnchor } from "../model/gos";
 import type { PlaybackSnapshot } from "../model/playback";
 import type { SourceLink } from "../model/sources";
+import { putDemoMedia } from "./media";
 import { putDemoSourceFile } from "./sources";
 
 /**
  * The GOs and sources of the demo show "La locandiera / Serata.tcue" (browser preview `/?demo`): a small Granvelo
- * show (`Luci.granvelo`, 7 lights, 10 memories) and a Diaframma cue list (`Suoni.diaframma`, 6 tracks) next to the
- * show file, and 12 GOs on the first 5 pages of the script (page + height only: the quotes are filled by phase 1's
+ * show (`Luci.granvelo`, 7 lights, 10 memories), a Diaframma cue list (`Suoni.diaframma`, 6 tracks) and a Video show
+ * (`Proiezioni.tvideo`) next to the show file, and 12 GOs on the first 5 pages of the script (page + height only: the quotes are filled by phase 1's
  * anchors when the script is there). They show every case of the Show screen: merged GOs (light + sound), a GO that
  * starts by itself after a sound (Diaframma's Next) and one after a light ("parte da sola", close to the GO before:
  * its button is pushed and its line curves), a GO given only by the secondary and one only by the primary, a stop of
@@ -20,9 +22,12 @@ import { putDemoSourceFile } from "./sources";
 export const DEMO_FOLDER = "C:\\Spettacoli\\La locandiera";
 export const DEMO_LIGHTS_PATH = `${DEMO_FOLDER}\\Luci.granvelo`;
 export const DEMO_SOUNDS_PATH = `${DEMO_FOLDER}\\Suoni.diaframma`;
+export const DEMO_VIDEO_PATH = `${DEMO_FOLDER}\\Proiezioni.tvideo`;
 export const DEMO_LIGHTS_ID = "src-luci";
 export const DEMO_SOUNDS_ID = "src-suoni";
+export const DEMO_VIDEO_ID = "src-proiezioni";
 const GRANVELO_DOC_ID = "6772616e76656c6f2d6c6f63616e6469";
+const VIDEO_DOC_ID = "6c6f63616e64696572612d766964656f";
 
 /* ------------------------------------------------------------------ */
 /* Luci.granvelo                                                        */
@@ -111,61 +116,81 @@ export function demoTracks(): Track[] {
 }
 
 /* ------------------------------------------------------------------ */
+/* Proiezioni.tvideo                                                    */
+/* ------------------------------------------------------------------ */
+
+const picture = (id: string) => ({ image: { part: `images/${id}.svg`, width: 1920, height: 1080 }, thumb: `images/${id}.svg` });
+
+/** Goldoni's lines are in the public domain; the pictures and the video are drawn for the demo (`public/demo`). */
+const SURTITLES = ["Of all the guests who have come to this inn,\nnot one has failed to fall in love with me.", "They all want to marry me.", "I want to use all my art\nto conquer that enemy of women."];
+
+export function demoVideoShow(): Show {
+  const image = (id: string, name: string, seconds: number, extra: Partial<Step> = {}) => newStep("image", name, { id, ...picture(id), transition: { type: "dissolve", duration: seconds }, ...extra });
+  const base = newShow("Proiezioni");
+  return {
+    ...base,
+    id: VIDEO_DOC_ID,
+    outputs: base.outputs.map((o) => ({ ...o, id: "sala" })),
+    entries: [
+      image("locanda", "La locanda", 2),
+      image("lettera", "La lettera del Conte", 2, { notes: "Resta fino al temporale." }),
+      newStep("video", "Tempesta", {
+        id: "tempesta",
+        video: { path: "video/tempesta.webm", sha256: "", duration: 10, width: 640, height: 360 },
+        thumb: "images/tempesta.svg",
+        play: { ...defaultPlay(), end: "loop" },
+        transition: { type: "black", duration: 1.5 },
+      }),
+      image("ritratto", "Ritratto", 3),
+      newGroup(
+        "Sopratitoli · Scena IX",
+        SURTITLES.map((text, i) => newStep("text", text.replace("\n", " "), { id: `sur${i + 1}`, text: { text, style: "surtitle" }, transition: { type: "dissolve", duration: 0.3 } })),
+        { id: "sopratitoli" },
+      ),
+    ],
+    safety: { image: picture("locanda").image, thumb: "images/locanda.svg", fade: 1 },
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* The links and the GOs                                                */
 /* ------------------------------------------------------------------ */
 
 export const DEMO_SOURCES: SourceLink[] = [
   { id: DEMO_LIGHTS_ID, app: "granvelo", path: "Luci.granvelo", docId: GRANVELO_DOC_ID, name: "La locandiera — luci" },
   { id: DEMO_SOUNDS_ID, app: "diaframma", path: "Suoni.diaframma", name: "Suoni" },
+  { id: DEMO_VIDEO_ID, app: "video", path: "Proiezioni.tvideo", docId: VIDEO_DOC_ID, name: "Proiezioni" },
 ];
 
 const at = (page: number, y: number): GoAnchor => ({ page, y, quote: "", before: "", after: "" });
 const L = (id: string, mem: number, times?: { fade?: number; delay?: number }) => ({ id, kind: "light" as const, ref: { sourceId: DEMO_LIGHTS_ID, itemId: `mem${mem}` }, ...(times ? { times } : {}) });
 const S = (id: string, trk: string, extra: { levelDb?: number } = {}) => ({ id, kind: "audio" as const, ref: { sourceId: DEMO_SOUNDS_ID, itemId: `trk-${trk}` }, ...extra });
+const V = (id: string, step: string) => ({ id, kind: "video" as const, ref: { sourceId: DEMO_VIDEO_ID, itemId: step } });
 
 export const DEMO_GOS: Go[] = [
   { id: "go01", anchor: at(1, 0.14), actions: [L("a01l", 2), S("a01s", "campane")], givenBy: "both", note: "Al buio completo, aspetta il silenzio in sala" },
-  { id: "go02", anchor: at(1, 0.58), actions: [L("a02l", 3), { id: "a02p", kind: "projection", projectionItemId: "img-lettera" }], givenBy: "both" },
+  { id: "go02", anchor: at(1, 0.58), actions: [L("a02l", 3), V("a02p", "lettera")], givenBy: "both" },
   { id: "go03", anchor: at(2, 0.22), actions: [S("a03s", "minuetto")], givenBy: "both" },
   { id: "go04", anchor: at(2, 0.64), actions: [S("a04s", "valzer")], givenBy: "both", auto: true },
   { id: "go05", anchor: at(3, 0.16), actions: [L("a05l", 4)], givenBy: "secondary", note: "Lo dà il secondario: vede la porta" },
   { id: "go06", anchor: at(3, 0.71), actions: [L("a06l", 5), { id: "a06x", kind: "audioStop", ref: { sourceId: DEMO_SOUNDS_ID, itemId: "trk-valzer" }, times: { fade: 3 } }], givenBy: "both" },
   { id: "go07", anchor: at(4, 0.1), actions: [L("a07l", 6), S("a07s", "pioggia")], givenBy: "both" },
-  { id: "go08", anchor: at(4, 0.4), actions: [L("a08l", 7), S("a08s", "tuono"), { id: "a08p", kind: "projection", projectionItemId: "vid-tempesta" }], givenBy: "both" },
+  { id: "go08", anchor: at(4, 0.4), actions: [L("a08l", 7), S("a08s", "tuono"), V("a08p", "tempesta")], givenBy: "both" },
   { id: "go09", anchor: at(4, 0.42), actions: [L("a09l", 8)], givenBy: "both", auto: true },
-  { id: "go10", anchor: at(5, 0.26), actions: [L("a10l", 9, { fade: 5 }), { id: "a10x", kind: "audioStop", ref: { sourceId: DEMO_SOUNDS_ID, itemId: "trk-pioggia" }, times: { fade: 6 } }], givenBy: "both" },
+  { id: "go10", anchor: at(5, 0.26), actions: [L("a10l", 9, { fade: 5 }), { id: "a10x", kind: "audioStop", ref: { sourceId: DEMO_SOUNDS_ID, itemId: "trk-pioggia" }, times: { fade: 6 } }, { id: "a10p", kind: "videoDo", do: "next" }], givenBy: "both" },
   { id: "go11", anchor: at(5, 0.8), actions: [L("a11l", 10), { id: "a11x", kind: "audioStop" }], givenBy: "both" },
   { id: "go12", anchor: at(5, 0.9), actions: [S("a12s", "applausi", { levelDb: 2 })], givenBy: "primary" },
 ];
+
+/** The GOs as they were at the first GO of the evening: two values were changed since. */
+export const demoBaseline = (gos: readonly Go[]): Go[] =>
+  gos.map((g) => ({ ...g, actions: g.actions.map((a) => (a.id === "a10l" ? { ...a, times: undefined } : a.id === "a12s" ? { ...a, levelDb: undefined } : a)) as Go["actions"] }));
 
 /** Heights of the audio boxes the user "dragged" in the demo. */
 export const DEMO_AUDIO_HEIGHTS: Record<string, number> = { a01s: 96, a07s: 120 };
 
 /** A moment of the evening for screenshots: GO 6 given, GO 7 in standby. */
 export const DEMO_PLAYBACK: PlaybackSnapshot = { lastGoId: "go06", standbyId: "go07", history: ["go01", "go02", "go03", "go04", "go05", "go06"] };
-
-/** The projections of the demo: placeholder pictures drawn for the demo (`public/demo/*.svg`), one video that is only an entry. */
-export const DEMO_PROJECTION = {
-  blank: { kind: "black" },
-  screen: null,
-  color: { brightness: 0, contrast: 5, temperature: 0, saturation: 0 },
-  items: [
-    { id: "img-locanda", kind: "image", name: "Img 1 Locanda", part: "images/locanda.svg", thumb: "thumbs/locanda.svg", transition: { kind: "cut" } },
-    { id: "img-lettera", kind: "image", name: "Img 3 Lettera", part: "images/lettera.svg", thumb: "thumbs/lettera.svg", transition: { kind: "dissolve", seconds: 2 } },
-    {
-      id: "vid-tempesta",
-      kind: "video",
-      name: "Video 2 Tempesta.mp4",
-      path: "video/tempesta.mp4",
-      thumb: "thumbs/tempesta.svg",
-      durationSec: 84,
-      transition: { kind: "throughBlack", seconds: 1.5 },
-      color: { brightness: 0, contrast: 5, temperature: 0, saturation: -15 },
-      atEnd: "hold",
-    },
-    { id: "img-ritratto", kind: "image", name: "Img 4 Ritratto", part: "images/ritratto.svg", thumb: "thumbs/ritratto.svg", transition: { kind: "dissolve", seconds: 3 } },
-  ],
-};
 
 /** A slower zone from GO 7 (the rain), as Prepara sets it. */
 export const DEMO_SPEED_ZONES = [{ id: "z1", from: at(4, 0.1), fromGoId: "go07", speed: 0.6 }];
@@ -187,28 +212,34 @@ export function manyDemoGos(): Go[] {
   return out;
 }
 
-/** The fields of `show.json` the demo adds (sources, GOs, audio box heights, projections, preset; the speed zone is added by model/demo.ts). */
+/** The fields of `show.json` the demo adds (sources, GOs, audio box heights, preset; the speed zone is added by model/demo.ts). */
 export function demoCueFields(many = false) {
   return {
     sources: structuredClone(DEMO_SOURCES),
     gos: many ? manyDemoGos() : structuredClone(DEMO_GOS),
     layout: { scriptWidth: null, audioBoxHeights: { ...DEMO_AUDIO_HEIGHTS } },
-    projection: structuredClone(DEMO_PROJECTION),
     settings: { autoScrollSpeed: 1, ftbSeconds: 3, presetRef: { sourceId: DEMO_LIGHTS_ID, itemId: "mem1" } },
   };
 }
 
-/** The texts of the two demo files. */
-export function demoSourceTexts(): { lights: string; sounds: string } {
+/** The texts of the demo files (of the `.tvideo`, its `show.json`). */
+export function demoSourceTexts(): { lights: string; sounds: string; video: string } {
   return {
     lights: serialize(demoGranveloDoc(), { name: "Granvelo", version: "0.6.1" }, new Date(2026, 10, 19, 18, 0)),
     sounds: `${JSON.stringify(docToFile(demoTracks(), "0.3.2"), null, 2)}\n`,
+    video: serializeShow(demoVideoShow(), "0.2.0"),
   };
 }
 
 /** Puts the demo files where the preview reads them (once). */
 export function putDemoSources(): void {
-  const { lights, sounds } = demoSourceTexts();
+  const { lights, sounds, video } = demoSourceTexts();
   putDemoSourceFile(DEMO_LIGHTS_PATH, lights);
   putDemoSourceFile(DEMO_SOUNDS_PATH, sounds);
+  putDemoSourceFile(DEMO_VIDEO_PATH, video);
+  const demo = `${import.meta.env.BASE_URL}demo/`;
+  putDemoMedia({
+    ...Object.fromEntries(["locanda", "lettera", "tempesta", "ritratto"].map((id) => [`part:images/${id}.svg`, `${demo}${id}.svg`])),
+    "file:video/tempesta.webm": `${demo}tempesta.webm`,
+  });
 }

@@ -7,6 +7,7 @@ export function demoSnapshot(): RhSnapshot {
     supported: true,
     routingAvailable: true,
     pendingRestore: 0,
+    notice: null,
     outputs: [
       { id: "hp", name: "Headphones (WH-1000XM4 Stereo)", description: "Headphones", kind: "headphones", connected: true, volume: 0.6, isDefault: false, peakL: 0.4, peakR: 0.36 },
       { id: "spk", name: "Speakers (Realtek Audio)", description: "Speakers", kind: "speakers", connected: true, volume: 0.8, isDefault: true, peakL: 0.5, peakR: 0.46 },

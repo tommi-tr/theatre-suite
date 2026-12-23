@@ -10,6 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { isMac, keysText } from "@theatre-suite/core";
 import { Icon, type IconName } from "./icons";
 
 const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ");
@@ -50,7 +51,7 @@ export function Button({ variant = "tool", icon, iconColor, iconOnly, on, kbd, c
 export function Kbd({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (
     <kbd className="ts-kbd" style={style}>
-      {children}
+      {typeof children === "string" ? keysText(children) : children}
     </kbd>
   );
 }
@@ -550,8 +551,22 @@ function hexRgb(hex: string): string {
   return Number.isFinite(n) ? `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}` : "120,120,120";
 }
 
+/** On a Mac the three window buttons disappear in full screen: the bar then uses their place. */
+function useMacFullscreen(): boolean {
+  const full = () => isMac && window.innerHeight >= window.screen.height;
+  const [on, setOn] = useState(full);
+  useEffect(() => {
+    if (!isMac) return;
+    const check = () => setOn(full());
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+  return on;
+}
+
 /**
- * Window title bar. The top left is the logo of the app followed by the document, never the
+ * Window title bar. On a Mac the window buttons are the system ones (red, yellow, green) on the left, drawn by macOS
+ * over the bar, which leaves them the room; ours are not shown. The top left is the logo of the app followed by the document, never the
  * name of the app (only the launcher, which has no document, passes `appName` alone):
  * - alone: "[logo] Document";
  * - inside a show (`show`): "[logo] Show / Document", with a soft gradient of the show colour
@@ -591,6 +606,7 @@ export function TitleBar({
   homeTitle?: string;
 }) {
   const style = show ? ({ ["--show-rgb" as string]: hexRgb(show.color) } as CSSProperties) : undefined;
+  const fullscreen = useMacFullscreen();
   const label = (
     <>
       {logo}
@@ -622,7 +638,7 @@ export function TitleBar({
       </div>
     );
   const bar = (
-    <header className={cx("ts-titlebar", show && "ts-titlebar--show")} style={style} data-tauri-drag-region>
+    <header className={cx("ts-titlebar", show && "ts-titlebar--show", isMac && "ts-titlebar--mac", fullscreen && "ts-titlebar--full")} style={style} data-tauri-drag-region>
       <div className="ts-titlebar__side" data-tauri-drag-region>
         {home}
         {saveState ? (
@@ -636,6 +652,8 @@ export function TitleBar({
       <div className="ts-titlebar__side ts-titlebar__side--end" data-tauri-drag-region>
         {actions}
         {version ? <span className="ts-titlebar__version">{version}</span> : null}
+        {isMac ? null : (
+        <>
         <span className="ts-titlebar__divider" />
         <button type="button" className="ts-win-btn" aria-label={labels.minimize} title={labels.minimize} onClick={windowActions.minimize}>
           <Icon name="minus" size={12} strokeWidth={1.6} />
@@ -652,6 +670,8 @@ export function TitleBar({
         <button type="button" className="ts-win-btn ts-win-btn--close" aria-label={labels.close} title={labels.close} onClick={windowActions.close}>
           <Icon name="x" size={12} strokeWidth={1.6} />
         </button>
+        </>
+        )}
       </div>
     </header>
   );
@@ -1142,13 +1162,15 @@ export interface AlertBandProps {
   children?: ReactNode;
   /** Optional button on the right. */
   action?: { label: string; icon?: IconName; onClick: () => void };
+  /** "Later": a quiet button that puts the band away. */
+  dismiss?: { label: string; onClick: () => void };
   /** Icon before the text (default: a dot in the colour of the tone). */
   icon?: IconName;
   className?: string;
 }
 
 /** Full-width band under the title bar: red while something is broken (a cable unplugged), amber for a warning, blue for information. */
-export function AlertBand({ tone, title, children, action, icon, className }: AlertBandProps) {
+export function AlertBand({ tone, title, children, action, dismiss, icon, className }: AlertBandProps) {
   return (
     <div className={cx("ts-banner", "ts-alertband", `ts-alertband--${tone}`, className)} role={tone === "info" ? "status" : "alert"}>
       {icon ? <Icon name={icon} size={16} /> : <span className={cx("ts-dot", tone === "stop" ? "ts-dot--stop" : tone === "warn" ? "ts-dot--sb" : "ts-dot--pre")} />}
@@ -1158,6 +1180,11 @@ export function AlertBand({ tone, title, children, action, icon, className }: Al
         {children}
       </span>
       <span className="ts-spacer" />
+      {dismiss ? (
+        <Button variant="ghost" onClick={dismiss.onClick}>
+          {dismiss.label}
+        </Button>
+      ) : null}
       {action ? (
         <Button variant="sm" icon={action.icon} onClick={action.onClick}>
           {action.label}
@@ -1166,7 +1193,6 @@ export function AlertBand({ tone, title, children, action, icon, className }: Al
     </div>
   );
 }
-
 
 /* ---------------- Settings dialog layout ---------------- */
 

@@ -4,6 +4,10 @@ import type { Dict } from "@theatre-suite/core";
 export const itLink: Dict = {
   "By cable · available": "Via cavo · disponibile",
   "Choose Primary on the other computer": "Scegli Primario sull'altro computer",
+  "Choose Primary on the other computer. The two need the same version of Cue.": "Sull'altro computer scegli Primario. Tutti e due devono avere la stessa versione di Cue.",
+  "The other computer": "L'altro computer",
+  "{name} has a newer Cue: update this computer, then pair the two.": "{name} ha una versione di Cue più nuova: aggiorna questo computer, poi abbinali.",
+  "{name} has an older Cue: update it, then pair the two computers.": "{name} ha una versione di Cue più vecchia: aggiornala, poi abbina i due computer.",
   "Commands taken from the secondary": "Comandi tolti al secondario",
   "Connected": "Connesso",
   "Connected · {ms} ms": "Connesso · {ms} ms",
@@ -84,6 +88,9 @@ export const itLink: Dict = {
   "Use this address": "Usa questo indirizzo",
   "Wait": "Aspetta",
   "Windows will ask for permission": "Windows ti chiederà il permesso",
+  "Windows will ask for permission@mac": "Il Mac ti chiederà il permesso",
+  "The first time, Windows will ask whether Cue may use the network. Choose Private networks and press Allow. Cue does not change the firewall by itself, and talks only to the paired computer.@mac":
+    "La prima volta il Mac ti chiederà se Cue può trovare i dispositivi sulla rete locale: premi Consenti. Cue parla solo con il computer abbinato.",
   "Write…": "Scrivi…",
   "Wrong code. Check the numbers on the primary.": "Codice sbagliato. Controlla i numeri sul primario.",
 

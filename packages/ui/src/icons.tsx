@@ -180,6 +180,14 @@ export const ICONS = {
   bench: "M6 3v18M12 3v18M18 3v18M4 15h4M10 8h4M16 12h4",
   /** Stage (Allestimento): the stage floor with a truss and two lights above. */
   stage: "M3 20l3-6h12l3 6zM4 4h16M8 4v3M16 4v3",
+  /** A game controller. */
+  gamepad: "M7.5 6h9a5 5 0 0 1 4.9 4l1.1 6.3a2.5 2.5 0 0 1-4.4 2L15.7 15.5H8.3L5.9 18.3a2.5 2.5 0 0 1-4.4-2L2.6 10a5 5 0 0 1 4.9-4zM7.5 9v3.5M5.75 10.75h3.5M15 9.5h.01M17.5 12h.01",
+  /** Projections (Video): a camera, a clock, a drop of colour, a pack of slides, a picture straightened by its corners. */
+  camera: "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
+  clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
+  droplet: "M12 3s6.5 6.6 6.5 11a6.5 6.5 0 0 1-13 0C5.5 9.6 12 3 12 3z",
+  slides: "M3 7h13v11H3zM7 7V4h14v11h-5",
+  corners: "M5 7l14-2v14L5 17zM3.5 7h3M5 5.5v3M17.5 5h3M19 3.5v3M17.5 19h3M19 17.5v3M3.5 17h3M5 15.5v3",
   /** A plug: the DMX output (cable to the lights). */
   plug: "M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5",
 } as const;
@@ -282,4 +290,17 @@ export const CUE_LOGO = {
   ink: "M33 50H50M59 35H73A9 9 0 0 1 82 44V56A9 9 0 0 1 73 65H59A9 9 0 0 1 50 56V44A9 9 0 0 1 59 35Z",
   /** 6 on the 100×100 grid (8.5 up to 32 px, 11 at 16–20 px). */
   stroke: (size: number): number => (size <= 20 ? 11 : size <= 32 ? 8.5 : 6),
+} as const;
+
+/**
+ * Video icon "Fascio" (100×100, 02_design.md): the lens and the screen in ink, the beam between them in the accent.
+ * Use with `AppLogo` inside an element that sets `--logo-a` to `VIDEO_LOGO.color`, and
+ * `strokeWidth={VIDEO_LOGO.stroke(size)}`; `apps/video/tools/make_icons.mjs` draws the same.
+ */
+export const VIDEO_LOGO = {
+  accent: "M35 43L64 28M35 57L64 72",
+  ink: "M20 41V59M80 22V78",
+  /** 6 on the 100×100 grid (8.5 up to 32 px, 11 at 16–20 px). */
+  stroke: (size: number): number => (size <= 20 ? 11 : size <= 32 ? 8.5 : 6),
+  color: "#0e8fa3",
 } as const;

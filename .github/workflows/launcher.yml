@@ -1,0 +1,24 @@
+name: Theatre Suite Launcher · installers
+
+on:
+  push:
+    branches: [main]
+    tags: ["launcher-v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: launcher-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/app.yml
+    with:
+      app: launcher
+      product: Theatre Suite
+      js-tests: "--filter launcher"
+      rust-tests: "-p launcher-core -p suite-link"

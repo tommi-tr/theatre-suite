@@ -9,14 +9,18 @@
 //! - control thread: prepares the standby track, serves start requests,
 //!   tells the interface what is playing (~20 times per second, through the event sink).
 //!
+//! The live decks (Console, prepared sources) are a separate engine: see [`deck`].
+//!
 //! The interface sends the cue list (`sync`) and commands (GO, standby,
 //! pause, stop). The engine is the single source of truth for what plays.
 
 pub mod core;
+pub mod deck;
 pub mod decode;
 pub mod dsp;
 pub mod model;
 pub mod selftest;
+pub mod tone;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -32,6 +36,7 @@ use self::core::*;
 use decode::{FeedParams, spawn_feeder_ex};
 use dsp::Fade;
 use model::*;
+use tone::Tone;
 
 /// Where the engine sends its events: `(event name, JSON payload)`. The app forwards them to
 /// its interface (in a Tauri app: `app.emit(event, payload)`). Called from the engine's
@@ -86,14 +91,15 @@ fn make_voice(
     if let Some(info) = inner.infos.lock().get(path) {
         duration = info.duration_sec;
     }
-    Ok(Voice::new(
-        id.to_string(),
-        path.to_string(),
-        start,
-        rate,
-        h,
-        duration,
-    ))
+    let mut v = Voice::new(id.to_string(), path.to_string(), start, rate, h, duration);
+    let tone = inner.state.lock().track(id).map(|t| t.tone_params());
+    if let Some(p) = tone {
+        v.tone.configure(&p);
+        if v.tone.needs_room() {
+            v.tone.set_room(Tone::make_room(rate as f32));
+        }
+    }
+    Ok(v)
 }
 
 /// Waits a moment for the decoder to fill the buffer, so the start is clean.
@@ -212,6 +218,33 @@ impl Engine {
 
     /// Drops finished voices, serves start requests, keeps the standby track prepared.
     fn housekeeping(&self) {
+        // A room switched on while the track plays needs memory: made here, not in the callback.
+        let rooms = {
+            let st = self.inner.state.lock();
+            let n = st
+                .voices
+                .iter()
+                .chain(&st.prepared)
+                .filter(|v| v.tone.needs_room())
+                .count();
+            (n, st.rate)
+        };
+        if rooms.0 > 0 {
+            let mut memory: Vec<_> = (0..rooms.0)
+                .map(|_| Tone::make_room(rooms.1 as f32))
+                .collect();
+            let mut st = self.inner.state.lock();
+            let State {
+                voices, prepared, ..
+            } = &mut *st;
+            for v in voices.iter_mut().chain(prepared.iter_mut()) {
+                if v.tone.needs_room()
+                    && let Some(m) = memory.pop()
+                {
+                    v.tone.set_room(m);
+                }
+            }
+        }
         let (dead, requests, wanted, rate) = {
             let mut st = self.inner.state.lock();
             let dead: Vec<Voice> = st.graveyard.drain(..).collect();
@@ -398,6 +431,21 @@ impl Engine {
         toggle_pause_all(&mut self.inner.state.lock());
     }
 
+    /// Pause all is active.
+    pub fn paused_all(&self) -> bool {
+        self.inner.state.lock().paused_all
+    }
+
+    /// At least one track is playing (not paused, not leaving).
+    pub fn playing(&self) -> bool {
+        self.inner
+            .state
+            .lock()
+            .voices
+            .iter()
+            .any(|v| v.alive() && !v.paused)
+    }
+
     pub fn go(&self) -> Result<(), String> {
         let (plan, rate) = {
             let mut st = self.inner.state.lock();
@@ -465,6 +513,20 @@ impl Engine {
         for v in st.voices.iter_mut().filter(|v| v.track_id == track_id) {
             v.fade_to(0.0, fade_sec.max(QUICK_STOP_SEC), AfterFade::Stop);
         }
+    }
+
+    /// Plays the test sound of the output (see [`TestTone`]), over what is playing.
+    pub fn test_tone(&self, left: bool, right: bool) -> Result<(), String> {
+        let mut st = self.inner.state.lock();
+        if st.rate == 0 {
+            return Err(st
+                .status
+                .error
+                .clone()
+                .unwrap_or_else(|| "The audio output is not available".into()));
+        }
+        st.tone = Some(TestTone::new(left, right));
+        Ok(())
     }
 
     /// Moves the play position of a paused track (it resumes from there).
@@ -663,19 +725,16 @@ impl Engine {
     }
 }
 
+/// The output device with this name, if it is connected.
+pub(crate) fn find_device(host: &cpal::Host, name: &str) -> Option<cpal::Device> {
+    host.output_devices()
+        .ok()?
+        .find(|d| d.description().map(|x| x.name() == name).unwrap_or(false))
+}
+
 fn open_stream(inner: &Arc<Inner>, wanted: Option<&str>) -> Result<cpal::Stream, String> {
     let host = cpal::default_host();
-    let mut device = None;
-    if let Some(name) = wanted
-        && let Ok(devs) = host.output_devices()
-    {
-        for d in devs {
-            if d.description().map(|x| x.name() == name).unwrap_or(false) {
-                device = Some(d);
-                break;
-            }
-        }
-    }
+    let device = wanted.and_then(|name| find_device(&host, name));
     let device = match device {
         Some(d) => d,
         None => host
@@ -727,6 +786,9 @@ fn open_stream(inner: &Arc<Inner>, wanted: Option<&str>) -> Result<cpal::Stream,
     };
     let err_inner = inner.clone();
     let on_error = move |e: cpal::Error| {
+        if !stream_lost(&e) {
+            return;
+        }
         let mut st = err_inner.state.lock();
         st.status.ready = false;
         st.status.error = Some(format!(
@@ -785,6 +847,14 @@ fn open_stream(inner: &Arc<Inner>, wanted: Option<&str>) -> Result<cpal::Stream,
     Ok(stream)
 }
 
+/// The stream has to be opened again. Some notices are not failures: the sound keeps going.
+pub(crate) fn stream_lost(e: &cpal::Error) -> bool {
+    !matches!(
+        e.kind(),
+        cpal::ErrorKind::DeviceChanged | cpal::ErrorKind::Xrun | cpal::ErrorKind::RealtimeDenied
+    )
+}
+
 fn build<T>(
     device: &cpal::Device,
     config: cpal::StreamConfig,
@@ -823,7 +893,8 @@ pub fn list_devices() -> Vec<String> {
         for d in devs {
             if let Ok(desc) = d.description() {
                 let n = desc.name().to_string();
-                if !names.contains(&n) {
+                // Private devices Rehearsal makes on macOS for one program: only this app sees them.
+                if !names.contains(&n) && !n.starts_with("Diaframma · ") {
                     names.push(n);
                 }
             }

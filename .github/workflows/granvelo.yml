@@ -1,0 +1,24 @@
+name: Granvelo · installers
+
+on:
+  push:
+    branches: [main]
+    tags: ["granvelo-v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: granvelo-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/app.yml
+    with:
+      app: granvelo
+      product: Granvelo
+      js-tests: "--filter @theatre-suite/core --filter granvelo"
+      rust-tests: "-p granvelo -p dmx-engine --lib"

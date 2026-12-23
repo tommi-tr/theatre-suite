@@ -1,4 +1,5 @@
 import type { TFunc } from "@theatre-suite/core";
+import { printLayer } from "@theatre-suite/ui";
 import { api, isTauri } from "./api";
 import { reportText, withSuggestions } from "../model/evening";
 import { useDoc } from "../store/doc";
@@ -37,17 +38,10 @@ export async function exportReport(t: TFunc): Promise<boolean> {
   }
 }
 
-/** The report through the system print window. */
+/** The report through the system print window, on A4. */
 export function printReport(t: TFunc) {
-  const w = window.open("", "_blank", "width=800,height=900");
-  if (!w) return;
-  const pre = w.document.createElement("pre");
-  pre.style.cssText = "font: 12px/1.5 Geist, system-ui, sans-serif; white-space: pre-wrap; margin: 24px;";
+  const pre = document.createElement("pre");
   pre.textContent = currentReport(t);
-  w.document.title = t("Show report");
-  w.document.body.appendChild(pre);
-  w.focus();
-  w.print();
+  void printLayer("cue-print", pre.outerHTML, { widthMm: 210, heightMm: 297, marginMm: 15 }, t("Show report")).catch((e) => useUi.getState().showToast(String(e), "error"));
   markExported();
 }
-

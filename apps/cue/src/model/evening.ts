@@ -1,5 +1,5 @@
 import type { ChecklistItem, CueShow } from "./show";
-import type { Action, Go } from "./gos";
+import type { Action, Go, ItemRef } from "./gos";
 import { numberGos } from "./gos";
 
 /**
@@ -21,11 +21,14 @@ export interface LogEntry {
 /** Marks a text for translation (read by the i18n test); translated when the checklist is built. */
 const t = (s: string) => s;
 
+/** The item of the sound test (ticked from its window too). */
+export const AUDIO_CHECK = "sg-audio";
+
 /** Suggested checklist items (ids are stable so ticks survive a reload of the suggestions). */
 export const SUGGESTED_CHECKS: readonly { id: string; text: string }[] = [
-  { id: "sg-audio", text: t("Audio output tested (Controlli → Audio → Prova)") },
+  { id: AUDIO_CHECK, text: t("Audio output tested from both sides") },
   { id: "sg-lights", text: t("Lights checked (Controlli → Luci DMX → Prova)") },
-  { id: "sg-projector", text: t("Test pattern on the projector") },
+  { id: "sg-projector", text: t("Test grid on the projector") },
   { id: "sg-secondary", text: t("Secondary computer connected") },
   { id: "sg-files", text: t("Files checked (dry run without problems)") },
   { id: "sg-dnd", text: t("Windows: Do not disturb on") },
@@ -69,12 +72,15 @@ export interface DryRunReport {
   problems: DryProblem[];
 }
 
-/** What the dry run needs to know about the library and the projections, without touching any output. */
+/** What the dry run needs to know about the library, without touching any output. */
 export interface DryRunWorld {
   hasLight: (sourceId: string, itemId: string) => boolean;
+  /** A Video file is linked. */
+  hasVideo: boolean;
   hasAudio: (sourceId: string, itemId: string) => boolean;
   sourceProblem: (sourceId: string) => string | null;
-  hasProjectionItem: (id: string) => boolean;
+  /** The step of Video is there, with its file: null = all well, else what is wrong (already translated). */
+  videoProblem: (ref: ItemRef) => string | null;
   /** Text for a missing item. */
   t: (s: string) => string;
 }
@@ -104,7 +110,8 @@ function actionProblem(a: Action, w: DryRunWorld): string | null {
     const ok = a.kind === "light" ? w.hasLight(ref.sourceId, ref.itemId) : w.hasAudio(ref.sourceId, ref.itemId);
     if (!ok) return a.kind === "light" ? w.t("The memory is no longer in the lights file") : w.t("The track is no longer in the sound file");
   }
-  if (a.kind === "projection" && a.projectionItemId && !w.hasProjectionItem(a.projectionItemId)) return w.t("The image or video is no longer in the projections");
+  if (a.kind === "video") return w.sourceProblem(a.ref.sourceId) ?? w.videoProblem(a.ref);
+  if (a.kind === "videoDo") return w.hasVideo ? null : w.t("No Video file is linked to the show");
   return null;
 }
 

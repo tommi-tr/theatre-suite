@@ -1,0 +1,275 @@
+import { describe, expect, it, vi } from "vitest";
+import { PAD_BUTTONS, assignPad, createPadMonitor, createPadTracker, isPlayStation, padAction, padCommands, stickCurve, padButtonName, padKind, padName, readPadMap, type PadButton, type PadEvent, type PadSource } from "./gamepad";
+
+const SENSE = "DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)";
+const XBOX = "Xbox 360 Controller (XInput STANDARD GAMEPAD)";
+const downs = (...b: PadButton[]) => PAD_BUTTONS.map((x) => b.includes(x));
+const say = (es: PadEvent[]) => es.map((e) => `${e.type} ${e.button}`);
+
+describe("which controller", () => {
+  it("knows Sony controllers by name", () => {
+    expect(isPlayStation(SENSE)).toBe(true);
+    expect(isPlayStation("Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)")).toBe(true);
+    expect(isPlayStation(XBOX)).toBe(false);
+    expect(isPlayStation("Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 02fd)")).toBe(false);
+    expect(isPlayStation("8BitDo Wireless Controller")).toBe(false);
+  });
+  it("gives a short name", () => {
+    expect(padName(SENSE)).toBe("DualSense");
+    expect(padName("Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)")).toBe("DualShock 4");
+    expect(padName("Logitech F310 (Vendor: 046d)")).toBe("Logitech F310");
+    expect(padName("046d-c216-Logitech Dual Action")).toBe("Logitech Dual Action");
+    expect(padKind("something")).toBe("generic");
+  });
+  it("names the buttons as they are written on the pad", () => {
+    expect(padButtonName("cross")).toBe("✕");
+    expect(padButtonName("cross", "xbox")).toBe("A");
+    expect(padButtonName("up", "xbox")).toBe("↑");
+  });
+});
+
+describe("press, hold, release", () => {
+  it("fires a button once when it goes down", () => {
+    const t = createPadTracker();
+    t.read([], 0);
+    expect(say(t.read(downs("cross"), 20))).toEqual(["press cross"]);
+    expect(t.read(downs("cross"), 40)).toEqual([]);
+    expect(say(t.read(downs("square"), 60))).toEqual(["release cross", "press square"]);
+  });
+  it("gives hold once, after the time asked", () => {
+    const t = createPadTracker(800);
+    t.read([], 0);
+    t.read(downs("triangle"), 100);
+    expect(t.read(downs("triangle"), 899)).toEqual([]);
+    expect(t.read(downs("triangle"), 900)).toEqual([{ type: "hold", button: "triangle", heldMs: 800 }]);
+    expect(t.read(downs("triangle"), 3000)).toEqual([]);
+    expect(say(t.read([], 3100))).toEqual(["release triangle"]);
+  });
+  it("ignores what is already down at the first reading, or was muted, until it is released", () => {
+    const t = createPadTracker(500);
+    expect(t.read(downs("cross"), 0)).toEqual([]);
+    expect(t.read(downs("cross"), 900)).toEqual([]);
+    expect(t.read([], 920)).toEqual([]);
+    expect(say(t.read(downs("cross"), 940))).toEqual(["press cross"]);
+    t.mute();
+    expect(t.read(downs("cross"), 2000)).toEqual([]);
+    expect(t.read([], 2020)).toEqual([]);
+  });
+});
+
+function bench() {
+  let list: (Gamepad | null)[] = [];
+  let time = 0;
+  let tick: (() => void) | null = null;
+  let conn = () => {};
+  const src: PadSource = {
+    pads: () => list,
+    now: () => time,
+    every: (_ms, fn) => {
+      tick = fn;
+      return () => (tick = null);
+    },
+    onConnection: (fn) => {
+      conn = fn;
+      return () => (conn = () => {});
+    },
+  };
+  const pad = (id: string, b: PadButton[], extra: object = {}) => ({ id, index: 0, connected: true, mapping: "standard", buttons: PAD_BUTTONS.map((x) => ({ pressed: b.includes(x), touched: false, value: 0 })), ...extra }) as unknown as Gamepad;
+  return {
+    src,
+    polling: () => tick !== null,
+    connect: (id: string, extra?: object) => {
+      list = [pad(id, [], extra)];
+      conn();
+    },
+    press: (id: string, ms: number, ...b: PadButton[]) => {
+      list = [pad(id, b)];
+      time += ms;
+      tick?.();
+    },
+    tilt: (id: string, ms: number, axes: number[], extra: object = {}) => {
+      list = [pad(id, [], { axes, ...extra })];
+      time += ms;
+      tick?.();
+    },
+    unplug: () => {
+      list = [null];
+      conn();
+    },
+  };
+}
+
+describe("the monitor", () => {
+  it("polls only with a controller there, and says when it comes and goes", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    const seen = vi.fn();
+    const stop = m.subscribe(seen);
+    expect(b.polling()).toBe(false);
+    b.connect(SENSE);
+    expect(b.polling()).toBe(true);
+    expect(m.getState().pad).toMatchObject({ name: "DualSense", playstation: true, standard: true, canVibrate: false });
+    b.press(SENSE, 20, "r1");
+    expect(m.getState()).toMatchObject({ down: ["r1"], last: "r1" });
+    b.press(SENSE, 20);
+    expect(m.getState()).toMatchObject({ down: [], last: "r1" });
+    const calls = seen.mock.calls.length;
+    b.press(SENSE, 20);
+    expect(seen.mock.calls.length).toBe(calls);
+    b.unplug();
+    expect(m.getState().pad).toBeNull();
+    expect(b.polling()).toBe(false);
+    stop();
+  });
+
+  it("never acts for a button pressed while the listener is not enabled", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    let on = false;
+    const got: string[] = [];
+    m.listen({ enabled: () => on, holdMs: 500, onEvent: (e) => got.push(`${e.type} ${e.button}`) });
+    b.connect(SENSE);
+    b.press(SENSE, 20, "triangle");
+    on = true;
+    b.press(SENSE, 600, "triangle");
+    b.press(SENSE, 20);
+    expect(got).toEqual([]);
+    b.press(SENSE, 20, "triangle");
+    b.press(SENSE, 600, "triangle");
+    expect(got).toEqual(["press triangle", "hold triangle"]);
+  });
+
+  it("does not let a hold go through when the door closes meanwhile", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    let on = true;
+    const got: string[] = [];
+    m.listen({ enabled: () => on, holdMs: 500, onEvent: (e) => got.push(`${e.type} ${e.button}`) });
+    b.connect(SENSE);
+    b.press(SENSE, 20, "triangle");
+    on = false;
+    b.press(SENSE, 100, "triangle");
+    on = true;
+    b.press(SENSE, 600, "triangle");
+    expect(got).toEqual(["press triangle"]);
+  });
+
+  it("vibrates only where it can", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    m.vibrate();
+    const playEffect = vi.fn(() => Promise.resolve("complete"));
+    b.connect(SENSE, { vibrationActuator: { playEffect } });
+    m.vibrate({ ms: 80 });
+    expect(playEffect).toHaveBeenCalledWith("dual-rumble", expect.objectContaining({ duration: 80 }));
+  });
+});
+
+describe("which button does what", () => {
+  const map = { go: "cross", back: "circle", blackout: null } as Record<"go" | "back" | "blackout", PadButton | null>;
+  it("moves a button from one action to another", () => {
+    expect(assignPad(map, "blackout", "cross")).toEqual({ go: null, back: "circle", blackout: "cross" });
+    expect(padAction(map, "circle")).toBe("back");
+    expect(padAction(map, "up")).toBeNull();
+  });
+  it("reads what was saved, whatever it is", () => {
+    expect(readPadMap(null, map)).toEqual(map);
+    expect(readPadMap({ go: "circle", back: "banana", blackout: "up" }, map)).toEqual({ go: "circle", back: null, blackout: "up" });
+    expect(readPadMap({ go: null }, map)).toEqual({ go: null, back: "circle", blackout: null });
+  });
+});
+
+describe("the sticks", () => {
+  it("rest inside the dead zone, start gently and arrive at full speed", () => {
+    expect(stickCurve(0.1)).toBe(0);
+    expect(stickCurve(NaN)).toBe(0);
+    expect(stickCurve(0.4)).toBeGreaterThan(0);
+    expect(stickCurve(0.4)).toBeLessThan(0.2);
+    expect(stickCurve(-1)).toBe(-1);
+    expect(stickCurve(1.02)).toBe(1);
+  });
+  it("tells the movement, and always that it ended", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    let on = true;
+    const got: number[] = [];
+    m.listen({ enabled: () => on, onEvent: () => {}, onSticks: (s) => got.push(s.ly) });
+    b.connect(SENSE);
+    b.tilt(SENSE, 20, [0, 1, 0, 0]);
+    b.tilt(SENSE, 20, [0, 1, 0, 0]);
+    expect(got).toEqual([1]);
+    b.tilt(SENSE, 20, [0, 0.05, 0, 0]);
+    expect(got).toEqual([1, 0]);
+    b.tilt(SENSE, 20, [0, -1, 0, 0]);
+    on = false;
+    b.tilt(SENSE, 20, [0, -1, 0, 0]);
+    expect(got).toEqual([1, 0, -1, 0]);
+    on = true;
+    b.tilt(SENSE, 20, [0, -1, 0, 0]);
+    b.unplug();
+    expect(got).toEqual([1, 0, -1, 0, -1, 0]);
+  });
+  it("trusts only the first stick of an unknown layout", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    m.listen({ enabled: () => true, onEvent: () => {} });
+    b.connect("odd pad");
+    b.tilt("odd pad", 20, [0, 1, -1, -1], { mapping: "" });
+    expect(m.sticks()).toEqual({ lx: 0, ly: 1, rx: 0, ry: 0 });
+  });
+});
+
+describe("from buttons to commands", () => {
+  type A = "go" | "blackout" | "reserve";
+  const setup = () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    const log: string[] = [];
+    const s = { on: true, map: { go: "cross", blackout: "l2", reserve: "l1" } as Record<A, PadButton | null> };
+    const stop = padCommands<A>({ enabled: () => s.on, map: () => s.map, kind: (a) => (a === "go" ? "press" : a === "blackout" ? "hold" : "while"), run: (a) => log.push(a), end: (a) => log.push(`end ${a}`), onHold: (h) => log.push(h ? `hold ${h.action}` : "hold no") }, m);
+    b.connect(SENSE);
+    return { b, s, log, stop };
+  };
+  it("GO at once, Blackout after a second, the reservation while it is held", () => {
+    const { b, log } = setup();
+    b.press(SENSE, 20, "cross");
+    b.press(SENSE, 20);
+    expect(log.splice(0)).toEqual(["go"]);
+    b.press(SENSE, 20, "l2");
+    b.press(SENSE, 300);
+    expect(log.splice(0)).toEqual(["hold blackout", "hold no"]);
+    b.press(SENSE, 20, "l2");
+    b.press(SENSE, 1000, "l2");
+    b.press(SENSE, 20);
+    expect(log.splice(0)).toEqual(["hold blackout", "hold no", "blackout"]);
+    b.press(SENSE, 20, "l1");
+    b.press(SENSE, 5000, "l1", "cross");
+    b.press(SENSE, 20, "l1");
+    b.press(SENSE, 20);
+    expect(log).toEqual(["reserve", "go", "end reserve"]);
+  });
+  it("lets the reservation go when a dialog opens, the controller goes away, or nobody listens any more", () => {
+    const { b, s, log, stop } = setup();
+    b.press(SENSE, 20, "l1");
+    s.on = false;
+    b.press(SENSE, 20, "l1");
+    s.on = true;
+    b.press(SENSE, 20, "l1");
+    b.press(SENSE, 20);
+    expect(log.splice(0)).toEqual(["reserve", "end reserve"]);
+    b.press(SENSE, 20, "l1");
+    b.unplug();
+    expect(log.splice(0)).toEqual(["reserve", "end reserve"]);
+    b.connect(SENSE);
+    b.press(SENSE, 20, "l1");
+    stop();
+    expect(log).toEqual(["reserve", "end reserve"]);
+  });
+  it("ends what the button started, even with another map", () => {
+    const { b, s, log } = setup();
+    b.press(SENSE, 20, "l1");
+    s.map = { go: "l1", blackout: null, reserve: null };
+    b.press(SENSE, 20);
+    expect(log).toEqual(["reserve", "end reserve"]);
+  });
+});

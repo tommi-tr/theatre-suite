@@ -31,7 +31,7 @@ export function sourceLight(t: TFunc, s: LoadedSource | undefined): { state: Lig
 }
 
 /**
- * "File collegati": the Diaframma and Granvelo files the show takes its memories and tracks from, at the top of
+ * "File collegati": the Diaframma, Granvelo and Video files the show takes its items from, at the top of
  * the library. Folded when all is well, open when something needs the user (a missing file, a changed one).
  */
 export function SourcesArea() {
@@ -52,11 +52,11 @@ export function SourcesArea() {
           {links.length ? <span className="cue-src__count">{links.length}</span> : null}
           {!open && links.length ? <span className={`ts-dot ts-dot--${worst === "ok" ? "go" : worst === "warn" ? "sb" : "stop"}`} aria-hidden="true" /> : null}
         </button>
-        <Button variant="ghost" iconOnly icon="plus" title={t("Link Diaframma or Granvelo files")} aria-label={t("Link Diaframma or Granvelo files")} onClick={() => void pickAndLinkSources(t)} />
+        <Button variant="ghost" iconOnly icon="plus" title={t("Link the files of the show")} aria-label={t("Link the files of the show")} onClick={() => void pickAndLinkSources(t)} />
       </div>
       {open ? (
         links.length === 0 ? (
-          <p className="cue-src__empty">{t("No file linked yet. Link a Granvelo file for the light memories and a Diaframma file for the sound tracks.")}</p>
+          <p className="cue-src__empty">{t("No file linked yet. Link the Granvelo file for the lights, the Diaframma file for the sounds, the Video file for what is projected.")}</p>
         ) : (
           <ul className="cue-src__list">
             {links.map((l, i) => (

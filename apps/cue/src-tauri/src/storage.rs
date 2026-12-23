@@ -134,7 +134,7 @@ pub struct SessionStart {
     pub crashed: bool,
     /// Last autosaved state, if any (JSON text written by the interface).
     pub autosave: Option<String>,
-    /// File passed on the command line (double click on a .tcue file).
+    /// The file Cue was started with (double click on a .tcue file).
     pub open_file: Option<String>,
     /// 1 normally; n with `--instance n`.
     pub instance: u32,
@@ -161,8 +161,7 @@ pub fn session_start(app: AppHandle) -> Result<SessionStart, String> {
         None
     };
     atomic_write(&lock, std::process::id().to_string().as_bytes())?;
-    let args: Vec<String> = std::env::args().collect();
-    Ok(SessionStart { crashed, autosave, open_file: file_from_args(&args), instance: crate::instance() })
+    Ok(SessionStart { crashed, autosave, open_file: suite_shell::startup_file(&app), instance: crate::instance() })
 }
 
 /// Called on a clean exit: removes the crash marker.

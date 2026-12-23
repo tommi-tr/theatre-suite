@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useT } from "@theatre-suite/core";
 import { Button, confirmYesNo, Icon, NumberField, Segmented, Switch } from "@theatre-suite/ui";
-import { actionDept, numberGos, type Action, type AudioAction, type AudioStopAction, type Dept, type GivenBy, type Go, type LightAction } from "../model/gos";
+import { actionDept, LEVEL_MAX, LEVEL_MIN, numberGos, type Action, type AudioAction, type AudioStopAction, type Dept, type GivenBy, type Go, type LightAction } from "../model/gos";
+import { doName, kindName, stepTitle } from "../lib/steps";
 import type { Library } from "../model/sources";
 import { useDoc } from "../store/doc";
 import { useLibrary } from "../store/library";
@@ -23,7 +24,12 @@ export function GoPanel() {
       <aside className="cue-panel cue-gop" aria-label={t("Selected GO")}>
         <div className="cue-panel__head">{t("Selected GO")}</div>
         <p className="ts-muted">{t("No GO selected.")}</p>
-        <p className="ts-muted">{t("Click a GO on the script, or drag a memory or a track from the library onto it.")}</p>
+        <p className="ts-muted">{t("Click a GO on the script, or drag a memory, a track or an image from the library onto it.")}</p>
+        {show?.script?.bardo ? (
+          <Button icon="sparkle" onClick={() => useUi.getState().openDialog("proposals")}>
+            {t("GOs from the script…")}
+          </Button>
+        ) : null}
         <div className="cue-panel__spacer" />
         <p className="cue-panel__hint">{show ? (show.gos.length === 1 ? t("1 GO") : t("{n} GO", { n: show.gos.length })) : ""}</p>
       </aside>
@@ -74,7 +80,7 @@ function GoDetails({ go, library }: { go: Go; library: Library }) {
       </p>
 
       <div className="ts-label">{t("Actions")}</div>
-      {go.actions.length === 0 ? <p className="cue-gop__none">{t("No actions yet: drag a memory or a track onto this GO.")}</p> : null}
+      {go.actions.length === 0 ? <p className="cue-gop__none">{t("No actions yet: drag a memory, a track or an image onto this GO.")}</p> : null}
       <div className="cue-gop__actions">
         {go.actions.map((a) => (
           <ActionCard key={a.id} go={go} action={a} library={library} lang={lang} />
@@ -206,7 +212,25 @@ function ActionTitle({ action, library }: { action: Action; library: Library }) 
       <Missing what={t("Track")} />
     );
   }
-  return <b>{t("Image or video")}</b>;
+  if (action.kind === "videoDo")
+    return (
+      <>
+        <b>{doName(t, action.do)}</b>
+        <span className="cue-act__src">{library.videoSource?.title ?? "Video"}</span>
+      </>
+    );
+  const step = library.video(action.ref);
+  return step ? (
+    <>
+      <b className="ts-ellipsis">{stepTitle(t, step)}</b>
+      <span className="cue-act__src">
+        {kindName(t, step.kind)}
+        {step.group ? ` · ${step.group.name}` : ""} · {library.videoSource?.title ?? "Video"}
+      </span>
+    </>
+  ) : (
+    <Missing what={t("Image or video")} />
+  );
 }
 
 function Missing({ what }: { what: string }) {
@@ -309,8 +333,8 @@ function AudioTimes({ go, action, library, lang }: { go: Go; action: AudioAction
         value={action.levelDb}
         base={0}
         text={(n) => fmtDb(n, lang)}
-        min={-40}
-        max={12}
+        min={LEVEL_MIN}
+        max={LEVEL_MAX}
         onSet={(v) => changeLevel(go.id, action.id, v)}
         onReset={() => changeLevel(go.id, action.id, undefined)}
       />

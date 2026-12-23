@@ -189,12 +189,53 @@
   white-space: nowrap;
 }
 
-.gv-padrow {
+/* ---------- Settings → Controller ---------- */
+.gv-pad__state {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 0;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
 }
-.gv-padrow__state {
+.gv-pad__state .ts-field__hint {
+  margin: 0;
+}
+.gv-pad__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+.gv-pad__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 3px 12px;
+  border-radius: var(--r-md);
+}
+.gv-pad__row[data-down] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.gv-pad__glyph {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.gv-pad__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.gv-pad__hold {
+  margin-left: 8px;
   font-size: 12px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+.gv-pad__select {
+  width: 128px;
 }

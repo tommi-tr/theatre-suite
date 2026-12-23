@@ -30,7 +30,9 @@ Si apre solo quello che serve.
 | Granvelo (luci): specifica, hardware, prova del cavo | `docs/granvelo/10_granvelo.md` |
 | Granvelo: cosa c'è, scelte, limiti, come provarlo | `docs/granvelo/12_granvelo_avanzamento.md` (+ `README.md` per gli sviluppatori) |
 | Cue (regia dal vivo, primario e secondario) | `docs/cue/13_cue.md` (+ `WORKPLAN.md`, `FORMAT.md`, `NETWORK.md`, `COME_PROVARE.md`, `README.md`, `design/`) |
+| Video (tutto ciò che si proietta: immagini, video, PowerPoint, sopratitoli) | `docs/video/15_video.md` (+ `FORMAT.md`; per usarlo da un'altra app `packages/projection/README.md`) |
 | Sito di download, guide, FAQ, dominio, Vercel | `docs/site/14_sito.md` (+ `apps/site/README.md`) |
+| Cosa resta da provare su Windows e su Mac dopo il giro di dicembre | `docs/suite/13_prove_da_fare.md` |
 | Istruzioni brevi del Progetto Claude | `docs/suite/istruzioni-progetto-claude-ai.md` |
 
 ## Le app
@@ -40,19 +42,19 @@ Si apre solo quello che serve.
 | Bardo (copioni) | `it.theatresuite.bardo` / `.bardo` (1) | 1421 | 08 |
 | Cantinella (produzione) | `it.theatresuite.cantinella` / `.cantinella` (1) | 1422 | 09 |
 | Granvelo (luci) | `it.theatresuite.granvelo` / `.granvelo` (1) | 1423 | 10, 12 |
-| Launcher | `progetto.theatre` | 1424 | 07 |
+| Launcher | — | 1424 | 07 |
 | Cue (regia dal vivo) | `it.theatresuite.cue` / `.tcue` (1, zip) | 1425 | 13 |
+| Video (proiezioni) | `it.theatresuite.video` / `.tvideo` (1, zip) | 1427 | 15 |
 | Sito (`apps/site`, Astro) | — (`suite.tomru.it` provvisorio) | 1426 | 14 |
 
-Prossima porta libera: 1427. Cue legge Diaframma 3 e Granvelo 1 tramite `packages/show-files`, e Bardo 1;
-Cantinella legge i copioni di Bardo 1. Il launcher crea i documenti di ogni app nel formato attuale
-(`crates/theatre-project/src/apps.rs`, con test): se un formato cambia, si aggiorna nello stesso giro.
+Prossima porta libera: 1428. Cue legge i file di Diaframma, Granvelo e Bardo con `packages/show-files` e quelli di Video con
+`packages/projection`; Cantinella legge i copioni di Bardo. Il launcher gestisce solo le app, non i file degli spettacoli.
 
 ## Regole fisse
-- **Piattaforme**: solo Windows 10 e 11 per tutta la suite. macOS e Linux rimandati: il codice non li preclude, ma non si costruiscono né provano pacchetti.
+- **Piattaforme**: Windows 10 e 11, macOS 13 o successivo (Intel e Apple silicon). Le app per Mac non sono firmate da Apple: come si aprono e come si costruiscono è in `docs/suite/03_sicurezza_installazione.md`. Linux solo per sviluppare.
 - **Formati dei file, finché la suite non è pubblica**: nessuna retrocompatibilità. Ogni app legge solo il formato attuale; se cambia, niente migrazioni (file di prova e dati demo si rifanno) e un formato non riconosciuto si rifiuta con un messaggio chiaro. Eccezione già decisa: Bardo dalla 0.3 è compatibile avanti e indietro (`docs/decisions.md`, 3/12). La prima pubblicazione = quando si invitano utenti veri; **aprire il sito di download (`HIDDEN = false`) equivale alla prima pubblicazione**. Allora il formato attuale diventa la versione 1 pubblica e la retrocompatibilità diventa obbligatoria (`docs/suite/01` e `03`).
-- **Rilasci**: nello stesso repository, tag `<app>-v<versione>` spinto dall'utente **uno alla volta** (con più di 3 insieme GitHub non avvia i workflow; rimedio: Actions → workflow dell'app → "Run workflow" scegliendo il tag). La CI pubblica l'installer.
-- **Nomi di file**: mai due file che differiscono solo per le maiuscole (Windows).
+- **Rilasci**: nello stesso repository, tag `<app>-v<versione>` spinto dall'utente (o da Claude se lo chiede) **uno alla volta** (con più di 3 insieme GitHub non avvia i workflow; rimedio: Actions → workflow dell'app → "Run workflow" scegliendo il tag). La CI pubblica l'installer per Windows e l'app per Mac, solo quando sono pronti entrambi.
+- **Nomi di file**: mai due file che differiscono solo per le maiuscole (Windows e Mac).
 - Il sito mostra in Novità una riga per versione (`apps/site/src/data/changes.ts`): una nuova a ogni rilascio.
 
 ## Come si lavora

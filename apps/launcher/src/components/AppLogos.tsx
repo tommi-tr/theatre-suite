@@ -4,7 +4,7 @@ import { appDef } from "../lib/apps";
 /** Icon tile of an app, in the colours of that app. */
 export function AppIcon({ id, size = 28 }: { id: string; size?: number }) {
   const def = appDef(id);
-  if (!def) return <span className="ln-appicon" style={{ width: size, height: size }} aria-hidden="true" />;
+  if (!def) return null;
   return (
     <span style={{ display: "inline-flex", ["--logo-a" as string]: def.logo.accentColor }}>
       <AppLogo accentPath={def.logo.a} inkPath={def.logo.b} accentDots={def.logo.dots} size={size} label={def.name} strokeWidth={def.logo.stroke?.(size)} />
@@ -12,7 +12,7 @@ export function AppIcon({ id, size = 28 }: { id: string; size?: number }) {
   );
 }
 
-/** The launcher's own mark: five short strokes, one per app. */
+/** The launcher's own mark: five short strokes, laid out like the five on a die. */
 export function LauncherMark({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Theatre Suite" style={{ flex: "none" }}>

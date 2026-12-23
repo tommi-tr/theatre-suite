@@ -131,7 +131,7 @@ pub fn session_start(app: AppHandle) -> Result<SessionStart, String> {
         None
     };
     atomic_write(&lock, std::process::id().to_string().as_bytes())?;
-    let open_file = std::env::args().skip(1).find(|a| is_granvelo_file(a));
+    let open_file = suite_shell::startup_file(&app);
     Ok(SessionStart { crashed, autosave, open_file })
 }
 

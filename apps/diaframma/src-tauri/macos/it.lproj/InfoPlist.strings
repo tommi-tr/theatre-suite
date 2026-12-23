@@ -1,0 +1,3 @@
+"NSLocalNetworkUsageDescription" = "Serve solo per la pagina sul telefono, quando la accendi, e per parlare con gli altri computer dello spettacolo.";
+"NSAudioCaptureUsageDescription" = "In Prove, Diaframma cambia il volume e l'uscita dei programmi che scegli. Non registra nulla.";
+"NSAppleEventsUsageDescription" = "In Prove, Diaframma mostra cosa suonano Spotify, Musica, VLC e QuickTime Player e dà loro i comandi play, pausa, avanti e indietro.";

@@ -5,7 +5,7 @@ import { AUDIO_H, AUDIO_MIN_H, BUTTON_H, draggedAudioHeight, goAtY, LAST_BOX_H, 
 const at = (page: number, y: number): GoAnchor => ({ page, y, quote: "", before: "", after: "" });
 const L = (id: string): Action => ({ id, kind: "light", ref: { sourceId: "g", itemId: id } });
 const S = (id: string): Action => ({ id, kind: "audio", ref: { sourceId: "d", itemId: id } });
-const V = (id: string): Action => ({ id, kind: "projection", projectionItemId: id });
+const V = (id: string): Action => ({ id, kind: "video", ref: { sourceId: "v", itemId: id } });
 const mk = (id: string, y: number, actions: Action[], page = 1): Go => ({ id, anchor: at(page, y), actions, givenBy: "both" });
 /** 1000 px pages: y = 0.1 → 100 px. */
 const toY = (a: AnchorPos) => (a.page - 1) * 1000 + a.y * 1000;

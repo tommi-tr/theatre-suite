@@ -150,6 +150,7 @@ export function createSimAudio(opts: SimAudioOptions = {}): SimAudio {
         if (immediate) voices = [];
         else for (const v of voices) v.fadeOut = Math.min(v.fadeOut ?? Infinity, STOP_ALL_SEC);
       }),
+    test: () => Promise.resolve(),
     setPaused: (paused) =>
       act(() => {
         pausedAll = paused;

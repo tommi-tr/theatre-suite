@@ -1,7 +1,7 @@
 # 10 — Granvelo (luci)
 
 ## Stato attuale (aggiornare a fine lavoro)
-**Granvelo** (`it.theatresuite.granvelo`, porta 1423): completa, formato `.granvelo` 1; motore DMX in `crates/dmx-engine`. Dettaglio di ciò che c'è e come provarlo: `12_granvelo_avanzamento.md`. Stato al 18/12/2026: rilasciata; **provata dall'utente su Windows reale e con il cavo USB-DMX** (dicembre 2026). **0.6.4** (18/12/2026, non ancora rilasciata): Tauri 2.13 e librerie aggiornate, codice inutilizzato tolto, avvio più leggero (la pagina del telefono carica lo schema luci solo quando è accesa); il codice del telefono è casuale davvero e nuovo a ogni accensione; la pagina del telefono gira su `crates/phone-server` (al massimo 16 richieste insieme, 5 s per richiesta, solo indirizzi della rete locale) al posto di `tiny_http`.
+**Granvelo** (`it.theatresuite.granvelo`, porta 1423): completa, formato `.granvelo` 1; motore DMX in `crates/dmx-engine`. Dettaglio di ciò che c'è e come provarlo: `12_granvelo_avanzamento.md`. Stato al 18/12/2026: rilasciata; **provata dall'utente su Windows reale e con il cavo USB-DMX** (dicembre 2026). **0.7.0** (23/12/2026, non ancora rilasciata): schema luci rifatto, stampa e telefono con lo stesso disegno, controller di gioco. **0.6.4** (18/12/2026): Tauri 2.13 e librerie aggiornate, codice inutilizzato tolto, avvio più leggero (la pagina del telefono carica lo schema luci solo quando è accesa); il codice del telefono è casuale davvero e nuovo a ogni accensione; la pagina del telefono gira su `crates/phone-server` (al massimo 16 richieste insieme, 5 s per richiesta, solo indirizzi della rete locale) al posto di `tiny_http`.
 
 
 Stato: sezione "Stato attuale" qui sotto. Specifica approvata dall'utente il 15/11/2026 (chat di definizione); **design approvato il 16/11/2026 (fase D)**. **Fasi 0 e 1 fatte il 16/11/2026 (versione 0.2.0 su `granvelo-dev`, build Windows verde); mai provata con un cavo vero.** Specifica, design e note per chi sviluppa sono anche nel repository in `docs/granvelo/`. Identificativo previsto `it.theatresuite.granvelo`, file `.granvelo`, ramo `granvelo-dev`, porta di sviluppo **1423**. Anteprima del design (canvas, 3 pagine): https://claude.ai/artifact/SKcCiWaAjvocz6wt9EEmiN
@@ -9,7 +9,7 @@ Stato: sezione "Stato attuale" qui sotto. Specifica approvata dall'utente il 15/
 ## Cos'è
 Software che **sostituisce il banco luci**: il computer comanda le luci tramite un **cavo USB-DMX**. Disegna il palco in 3D con le luci, le comanda con un banco virtuale e manda in scena le memorie durante lo spettacolo.
 - **Utenti**: soprattutto **compagnie amatoriali**. Deve essere chiarissima per chi non è un tecnico: parole semplici, nessun gergo da banco professionale non spiegato.
-- **Piattaforme**: **solo Windows 10/11** per ora, come tutta la suite. **macOS è rimandato** (deciso il 15/11/2026, sera): si scrive il codice senza precluderlo (la porta seriale e il 3D sono già multipiattaforma), ma non si costruiscono né si provano pacchetti macOS e non serve un workflow CI macOS.
+- **Piattaforme**: Windows 10/11 e macOS 13 o successivo (dalla 0.7.0). Sul Mac il cavo USB-DMX si vede con i driver già presenti nel sistema.
 - **Un universo DMX** (512 canali) basta. Il formato prevede comunque il numero di universo (sempre 1), per non chiudere la strada a dopo.
 - Tema predefinito **scuro** (app di scena). Lingua italiana, interfaccia predisposta per l'inglese.
 - **Da sola**: per ora **nessun collegamento** con Diaframma, Bardo e Cantinella, e quindi niente "Torna al launcher" (vedi 02) finché non sarà nel launcher. L'inserimento nel launcher (aprire, creare, installare) si decide più avanti con l'utente. Nella pagina Theatre Suite del launcher compare già come segnaposto "Luci (In arrivo)".
@@ -59,7 +59,7 @@ I simboli vivono in `packages/ui/src/icons.tsx` (o in un modulo dell'app, se res
 - **Indirizzi DMX** come si impostano sulle luci (il tastierino dietro i PAR): manuale per luce o per gruppo, oppure **numerazione automatica** cliccando le luci in ordine (indirizzi consecutivi secondo il numero di canali). Se una luce si toglie gli indirizzi **non** si ricalcolano (predefinito).
 - **Mappa degli indirizzi**: griglia dei 512 canali con quelli occupati, i conflitti in ambra.
 - **Luce "non usata in questa produzione"**: resta nel disegno in grigio e i suoi indirizzi restano fermi.
-- **Stampe per gli elettricisti** (PDF): pianta delle luci vista dall'alto ed elenco con numero, tipo, canali, indirizzo e posizione.
+- **Stampe per gli elettricisti** (PDF): schema luci visto dall'alto (A4 o A3) ed elenco con numero, tipo, canali, indirizzo e posizione.
 - **Scenografia**: parallelepipedo, cono, sfera, rettangolo piano, cilindro; si inclinano, ruotano e spostano, con un colore. Entrano ed escono di scena e **si salvano con le memorie**.
 
 ### Banco

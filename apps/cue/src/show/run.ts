@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { TFunc } from "@theatre-suite/core";
-import { numberGos, sortGos, type Go, type LightAction } from "../model/gos";
+import { LEVEL_MAX, LEVEL_MIN, numberGos, sortGos, updateAction, type AudioAction, type Go, type LightAction } from "../model/gos";
 import {
   back,
   blackout,
@@ -18,6 +18,7 @@ import {
   snapshot,
   stopAudio,
   togglePause,
+  type AudioPlaying,
   type EngineCommand,
   type PlaybackSnapshot,
   type PlaybackState,
@@ -26,18 +27,17 @@ import {
   type Schedule,
   type StepResult,
 } from "../model/playback";
-import { checkRemoteBack, checkRemoteGo, remoteToggleApplies, refusalText as linkRefusalText, routeAction, type LinkOp } from "../model/link";
+import { checkRemoteBack, checkRemoteGo, linkUp, remoteToggleApplies, refusalText as linkRefusalText, routeAction, type LinkOp } from "../model/link";
 import { doublePress } from "./keys";
 import { linkApi } from "../lib/link";
 import { linkInfo } from "../store/link";
 import { audioApi, engineId } from "../lib/audio";
 import { dmxApi } from "../lib/dmx";
-import { pptErrorText } from "../lib/ppt";
-import { projErrorText, runProjection, setBlank, useProj } from "../lib/projection";
 import { runCommands } from "../lib/showRunner";
 import { useDoc } from "../store/doc";
 import { useLibrary } from "../store/library";
 import { useOutputs } from "../store/outputs";
+import { aim, NoVideoShow, runVideo, useStage } from "../store/stage";
 import { useUi } from "../store/ui";
 
 /**
@@ -63,6 +63,10 @@ export interface RunStore {
   pausedMs: number;
   /** A GO that will start by itself: which and when (for the button). */
   autoPending: { goId: string; at: number | null } | null;
+  /** The blank image covers the screens (T). */
+  safety: boolean;
+  /** The step of Video on the screens (it may have come by itself after the one of the GO). */
+  onScreen: string | null;
 }
 
 const initial = (gos: readonly Go[] = []): RunStore => ({
@@ -76,6 +80,8 @@ const initial = (gos: readonly Go[] = []): RunStore => ({
   pausedAt: null,
   pausedMs: 0,
   autoPending: null,
+  safety: false,
+  onScreen: null,
 });
 
 export const useRun = create<RunStore>(() => initial());
@@ -118,16 +124,17 @@ async function run(commands: readonly EngineCommand[]) {
     dmx,
     audio,
     library: useLibrary.getState().library,
-    projection: (cmd) => runProjection(cmd.action),
+    video: runVideo,
     onError: (cmd, e) => {
       console.error("engine command failed", cmd, e);
       const t = toastT;
       if (!t) return;
       if (cmd.kind === "light" || cmd.kind.startsWith("dmx")) say(t("The lights did not answer: check the DMX output (status bar)."), "error");
       else if (cmd.kind.startsWith("audio")) say(t("The sound did not answer: check the audio output (status bar)."), "error");
-      else if (cmd.kind === "projection") say(cmd.action?.kind === "powerpoint" ? pptErrorText(t, e) : projErrorText(t, e), "error");
+      else say(e instanceof NoVideoShow ? t("This show has no Video file yet: link it in Prepare.") : t("The screens did not answer: check them in Controls."), "error");
     },
   });
+  aim();
 }
 
 export function refusalText(t: TFunc, r: Refusal): string {
@@ -176,7 +183,7 @@ function apply(t: TFunc, res: StepResult, opts: { quiet?: Refusal[]; silent?: bo
   }
   useRun.setState(patch);
   if (res.schedule) scheduleAuto(t, res.schedule);
-  if (res.skipped.length) say(t("Some actions of this GO were skipped: their memory or track is missing."), "error");
+  if (res.skipped.length) say(t("Some actions of this GO were skipped: their memory, track or picture is missing."), "error");
   void run(res.commands);
   if (res.fired.length || res.state.standbyId !== prev.playback.standbyId) afterStandbyChange(res.fired.length > 0);
   if (res.fired.length) for (const f of firedListeners) f(res.fired, opts.by ?? "primary");
@@ -191,20 +198,25 @@ export function onFired(fn: FiredListener): () => void {
   return () => firedListeners.delete(fn);
 }
 
+/** Did the command really happen? (The controller confirms it with a vibration.) */
+export type Done = Promise<boolean>;
+const no = (text: string, kind: "info" | "error" = "info"): Done => {
+  if (text) say(text, kind);
+  return Promise.resolve(false);
+};
+
 /**
  * Where a Show action goes (model/link.ts `routeAction`): applied here (no link, or this is the primary, whose
  * state the link then publishes), asked to the primary (secondary), or refused in words.
  */
-function routed(t: TFunc, op: LinkOp, local: () => void) {
+function routed(t: TFunc, op: LinkOp, local: () => Refusal | null): Done {
   const r = routeAction(linkInfo(), op);
-  if (r.kind === "local") return local();
-  if (r.kind === "refuse") return say(linkRefusalText(r.reason, t));
-  linkApi()
+  if (r.kind === "local") return Promise.resolve(local() === null);
+  if (r.kind === "refuse") return no(linkRefusalText(r.reason, t));
+  return linkApi()
     .request(op)
-    .then((o) => {
-      if (!o.ok) say(linkRefusalText(o.reason, t));
-    })
-    .catch(() => say(linkRefusalText("timeout", t)));
+    .then((o) => (o.ok ? true : no(linkRefusalText(o.reason, t))))
+    .catch(() => no(linkRefusalText("timeout", t)));
 }
 
 /* ------------------------------------------------------------------ */
@@ -256,43 +268,56 @@ function scheduleAuto(t: TFunc, s: Schedule) {
 const lookup = () => useLibrary.getState().library.lookup;
 
 /** GO (Space, pedal): fires the standby. */
-export function runGo(t: TFunc) {
+export function runGo(t: TFunc): Done {
   const st = useRun.getState();
   const gos = gosNow();
-  if (!gos.length) return say(t("This show has no GOs yet: create them in Prepare by dragging memories and tracks onto the script."));
+  if (!gos.length) return no(t("This show has no GOs yet: create them in Prepare by dragging memories and tracks onto the script."));
   const sb = gos.find((g) => g.id === st.playback.standbyId);
   const can = sb ? canGive(sb, st.role) : { ok: true as const };
-  if (!can.ok) return say(refusalText(t, can.reason));
-  routed(t, { kind: "go", standbyId: st.playback.standbyId }, () => void apply(t, go(st.playback, gos, { role: st.role, lookup: lookup() })));
+  if (!can.ok) return no(refusalText(t, can.reason));
+  return routed(t, { kind: "go", standbyId: st.playback.standbyId }, () => apply(t, go(st.playback, gos, { role: st.role, lookup: lookup() })));
 }
 
 /** Indietro (Backspace). */
-export function runBack(t: TFunc) {
-  routed(t, { kind: "back", fromLastGoId: useRun.getState().playback.lastGoId }, () => void apply(t, back(useRun.getState().playback, gosNow(), { lookup: lookup() })));
+export function runBack(t: TFunc): Done {
+  return routed(t, { kind: "back", fromLastGoId: useRun.getState().playback.lastGoId }, () => apply(t, back(useRun.getState().playback, gosNow(), { lookup: lookup() })));
 }
 
 /** A click on a GO button: a future GO becomes standby. */
-export function runClick(t: TFunc, goId: string) {
-  routed(t, { kind: "standby", goId }, () => void apply(t, click(useRun.getState().playback, gosNow(), goId), { quiet: ["alreadyStandby"] }));
+export function runClick(t: TFunc, goId: string): Done {
+  return routed(t, { kind: "standby", goId }, () => apply(t, click(useRun.getState().playback, gosNow(), goId), { quiet: ["alreadyStandby"] }));
 }
 
-export function runPause(t: TFunc) {
-  routed(t, { kind: "pause", on: !useRun.getState().playback.paused }, () => void apply(t, togglePause(useRun.getState().playback)));
+/** The GO after (+1) or before (−1) the standby becomes the standby; at the ends of the show nothing happens. */
+export function runStandbyMove(t: TFunc, delta: 1 | -1): Done {
+  const id = standbyBeside(gosNow(), useRun.getState().playback.standbyId, delta);
+  return id ? runClick(t, id) : Promise.resolve(false);
 }
 
-export function runBlackout(t: TFunc) {
-  routed(t, { kind: "blackout", on: !useRun.getState().playback.blackout }, () => void apply(t, blackout(useRun.getState().playback)));
+/** The GO beside the standby in script order; after the last GO (no standby) the one before is the last. */
+export function standbyBeside(gos: readonly Go[], standbyId: string | null, delta: 1 | -1): string | null {
+  const list = sortGos(gos);
+  const at = standbyId === null ? list.length : list.findIndex((g) => g.id === standbyId);
+  return at < 0 ? null : (list[at + delta]?.id ?? null);
+}
+
+export function runPause(t: TFunc): Done {
+  return routed(t, { kind: "pause", on: !useRun.getState().playback.paused }, () => apply(t, togglePause(useRun.getState().playback)));
+}
+
+export function runBlackout(t: TFunc): Done {
+  return routed(t, { kind: "blackout", on: !useRun.getState().playback.blackout }, () => apply(t, blackout(useRun.getState().playback)));
 }
 
 /** Fade to black in the time of the show (Settings; default 3 s); again = back up in the same time. */
-export function runFadeToBlack(t: TFunc) {
-  routed(t, { kind: "fadeToBlack", on: !useRun.getState().playback.ftb }, () => void apply(t, fadeToBlack(useRun.getState().playback, ftbSeconds())));
+export function runFadeToBlack(t: TFunc): Done {
+  return routed(t, { kind: "fadeToBlack", on: !useRun.getState().playback.ftb }, () => apply(t, fadeToBlack(useRun.getState().playback, ftbSeconds())));
 }
 
 const ftbSeconds = () => useDoc.getState().show?.settings.ftbSeconds ?? 3;
 
-export function runStopAudio(t: TFunc) {
-  routed(t, { kind: "stopAudio" }, () => void apply(t, stopAudio(useRun.getState().playback)));
+export function runStopAudio(t: TFunc): Done {
+  return routed(t, { kind: "stopAudio" }, () => apply(t, stopAudio(useRun.getState().playback)));
 }
 
 /** E: the first press arms (the command blinks), a second within 1 s turns the emergency on. */
@@ -308,15 +333,22 @@ export function runEmergencyPress(t: TFunc, now = Date.now()) {
     }, 1050);
     return;
   }
-  routed(t, { kind: "emergency", on: true }, () => {
+  void runEmergency(t);
+}
+
+/** The emergency at once (the second E, or its button on the controller held for a second). */
+export function runEmergency(t: TFunc): Done {
+  if (useRun.getState().playback.emergency) return Promise.resolve(false);
+  return routed(t, { kind: "emergency", on: true }, () => {
     clearAuto();
-    apply(t, emergency(st.playback));
+    const refused = apply(t, emergency(useRun.getState().playback));
     useRun.setState({ preset: false, autoPending: null });
+    return refused;
   });
 }
 
-export function runLeaveEmergency(t: TFunc) {
-  routed(t, { kind: "emergency", on: false }, () => void apply(t, leaveEmergency(useRun.getState().playback, gosNow(), { lookup: lookup() })));
+export function runLeaveEmergency(t: TFunc): Done {
+  return routed(t, { kind: "emergency", on: false }, () => apply(t, leaveEmergency(useRun.getState().playback, gosNow(), { lookup: lookup() })));
 }
 
 /** The memory in scene now (for Piazzato off), or null. */
@@ -329,20 +361,20 @@ function lightInScene(): { goId: string; action: LightAction } | null {
 }
 
 /** Q: Piazzato rapido on (the memory chosen in the settings, with its times) and off (back to the memory in scene). */
-export function runPreset(t: TFunc) {
+export function runPreset(t: TFunc): Done {
   toastT = t;
-  if (linkInfo().role === "secondary" && !linkInfo().simulated) return say(t("The preset is for the primary computer."));
+  if (linkInfo().role === "secondary" && !linkInfo().simulated) return no(t("The preset is for the primary computer."));
   const st = useRun.getState();
-  if (st.playback.emergency) return say(refusalText(t, "emergency"));
+  if (st.playback.emergency) return no(refusalText(t, "emergency"));
   const ref = useDoc.getState().show?.settings.presetRef ?? null;
-  if (!ref) return say(t("No preset chosen yet: choose its memory in Settings → Outputs."));
+  if (!ref) return no(t("No preset chosen yet: choose its memory in Settings → Outputs."));
   const lib = useLibrary.getState().library;
   const mem = lib.lookup.memory(ref);
-  if (!mem) return say(t("The preset memory is missing from its Granvelo file: choose it again in Settings → Outputs."), "error");
+  if (!mem) return no(t("The preset memory is missing from its Granvelo file: choose it again in Settings → Outputs."), "error");
   if (!st.preset) {
     useRun.setState({ preset: true });
     void run([{ kind: "light", goId: null, actionId: null, ref, transition: mem }]);
-    return;
+    return Promise.resolve(true);
   }
   useRun.setState({ preset: false });
   const live = lightInScene();
@@ -352,13 +384,63 @@ export function runPreset(t: TFunc) {
       ? { kind: "light", goId: live.goId, actionId: live.action.id, ref: live.action.ref, transition: lightTimes(live.action, liveMem) }
       : { kind: "light", goId: null, actionId: null, ref: null, transition: mem },
   ]);
+  return Promise.resolve(true);
 }
 
-/** T: Tappo, the blank image on the output and back (Emergenza and Back also blank it). */
-export function runBlank(t: TFunc) {
-  toastT = t;
-  const on = !useProj.getState().blank;
-  void setBlank(on).catch((e) => say(projErrorText(t, e), "error"));
+/** T: Tappo, the blank image of the Video file over everything on the screens, and back. The next GO with a picture takes it away. */
+export function runBlank(t: TFunc): Done {
+  return routed(t, { kind: "blank", on: !useRun.getState().safety }, () => blank(t));
+}
+
+function blank(t: TFunc): Refusal | null {
+  if (useRun.getState().playback.emergency) {
+    say(refusalText(t, "emergency"));
+    return "emergency";
+  }
+  const p = useStage.getState().projector;
+  if (!p) {
+    say(t("This show has no Video file yet: link it in Prepare."));
+    return "unknownGo";
+  }
+  p.setSafety(!p.getState().safety);
+  return null;
+}
+
+/** One press of the volume keys (dB). */
+const LEVEL_STEP = 1;
+
+/** The last sound given that is still playing (the one its volume keys move), or null. */
+export function soundInFront(): AudioPlaying | null {
+  const inScene = columns(useRun.getState().playback, gosNow()).audio.inScene;
+  const voices = useOutputs.getState().audio?.voices ?? null;
+  // The secondary has no engine: there the GOs say what plays.
+  const li = linkInfo();
+  const live = voices && !(li.role === "secondary" && !li.simulated) ? new Set(voices.filter((v) => v.fading !== "out").map((v) => v.trackId)) : null;
+  const on = live ? inScene.filter((p) => live.has(engineId(p.ref.sourceId, p.engineTrackId))) : inScene;
+  return on[on.length - 1] ?? null;
+}
+
+/**
+ * Volume of the sound in scene, one step up or down: it changes the level of its GO, so it is heard now, it stays for
+ * the next time and it is one of the changes of the evening.
+ */
+export function runVolume(t: TFunc, dir: 1 | -1): Done {
+  const li = linkInfo();
+  if (li.role === "secondary" && !li.simulated && (li.commandsTaken || !linkUp(li) || li.status === "unavailable"))
+    return no(linkRefusalText(li.commandsTaken ? "commandsTaken" : li.status === "unavailable" ? "unavailable" : "notConnected", t));
+  const p = soundInFront();
+  if (!p) return no(t("No sound is playing: there is no volume to change."));
+  const action = gosNow()
+    .find((g) => g.id === p.goId)
+    ?.actions.find((a): a is AudioAction => a.id === p.actionId && a.kind === "audio");
+  if (!action) return Promise.resolve(false);
+  const was = action.levelDb ?? 0;
+  const level = Math.min(LEVEL_MAX, Math.max(LEVEL_MIN, Math.round((was + dir * LEVEL_STEP) * 10) / 10));
+  if (level === was) return Promise.resolve(false);
+  useDoc.getState().change((s) => ({ ...s, gos: updateAction(s.gos, p.goId, p.actionId, { levelDb: level || undefined } as Partial<AudioAction>) }), `level:${p.actionId}`);
+  const name = useLibrary.getState().library.track(p.ref)?.name ?? "";
+  say(t("{name}: volume {db} dB over its own", { name, db: (level > 0 ? "+" : level < 0 ? "−" : "") + Math.abs(level) }));
+  return Promise.resolve(true);
 }
 
 export function setLocked(locked: boolean) {
@@ -391,6 +473,8 @@ export interface SharedRun {
   pausedMs: number;
   preset: boolean;
   autoPending: RunStore["autoPending"];
+  safety: boolean;
+  onScreen: string | null;
 }
 
 export const sharedRun = (s: RunStore): SharedRun => ({
@@ -400,6 +484,8 @@ export const sharedRun = (s: RunStore): SharedRun => ({
   pausedMs: s.pausedMs,
   preset: s.preset,
   autoPending: s.autoPending,
+  safety: s.safety,
+  onScreen: s.onScreen,
 });
 
 /** Secondary: shows the primary's state (buttons, columns, running time). Anything that is not a state is ignored. */
@@ -415,6 +501,8 @@ export function applySharedRun(raw: unknown): boolean {
     pausedMs: x.pausedMs ?? 0,
     preset: !!x.preset,
     autoPending: x.autoPending ?? null,
+    safety: !!x.safety,
+    onScreen: typeof x.onScreen === "string" ? x.onScreen : null,
   });
   if (p.standbyId !== prev.standbyId || p.lastGoId !== prev.lastGoId) afterStandbyChange(p.lastGoId !== prev.lastGoId);
   return true;
@@ -453,6 +541,9 @@ export function handleRequest(t: TFunc, requestId: string, op: LinkOp): void {
     case "stopAudio":
       apply(t, stopAudio(st.playback), by);
       break;
+    case "blank":
+      if (remoteToggleApplies(op.on, st.safety)) blank(t);
+      break;
     case "emergency":
       if (!remoteToggleApplies(op.on, st.playback.emergency)) break;
       if (st.playback.emergency) apply(t, leaveEmergency(st.playback, gos, { lookup: lookup() }), by);
@@ -490,7 +581,8 @@ export function resetRun(gos: readonly Go[], snap?: PlaybackSnapshot | null) {
   clearAuto();
   const s = initial(gos);
   if (snap) s.playback = restore(snap, gos);
-  useRun.setState({ ...s, role: useRun.getState().role });
+  const { role, safety, onScreen } = useRun.getState();
+  useRun.setState({ ...s, role, safety, onScreen });
 }
 
 /**

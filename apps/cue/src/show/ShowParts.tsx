@@ -1,4 +1,3 @@
-import { useProj } from "../lib/projection";
 import { useEffect, useState } from "react";
 import { useLang, useT } from "@theatre-suite/core";
 import { AlertBand, Button, HoldButton, Icon, Kbd, KeyCommand, KeyCommandBar, OutputPill, type OutputPillState } from "@theatre-suite/ui";
@@ -8,8 +7,10 @@ import { actionKeyText } from "./keys";
 import { dmxLinkText } from "../lib/dmx";
 import { useDoc } from "../store/doc";
 import { useOutputs } from "../store/outputs";
+import { screensState, useStage } from "../store/stage";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
+import { PadChip } from "./pad";
 import { FACTOR_STEP, useAutoScroll } from "../script/follow";
 import { scriptLive } from "../script/view";
 import {
@@ -51,7 +52,6 @@ export function ShowStatusLine() {
   const gos = useDoc((s) => s.show?.gos ?? []);
   const ftbSeconds = useDoc((s) => s.show?.settings.ftbSeconds ?? 3);
   const run = useRun();
-  const blank = useProj((s) => s.blank);
   const keymap = useKeymap();
   const now = useNow(500);
   const pb = run.playback;
@@ -82,6 +82,7 @@ export function ShowStatusLine() {
         )}
       </span>
       <OutputPills />
+      <PadChip />
       <span className="ts-spacer" />
       <KeyCommandBar className="cue-showbar__cmds">
         <KeyCommand keys={k("pause")} active={pb.paused} onMouseDown={noFocus} onClick={() => runPause(t)} title={t("Stops light fades and sounds where they are; again to go on")}>
@@ -90,7 +91,7 @@ export function ShowStatusLine() {
         <KeyCommand keys={k("preset")} active={run.preset} disabled={em} onMouseDown={noFocus} onClick={() => runPreset(t)} title={t("The preset memory chosen in the settings; again to go back")}>
           {t("Preset")}
         </KeyCommand>
-        <KeyCommand keys={k("blank")} active={blank} onMouseDown={noFocus} onClick={() => runBlank(t)} title={t("Blank image on the output, and back")}>
+        <KeyCommand keys={k("blank")} active={run.safety} disabled={em} onMouseDown={noFocus} onClick={() => runBlank(t)} title={t("Blank image on the screens, and back")}>
           {t("Blank")}
         </KeyCommand>
         <KeyCommand keys={k("blackout")} active={pb.blackout} disabled={em} onMouseDown={noFocus} onClick={() => runBlackout(t)} title={t("Everything dark at once; press again to bring it back")}>
@@ -113,7 +114,7 @@ export function ShowStatusLine() {
           armed={run.emergencyArmedAt !== null}
           onMouseDown={noFocus}
           onClick={() => (em ? runLeaveEmergency(t) : runEmergencyPress(t))}
-          title={em ? t("Back to the show") : t("Press twice within a second: emergency lights, every sound out, projections blank")}
+          title={em ? t("Back to the show") : t("Press twice within a second: emergency lights, every sound out, blank image on the screens")}
         >
           {em ? t("Emergency on") : run.emergencyArmedAt !== null ? t("Press E again") : t("Emergency")}
         </KeyCommand>
@@ -122,12 +123,15 @@ export function ShowStatusLine() {
   );
 }
 
-/** Luci DMX and Audio: what each output is doing (real or simulated); a click opens Settings → Outputs. */
+/** Luci DMX, Audio and (with a Video file) the screens: what each output is doing (real or simulated); a click opens its settings. */
 export function OutputPills() {
   const t = useT();
   const dmx = useOutputs((s) => s.dmx);
   const audio = useOutputs((s) => s.audio);
   const audioSim = useOutputs((s) => s.audioSimulated);
+  const screens = useStage(screensState);
+  const screenText = { none: "", away: t("On the primary"), closed: t("Closed"), lost: t("The projector is no longer connected"), waiting: t("No projector found"), pattern: t("Test grid on"), on: t("Open (state)") }[screens];
+  const screenState: OutputPillState = screens === "on" || screens === "pattern" ? "ok" : screens === "lost" ? "stop" : screens === "waiting" ? "warn" : "idle";
   const open = () => useUi.getState().openSettings("outputs");
   const link = dmx?.link ?? { state: "idle" as const };
   const dmxState: OutputPillState = link.state === "connected" ? "ok" : link.state === "connecting" ? "warn" : link.state === "lost" || link.state === "error" ? "stop" : "idle";
@@ -137,15 +141,17 @@ export function OutputPills() {
     <span className="cue-showbar__pills">
       <OutputPill state={dmxState} busy={link.state === "connecting"} label={t("DMX lights")} detail={dmxLinkText(t, link)} onClick={open} chevron={false} title={t("Lights output (Settings → Outputs)")} />
       <OutputPill state={audioState} label={t("Audio")} detail={audioText} onClick={open} chevron={false} title={t("Sound output (Settings → Outputs)")} />
+      {screens === "none" ? null : <OutputPill state={screenState} label={t("Screens")} detail={screenText} onClick={() => useUi.getState().openSettings("screens")} chevron={false} title={t("Projectors and screens (Settings → Screens)")} />}
     </span>
   );
 }
 
-/** Bands over the Show: emergency (red), DMX cable unplugged (red), Blackout / Fade to black holding the stage dark (amber). */
+/** Bands over the Show: emergency (red), DMX cable or projector unplugged (red), Blackout / Fade to black holding the stage dark (amber). */
 export function ShowBands() {
   const t = useT();
   const pb = useRun((s) => s.playback);
   const lost = useOutputs((s) => s.dmx?.link.state === "lost");
+  const screenLost = useStage((s) => s.lost);
   return (
     <>
       {pb.emergency ? (
@@ -162,6 +168,11 @@ export function ShowBands() {
       {lost ? (
         <AlertBand tone="stop" title={t("DMX cable unplugged.")}>
           {t("The lights stay as they are. Plug the cable back in: Cue reconnects by itself.")}
+        </AlertBand>
+      ) : null}
+      {screenLost ? (
+        <AlertBand tone="stop" title={t("The projector is no longer connected.")}>
+          {t("Check its cable and that it is on: the picture comes back by itself. GO keeps working.")}
         </AlertBand>
       ) : null}
       {!pb.emergency && (pb.blackout || pb.ftb) ? (

@@ -25,7 +25,23 @@ export interface EnvPoint {
   t: number;
   /** Level 0…1 (1 = track volume). */
   v: number;
+  /** Bend of the stretch from this point to the next: -1 (slow, then fast) … +1 (fast, then slow). Missing = 0. */
+  b?: number;
 }
+
+/** The rest of the tone of a track: everything is off by default. */
+export interface Tone {
+  /** Everything below is removed (Hz, 0 = off). */
+  lowCut: number;
+  /** Everything above is removed (Hz, 0 = off). */
+  highCut: number;
+  /** A touch of distortion, 0…1. */
+  drive: number;
+  mono: boolean;
+  /** Echo of a room, 0…1. */
+  room: number;
+}
+export const FLAT_TONE: Tone = { lowCut: 0, highCut: 0, drive: 0, mono: false, room: 0 };
 
 export interface TrackFile {
   /** Absolute path at the time of saving. */
@@ -52,6 +68,9 @@ export interface Track {
   loopOn: boolean;
   volumeDb: number;
   eq: Eq;
+  /** Frequencies of the five bands (Hz); null = the standard ones (`EQ_BANDS`). */
+  eqFreqs: Eq | null;
+  tone: Tone;
   /** Balance, -1 (left) … +1 (right). */
   pan: number;
   inSec: number;
@@ -95,6 +114,8 @@ export function newTrack(id: string): Track {
     loopOn: false,
     volumeDb: 0,
     eq: [...FLAT_EQ],
+    eqFreqs: null,
+    tone: { ...FLAT_TONE },
     pan: 0,
     inSec: 0,
     outSec: null,

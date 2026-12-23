@@ -1,26 +1,42 @@
-/* The electricians' sheets: black on white, also with the dark theme or the dark stage. The same markup is shown in the
-   preview of the "Stampa" dialog (scaled down) and handed to the printer (#gv-print, only visible when printing). */
+/* The electricians' sheets: ink on white paper, whatever the theme of the screen. The same markup is shown in the preview
+   of the "Stampa" dialog (scaled down) and handed to the printer (#gv-print, only visible when printing). */
 
 .gv-sheet {
-  --gv-symbol-stroke: #2a2a2a;
-  --gv-lens-off: #ffffff;
-  --sb: #b45309;
-  --accent: #2a2a2a;
-  --accent-soft: transparent;
+  --gp-paper: #fff;
+  --gp-floor: #fff;
+  --gp-body: #fff;
+  --gp-lens: #d9dadd;
+  --gp-piece: #ededee;
+  --gp-line: #b4b6bb;
+  --gp-line-2: #7d8087;
+  --gp-bar: #3c3f46;
+  --gp-ink: #14151a;
+  --gp-ink-2: #2d2f36;
+  --gp-ink-3: #5f6470;
+  --gp-accent: #14151a;
+  --gp-accent-soft: transparent;
+  --gp-warn: #14151a;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   background: #fff;
-  color: #111;
-  font-family: Geist, system-ui, "Segoe UI", sans-serif;
-  font-size: 10.5pt;
+  color: #14151a;
+  font-family: var(--font-ui);
+  font-size: 10pt;
   line-height: 1.3;
 }
-.gv-sheet--plan {
+.gv-sheet--plot {
+  padding: 10mm;
+}
+.gv-sheet--a4 {
   width: 297mm;
   height: 210mm;
-  padding: 10mm;
-  page: gv-plan;
+  page: gv-plot-a4;
+}
+.gv-sheet--a3 {
+  width: 420mm;
+  height: 297mm;
+  page: gv-plot-a3;
 }
 .gv-sheet--list {
   width: 210mm;
@@ -28,67 +44,86 @@
   padding: 12mm;
   page: gv-list;
 }
+
+/* Title, what the sheet is, the date at the right. */
+.gv-sheet__head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 4mm;
+  padding-bottom: 2.2mm;
+  border-bottom: 0.6pt solid #14151a;
+}
 .gv-sheet__head h1 {
   margin: 0;
   font-size: 15pt;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
+  line-height: 1.15;
 }
-.gv-sheet__head p {
-  margin: 2pt 0 8pt;
-  color: #555;
-  font-size: 10pt;
+.gv-sheet__what {
+  font-size: 11pt;
+  font-weight: 500;
+  white-space: nowrap;
 }
-.gv-sheet--plan .gv-sheet__head {
-  padding-bottom: 3mm;
+.gv-sheet__note,
+.gv-sheet__date {
+  font-size: 9pt;
+  color: #5f6470;
+  white-space: nowrap;
+}
+.gv-sheet__date {
+  margin-left: auto;
 }
 .gv-sheet__body {
   flex: 1;
   min-height: 0;
   display: flex;
-  gap: 6mm;
+  gap: 8mm;
+  padding: 3mm 0;
 }
-.gv-sheet__plan {
+.gv-sheet__plot {
   flex: 1;
   min-width: 0;
   height: 100%;
   display: block;
 }
-.gv-sheet__legend {
+.gv-sheet__beside {
   flex: none;
-  width: 52mm;
-  display: flex;
-  flex-direction: column;
-  gap: 2.2mm;
-  padding-left: 5mm;
-  border-left: 0.4pt solid #bbb;
-  font-size: 9pt;
-  color: #222;
+  width: 104mm;
 }
-.gv-sheet__legendtitle {
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 7.5pt;
-  color: #666;
+.gv-sheet__beside h2 {
+  margin: 0 0 1mm;
+  font-size: 11pt;
+  font-weight: 500;
 }
-.gv-sheet__legenditem {
+.gv-sheet__key {
+  flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2mm;
-}
-.gv-sheet__legendnote {
-  margin: auto 0 0;
-  color: #666;
+  gap: 1.2mm 5mm;
+  padding-top: 2mm;
+  border-top: 0.4pt solid #b4b6bb;
   font-size: 8.5pt;
+  color: #2d2f36;
 }
-.gv-sheet__empty {
-  color: #666;
+.gv-sheet__key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4mm;
+  white-space: nowrap;
 }
+.gv-sheet__key .gv-sheet__hint {
+  margin-left: auto;
+  color: #5f6470;
+}
+
+/* The list. */
 .gv-sheet__table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 10pt;
+  font-size: 9.5pt;
 }
 .gv-sheet__table thead {
   display: table-header-group;
@@ -96,59 +131,78 @@
 .gv-sheet__table thead th {
   text-align: left;
   font-size: 8pt;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #555;
-  padding: 2pt 5pt;
-  border-bottom: 0.8pt solid #222;
+  font-weight: 500;
+  color: #5f6470;
+  padding: 2.4mm 5pt 1mm;
 }
 .gv-sheet__table td {
-  padding: 3pt 5pt;
-  border-bottom: 0.4pt solid #ccc;
-  vertical-align: baseline;
+  padding: 2.6pt 5pt;
+  border-bottom: 0.4pt solid #d5d7db;
+  vertical-align: middle;
 }
 .gv-sheet__table tr {
   break-inside: avoid;
 }
 .gv-sheet__table .is-num {
   text-align: right;
-  width: 16mm;
+  width: 13mm;
   font-variant-numeric: tabular-nums;
 }
-.gv-sheet__table td.is-num:nth-child(5) {
+.gv-sheet__table td.is-num:first-child {
+  font-weight: 600;
+}
+.gv-sheet__table .is-sym {
+  width: 8mm;
+  padding: 0 2pt;
+}
+.gv-sheet__table .is-sym svg {
+  display: block;
+}
+.gv-sheet__table .is-dmx {
   width: 24mm;
+  font-family: var(--font-mono);
+  white-space: nowrap;
 }
 .gv-sheet__group th {
   text-align: left;
-  background: #eeeeec;
-  padding: 3pt 5pt;
+  padding: 9pt 5pt 2.5pt;
   font-size: 10pt;
-  border-top: 6pt solid #fff;
+  font-weight: 600;
+  border-bottom: 0.6pt solid #5f6470;
   break-after: avoid;
 }
 .gv-sheet__group th span {
   font-weight: 400;
-  color: #555;
+  font-size: 9pt;
+  color: #5f6470;
 }
 .gv-sheet__table tr.is-unused td {
-  color: #888;
+  color: #7d8087;
 }
-.gv-sheet__table tr.is-unused em {
+.gv-sheet__table tr.is-unused .is-sym {
+  opacity: 0.5;
+}
+.gv-sheet__table em {
+  margin-left: 5pt;
   font-style: normal;
-  font-size: 8pt;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border: 0.5pt solid #aaa;
-  border-radius: 2pt;
-  padding: 0 3pt;
-  margin-left: 3pt;
+  font-size: 8.5pt;
+}
+.gv-sheet__table--tight {
+  font-size: 8.5pt;
+}
+.gv-sheet__table--tight td {
+  padding: 1.1pt 4pt;
+}
+.gv-sheet__table--tight .gv-sheet__group th {
+  padding: 5pt 4pt 1.2pt;
+  font-size: 9pt;
 }
 
 /* ---------- Preview in the dialog ---------- */
 .gv-printprev__bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   margin-bottom: 10px;
 }
 .gv-printprev__sizes,
@@ -168,9 +222,12 @@
   border-radius: 8px;
 }
 .gv-printprev .gv-sheet {
-  zoom: 0.54;
+  zoom: 0.72;
   flex: none;
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+.gv-printprev .gv-sheet--a3 {
+  zoom: 0.52;
 }
 .gv-printprev__empty {
   color: var(--text-3);
@@ -181,8 +238,12 @@
 #gv-print {
   display: none;
 }
-@page gv-plan {
+@page gv-plot-a4 {
   size: A4 landscape;
+  margin: 10mm;
+}
+@page gv-plot-a3 {
+  size: A3 landscape;
   margin: 10mm;
 }
 @page gv-list {
@@ -197,6 +258,12 @@
   body {
     background: #fff !important;
   }
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: visible;
+  }
   #gv-print {
     display: block;
   }
@@ -205,90 +272,28 @@
     padding: 0;
     zoom: 1;
   }
-  #gv-print .gv-sheet--plan {
-    width: 277mm;
-    height: 190mm;
+  #gv-print .gv-sheet--plot {
     break-after: page;
   }
+  /* A hair less than the room inside the margins, so that rounding never makes an empty page. */
+  #gv-print .gv-sheet--a4 {
+    width: 277mm;
+    height: 189mm;
+  }
+  #gv-print .gv-sheet--a3 {
+    width: 400mm;
+    height: 276mm;
+  }
   #gv-print .gv-sheet--list {
+    display: block;
     width: 186mm;
     min-height: 0;
   }
-  #gv-print .gv-sheet--plan:last-child {
+  #gv-print .gv-sheet--plot:last-child {
     break-after: auto;
   }
   #gv-print * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-}
-
-/* ---------- Schema luci (Allestimento) ---------- */
-.gv-plot {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0 0 4px;
-}
-.gv-plot--empty {
-  align-items: center;
-  justify-content: center;
-}
-.gv-plot__bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-}
-.gv-plot__sheets.gv-printprev {
-  flex: 1;
-  max-height: none;
-  min-height: 0;
-}
-.gv-plot__sheets.gv-printprev .gv-sheet {
-  zoom: var(--gv-plot-zoom, 0.8);
-}
-.gv-plot__sheets.gv-printprev {
-  align-items: safe center;
-}
-
-/* The plot by truss: typewriter lettering, as the hand-drawn plot of La Piccola Ribalta. */
-.gv-sheet--rig .gv-sheet__head h1 {
-  font-family: "Courier New", Courier, ui-monospace, monospace;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-}
-
-/* The light chosen on the light plot (screen and phone only: the prints get no highlight). */
-.gv-sheet__hit {
-  fill: rgba(232, 111, 216, 0.2);
-  stroke: #e86fd8;
-  stroke-width: 2.5px;
-  vector-effect: non-scaling-stroke;
-}
-.gv-sheet__table tr.is-hit td {
-  background: rgba(232, 111, 216, 0.18);
-}
-.gv-plot__sheets [data-light] {
-  cursor: pointer;
-}
-.gv-plot__sheets tr[data-light]:hover td {
-  background: rgba(0, 0, 0, 0.05);
-}
-.gv-su-jump {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  margin: 0 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-2);
-  font-size: 12.5px;
-}
-.gv-su-jump b {
-  font-weight: 600;
 }

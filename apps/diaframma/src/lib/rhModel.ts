@@ -1,21 +1,16 @@
 import { basename, uid } from "@theatre-suite/core";
 import { api, type ExtTabs, type PhoneRehearsal, type RhOutput, type RhSnapshot, type RhSource } from "./api";
 import { useSettings, type Favorite } from "../state/settings";
-import { usePlayer } from "../state/player";
-
-/** Id of Diaframma's own player among the Rehearsal sources. */
-export const INTERNAL = "internal";
+import { liveOf, preparedId, preparedList, sourceId, togglePrepared, seekPrepared, pausePrepared } from "../state/prepared";
 
 export const tabIdOf = (id: string) => (id.startsWith("tab:") ? Number(id.slice(4)) : null);
 
 /**
  * The sources of Rehearsal mode as the computer shows them: what Windows reports, with the
  * Chrome tabs (when the extension is connected) in place of the Chrome entry, and
- * Diaframma's own player first. The phone gets this same list, so both always agree.
+ * the files prepared in Diaframma first. The phone gets this same list, so both always agree.
  */
 export function mergeSources(snap: RhSnapshot | null, ext: ExtTabs | null, connected: RhOutput[], tabLabel: string): RhSource[] {
-  const player = usePlayer.getState();
-  const playerVoice = player.live?.voices.find((v) => v.trackId === `player-${player.index}`) ?? null;
   const chromeSource = (snap?.sources ?? []).find((x) => x.exe === "chrome.exe") ?? null;
   let list = [...(snap?.sources ?? [])];
   if (ext?.connected) {
@@ -45,40 +40,41 @@ export function mergeSources(snap: RhSnapshot | null, ext: ExtTabs | null, conne
       });
     }
   }
-  if (player.playlist.length) {
-    const devId = player.device ? connected.find((o) => o.name === player.device)?.id ?? null : null;
-    list.unshift({
-      id: INTERNAL,
+  const own = preparedList().map((p): RhSource => {
+    const d = liveOf(p.id);
+    const out = p.params.output;
+    return {
+      id: sourceId(p.id),
       app: "Diaframma",
       exe: "diaframma.exe",
       kind: "internal",
-      title: basename(player.playlist[player.index] ?? ""),
-      artist: player.playlist.length > 1 ? `${player.index + 1} / ${player.playlist.length}` : "",
+      title: basename(p.path),
+      artist: "",
       thumb: null,
-      status: playerVoice ? (playerVoice.paused ? "paused" : "playing") : "stopped",
+      status: d?.playing ? "playing" : d && d.pos > 0.05 ? "paused" : "stopped",
       canToggle: true,
-      canNext: player.index + 1 < player.playlist.length,
+      canNext: false,
       canPrev: true,
       canSpeed: true,
-      speed: player.speed,
-      volume: player.volume,
-      peak: 0,
+      speed: p.params.speed,
+      volume: p.level,
+      peak: d ? Math.max(...d.peak) : 0,
       pids: [],
-      outputId: devId,
-      positionSec: playerVoice?.positionSec ?? 0,
-      durationSec: playerVoice?.durationSec ?? null,
-    });
-  }
-  return list;
+      outputId: out ? connected.find((o) => o.name === out)?.id ?? null : null,
+      positionSec: d?.pos ?? 0,
+      durationSec: d?.duration || null,
+    };
+  });
+  return [...own, ...list];
 }
 
-/** Play / pause / next / previous on any source (Diaframma's player, a Chrome tab or a program). */
+/** Play / pause / next / previous on any source (a prepared file, a Chrome tab or a program). */
 export function mediaAction(id: string, action: "toggle" | "next" | "prev" | "pause"): Promise<void> {
-  if (id === INTERNAL) {
-    const p = usePlayer.getState();
-    if (action === "toggle" || action === "pause") p.toggle();
-    else if (action === "next") p.next();
-    else p.prev();
+  const file = preparedId(id);
+  if (file) {
+    if (action === "toggle") togglePrepared(file);
+    else if (action === "pause") pausePrepared([file]);
+    else if (action === "prev") seekPrepared(file, 0);
     return Promise.resolve();
   }
   const tab = tabIdOf(id);
@@ -89,23 +85,21 @@ export function mediaAction(id: string, action: "toggle" | "next" | "prev" | "pa
 /** Pauses every source that plays. */
 export function pauseAllSources(ext: ExtTabs | null) {
   api.rhPauseAll().catch(() => {});
-  const p = usePlayer.getState();
-  const v = p.live?.voices.find((x) => !x.paused);
-  if (v) api.playerPause(v.trackId).catch(() => {});
+  pausePrepared(preparedList().map((p) => p.id));
   ext?.tabs.forEach((tab) => tab.media && !tab.media.paused && api.extCommand(tab.tabId, "pause").catch(() => {}));
 }
 
 /** The ★ of a source. */
 export function makeFavorite(s: RhSource): Favorite {
-  const p = usePlayer.getState();
+  const file = preparedId(s.id);
   return {
     id: uid(),
     title: s.title || s.app,
     artist: s.artist || (s.kind === "browser" ? s.app : ""),
-    source: s.id === INTERNAL ? "Diaframma" : s.app,
+    source: s.app,
     at: new Date().toISOString(),
     positionSec: s.positionSec,
-    link: s.id === INTERNAL ? p.playlist[p.index] ?? null : null,
+    link: file ? preparedList().find((p) => p.id === file)?.path ?? null : null,
   };
 }
 

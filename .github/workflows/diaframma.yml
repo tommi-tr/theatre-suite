@@ -1,0 +1,25 @@
+name: Diaframma · installers
+
+on:
+  push:
+    branches: [main]
+    tags: ["diaframma-v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: diaframma-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/app.yml
+    with:
+      app: diaframma
+      product: Diaframma
+      js-tests: "--filter @theatre-suite/core --filter @theatre-suite/show-files --filter diaframma"
+      rust-tests: "-p diaframma -p audio-engine --lib"
+      chrome-extension: apps/diaframma/chrome-extension

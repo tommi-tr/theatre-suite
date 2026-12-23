@@ -3,9 +3,9 @@ import { basename, findShow, type TFunc } from "@theatre-suite/core";
 import { confirmSave, confirmYesNo } from "@theatre-suite/ui";
 import { errorCode, errorDetail, newShow, parseShow, serializeShow, type CueShow } from "../model/show";
 import { api, isDemo, isTauri, type VersionEntry } from "./api";
+import { movePaths } from "./sources";
 import { APP_VERSION } from "./version";
-import { historyShows, useDoc } from "../store/doc";
-import { partsToDrop } from "../model/projection";
+import { useDoc } from "../store/doc";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
 import type { PlaybackSnapshot } from "../model/playback";
@@ -98,18 +98,19 @@ async function doSave(t: TFunc, saveAs: boolean): Promise<boolean> {
   try {
     if (path === st.filePath) await keepOldContentOnce(t, path);
     // What is written: the show and the pending parts as they are now (edits made during the save stay dirty).
-    const { show, pending, filePath } = useDoc.getState();
-    if (!show) return false;
+    const { show: seen, pending, filePath } = useDoc.getState();
+    if (!seen) return false;
+    // In another folder the files of the show are found from there.
+    const show = path === filePath ? seen : await movePaths(seen, filePath, path);
     // Unchanged parts come from the file the show was opened from (also for Save as); none for a new show.
     const source = filePath && (await api.pathExists(filePath)) ? filePath : null;
-    // Pictures no projection uses any more (not even one undo could bring back) leave the file.
-    const keep = [show.projection, ...historyShows().map((s) => s.projection)];
-    const drop = new Set(partsToDrop([...useDoc.getState().parts.map((p) => p.name), ...Object.keys(pending)], keep));
-    const addParts = Object.entries(pending)
-      .filter(([name]) => !drop.has(name))
-      .map(([name, fromPath]) => ({ name, fromPath }));
-    const removeParts = source ? [...drop].filter((n) => useDoc.getState().parts.some((p) => p.name === n)) : [];
-    const saved = await api.tcueSave({ path, sourcePath: source, showJson: serializeShow(show, APP), addParts, removeParts });
+    const addParts = Object.entries(pending).map(([name, fromPath]) => ({ name, fromPath }));
+    const saved = await api.tcueSave({ path, sourcePath: source, showJson: serializeShow(show, APP), addParts, removeParts: [] });
+    if (show !== seen) {
+      // Edits made while the file was being written keep their own state, with the new paths too.
+      const now = useDoc.getState().show;
+      useDoc.getState().rebase(now === seen || !now ? show : await movePaths(now, filePath, path));
+    }
     useDoc.getState().markSaved(path, saved.parts, saved.sha256, show, pending);
     useSettings.getState().addRecent(path);
     writeAutosaveNow();
@@ -217,12 +218,18 @@ export async function openDemo(): Promise<void> {
   afterLoad();
   // A moment of the evening: GO 6 given, GO 7 in standby, twelve minutes in.
   if (!new URLSearchParams(location.search).has("many")) {
-    const { DEMO_PLAYBACK } = await import("./demoShow");
+    const { DEMO_PLAYBACK, demoBaseline } = await import("./demoShow");
+    // Two values were changed tonight (the fade of GO 9, the volume of the applause).
+    useEvening.setState({ baseline: demoBaseline(show.gos) });
     resetRun(show.gos, DEMO_PLAYBACK);
     useRun.setState({ startedAt: Date.now() - 12 * 60_000 - 40_000 });
-    // The picture of GO 2 is on the (simulated) output.
-    const { fireItem } = await import("./projection");
-    await fireItem("img-lettera").catch(() => {});
+    // The letter of GO 2 is on the screens, as soon as the Video file has been read.
+    const { useStage } = await import("../store/stage");
+    const off = useStage.subscribe(({ projector }) => {
+      if (!projector) return;
+      off();
+      projector.playStep("lettera");
+    });
   }
   await detectShow(DEMO_PATH);
 }
@@ -241,6 +248,8 @@ const autoDone = new Set<string>();
 export const versionsDirOf = (filePath: string) => filePath.replace(EXT, "") + ".versions";
 const two = (n: number) => String(n).padStart(2, "0");
 const stampOf = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
+
+export const stampNow = () => stampOf();
 
 export async function writeVersion(filePath: string, kind: "named" | "auto", note: string): Promise<string> {
   const path = await api.versionSave(filePath, `${stampOf()}${kind === "auto" ? "_auto" : ""}.tcue`, kind, note);

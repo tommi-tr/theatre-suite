@@ -23,6 +23,7 @@ export function siteMap(lang: Lang): MapGroup[] {
       links: [
         { href: lp(lang, "/"), label: "Home" },
         { href: lp(lang, "/scarica/"), label: en ? "Download" : "Scarica" },
+        { href: lp(lang, "/prove/"), label: en ? "Rehearsals online" : "Prove online" },
         { href: lp(lang, "/novita/"), label: en ? "News" : "Novità" },
       ],
     },

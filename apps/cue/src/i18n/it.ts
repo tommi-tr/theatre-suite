@@ -95,8 +95,6 @@ export const it: Dict = {
   "No versions yet. Write a note above and press “Save as a version”.": "Ancora nessuna versione. Scrivi una nota qui sopra e premi “Salva come versione”.",
   "not saved yet": "non ancora salvato",
   "Note": "Nota",
-  "One PDF: the script or the score. It goes inside the show file and Cue never changes it; underlines and comments already in the PDF stay visible.":
-    "Un solo PDF: il copione o la partitura. Entra nel file dello spettacolo e Cue non lo modifica mai; sottolineature e commenti già nel PDF restano visibili.",
   "Open a .tcue file": "Apri un file .tcue",
   "Open a show": "Apri uno spettacolo",
   "Open the demo show": "Apri lo spettacolo di prova",
@@ -109,7 +107,6 @@ export const it: Dict = {
   "Prepare": "Prepara",
   "Preset (house lights)": "Piazzato",
   "Primary and secondary": "Primario e secondario",
-  "Projections": "Proiezioni",
   "Put this version in place of the file": "Metti questa versione al posto del file",
   "Quit": "Esci",
   "Reading the versions…": "Lettura delle versioni…",
@@ -157,4 +154,5 @@ export const it: Dict = {
   "Whole copies of this file, script included, kept next to it. Going back to one never loses what you have now.":
     "Copie intere di questo file, copione compreso, conservate accanto a lui. Tornare a una di esse non fa mai perdere quello che hai ora.",
   "Zoom": "Zoom",
+  "While Cue is open, the computer does not go to sleep and the screen stays on.": "Finché Cue è aperto, il computer non va in sospensione e lo schermo resta acceso.",
 };

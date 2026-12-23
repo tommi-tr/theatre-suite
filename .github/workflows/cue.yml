@@ -1,0 +1,24 @@
+name: Cue · installers
+
+on:
+  push:
+    branches: [main]
+    tags: ["cue-v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: cue-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/app.yml
+    with:
+      app: cue
+      product: Cue
+      js-tests: "--filter @theatre-suite/core --filter @theatre-suite/show-files --filter @theatre-suite/projection --filter cue"
+      rust-tests: "-p cue -p projection --lib"

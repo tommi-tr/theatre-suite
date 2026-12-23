@@ -1,11 +1,11 @@
-import { createElement, Fragment } from "react";
+import { createElement } from "react";
 import { makeT, type Lang, type TFunc } from "@theatre-suite/core";
 import { DICTS } from "../i18n";
 import { channelColor, channelLabel, fixtureType } from "../model/fixtureTypes";
 import { intensityOf } from "../model/desk";
 import { intensityIndexes, valuesOf, visibleLight } from "../model/universe";
 import type { FixtureValues, GranveloDoc, Id } from "../model/types";
-import { addressRange, listData, planData } from "../print/printData";
+import { addressRange, listData } from "../print/printData";
 import { useDesk } from "../store/desk";
 import { useDoc } from "../store/doc";
 import { isSending, useOutput } from "../store/output";
@@ -166,19 +166,15 @@ function inputsNow(): PhoneInputs {
 }
 
 /**
- * The plot by truss and the plan of the lights as markup for the phone (the same sheets as the prints). react-dom/server
- * and the sheets load only when the phone remote is on: a lighter start for everyone else.
+ * The light plot as markup for the phone: the same drawing of the screen, with the names of the bars above them (a phone
+ * is narrow). `phone.html` gives it its colours. react-dom/server and the plot load only when the phone remote is on.
  */
 export async function plotMarkup(doc: GranveloDoc, t: TFunc, lang: Lang): Promise<string> {
-  const [{ renderToStaticMarkup }, { PlanSheet }, { RigSheet }, { rigData }] = await Promise.all([
-    import("react-dom/server"),
-    import("../print/PrintSheets"),
-    import("../print/RigSheet"),
-    import("../print/rigData"),
-  ]);
-  return renderToStaticMarkup(
-    createElement(Fragment, null, createElement(RigSheet, { t, title: doc.title, rig: rigData(doc, t) }), createElement(PlanSheet, { t, lang, title: doc.title, plan: planData(doc, t, lang) })),
-  );
+  const [{ renderToStaticMarkup }, { PlotDrawing }, { plotLayout }] = await Promise.all([import("react-dom/server"), import("../plot/PlotDrawing"), import("../plot/layout")]);
+  if (!doc.fixtures.length && !doc.trusses.length) return "";
+  const plot = plotLayout(doc, t, lang, { addresses: true, names: false, labels: "above" });
+  const { x0, y0, x1, y1 } = plot.box;
+  return renderToStaticMarkup(createElement("svg", { viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`, "data-width": Math.round(x1 - x0), role: "img", "aria-label": t("Light plot") }, createElement(PlotDrawing, { t, plot, colours: true })));
 }
 
 /** A command from a phone (see phone.html). Returns false when it was refused (Lock, emergency, wrong mode…). */

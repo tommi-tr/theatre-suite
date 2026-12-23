@@ -56,14 +56,17 @@ pub fn run() {
                 let _ = app.emit("open-file", file.clone());
             }
         }))
+        .plugin(suite_shell::init(&["diaframma"]))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let engine = audio::start(app.handle(), "engine-state", false, audio::model::Config::default());
             app.manage(engine);
-            // The internal player and the test chime: GO just plays, nothing else is touched.
+            // The test chime: GO just plays, nothing else is touched.
             let simple = audio::model::Config { steps: false, auto_advance: false, others_on_go: audio::model::OthersOnGo::Keep, ..Default::default() };
-            app.manage(audio::Player(audio::start(app.handle(), "player-state", true, audio::model::Config { others_on_go: audio::model::OthersOnGo::Stop, ..simple })));
             app.manage(audio::Chime(audio::start(app.handle(), "chime-state", true, simple)));
+            let (console, player) = audio::start_decks(app.handle());
+            app.manage(console);
+            app.manage(player);
             let journal = storage::data_dir(app.handle()).map(|d| d.join("rehearsal-journal.json")).unwrap_or_default();
             app.manage(rehearsal::Rehearsal::start(journal));
             app.manage(remote::ext::ExtBridge::start());
@@ -96,24 +99,20 @@ pub fn run() {
             audio::engine_standby_step,
             audio::engine_go,
             audio::engine_pause,
-            audio::engine_pause_all,
             audio::engine_seek,
-            audio::engine_stop_all,
             audio::engine_stop_track,
             audio::engine_state,
             audio::engine_analyze,
             audio::selftest_run,
-            audio::player_sync,
-            audio::player_play,
-            audio::player_pause,
-            audio::player_seek,
-            audio::player_stop,
-            audio::player_set_speed,
-            audio::player_set_device,
+            audio::wave_detail,
+            audio::console_cmd,
+            audio::console_state,
+            audio::player_cmd,
             audio::player_state,
+            audio::pause_all_sound,
+            audio::stop_all_sound,
             audio::chime_sync,
             audio::chime_play,
-            audio::chime_stop_all,
             audio::chime_set_device,
             rehearsal::rh_snapshot,
             rehearsal::rh_media,
@@ -138,6 +137,9 @@ pub fn run() {
         if let tauri::RunEvent::Exit = event {
             if let Some(engine) = handle.try_state::<audio::Engine>() {
                 engine.shutdown();
+            }
+            if let Some(console) = handle.try_state::<audio::Console>() {
+                console.0.shutdown();
             }
             if let Some(player) = handle.try_state::<audio::Player>() {
                 player.0.shutdown();

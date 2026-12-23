@@ -1,8 +1,9 @@
 //! Cue — native side.
 //!
 //! The native side keeps the show file safe (`.tcue` zip: atomic saves, raw copy of unchanged parts,
-//! autosave, crash recovery, versions next to the file), keeps Windows awake while Cue is open and
-//! talks to the launcher. Nothing leaves the computer.
+//! autosave, crash recovery, versions next to the file) and talks to the launcher. The projections of the linked
+//! Video file (output windows, media, PowerPoint) live in `crates/projection`, shared with Video. Nothing leaves the
+//! computer.
 //!
 //! One Cue at a time (single-instance plugin), except with `--instance <n>` (n ≥ 2): a separate
 //! process with its own data folder, used to try primary and secondary on one computer.
@@ -11,20 +12,20 @@ mod audio;
 mod dmx;
 mod files;
 pub mod net;
-mod power;
-mod ppt;
-mod projection;
 mod storage;
 mod tcue;
 
 use std::sync::OnceLock;
 
+use tauri::webview::{PermissionKind, PermissionResponse};
 use tauri::{Emitter, Manager};
 
-/// WebView2 options. Same for every window of the app (they share one browser process): the output window plays
-/// videos by itself, without a click, so autoplay must be allowed. These are Tauri's defaults plus the autoplay switch.
+/// WebView2 options. Same for every window of the app (they share one browser process): the screens play videos by
+/// themselves, without a click, so autoplay must be allowed. These are Tauri's defaults plus the autoplay switch.
 #[cfg(windows)]
-pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required";
+const BROWSER_ARGS: Option<&str> = Some("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required");
+#[cfg(not(windows))]
+const BROWSER_ARGS: Option<&str> = None;
 
 static INSTANCE: OnceLock<u32> = OnceLock::new();
 
@@ -83,34 +84,25 @@ pub fn run() {
                 let _ = w.set_focus();
             }
             if let Some(file) = storage::file_from_args(&args) {
-                let _ = app.emit("open-file", file);
+                let _ = app.emit_to("main", suite_shell::OPEN_FILE_EVENT, file);
             }
         }));
     }
     let app = builder
+        .plugin(suite_shell::init(&["tcue"]))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         // Sound and lights engines: started at their first command, stopped at exit.
         .manage(audio::CueAudio::default())
         .manage(dmx::CueDmx::default())
         .manage(net::CueLink::default())
-        .manage(projection::Videos::default())
-        .manage(ppt::Live)
-        // Closing Cue closes the projector output too: a borderless fullscreen window without a taskbar button must
-        // never be left on the second screen with nothing to close it (and keep the process alive).
+        // Closing Cue closes the screens too: a borderless fullscreen window without a taskbar button must never be left
+        // on the projector with nothing to close it (and keep the process alive).
         .on_window_event(|window, event| {
             if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
-                let app = window.app_handle();
-                if let Some(w) = app.get_webview_window(projection::LABEL) {
-                    let _ = w.destroy();
-                }
-                app.exit(0);
+                projection::shutdown(window.app_handle());
+                window.app_handle().exit(0);
             }
-        })
-        .register_uri_scheme_protocol("cuevideo", |ctx, request| {
-            let r = projection::serve_video(ctx.app_handle(), request);
-            let (parts, body) = r.into_parts();
-            tauri::http::Response::from_parts(parts, std::borrow::Cow::Owned(body))
         })
         .setup(move |app| {
             // The window is created here (not from the config) so that an extra instance gets its own
@@ -123,17 +115,28 @@ pub fn run() {
                 .find(|w| w.label == "main")
                 .cloned()
                 .ok_or("missing main window config")?;
-            let mut win = tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?;
+            let data = if n >= 2 { Some(storage::instance_dir(&app.path().app_local_data_dir()?, n).join("webview")) } else { None };
+            // Here and not on the builder: the screens use the same data folder, known only now.
+            app.handle().plugin(projection::init(projection::Options {
+                title: "Cue".into(),
+                browser_args: BROWSER_ARGS.map(String::from),
+                data_directory: data.clone(),
+            }))?;
+            #[allow(unused_mut)]
+            let mut win = tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?
+                // A camera is used only when the Video show has one: no browser question on top of the show.
+                .on_permission_request(|_, kind| match kind {
+                    PermissionKind::Camera | PermissionKind::Autoplay | PermissionKind::ClipboardRead => PermissionResponse::Allow,
+                    _ => PermissionResponse::Deny,
+                });
             #[cfg(windows)]
-            {
-                win = win.additional_browser_args(BROWSER_ARGS);
+            if let Some(args) = BROWSER_ARGS {
+                win = win.additional_browser_args(args);
             }
-            if n >= 2 {
-                let base = app.path().app_local_data_dir()?;
-                win = win.data_directory(storage::instance_dir(&base, n).join("webview")).title(format!("Cue · {n}"));
+            if let Some(dir) = data {
+                win = win.data_directory(dir).title(format!("Cue · {n}"));
             }
             win.build()?;
-            power::keep_awake(true);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -164,22 +167,9 @@ pub fn run() {
             storage::version_delete,
             files::files_read_text,
             files::files_sha256,
-            files::files_read_bytes,
+            files::files_write_source,
             files::files_resolve_relative,
             files::files_relative_to,
-            projection::proj_monitors,
-            projection::proj_open,
-            projection::proj_close,
-            projection::proj_is_open,
-            projection::proj_video_url,
-            projection::proj_copy_video,
-            ppt::ppt_available,
-            ppt::ppt_connect,
-            ppt::ppt_command,
-            ppt::ppt_disconnect,
-            ppt::ppt_export,
-            ppt::ppt_temp_dir,
-            ppt::ppt_cleanup,
             audio::audio_list_devices,
             audio::audio_set_device,
             audio::audio_sync,
@@ -188,6 +178,7 @@ pub fn run() {
             audio::audio_stop_all,
             audio::audio_set_paused,
             audio::audio_state,
+            audio::audio_test,
             dmx::dmx_list_devices,
             dmx::dmx_connect,
             dmx::dmx_disconnect,
@@ -222,14 +213,9 @@ pub fn run() {
 
     app.run(|handle, event| {
         if let tauri::RunEvent::Exit = event {
-            if let Some(w) = handle.get_webview_window(projection::LABEL) {
-                let _ = w.destroy();
-            }
-            ppt::shutdown(&handle.state::<ppt::Live>());
             audio::shutdown(handle);
             dmx::shutdown(handle);
             net::shutdown(handle);
-            power::keep_awake(false);
             storage::session_end(handle);
         }
     });

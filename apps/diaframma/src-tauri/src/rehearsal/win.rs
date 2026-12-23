@@ -601,6 +601,7 @@ impl Worker {
             sources: sources.iter().map(|(s, _)| s.clone()).collect(),
             outputs,
             pending_restore: self.due.len(),
+            notice: None,
         };
         self.sources = sources;
         snap

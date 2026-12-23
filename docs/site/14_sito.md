@@ -1,16 +1,21 @@
-# 14 — Sito di download, guide e FAQ
+# 14 — Sito: download, guide, prove online
 
-Aggiornato il 18 dicembre 2026 (**sito 0.5.3**: Astro 7.5, codice inutilizzato tolto; nessun cambiamento visibile). Prima: 11 dicembre 2026. **Interruttore dei download (sito 0.5.2)**: `DOWNLOADS_ENABLED` in `apps/site/src/config.ts`, oggi `false` (vedi Decisioni). Prima: 4 dicembre 2026 (sera). Stato: **sito 0.5.0 in `main`** (PR #10 e #11 unite); **PR #12** (0.5.1, titoli bilanciati) aperta su `site-dev`, non unita. Build del sito verde. **Non ancora collegato a Vercel e ai DNS** (a quanto ne sappiamo: Vercel ha scritto all'utente che il repository è visibile, ma non risultano deployment su GitHub). Per riprendere: l'utente apre una chat con **"continua sito"**.
+## Stato attuale (23 dicembre 2026, sito 0.6.0)
+- **Fatto**: prove online (`/prove/`), elenco delle versioni e download attraverso il sito (`/api/releases.json`, `/api/download/…`), pagine pronte per Windows e Mac, home, novità, privacy e FAQ aggiornate, prove automatiche in CI.
+- **Non ancora online**: il sito non è collegato a Vercel. I passi, clic per clic, sono in "Mettere online il sito". `HIDDEN = true` e `DOWNLOADS_ENABLED = false` restano come prima.
+- **Finché manca l'archivio Redis** la pagina Prove dice con calma che il servizio non è ancora attivo; tutto il resto funziona.
+- **Da provare**: tutto su Vercel vero (Redis di Upstash, attività giornaliera, download da repository privata), un iPhone e un Android veri, un file `.bardo` di uno spettacolo vero, lettore di schermo.
+- **Limiti**: 150 date, 250 scene, 80 persone per sessione (`LIMITS` in `src/lib/prove/model.ts`); nessun recupero se si perde il link di chi organizza; nessun avviso automatico (il messaggio si copia nel gruppo). Se due persone hanno lo stesso personaggio ne basta una.
 
 ## Obiettivo
 Un sito da cui scaricare gli installer (.exe) e dove trovare guide, istruzioni, consigli e FAQ della Theatre Suite. Vive in un sottodominio di `tomru.it`: **`suite.tomru.it` è provvisorio** (l'indirizzo sta in `SITE_URL`, `apps/site/src/config.ts`; l'utente pensa che non sarà questo il nome). Gratuito da gestire, spostabile altrove senza riscrivere nulla.
 
 ## Decisioni
-- **Piattaforme**: GitHub = codice e **rilasci con gli .exe** (il launcher li legge già); Vercel = pubblica il sito; DNS probabilmente Aruba (**da verificare**). Basta **un record CNAME**. Gli installer non stanno su Vercel.
+- **Piattaforme**: GitHub = codice e **rilasci con gli installer**; Vercel = pubblica il sito e fa da tramite per le versioni (il launcher le legge dal sito); DNS probabilmente Aruba (**da verificare**). Basta **un record CNAME**. Gli installer non stanno su Vercel.
 - **Vercel Hobby** va bene finché la suite è gratuita. Se diventasse a pagamento: sito di una srl dell'utente, sempre sotto `tomru.it`.
 - **Nascosto**: `HIDDEN = true` (noindex + robots.txt che vieta tutto), nessun link da `tomru.it` né dalle app. Aprirlo = **prima pubblicazione**: lo decide l'utente (`HIDDEN = false`); da allora i formati attuali diventano la versione 1 pubblica (vedi 00).
 - **Interruttore dei download (11/12)**: il sito può andare online prima della prima release. Con `DOWNLOADS_ENABLED = false` (in `config.ts`) i pulsanti "Scarica per Windows" e "Scarica solo questa app" ci sono ma non fanno nulla (sono `<button aria-disabled>`, senza link), nelle pagine non resta nessun link agli installer né alle pagine dei rilasci di GitHub, la finestra su Windows non si apre, la pagina di un'app mostra "In arrivo", Novità non elenca versioni, e in Home, Scarica e Novità compare l'avviso "Per ora non ci sono release" (`DownloadsNotice.astro`, testi in `i18n.ts`). Per riaccendere: `true` e commit; Vercel ricostruisce da solo. **Gli .exe restano comunque pubblici nei rilasci di GitHub** (repository pubblico) e il launcher continua a leggerli: l'interruttore nasconde solo i link del sito. Resta indipendente da `HIDDEN` (che governa i motori di ricerca e la "prima pubblicazione").
-- **Tecnologia**: Astro 7.4.14 statico (niente Starlight), Pagefind 1.6.0 per la ricerca (due lingue, indice per lingua), in `apps/site`. JavaScript solo per ricerca e per la finestra sulla home.
+- **Tecnologia**: Astro 7 (niente Starlight), Pagefind per la ricerca (due lingue, indice per lingua), in `apps/site`. Pagine statiche; solo gli indirizzi sotto `/api/` girano a richiesta, come unica funzione Vercel (adattatore `@astrojs/vercel`, regione Francoforte). JavaScript per ricerca, finestra sulla home e prove online (Preact).
 - **Stile "Programma di sala"** (chiaro, editoriale). Scartati A "Sipario" e C "Guide prima di tutto". Anteprima: https://claude.ai/artifact/MdpVAvZuwTgzdByFessu2G.
 - **Testi dell'anteprima da non cambiare senza richiesta**: "Personaggi e interpreti", "Dietro le quinte", "Domande dal pubblico", "Ingresso libero".
 - **Colori e caratteri**: `packages/ui/src/tokens.css` condiviso con le app. **I loghi sono ripetuti** in `apps/site/src/lib/apps.ts`: se cambiano in 02, cambiarli anche lì.
@@ -18,25 +23,94 @@ Un sito da cui scaricare gli installer (.exe) e dove trovare guide, istruzioni, 
 - **Download**: biglietto del launcher; titolo "Le app si installano dal launcher."; app una per una più piccole con "Scarica solo questa app"; estensione Chrome ("Scarica l'estensione per Chrome"). **Niente più impronte SHA-256 né guida di controllo** (tolte il 4/12: l'utente le considera per pochi). Versioni e link letti alla build dai rilasci (tag `<app>-v<versione>`), con ultimo elenco salvato in `src/data/releases.json`.
 - **Biglietto**: largo (max 580 px), a destra i cinque loghi delle app in colonna, senza bordo (nella pagina di un'app gli altri sono attenuati). Nella pagina di ogni app la nota "Di norma si installa dal launcher…" sta in un riquadro accanto al biglietto.
 - **Avviso Windows**: spiegato in parole semplici ("firma" a pagamento, "Windows avvisa per prudenza"). Link alla guida solo nel riquadro di Scarica e nella FAQ. **Sulla home**, dopo "Scarica per Windows", si apre una finestra ("Il download è partito, ma Windows potrebbe avvisarti") solo lì. La guida «Windows ha protetto il PC» ha due **illustrazioni disegnate** (non vere schermate): se l'utente manda schermate vere, si sostituiscono.
-- **FAQ in tre gruppi**: "Come la pensiamo" (gratuite, file tuoi, niente AI, non sostituiscono l'artista, niente online, dati), "Per cominciare" (include Mac e Linux: rimandati, non esclusi), "Ogni giorno". Link PayPal **provvisorio** (`DONATE_URL = "#"` in `config.ts`): l'utente manderà il link.
-- **Novità**: una riga per versione scritta a mano in `src/data/changes.ts` (le release di GitHub non hanno note; aggiungerne una a ogni rilascio). **La prima versione di ogni app mostra una citazione di Shakespeare** (`FIRST_RELEASE_QUOTES`): Theatre Suite "All the world's a stage", Diaframma "If music be the food of love, play on", Bardo "The play's the thing!", Cantinella "We few, we happy few, we band of brothers", Granvelo "O, she doth teach the torches to burn bright!", Cue "The readiness is all".
-- **Mappa del sito**: pagina `/mappa/` (con numero di pagine e **versione del sito, mostrata solo lì**), linkata nel piè di pagina con "Privacy e condizioni" e "Segnala un problema". Il piè di pagina ha copyright "© 2026 Theatre Suite. Tutti i diritti riservati." e attribuzione ai caratteri Geist (Vercel, SIL OFL), a Vercel e a GitHub. **Non** c'è il nome del titolare né la menzione di Claude: l'utente non li ha chiesti.
+- **FAQ in tre gruppi**: "Come la pensiamo" (gratuite, file tuoi, niente AI, non sostituiscono l'artista, perché le app non lavorano online, dati), "Per cominciare" (include Mac e Linux: rimandati, non esclusi), "Ogni giorno". Link PayPal **provvisorio** (`DONATE_URL = "#"` in `config.ts`): l'utente manderà il link.
+- **Novità**: in cima le novità del sito (`SITE_CHANGES`), poi le versioni delle app: una riga per versione scritta a mano in `src/data/changes.ts` (le release di GitHub non hanno note; aggiungerne una a ogni rilascio). **La prima versione di ogni app mostra una citazione di Shakespeare** (`FIRST_RELEASE_QUOTES`): Theatre Suite "All the world's a stage", Diaframma "If music be the food of love, play on", Bardo "The play's the thing!", Cantinella "We few, we happy few, we band of brothers", Granvelo "O, she doth teach the torches to burn bright!", Cue "The readiness is all".
+- **Mappa del sito**: pagina `/mappa/` (con numero di pagine e **versione del sito, mostrata solo lì**), linkata nel piè di pagina con "Privacy e condizioni" e "Segnala un problema". Il piè di pagina ha copyright "© 2026 Theatre Suite. Tutti i diritti riservati." e attribuzione ai caratteri Geist (Vercel, SIL OFL) e a Vercel. **Non** c'è il nome del titolare né la menzione di Claude: l'utente non li ha chiesti.
 - **Privacy e condizioni**: **approvate dall'utente il 4/12** (tolta la bozza). Spiegano anche i collegamenti app-telefono (Diaframma) e tra computer (Cue) sulla sola rete locale. L'utente ha citato Granvelo per il collegamento al telefono, ma nei documenti non risulta: da chiarire. La **licenza del codice** resta da decidere (04).
 - **Istruzioni per app**: pagina vuota `/app/<app>/istruzioni/` con sei sezioni segnaposto ("Vuota per ora"; Primi passi, Le schermate, Le funzioni una per una, Scorciatoie, Consigli per le serate, Problemi comuni), linkate dalla pagina dell'app e da "Guide". **Si riempiono dalla versione 1.**
 - **Guide più compatte**: passi con meno spazio, titoli più piccoli. Titoli con `text-wrap: balance`.
-- **Nessun tracciamento né cookie.**
+- **Nessun tracciamento né cookie.** Le prove online ricordano i propri link nel browser (`localStorage`), e lo dicono.
 - Sottotitoli delle sezioni sotto il titolo (non accanto). Niente frecce né puntini nelle righe delle app.
 
-## Pagine (0.5.x, 21 per lingua + 404)
-Home · Scarica · 5 app + 5 istruzioni · Guide (indice + "Scarica e installa", «Windows ha protetto il PC», "Il tuo primo spettacolo") · Domande · Novità · Privacy e condizioni · Mappa · Cerca. Porta di sviluppo **1426**. `apps/site/README.md` spiega comandi e struttura.
+## Prove online
+Dal 23 dicembre 2026 (richiesta dell'utente). Fa online ciò che Cantinella fa con date, disponibilità e piano. **Sono due sistemi indipendenti**: nessun collegamento, nessuna importazione. Se un giorno Cantinella sparisse, questa parte resta.
+
+**Come funziona per chi la usa**
+1. Chi organizza apre `/prove/`, scrive titolo e nome. Riceve la sua pagina, con **un link segreto** (il suo) e **un link per gli attori**. Il browser ricorda le sessioni; la pagina insiste finché non ha salvato il suo link altrove.
+2. **Date**: una alla volta o in serie (ogni martedì e giovedì fino a…), con orario, luogo e nota. Scadenza per rispondere nelle Impostazioni.
+3. **Scene**: tabella personaggi × scene, da un copione `.bardo` o scritta a mano. Il file si legge nel browser: partono solo i nomi di atti, scene e personaggi, **mai il testo** (una prova automatica lo controlla). Ogni casella: serve / può esserci / non c'è. Minuti e numero di prove per scena. Rileggere il copione aggiorna senza perdere le scelte fatte.
+4. **Risposte**: griglia date × persone; per ogni data quali scene hanno il cast al completo, quali contando i forse, chi manca. Testo pronto per chi non ha risposto. Chi organizza può correggere, aggiungere persone, dare un link personale nuovo a chi l'ha perso.
+5. **Piano**: "Proponi un piano" mette ogni scena dove il cast è al completo e spiega perché; poi si aggiusta trascinando o dal menu di ogni data, si blocca, si conferma, si annulla. "Da sistemare" elenca i problemi.
+6. **Pubblica**: solo allora gli attori vedono conferme, annullamenti e scene. Messaggio pronto per il gruppo, calendario `.ics`, stampa.
+7. **Attori** (dal telefono): nome, personaggi, sì/forse/no per data con nota. Si salva da solo. Poi trovano le prove confermate con le scene per cui sono chiamati, e le mettono in calendario. Le risposte degli altri si vedono solo se chi organizza lo sceglie (di partenza no).
+
+**Regole di sicurezza e dati** (testo per le persone: pagina Privacy)
+- Niente account. Le chiavi hanno 131 bit, stanno dopo `#` nel link (quella parte non arriva mai al server né ad altri siti) e viaggiano solo nell'intestazione `Authorization`. Nell'archivio c'è solo la loro impronta.
+- Per questo **non c'è il pulsante che apre WhatsApp con il messaggio**: metterebbe la chiave nell'indirizzo di un altro sito. Si copia il testo, o si usa "Condividi…" del telefono.
+- Conservati: titolo, nomi, personaggi, date, risposte, note. **Cancellazione da sola 60 giorni dopo l'ultima data**, "Elimina tutto adesso" per chi organizza, "Cancella le mie risposte" per gli attori.
+- Limiti di dimensione e di richieste; pagine delle sessioni fuori dai motori di ricerca, senza codice di altri.
+- Più persone insieme: ogni persona è un campo a sé nell'archivio e ogni scrittura controlla la revisione, quindi nessuna risposta si perde. Le modifiche di chi organizza si riapplicano sopra quelle arrivate nel frattempo.
+
+**Dove sta il codice**: regole pure (date, piano, messaggi, `.ics`, lettura di `.bardo`) in `packages/rehearsals`; server in `apps/site/src/server`; pagine in `apps/site/src/prove`; stile in `src/styles/prove.css`; testi in `src/prove/strings.ts`.
+
+## Versioni e download attraverso il sito
+- `GET /api/releases.json`: tutte le versioni pubblicate, dalla più nuova, con i file per sistema, dimensione e SHA-256 (formato in `docs/suite/12_giro_dicembre_piano.md`). Solo tag `<app conosciuta>-v<versione>`; bozze e prerelease escluse. Memoria breve (pochi minuti) per non superare i limiti di GitHub.
+- `GET /api/download/<tag>/<file>`: controlla che il file sia in quel rilascio e rimanda all'indirizzo temporaneo di GitHub. L'indirizzo di GitHub e il token non compaiono mai nelle risposte.
+- Con `GITHUB_RELEASES_TOKEN` funziona anche con la **repository privata**. Se il token scade e la repository è pubblica, continua senza.
+- Un'app nuova è riconosciuta quando c'è in `src/lib/apps.ts`.
+- **Questi indirizzi rispondono anche con `DOWNLOADS_ENABLED = false`**: servono al launcher. L'interruttore governa solo i pulsanti delle pagine.
+- **Mac**: pulsanti e testi per il Mac compaiono da soli al primo rilascio con un file `.dmg`. Il riquadro sul primo avvio compare quando esiste la guida `src/content/guide/primo-avvio-su-mac.md` (e la sua versione inglese).
+
+**Se la repository diventa privata, da cambiare nel sito** (non fatto: oggi è pubblica): "Segnala un problema" (piè di pagina, FAQ, Privacy: `ISSUES_URL`) e "Il codice è visibile su GitHub" in Privacy (`REPO_URL`). Aprirebbero una pagina inesistente. Inoltre senza `GITHUB_RELEASES_TOKEN` download e versioni si fermano.
+
+## Pagine (0.6, 24 per lingua + 404)
+Home · Scarica · **Prove (presentazione, pagina di chi organizza, pagina degli attori)** · 6 app + 6 istruzioni · Guide (indice + "Scarica e installa", «Windows ha protetto il PC», "Il tuo primo spettacolo") · Domande · Novità · Privacy e condizioni · Mappa · Cerca. Porta di sviluppo **1426**. `apps/site/README.md` spiega comandi e struttura.
 
 ## Da fare
-- **L'utente**: collegare Vercel e il dominio (passi sotto), mandare il link PayPal, decidere il nome definitivo del sottodominio e la prima pubblicazione; dire se vuole il nome del titolare e l'attribuzione a Claude nel piè di pagina; chiarire se Granvelo collega un telefono.
-- **Claude**: unire la PR #12 se l'utente è d'accordo; riempire le istruzioni per app dalla versione 1; screenshot delle app (le pagine app sono testo e download); guida "Prima di una serata"; eventuale tema scuro; leggere con il launcher davanti descrizioni e guide (scritte dai documenti, non da una prova); Vercel "Ignored Build Step" per non ricostruire a ogni push delle app.
+- **L'utente**: collegare Vercel, l'archivio delle prove e il dominio (passi sotto); dire quale nome e quale contatto mettere nella pagina Privacy come responsabile dei dati (con le prove online il sito conserva dati di persone); mandare il link PayPal, decidere il nome definitivo del sottodominio e la prima pubblicazione; dire se vuole il nome del titolare e l'attribuzione a Claude nel piè di pagina; chiarire se Granvelo collega un telefono.
+- **Claude**: riempire le istruzioni per app dalla versione 1; screenshot delle app (le pagine app sono testo e download); guida "Prima di una serata"; eventuale tema scuro; leggere con il launcher davanti descrizioni e guide (scritte dai documenti, non da una prova); Vercel "Ignored Build Step" per non ricostruire a ogni push delle app.
 - Le build Windows delle app si avviano a ogni PR; le modifiche del solo sito non le toccano.
 
-## Passi per l'utente (Vercel e DNS)
-1. **Vercel** → Add New → Project → `tommi-tr/theatre-suite`. **Root Directory `apps/site`** (comandi in `vercel.json`), Node 22 o 24. Il sito si vede nell'anteprima del ramo (`…vercel.app`).
-2. **Deploy hook**: Settings → Git → Deploy Hooks, nome "rilasci", ramo `main` → GitHub → Settings → Secrets and variables → Actions → `VERCEL_DEPLOY_HOOK`. Il workflow `site-redeploy.yml` (ora in `main`) ricostruisce il sito a ogni rilascio.
-3. **Dominio**: Vercel → Settings → Domains → aggiungere il sottodominio → inserire il CNAME nel pannello DNS di `tomru.it` (Aruba?). Un solo record. Poi cambiare `SITE_URL`.
-4. **Prima pubblicazione**: quando l'utente lo dice, `HIDDEN = false`.
+## Mettere online il sito (passi per l'utente)
+Circa mezz'ora. Serve solo il browser. I nomi dei pulsanti vengono dalla documentazione di dicembre 2026 letta con una ricerca, non da una prova: se uno è diverso, cerca quello più simile. Vercel è in inglese.
+
+**1. Collegare il progetto**
+1. Vai su `vercel.com` ed entra con **Continue with GitHub**.
+2. In alto a destra **Add New…** → **Project**.
+3. Nell'elenco, accanto a `theatre-suite`, premi **Import**. Se non c'è, premi il link per dare a Vercel il permesso su GitHub e scegli solo quella repository.
+4. **Root Directory** → **Edit** → scegli `apps/site` → **Continue**. È il passo più importante.
+5. Non toccare altro. Premi **Deploy** e aspetta un paio di minuti.
+6. Dovresti vedere il sito a un indirizzo che finisce con `.vercel.app`. La pagina Prove dice che il servizio non è ancora attivo: è giusto, manca il passo 2.
+
+**2. L'archivio delle prove (Redis, gratuito)**
+1. Nel progetto apri la scheda **Storage**.
+2. **Create Database** (o **Connect Store**) → **Upstash** → **Redis** (o **Upstash for Redis**).
+3. Accetta le condizioni di Upstash. Regione: **Frankfurt** (`eu-central-1`). Piano: **Free**.
+4. Dagli un nome, per esempio `prove`, e premi **Create**.
+5. **Connect Project** → scegli il progetto del sito → **Connect**. Lascia vuoto il campo per il prefisso.
+6. Controllo: **Settings** → **Environment Variables** deve mostrare `KV_REST_API_URL` e `KV_REST_API_TOKEN`. Non copiarle da nessuna parte.
+7. Scheda **Deployments** → i tre puntini sull'ultima riga → **Redeploy**. Le variabili valgono solo dalla costruzione successiva.
+8. Apri la pagina Prove: ora c'è il modulo. Crea una prova finta, apri il link degli attori dal telefono, poi elimina tutto dalle Impostazioni.
+
+Il piano gratuito basta largamente (256 MB, 500.000 comandi al mese). Upstash archivia gli archivi gratuiti fermi da almeno 14 giorni: il sito ne tocca uno ogni notte da solo, non devi fare nulla.
+
+**3. Il permesso per leggere i rilasci (facoltativo finché la repository è pubblica)**
+Senza, tutto funziona, ma GitHub accetta meno richieste. **Serve per forza se la repository diventa privata.**
+1. Su GitHub: la tua foto in alto a destra → **Settings** → in fondo a sinistra **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. Nome: `sito theatre suite`. **Expiration**: un anno. Segnati la data: quando scade va rifatto.
+3. **Repository access** → **Only select repositories** → `theatre-suite`.
+4. **Permissions** → **Contents** → **Read-only**. Nient'altro.
+5. **Generate token** e copia il codice: si vede una volta sola. Non mandarlo a nessuno, nemmeno in chat.
+6. Su Vercel: progetto → **Settings** → **Environment Variables** → nome `GITHUB_RELEASES_TOKEN`, valore il codice → **Save**. Poi **Redeploy** come sopra.
+7. Controllo: apri `/api/releases.json` sul sito. Devi vedere l'elenco delle versioni.
+
+**4. Ricostruire il sito a ogni rilascio**
+Vercel: **Settings** → **Git** → **Deploy Hooks**, nome `rilasci`, ramo `main` → **Create Hook** e copia l'indirizzo. GitHub, nella repository: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, nome `VERCEL_DEPLOY_HOOK`, valore l'indirizzo.
+
+**5. Il dominio**
+1. Vercel: **Settings** → **Domains** → scrivi il sottodominio (oggi `suite.tomru.it`, provvisorio) → **Add**.
+2. Vercel mostra una riga di tipo **CNAME**. Copiala nel pannello DNS di `tomru.it` (probabilmente Aruba): nome `suite`, valore quello mostrato.
+3. Aspetta: da pochi minuti a qualche ora. Quando accanto al dominio compare **Valid Configuration**, funziona.
+4. Se scegli un altro nome, dillo a Claude: va cambiato `SITE_URL` in `apps/site/src/config.ts` e l'indirizzo nel launcher. **Fallo prima di mandare i link delle prove agli attori**: i link contengono il dominio.
+
+**6. Prima pubblicazione**: quando lo dici tu, `HIDDEN = false`; per accendere i download, `DOWNLOADS_ENABLED = true`.

@@ -4,7 +4,7 @@ import { makeT } from "@theatre-suite/core";
 import { DICTS } from "../i18n";
 import { back, columns, emergency, go, initialState, leaveEmergency, restore, stopAudio, type PlaybackContext } from "../model/playback";
 import { createSimAudio, SIMULATED_OUTPUT } from "./audioSim";
-import { engineId, splitEngineId } from "./audio";
+import { splitEngineId } from "./audio";
 import { DEMO_GOS, DEMO_LIGHTS_ID, DEMO_PLAYBACK, DEMO_SOURCES, putDemoSources } from "./demoShow";
 import { dmxLinkText, dmxProblemText } from "./dmx";
 import { runCommands, type RunnerDeps } from "./showRunner";
@@ -37,7 +37,7 @@ describe("demo sources from the preview's files", () => {
   it("load next to the show file", async () => {
     putDemoSources();
     const lib = await loadLibrary(DEMO_SOURCES, SHOW);
-    expect(lib.sources.map((s) => s.status.state)).toEqual(["ok", "ok"]);
+    expect(lib.sources.map((s) => s.status.state)).toEqual(["ok", "ok", "ok"]);
     expect(lib.sources[0].absPath).toBe("C:\\Spettacoli\\La locandiera\\Luci.granvelo");
     expect(lib.missing(DEMO_GOS)).toEqual([]);
   });
@@ -72,7 +72,7 @@ describe("running the evening on the simulated outputs", () => {
     const st = await s.dmx.getStatus();
     expect(st.output.slice(15, 18)).toEqual([40, 60, 200]);
     const live = await s.audio.state();
-    expect(live.voices.map((v) => v.trackId)).toEqual([engineId("src-suoni", "trk-campane")]);
+    expect(live.voices.map((v) => v.trackId)).toEqual(["src-suoni:trk-campane#" + DEMO_GOS[0].actions.find((a) => a.kind === "audio")!.id]);
     expect(live.engine.device).toBe(SIMULATED_OUTPUT);
   });
 
@@ -85,6 +85,20 @@ describe("running the evening on the simulated outputs", () => {
     await runCommands([{ kind: "audioStop", goId: null, ref: { sourceId: "src-suoni", itemId: "trk-applausi" }, fadeSec: 0.5 }], s.deps);
     s.advance(1);
     expect((await s.audio.state()).voices).toEqual([]);
+  });
+
+  it("starts a track again when another GO gives it, instead of playing it twice", async () => {
+    const s = await setup();
+    const ref = { sourceId: "src-suoni", itemId: "trk-pioggia" };
+    const play = (actionId: string) => ({ kind: "audioPlay" as const, goId: "x", actionId, ref, engineTrackId: `trk-pioggia#${actionId}`, delaySec: 0 });
+    const act = (id: string) => ({ id, kind: "audio" as const, ref });
+    await s.audio.sync(s.deps.library.audioSync([{ ...DEMO_GOS[0], actions: [act("a"), act("b")] }]));
+    await runCommands([play("a")], s.deps);
+    s.advance(3);
+    await runCommands([play("b")], s.deps);
+    s.advance(0.1);
+    expect(s.errors).toEqual([]);
+    expect((await s.audio.state()).voices.map((v) => splitEngineId(v.trackId)?.trackId)).toEqual(["trk-pioggia#b"]);
   });
 
   it("Indietro brings the previous memory back and stops the sounds", async () => {
@@ -123,6 +137,7 @@ describe("running the evening on the simulated outputs", () => {
   it("a delayed sound waits for its timer; Stop audio fades everything", async () => {
     const s = await setup();
     const g = { id: "d", anchor: DEMO_GOS[0].anchor, givenBy: "both" as const, actions: [{ id: "s", kind: "audio" as const, ref: { sourceId: "src-suoni", itemId: "trk-tuono" }, times: { delay: 2 } }] };
+    await s.audio.sync(s.deps.library.audioSync([g]));
     const r = go(initialState([g]), [g], s.ctx);
     await runCommands(r.commands, s.deps);
     expect((await s.audio.state()).voices).toEqual([]);

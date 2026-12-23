@@ -15,10 +15,11 @@ import { isTauri } from "../lib/api";
 import { APP_NAME, APP_VERSION, LOGO } from "../lib/version";
 import { useSettings, type ArrowKeys, type Paper } from "../store/settings";
 import { useUi, type SettingsTab } from "../store/ui";
+import { ControllerPane } from "../settings/ControllerPane";
 import { KeysPane } from "../settings/KeysPane";
 import { LinkPane } from "../settings/LinkPane";
 import { OutputsPane } from "../settings/OutputsPane";
-import { ProjectionPane } from "../settings/ProjectionPane";
+import { ScreensPane } from "../settings/ScreensPane";
 import { TestPane } from "../settings/TestPane";
 
 /** Stable reference: Dialog refocuses its first button whenever `onClose` changes. */
@@ -30,9 +31,10 @@ const TABS: (SettingsCategory<SettingsTab> & { label: string })[] = [
   { id: "general", label: "General", icon: "settings" },
   { id: "script", label: "Script", icon: "pages" },
   { id: "keys", label: "Keys", icon: "keyboard" },
+  { id: "controller", label: "Controller", icon: "gamepad" },
   { id: "link", label: "Link", icon: "link" },
   { id: "outputs", label: "Outputs", icon: "plug" },
-  { id: "projections", label: "Projections", icon: "image" },
+  { id: "screens", label: "Screens", icon: "monitor" },
   { id: "test", label: "Test", icon: "check" },
   { id: "about", label: "About", icon: "info" },
 ];
@@ -63,12 +65,14 @@ export function SettingsDialog() {
           <ScriptPane />
         ) : tab === "keys" ? (
           <KeysPane />
+        ) : tab === "controller" ? (
+          <ControllerPane />
         ) : tab === "link" ? (
           <LinkPane />
         ) : tab === "outputs" ? (
           <OutputsPane />
-        ) : tab === "projections" ? (
-          <ProjectionPane />
+        ) : tab === "screens" ? (
+          <ScreensPane />
         ) : tab === "test" ? (
           <TestPane />
         ) : (

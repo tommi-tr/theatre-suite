@@ -42,6 +42,8 @@ export interface LinkInfo {
   pairingError: "code" | "attempts" | "busy" | "noAnswer" | null;
   attemptsLeft: number | null;
   found: { id: string; name: string; address: string; pairing: boolean; busy: boolean } | null;
+  /** A Cue of another version heard on the network: it cannot be connected. */
+  otherCue: { name: string; older: boolean } | null;
   reservation: Holder;
   commandsTaken: boolean;
   peerAvailable: boolean;
@@ -69,6 +71,7 @@ export const NO_LINK: LinkInfo = {
   pairingError: null,
   attemptsLeft: null,
   found: null,
+  otherCue: null,
   reservation: "none",
   commandsTaken: false,
   peerAvailable: true,
@@ -89,6 +92,7 @@ export type LinkOp =
   | { kind: "pause"; on?: boolean }
   | { kind: "blackout"; on?: boolean }
   | { kind: "fadeToBlack"; on?: boolean }
+  | { kind: "blank"; on?: boolean }
   | { kind: "emergency"; on?: boolean }
   | { kind: "stopAudio" }
   | { kind: "standby"; goId: string }
@@ -109,7 +113,7 @@ export type Refusal =
   | "unknown";
 
 /** Safety commands: the primary accepts them from the secondary always, also with the commands taken away. */
-export const SAFETY_OPS: LinkOp["kind"][] = ["pause", "blackout", "fadeToBlack", "emergency"];
+export const SAFETY_OPS: LinkOp["kind"][] = ["pause", "blackout", "fadeToBlack", "blank", "emergency"];
 /** Taken away from the secondary, these still work. */
 const ALWAYS_ALLOWED: LinkOp["kind"][] = ["release", "available", "unavailable", ...SAFETY_OPS];
 /** Only the computer holding the reservation (key C) may give these. */

@@ -4,6 +4,13 @@
  * a line simply shows none. Key: the release tag.
  */
 export const CHANGES: Record<string, { it: string; en: string }> = {
+  "launcher-v0.5.0": { it: "Una sola pagina con tutte le app: installa, aggiorna e torna a una versione vecchia. C'è anche Video, e tutto funziona anche su Mac.", en: "One page with every app: install, update and go back to an older version. Video is there too, and everything also runs on a Mac." },
+  "cue-v0.8.0": { it: "Le proiezioni arrivano dal file di Video e si comandano dai GO. Controller PlayStation, copione di Bardo con i GO già proposti, prova del suono, modifiche della serata riportate nei file di Diaframma e Granvelo. Su Windows e Mac.", en: "The projections come from Video's file and are driven by the GOs. PlayStation controller, Bardo scripts with GOs already suggested, sound test, changes of the evening written back to the Diaframma and Granvelo files. On Windows and Mac." },
+  "video-v0.2.0": { it: "Nuova app per tutto ciò che si proietta: immagini, video, diapositive di PowerPoint, sopratitoli, timer e telecamera, su Windows e Mac.", en: "A new app for everything you project: pictures, videos, PowerPoint slides, surtitles, timers and camera, on Windows and Mac." },
+  "granvelo-v0.7.0": { it: "Schema luci ridisegnato, da stampare o tenere sullo schermo, e versione per Mac.", en: "The light plot redrawn, to print or keep on the screen, and a Mac version." },
+  "diaframma-v0.4.0": { it: "Console per mixare dal vivo su due o quattro deck, equalizzatore pronto in parole semplici, Prove rifatte con i file che partono insieme. Su Windows e Mac.", en: "A Console to mix live on two or four decks, an equalizer with ready-made sounds, Rehearsal rebuilt with files that start together. On Windows and Mac." },
+  "bardo-v0.4.0": { it: "Versione per Mac; su Windows si usa come prima.", en: "A Mac version; on Windows it works as before." },
+  "cantinella-v0.10.0": { it: "Versione per Mac; su Windows si usa come prima.", en: "A Mac version; on Windows it works as before." },
   "launcher-v0.4.9": { it: "Più sicuro: installa solo versioni verificate e non apre file fuori dalla cartella dello spettacolo; scaricamenti lenti non si interrompono più.", en: "Safer: installs only verified versions and opens no file outside the show folder; slow downloads no longer stop halfway." },
   "cue-v0.6.4": { it: "Abbinamento fra due computer più sicuro e invio dello spettacolo solo al computer abbinato.", en: "Safer pairing between two computers; the show is sent only to the paired computer." },
   "diaframma-v0.3.4": { it: "L'estensione Chrome usa una porta sua (va reinstallata) e funziona anche con Cue aperta; telecomando da telefono più robusto, con codice nuovo a ogni accensione.", en: "The Chrome extension uses its own port (reinstall it) and works with Cue open too; a sturdier phone remote with a new code every time it is turned on." },
@@ -26,12 +33,24 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
   "granvelo-v0.6.2": { it: "Schema luci per americane, pagina per il telefono, banchi più comodi nello Show e nuove lampadine.", en: "Light plot by truss, a phone page, handier faders in Show and new bulb fixtures." },
 };
 
+/** The news of the site itself, newest first. One line for every version that people notice. */
+export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en: string; href: string }> = [
+  {
+    version: "0.6",
+    day: "2026-12-23",
+    it: "Prove online: proponi le date, gli attori rispondono dal telefono e il piano dice quali scene provare.",
+    en: "Rehearsals online: suggest dates, the actors answer from their phones and the plan says which scenes to rehearse.",
+    href: "/prove/",
+  },
+];
+
 /** The first release of every app is greeted with a line from the theatre (all by Shakespeare, in the original English). Key: app tag. */
 export const FIRST_RELEASE_QUOTES: Record<string, { text: string; by: string }> = {
   launcher: { text: "All the world's a stage.", by: "As You Like It" },
   diaframma: { text: "If music be the food of love, play on.", by: "Twelfth Night" },
   bardo: { text: "The play's the thing!", by: "Hamlet" },
   cantinella: { text: "We few, we happy few, we band of brothers.", by: "Henry V" },
+  video: { text: "Piece out our imperfections with your thoughts.", by: "Henry V" },
   granvelo: { text: "O, she doth teach the torches to burn bright!", by: "Romeo and Juliet" },
   cue: { text: "The readiness is all.", by: "Hamlet" },
 };

@@ -1,14 +1,16 @@
 import { useMemo, useRef, type PointerEvent as RPointerEvent } from "react";
 import { clamp, formatTime } from "@theatre-suite/core";
 import { Icon, NumberField } from "@theatre-suite/ui";
-import type { EnvPoint, Track } from "../state/types";
+import type { Track } from "../state/types";
+import { addPoint, bendHandles, bendStretch, curvePath, levelY, movePoint } from "../lib/curve";
+import { envelopeAt } from "../lib/tone";
 
 export type EditPhase = "start" | "move" | "end";
 /** The groups of the editor: only the one being edited answers to the mouse. */
 export type EditGroup = "cut" | "volume" | "loop" | "pan";
 export type WaveStyle = "mirror" | "bottom";
 
-const Y = (v: number) => 8 + (1 - v) * 84;
+const Y = levelY;
 /** Pan lane: +1 (right) at the top, −1 (left) at the bottom. */
 const PY = (v: number) => 50 - v * 42;
 
@@ -32,36 +34,6 @@ export function wavePath(peaks: number[], bars: number, from = 0, to = bars, sty
   return d;
 }
 
-function curvePath(points: EnvPoint[], dur: number, y: (v: number) => number): { line: string; area: string } {
-  if (!points.length || dur <= 0) return { line: "", area: "" };
-  const X = (t: number) => clamp((t / dur) * 1000, 0, 1000);
-  let d = `M0 ${y(points[0].v).toFixed(1)} L${X(points[0].t).toFixed(1)} ${y(points[0].v).toFixed(1)}`;
-  for (let i = 1; i < points.length; i++) {
-    const x0 = X(points[i - 1].t);
-    const y0 = y(points[i - 1].v);
-    const x1 = X(points[i].t);
-    const y1 = y(points[i].v);
-    const mx = (x0 + x1) / 2;
-    d += ` C${mx.toFixed(1)} ${y0.toFixed(1)} ${mx.toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-  }
-  const last = points[points.length - 1];
-  d += ` L1000 ${y(last.v).toFixed(1)}`;
-  return { line: d, area: `${d} L1000 100 L0 100 Z` };
-}
-
-/** Value of a curve at time t (same shape as the audio engine). */
-function valueAt(points: EnvPoint[], t: number, def: number): number {
-  if (!points.length) return def;
-  if (t <= points[0].t) return points[0].v;
-  const last = points[points.length - 1];
-  if (t >= last.t) return last.v;
-  const i = points.findIndex((p) => p.t > t);
-  const a = points[i - 1];
-  const b = points[i];
-  const u = (t - a.t) / Math.max(1e-6, b.t - a.t);
-  return a.v + (b.v - a.v) * u * u * (3 - 2 * u);
-}
-
 export function rulerTicks(dur: number, maxTicks = 6): number[] {
   if (!dur || dur <= 0) return [];
   const steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800];
@@ -71,7 +43,7 @@ export function rulerTicks(dur: number, maxTicks = 6): number[] {
   return out;
 }
 
-type Drag = { kind: "in" | "out" | "lin" | "lout" } | { kind: "pt"; index: number } | { kind: "pan"; index: number };
+type Drag = { kind: "in" | "out" | "lin" | "lout" } | { kind: "pt"; index: number } | { kind: "pan"; index: number } | { kind: "bend"; index: number };
 
 export function WaveEditor({
   track,
@@ -175,17 +147,15 @@ export function WaveEditor({
     } else if (d.kind === "lin" && track.loop) onChange({ loop: { inSec: clamp(tm, 0, track.loop.outSec - 0.1), outSec: track.loop.outSec } }, phase);
     else if (d.kind === "lout" && track.loop) onChange({ loop: { inSec: track.loop.inSec, outSec: clamp(tm, track.loop.inSec + 0.1, dur) } }, phase);
     else if (d.kind === "pt") {
-      const pts = [...track.envelope];
-      const lo = d.index > 0 ? pts[d.index - 1].t + 0.01 : 0;
-      const hi = d.index < pts.length - 1 ? pts[d.index + 1].t - 0.01 : dur;
-      pts[d.index] = { t: clamp(tm, lo, hi), v: Math.round(toLevel(e.clientY) * 100) / 100 };
+      const pts = movePoint(track.envelope, d.index, tm, toLevel(e.clientY), dur);
       onChange({ envelope: pts }, phase);
-    } else if (d.kind === "pan") {
+    } else if (d.kind === "bend") onChange({ envelope: bendStretch(track.envelope, d.index, toLevel(e.clientY)) }, phase);
+    else if (d.kind === "pan") {
       const pts = [...track.panEnvelope];
       const lo = d.index > 0 ? pts[d.index - 1].t + 0.01 : 0;
       const hi = d.index < pts.length - 1 ? pts[d.index + 1].t - 0.01 : dur;
       const v = Math.round(toPan(e.clientY) * 50) / 50;
-      pts[d.index] = { t: clamp(tm, lo, hi), v: Math.abs(v) < 0.04 ? 0 : v };
+      pts[d.index] = { ...pts[d.index], t: clamp(tm, lo, hi), v: Math.abs(v) < 0.04 ? 0 : v };
       onChange({ panEnvelope: pts }, phase);
     }
   };
@@ -206,18 +176,17 @@ export function WaveEditor({
         }
         lastDot.current = { key: `v${index}`, at: now };
         d = { kind: "pt", index };
-      } else d = { kind: k as "in" | "out" | "lin" | "lout" };
+      } else if (k === "bend") d = { kind: "bend", index: Number(el.dataset.index) };
+      else d = { kind: k as "in" | "out" | "lin" | "lout" };
     } else {
       const tm = toTime(ref.current, e.clientX);
       if (can("volume")) {
         const r = ref.current!.getBoundingClientRect();
-        const lineY = r.top + (Y(valueAt(track.envelope, tm, 1)) / 100) * r.height;
+        const lineY = r.top + (Y(envelopeAt(track.envelope, tm)) / 100) * r.height;
         if (Math.abs(e.clientY - lineY) <= 14) {
-          const v = toLevel(e.clientY);
-          const rt = Math.round(snapTime(tm, ref.current) * 100) / 100;
-          const pts = [...track.envelope, { t: rt, v: Math.round(v * 100) / 100 }].sort((a, b) => a.t - b.t);
-          onChange({ envelope: pts }, "start");
-          drag.current = { kind: "pt", index: pts.findIndex((p) => p.t === rt) };
+          const made = addPoint(track.envelope, snapTime(tm, ref.current), toLevel(e.clientY));
+          onChange({ envelope: made.points }, "start");
+          drag.current = { kind: "pt", index: made.index };
           e.currentTarget.setPointerCapture(e.pointerId);
           return;
         }
@@ -319,6 +288,11 @@ export function WaveEditor({
                   if (can("volume")) onChange({ envelope: track.envelope.filter((_, k) => k !== i) }, "start");
                 }}
               />
+            ))
+          : null}
+        {can("volume")
+          ? bendHandles(track.envelope).map((h) => (
+              <div key={`b${h.index}`} className="df-dwave__bend" data-drag="bend" data-index={h.index} title={t("Drag up or down: bends this stretch")} style={{ left: pct(h.t), top: `${Y(h.v)}%` }} />
             ))
           : null}
         {dur && showLoop && track.loop ? (

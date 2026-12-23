@@ -3,7 +3,7 @@ import { makeT } from "@theatre-suite/core";
 import { DICTS } from "../i18n";
 import { demoDoc } from "../model/demo";
 import { emptyValues } from "../model/desk";
-import { phoneView, runPhoneCommand, type PhoneHandlers, type PhoneInputs } from "./phone";
+import { phoneView, plotMarkup, runPhoneCommand, type PhoneHandlers, type PhoneInputs } from "./phone";
 
 const t = makeT(DICTS, "it");
 const inputs = (over: Partial<PhoneInputs> = {}): PhoneInputs => ({
@@ -71,5 +71,16 @@ describe("phone commands", () => {
     const h = handlers();
     expect(runPhoneCommand({ action: "in", id: "fx-01", v: Number.NaN }, ctx, h)).toBe(false);
     expect(runPhoneCommand({ action: "nope" } as never, ctx, h)).toBe(false);
+  });
+});
+
+describe("the light plot on the phone", () => {
+  it("is one drawing with every light, in the colours the page gives it", async () => {
+    const doc = demoDoc();
+    const html = await plotMarkup(doc, t, "it");
+    expect(html.startsWith("<svg")).toBe(true);
+    for (const f of doc.fixtures) expect(html).toContain(`data-light="${f.id}"`);
+    expect(html).toContain("var(--gp-ink)");
+    expect(html).not.toMatch(/Courier/);
   });
 });
