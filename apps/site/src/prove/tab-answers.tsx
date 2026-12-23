@@ -186,9 +186,9 @@ function Possible({ t, lang, board, fits }: TabProps & { fits: Array<{ s: Scene;
     return (
       list.length > 0 && (
         <div class={`pv-possible pv-possible--${state}`}>
-          <h3>
+          <h2>
             <Icon name={state === "full" ? "yes" : state === "maybe" ? "maybe" : "no"} size={15} weight={2.6} /> {title}
-          </h3>
+          </h2>
           <ul>
             {list.map(({ s, fit }) => (
               <li key={s.id}>

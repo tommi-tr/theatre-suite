@@ -1001,8 +1001,8 @@ textarea.pv-input {
 }
 
 .pv-badge--confirmed {
-  background: var(--go-bg);
-  color: var(--go);
+  background: var(--go);
+  color: var(--surface);
 }
 
 .pv-badge--cancelled {
@@ -1468,7 +1468,7 @@ textarea.pv-input {
 }
 
 .pv-cell--none {
-  color: var(--border-strong);
+  color: var(--text-3);
 }
 
 .pv-cell:hover {
@@ -1558,7 +1558,7 @@ textarea.pv-input {
   padding: 18px;
 }
 
-.pv-possible h3 {
+.pv-possible h2 {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1566,15 +1566,15 @@ textarea.pv-input {
   font-weight: 600;
 }
 
-.pv-possible--full h3 {
+.pv-possible--full h2 {
   color: var(--go);
 }
 
-.pv-possible--maybe h3 {
+.pv-possible--maybe h2 {
   color: var(--sb);
 }
 
-.pv-possible--no h3 {
+.pv-possible--no h2 {
   color: var(--stop);
 }
 
