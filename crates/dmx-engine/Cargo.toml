@@ -15,3 +15,9 @@ serialport = "4.10.1"
 [target.'cfg(windows)'.dependencies]
 # timeBeginPeriod while a DMX cable is connected (src/hires.rs); same version as the other apps.
 windows = { version = "0.62.2", features = ["Win32_Media"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Priority of the frame thread and no "App Nap" while a cable is connected (src/hires.rs).
+libc = "0.2"
+objc2 = "0.6.5"
+objc2-foundation = { version = "0.3.2", features = ["NSObject", "NSProcessInfo", "NSString"] }
