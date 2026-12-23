@@ -175,6 +175,50 @@ export function back(show: Show, state: PlayState, now: number): PlayState {
 
 export const setStandby = (show: Show, state: PlayState, id: string): PlayState => (findStep(show, id) ? { ...state, standby: id } : state);
 
+/** What every layer of every screen shows, to go back to it later (the "back" of Cue). */
+export interface Scene {
+  current: string | null;
+  layers: Record<string, Record<LayerId, string | null>>;
+}
+
+export const EMPTY_SCENE: Scene = { current: null, layers: {} };
+
+export const sceneOf = (state: PlayState): Scene => ({
+  current: state.current,
+  layers: Object.fromEntries(Object.entries(state.outputs).map(([k, l]) => [k, { background: l.background?.step ?? null, overlay: l.overlay?.step ?? null, titles: l.titles?.step ?? null }])),
+});
+
+/**
+ * Puts a scene back: only the layers that differ change, with the transition of the step that comes back (of the show
+ * for a layer that empties). `EMPTY_SCENE` clears the screens.
+ */
+export function recall(show: Show, state: PlayState, scene: Scene, now: number): PlayState {
+  const s = resume(state, now);
+  const seq = s.seq + 1;
+  const outputs: PlayState["outputs"] = {};
+  for (const o of show.outputs) {
+    const next = { ...(s.outputs[o.id] ?? emptyLayers()) };
+    for (const l of LAYERS) {
+      const was = scene.layers[o.id]?.[l] ?? null;
+      const step = findStep(show, was) ? was : null;
+      if ((next[l]?.step ?? null) !== step) next[l] = { key: seq, step, by: step, at: now };
+    }
+    outputs[o.id] = next;
+  }
+  const current = findStep(show, scene.current) ? scene.current : null;
+  const auto = current ? autoNext(show, current) : null;
+  const live = current && findStep(show, current)?.step.kind === "live";
+  return {
+    ...s,
+    seq,
+    current,
+    standby: current ? standbyAfter(show, current) : nextStep(show, null),
+    outputs,
+    followAt: auto ? now + auto.after * 1000 : null,
+    live: live ? (s.live?.step === current ? s.live : { step: current, status: "starting", slide: 0, count: 0 }) : null,
+  };
+}
+
 /** Gives the steps that are due. A computer that slept does not run through the whole show: one step at a time. */
 export function tick(show: Show, state: PlayState, now: number): PlayState {
   if (state.followAt === null || state.paused !== null || now < state.followAt || !state.current) return state;
