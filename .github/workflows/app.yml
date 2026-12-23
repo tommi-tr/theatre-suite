@@ -77,7 +77,7 @@ jobs:
           name: ${{ inputs.app }}-windows
           path: target/release/bundle/nsis/${{ inputs.product }}_*.exe
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 2
 
   macos:
     name: macOS app
@@ -112,7 +112,7 @@ jobs:
             out/*.dmg
             out/*.app.tar.gz
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 2
       - name: Upload the pictures of the first start
         if: always()
         uses: actions/upload-artifact@v7
@@ -120,7 +120,7 @@ jobs:
           name: ${{ inputs.app }}-macos-pictures
           path: out/pictures
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 2
 
   publish:
     name: Release
