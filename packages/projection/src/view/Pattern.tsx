@@ -1,12 +1,12 @@
 /** The test grid: borders on the very edge, squares, circles that must look round, the name of the screen. */
 export function Pattern({ label, w, h }: { label: string; w: number; h: number }) {
-  const W = Math.max(1, w);
-  const H = Math.max(1, h);
+  const W = Math.max(16, w);
+  const H = Math.max(9, h);
   const cell = H / 9;
   const lines = (n: number, size: number) => Array.from({ length: Math.floor(n / 2 / size) * 2 + 1 }, (_, i) => n / 2 + (i - Math.floor(n / 2 / size)) * size);
   const r = H * 0.44;
   const small = H * 0.12;
-  const thin = Math.max(1, H / 540);
+  const thin = Math.min(H / 60, Math.max(1, H / 540));
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", background: "#101114", display: "block", zIndex: 3 }}>
       <g stroke="#6B6E78" strokeWidth={thin}>

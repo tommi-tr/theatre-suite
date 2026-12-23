@@ -32,7 +32,7 @@ export const it: Dict = {
   "Another projector, with the same show or with steps of its own": "Un altro proiettore, con lo stesso spettacolo o con passi solo suoi",
   "Appearance": "Aspetto",
   "As it was": "Com'era",
-  "As the show · {name}": "Come lo spettacolo · {name}",
+  "As the show": "Come lo spettacolo",
   "At the end": "Alla fine",
   "Automatic": "Automatica",
   "Automatic versions are made before the first save of a session and before going back; the newest 30 are kept. Your own versions are never removed.":
@@ -82,6 +82,7 @@ export const it: Dict = {
   "Close the group": "Chiudi il gruppo",
   "Close the screen": "Chiudi lo schermo",
   "Code and versions": "Codice e versioni",
+  "Cold – warm": "Freddo – caldo",
   "Colour": "Colore",
   "Colours": "Colori",
   "Colours of all": "Colori di tutti",
@@ -349,7 +350,7 @@ export const it: Dict = {
   "Slide {n} of {total}…": "Diapositiva {n} di {total}…",
   "Slides updated: {changed} changed, {added} new, {removed} removed.": "Diapositive aggiornate: {changed} cambiate, {added} nuove, {removed} tolte.",
   "Slideshow": "Sequenza di immagini",
-  "Slideshow that turns by itself…": "Sequenza di immagini che gira da sola…",
+  "Slideshow…": "Sequenza di immagini…",
   "Soft borders": "Bordi sfumati",
   "Space": "Spazio",
   "Speed": "Velocità",
@@ -461,7 +462,6 @@ export const it: Dict = {
   "Volume of the videos": "Volume dei video",
   "Waiting for the projector": "Aspetto il proiettore",
   "Waits for the GO": "Aspetta il GO",
-  "Cold – warm": "Freddo – caldo",
   "Webcams and HDMI capture sticks appear here. The sound of the camera is not used.":
     "Qui compaiono le webcam e le chiavette di acquisizione HDMI. Il suono della telecamera non si usa.",
   "Weight": "Spessore",

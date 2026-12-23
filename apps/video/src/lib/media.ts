@@ -3,6 +3,7 @@
  * `.tvideo` (or staged copies until the first save), videos are files next to it. In the browser both live in memory
  * (`memFs`) or in `public/demo/`.
  */
+import { useMemo } from "react";
 import { create } from "zustand";
 import { flatten, native, neededFiles, usedParts, type Show, type Step, type UrlOf } from "@theatre-suite/projection";
 import { api, isTauri } from "./api";
@@ -36,10 +37,11 @@ export const urlOf: UrlOf = (what) => {
   return what.kind === "video" ? fileUrl(what.video?.path) : partUrl(what.image?.part);
 };
 
-/** The same as a hook: the caller draws again when an address arrives. */
+/** The same as a hook: a new function when an address arrives, so what depends on it is drawn again. */
 export function useStepUrl(): UrlOf {
-  useMedia((s) => s.urls);
-  return urlOf;
+  const urls = useMedia((s) => s.urls);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo((): UrlOf => (what) => urlOf(what), [urls]);
 }
 
 export const thumbOf = (s: Step): string | null => partUrl(s.thumb) ?? partUrl(s.image?.part);

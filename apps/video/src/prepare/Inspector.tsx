@@ -106,7 +106,7 @@ function TransitionFields({ value, fallback, onChange }: { value: Transition | n
     <>
       <Row label={t("Transition")}>
         <select className="ts-select" aria-label={t("Transition")} value={value ? value.type : "show"} onChange={(e) => onChange(e.target.value === "show" ? null : { type: e.target.value as TransitionType, duration: shown.duration || 1 })}>
-          {fallback ? <option value="show">{t("As the show · {name}", { name: transitionText(t, fallback) })}</option> : null}
+          {fallback ? <option value="show">{t("As the show")}</option> : null}
           {TRANSITIONS.map((x) => (
             <option key={x} value={x}>
               {transitionName(t, x)}

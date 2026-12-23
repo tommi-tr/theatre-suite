@@ -104,7 +104,7 @@ function AddBar() {
         {open ? (
           <div className="vd-menu" role="menu">
             {more("title", t("Title"), () => add(newStep("text", t("Title"), { text: { text: t("Title"), style: "title" } })))}
-            {more("repeat", t("Slideshow that turns by itself…"), () => addSlideshow(t))}
+            {more("repeat", t("Slideshow…"), () => addSlideshow(t))}
             {more("blackout", t("Black"), () => add(newStep("black", t("Black"))))}
             {more("droplet", t("Colour"), () => add(newStep("color", t("Colour"))))}
             {more("clock", t("Timer or clock"), () => add(newStep("timer", t("Timer"))))}

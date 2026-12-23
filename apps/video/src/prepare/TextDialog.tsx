@@ -35,7 +35,7 @@ export function TextDialog() {
       description={t("Paste or write the text: every piece becomes a step, and each GO shows the next one over what is on the screen.")}
       onClose={close}
       closeLabel={t("Close")}
-      width={640}
+      width={720}
       footer={
         <>
           <span className="ts-muted">{parts.length === 1 ? t("1 step") : t("{n} steps", { n: parts.length })}</span>

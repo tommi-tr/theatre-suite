@@ -404,6 +404,12 @@
   font-size: 12px;
   white-space: nowrap;
 }
+.vd-field .vd-num[role="button"],
+.vd-trim .vd-num[role="button"] {
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
 
 /* A thumbnail: 16:9, black. */
 .vd-thumb {
@@ -1397,6 +1403,9 @@
   .vd-show__in {
     grid-template-columns: minmax(0, 1fr) 290px;
   }
+  .vd-show__foot .ts-range {
+    width: 80px !important;
+  }
   .vd-next {
     grid-template-columns: 180px minmax(0, 1fr) 140px;
     height: 118px;
@@ -1523,4 +1532,11 @@
 /* The page is black for the output windows; the app has its own background. */
 .vd-app {
   background: var(--bg);
+}
+.vd-app .ts-titlebar .ts-outpill {
+  flex: none;
+}
+.vd-app .ts-titlebar .ts-outpill__label {
+  flex: none;
+  overflow: visible;
 }
