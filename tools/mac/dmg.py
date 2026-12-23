@@ -9,7 +9,7 @@ format = "UDZO"
 filesystem = "HFS+"
 files = [app]
 symlinks = {"Applications": "/Applications"}
-hide_extensions = [name]
+# No hide_extensions: it leaves a Finder mark on the app that breaks its signature, and macOS hides ".app" anyway.
 icon = os.path.join(app, "Contents", "Resources", "icon.icns")
 background = os.path.join(here, "dmg-background.png")  # dmg-background@2x.png is picked up for the sharp screens
 window_rect = ((200, 160), (640, 420))

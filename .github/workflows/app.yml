@@ -69,6 +69,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Rust tests
         run: cargo test ${{ inputs.rust-tests }}
+      - name: A video plays in the web view of this system
+        if: inputs.app == 'video'
+        run: cargo run -p projection --example video_probe
       - name: Build installer
         run: pnpm --filter ${{ inputs.app }} tauri build --bundles nsis
       - name: Upload installer
@@ -100,6 +103,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Rust tests
         run: cargo test ${{ inputs.rust-tests }}
+      - name: A video plays in the web view of this system
+        if: inputs.app == 'video'
+        run: cargo run -p projection --example video_probe
       - name: Build the app (Apple silicon and Intel together, ad hoc signature)
         run: pnpm --filter ${{ inputs.app }} tauri build --target universal-apple-darwin --bundles app
       - name: Check, start and pack it

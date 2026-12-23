@@ -37,6 +37,10 @@ const APPS = {
         "In Rehearsal, Diaframma changes the volume and the output of the programs you choose. Nothing is recorded.",
         "In Prove, Diaframma cambia il volume e l'uscita dei programmi che scegli. Non registra nulla.",
       ],
+      NSAppleEventsUsageDescription: [
+        "In Rehearsal, Diaframma shows what Spotify, Music, VLC and QuickTime Player are playing and gives them play, pause, next and previous.",
+        "In Prove, Diaframma mostra cosa suonano Spotify, Musica, VLC e QuickTime Player e dà loro i comandi play, pausa, avanti e indietro.",
+      ],
     },
   },
   cue: { onStage: true, usage: { ...LOCAL_NETWORK, ...SLIDES, ...CAMERA } },
