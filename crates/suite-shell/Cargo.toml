@@ -8,4 +8,14 @@ rust-version = "1.92"
 publish = false
 
 [dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
 tauri = { version = "2.13.1", features = [] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.5"
+objc2-foundation = { version = "0.3.2", features = ["NSString", "NSURL", "NSDictionary", "NSGeometry", "NSThread", "NSValue"] }
+objc2-app-kit = { version = "0.3.2", features = ["NSPrintInfo", "NSPrintOperation", "NSPrintPanel", "NSView", "NSWindow", "NSResponder", "NSGraphics"] }
+objc2-web-kit = { version = "0.3.2", features = ["WKWebView", "objc2-app-kit"] }
+
+[dev-dependencies]
+tauri = { version = "2.13.1", features = ["test"] }

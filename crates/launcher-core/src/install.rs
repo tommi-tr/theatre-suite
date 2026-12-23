@@ -1,135 +1,54 @@
-//! Installing a chosen version of an app of the suite (newer or older), only when the
-//! person asks. The installer is downloaded from the public releases, kept in the
-//! launcher's data folder (so a version can be installed again without internet) and
-//! run like a normal per-user installer: nothing outside the app's own folder is touched.
+//! Getting the installer of a chosen version (newer or older), only when the person asks. It is kept in the launcher's
+//! data folder, so that version can be installed again without internet. Running it is up to `platform`.
 
-use crate::Result;
-use crate::net;
+use crate::versions::Installer;
+use crate::{Result, net, sources};
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use theatre_project::updates::Installer;
-
-/// Installers are a few MB; this is only a safety limit.
-const MAX_INSTALLER_BYTES: u64 = 400 * 1024 * 1024;
 
 /// One path component made only of plain characters, never "." or "..".
 fn safe(s: &str) -> String {
-    let t: String = s
-        .chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
-                c
-            } else {
-                '_'
-            }
-        })
-        .collect();
-    let t = t.trim_start_matches('.').to_string();
-    if t.is_empty() { "_".into() } else { t }
+    let t: String = s.chars().map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '_' }).collect();
+    let t = t.trim_start_matches('.');
+    if t.is_empty() { "_".into() } else { t.into() }
 }
 
-/// Where the installer of `app` `version` is kept: `<data>/installers/<app>/<version>/<file>`.
-pub fn cached_path(data_dir: &Path, app: &str, version: &str, inst: &Installer) -> PathBuf {
-    data_dir
-        .join("installers")
-        .join(safe(app))
-        .join(safe(version))
-        .join(safe(&inst.name))
+fn app_dir(data_dir: &Path, app: &str) -> PathBuf {
+    data_dir.join("installers").join(safe(app))
 }
 
-/// Versions of `app` whose installer is already on this computer.
-pub fn cached_versions(data_dir: &Path, app: &str) -> Vec<String> {
-    let dir = data_dir.join("installers").join(safe(app));
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return vec![];
-    };
-    rd.flatten()
-        .filter(|e| {
-            e.path().is_dir()
-                && std::fs::read_dir(e.path())
-                    .map(|mut r| {
-                        r.any(|f| {
-                            f.is_ok_and(|f| {
-                                f.path()
-                                    .extension()
-                                    .is_some_and(|x| x.eq_ignore_ascii_case("exe"))
-                            })
-                        })
-                    })
-                    .unwrap_or(false)
-        })
-        .map(|e| e.file_name().to_string_lossy().to_string())
-        .collect()
+/// Where an installer is kept: `<data>/installers/<app>/<version>/<file>`.
+pub fn kept_path(data_dir: &Path, app: &str, version: &str, inst: &Installer) -> PathBuf {
+    app_dir(data_dir, app).join(safe(version)).join(safe(&inst.name))
 }
 
-/// Makes sure the installer is on disk (downloading it if needed) and returns its path.
-/// Only installers with a known checksum are accepted; a kept copy is reused only if it still matches it.
-pub fn fetch(
-    data_dir: &Path,
-    app: &str,
-    version: &str,
-    inst: &Installer,
-    progress: impl FnMut(u64, u64),
-) -> Result<PathBuf> {
-    let Some(sha256) = inst.sha256.as_deref() else {
-        return Err("This version cannot be verified, so it is not installed".into());
-    };
-    let dest = cached_path(data_dir, app, version, inst);
+/// Is the installer of this version already on this computer? (Its checksum is verified when it is used.)
+pub fn is_kept(data_dir: &Path, app: &str, version: &str, inst: &Installer) -> bool {
+    std::fs::metadata(kept_path(data_dir, app, version, inst)).is_ok_and(|m| m.is_file() && m.len() == inst.size)
+}
+
+/// Makes sure the installer is on disk (downloading it if needed) and returns its path. Only installers with a known
+/// checksum, from our own sources, are accepted; a kept copy is used only if it still matches.
+pub fn fetch(data_dir: &Path, app: &str, version: &str, inst: &Installer, progress: impl FnMut(u64, u64)) -> Result<PathBuf> {
+    let sha256 = inst.sha256.as_deref().filter(|_| sources::is_our_file(app, version, inst)).ok_or("This version cannot be verified, so it is not installed")?;
+    let dest = kept_path(data_dir, app, version, inst);
     if dest.is_file() {
         if net::sha256_of(&dest).is_some_and(|g| g.eq_ignore_ascii_case(sha256)) {
             return Ok(dest);
         }
         let _ = std::fs::remove_file(&dest);
     }
-    net::download(&inst.url, &dest, MAX_INSTALLER_BYTES, sha256, progress)?;
+    net::download(&inst.url, &dest, inst.size.min(sources::MAX_FILE_BYTES), sha256, progress)?;
     Ok(dest)
-}
-
-/// Runs an app installer without questions (`/S`) and waits for it. If the app is open the
-/// installer closes it. Returns an error if the installer reports a failure.
-pub fn run_silent(installer: &Path) -> Result<()> {
-    if !cfg!(windows) {
-        return Err("Installing from the launcher works on Windows for now".into());
-    }
-    let status = Command::new(installer)
-        .arg("/S")
-        .status()
-        .map_err(|e| format!("Cannot start the installer: {e}"))?;
-    if status.success() {
-        Ok(())
-    } else {
-        Err(format!(
-            "The installer stopped with code {}",
-            status.code().unwrap_or(-1)
-        ))
-    }
-}
-
-/// Arguments of the NSIS installer to update the launcher itself: `/P` shows only a small
-/// progress window (no questions), `/UPDATE` keeps shortcuts and settings as they are,
-/// `/R` starts the launcher again when the installation is finished.
-pub const SELF_UPDATE_ARGS: [&str; 3] = ["/P", "/UPDATE", "/R"];
-
-/// Starts the installer of the launcher itself, without waiting: the launcher must close so it
-/// can be replaced, and the installer opens it again by itself when it is done.
-pub fn run_self_update(installer: &Path) -> Result<()> {
-    if !cfg!(windows) {
-        return Err("Installing from the launcher works on Windows for now".into());
-    }
-    Command::new(installer)
-        .args(SELF_UPDATE_ARGS)
-        .spawn()
-        .map(|_| ())
-        .map_err(|e| format!("Cannot start the installer: {e}"))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sources::SITE_URL;
 
     fn inst(name: &str) -> Installer {
         Installer {
-            url: "https://github.com/o/r/x.exe".into(),
+            url: format!("{SITE_URL}/api/download/bardo-v0.1.0/{name}"),
             name: name.into(),
             size: 3,
             sha256: Some("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad".into()),
@@ -137,50 +56,40 @@ mod tests {
     }
 
     #[test]
-    fn a_kept_installer_is_reused_only_if_it_is_intact() {
+    fn a_kept_installer_is_used_without_internet() {
         let d = tempfile::tempdir().unwrap();
         let i = inst("Bardo_0.1.0_x64-setup.exe");
-        let p = cached_path(d.path(), "bardo", "0.1.0", &i);
+        assert!(!is_kept(d.path(), "bardo", "0.1.0", &i));
+        let p = kept_path(d.path(), "bardo", "0.1.0", &i);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(&p, "abc").unwrap();
+        assert!(is_kept(d.path(), "bardo", "0.1.0", &i));
         assert_eq!(fetch(d.path(), "bardo", "0.1.0", &i, |_, _| {}).unwrap(), p);
-        assert_eq!(
-            cached_versions(d.path(), "bardo"),
-            vec!["0.1.0".to_string()]
-        );
-        // Damaged copy: removed, then a download is attempted (which fails offline here).
-        std::fs::write(&p, "abd").unwrap();
-        let _ = fetch(d.path(), "bardo", "0.1.0", &i, |_, _| {});
-        assert!(std::fs::read(&p).map(|b| b == b"abc").unwrap_or(true));
     }
 
     #[test]
-    fn the_launcher_updates_itself_with_a_progress_window_and_restarts() {
-        // Without /R the person would have to find and start the launcher again.
-        assert!(SELF_UPDATE_ARGS.contains(&"/R"));
-        assert!(SELF_UPDATE_ARGS.contains(&"/UPDATE"));
-        // Never fully silent: a progress window is shown while the launcher is replaced.
-        assert!(!SELF_UPDATE_ARGS.contains(&"/S"));
+    fn what_cannot_be_verified_is_refused_even_if_it_is_on_disk() {
+        let d = tempfile::tempdir().unwrap();
+        let good = inst("Bardo_0.1.0_x64-setup.exe");
+        let p = kept_path(d.path(), "bardo", "0.1.0", &good);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, "abc").unwrap();
+        let no_hash = Installer { sha256: None, ..good.clone() };
+        let elsewhere = Installer { url: "https://evil.example/x.exe".into(), ..good };
+        for i in [no_hash, elsewhere] {
+            assert!(fetch(d.path(), "bardo", "0.1.0", &i, |_, _| {}).unwrap_err().contains("cannot be verified"));
+        }
     }
 
     #[test]
     fn names_cannot_escape_the_folder() {
         let d = tempfile::tempdir().unwrap();
-        let p = cached_path(d.path(), "../x", "1/../../2", &inst("..\\evil.exe"));
-        assert!(p.starts_with(d.path().join("installers")));
-        assert!(p.components().all(|c| matches!(
-            c,
-            std::path::Component::Normal(_)
-                | std::path::Component::RootDir
-                | std::path::Component::Prefix(_)
-        )));
-        assert_eq!(
-            cached_path(d.path(), "..", "..", &inst(".."))
-                .parent()
-                .unwrap()
-                .parent()
-                .unwrap(),
-            d.path().join("installers").join("_")
-        );
+        let root = d.path().join("installers");
+        for (app, version, name) in [("../x", "1/../../2", "..\\evil.exe"), ("..", "..", ".."), ("", "", "")] {
+            let p = kept_path(d.path(), app, version, &inst(name));
+            let rel = p.strip_prefix(&root).unwrap();
+            assert_eq!(rel.components().count(), 3);
+            assert!(rel.components().all(|c| matches!(c, std::path::Component::Normal(_))));
+        }
     }
 }

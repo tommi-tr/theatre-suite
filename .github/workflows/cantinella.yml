@@ -1,0 +1,24 @@
+name: Cantinella · installers
+
+on:
+  push:
+    branches: [main]
+    tags: ["cantinella-v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: cantinella-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/app.yml
+    with:
+      app: cantinella
+      product: Cantinella
+      js-tests: "--filter cantinella"
+      rust-tests: "-p cantinella --lib"

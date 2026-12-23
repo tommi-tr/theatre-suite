@@ -1,201 +1,169 @@
 import { create } from "zustand";
-import { api, errorText, onEvent } from "../lib/api";
+import { api, onEvent } from "../lib/api";
+import { appName } from "../lib/apps";
 import { tr } from "../i18n";
-import { plural } from "../lib/text";
-import type { AppsView, InstallProgress, OpenAllReport, Phase, ProjectView, Settings, ShowNode } from "../lib/types";
-
-export type Screen = { name: "home" } | { name: "project"; path: string } | { name: "suite" };
+import { explain } from "../lib/text";
+import type { AppsView, InstallProgress, Preferences } from "../lib/types";
+import type { Install } from "../lib/view";
 
 export type DialogState =
   | null
-  | { kind: "newShow" }
-  | { kind: "copy"; node: ShowNode }
-  | { kind: "cover"; path: string }
   | { kind: "settings" }
-  | { kind: "adopt"; path: string; found: number }
-  | { kind: "details"; path: string }
-  | { kind: "newDoc"; path: string; app: string; phase: Phase | null }
-  | { kind: "openAll"; report: OpenAllReport }
-  | { kind: "forget"; node: ShowNode }
-  | { kind: "feedback"; app?: string }
+  | { kind: "feedback" }
+  | { kind: "versions"; app: string }
   | { kind: "install"; app: string; version: string }
-  | { kind: "installAll"; items: QueuedInstall[] };
-
-/** An update waiting its turn ("Aggiorna tutto"). */
-export interface QueuedInstall {
-  app: string;
-  version: string;
-}
+  | { kind: "installAll"; items: Install[] }
+  | { kind: "uninstall"; app: string };
 
 interface Store {
-  settings: Settings | null;
-  screen: Screen;
-  shows: ShowNode[];
-  view: ProjectView | null;
+  preferences: Preferences | null;
   apps: AppsView | null;
   checking: boolean;
   /** An installation in progress (one at a time). */
   installing: InstallProgress | null;
   /** Updates still waiting their turn after the one in progress. */
-  queue: QueuedInstall[];
+  queue: Install[];
+  /** The app being removed. */
+  removing: string | null;
   dialog: DialogState;
   toast: { message: string; kind: "info" | "error" } | null;
-  /** Bumped when cover images change, so cards reload them. */
-  coverStamp: number;
 
   init: () => Promise<void>;
-  go: (s: Screen) => void;
-  saveSettings: (patch: Partial<Settings>) => Promise<void>;
-  refreshShows: (rescan?: boolean) => Promise<void>;
-  openShow: (path: string) => Promise<void>;
-  reloadProject: () => Promise<void>;
+  savePreferences: (patch: Partial<Preferences>) => Promise<void>;
   setDialog: (d: DialogState) => void;
   showToast: (message: string, kind?: "info" | "error") => void;
   clearToast: () => void;
+  /** Looks again at what is installed (no internet). */
+  refresh: () => Promise<void>;
   checkUpdates: () => Promise<void>;
-  refreshApps: () => Promise<void>;
-  install: (app: string, version: string) => Promise<void>;
-  /** Installs these one after the other; Theatre Suite itself goes last, since it restarts. */
-  installAll: (items: QueuedInstall[]) => Promise<void>;
+  open: (app: string) => Promise<void>;
+  showInFolder: (app: string) => Promise<void>;
+  /** Installs these one after the other. One that fails does not stop the others. */
+  install: (items: Install[]) => Promise<void>;
+  uninstall: (app: string) => Promise<void>;
   hold: (app: string, keep: boolean) => Promise<void>;
-  bumpCovers: () => void;
 }
 
-export const useStore = create<Store>((set, get) => ({
-  settings: null,
-  screen: { name: "home" },
-  shows: [],
-  view: null,
-  apps: null,
-  checking: false,
-  installing: null,
-  queue: [],
-  dialog: null,
-  toast: null,
-  coverStamp: 0,
+/** Something is being installed, removed or checked: the other actions wait. */
+export const isBusy = (s: Pick<Store, "installing" | "removing" | "checking">) => !!s.installing || !!s.removing || s.checking;
 
-  init: async () => {
-    const settings = await api.settingsLoad();
-    set({ settings });
-    await get().refreshShows(true).catch((e) => get().showToast(errorText(e), "error"));
-    api.appsStatus().then((apps) => set({ apps })).catch(() => {});
-    // The weekly check: only if the user left it on and a week has passed. Offline is silent.
-    api.updatesCheckIfDue().then((apps) => apps && set({ apps })).catch(() => {});
-    const startup = await api.startupShow().catch(() => null);
-    if (startup) await get().openShow(startup);
-    await onEvent<string>("open-show", (dir) => void get().openShow(dir));
-    await onEvent<InstallProgress>("install-progress", (p) => set({ installing: p }));
-  },
+export const useStore = create<Store>((set, get) => {
+  const fail = (e: unknown) => get().showToast(explain(tr, e), "error");
 
-  go: (screen) => set({ screen }),
+  return {
+    preferences: null,
+    apps: null,
+    checking: false,
+    installing: null,
+    queue: [],
+    removing: null,
+    dialog: null,
+    toast: null,
 
-  saveSettings: async (patch) => {
-    const cur = get().settings;
-    if (!cur) return;
-    const next = { ...cur, ...patch };
-    set({ settings: next });
-    try {
-      await api.settingsSave(next);
-    } catch (e) {
-      get().showToast(errorText(e), "error");
-    }
-  },
-
-  refreshShows: async (rescan = false) => {
-    const shows = rescan ? await api.showsRescan() : await api.showsList();
-    set({ shows });
-  },
-
-  openShow: async (path) => {
-    try {
-      const res = await api.showOpen(path);
-      if (res.notAShow) {
-        set({ dialog: { kind: "adopt", path, found: res.foundDocuments } });
-        return;
+    init: async () => {
+      set({ preferences: await api.settingsLoad() });
+      await onEvent<InstallProgress>("install-progress", (p) => {
+        // A late message of an installation already finished must not bring the bar back.
+        const cur = get().installing;
+        if (cur && cur.app === p.app && cur.version === p.version) set({ installing: p });
+      });
+      try {
+        set({ apps: await api.appsStatus() });
+        // The weekly check: only if the person left it on and a week has passed.
+        const checked = await api.updatesCheckIfDue();
+        if (checked && !isBusy(get())) set({ apps: checked });
+      } catch (e) {
+        fail(e);
       }
-      const view = await api.projectGet(path);
-      set({ view, screen: { name: "project", path } });
-      if (res.rebuilt || view.rebuilt) get().showToast(tr("The show index was damaged and has been rebuilt from the folder. Nothing was lost."));
-      else if (view.added > 0) get().showToast(plural(tr, view.added, "1 new document found in the folder.", "{n} new documents found in the folder."));
-      void get().refreshShows();
-    } catch (e) {
-      get().showToast(errorText(e), "error");
-    }
-  },
+    },
 
-  reloadProject: async () => {
-    const s = get().screen;
-    if (s.name !== "project") return;
-    try {
-      set({ view: await api.projectGet(s.path) });
-    } catch (e) {
-      get().showToast(errorText(e), "error");
-    }
-  },
+    savePreferences: async (patch) => {
+      const cur = get().preferences;
+      if (!cur) return;
+      const preferences = { ...cur, ...patch };
+      set({ preferences });
+      await api.settingsSave(preferences).catch(fail);
+    },
 
-  setDialog: (dialog) => set({ dialog }),
-  showToast: (message, kind = "info") => set({ toast: { message, kind } }),
-  clearToast: () => set({ toast: null }),
+    setDialog: (dialog) => set({ dialog }),
+    showToast: (message, kind = "info") => set({ toast: { message, kind } }),
+    clearToast: () => set({ toast: null }),
 
-  checkUpdates: async () => {
-    set({ checking: true });
-    try {
-      const apps = await api.updatesCheck();
-      set({ apps });
-      const cur = get().settings;
-      if (cur && !apps.error) set({ settings: { ...cur, lastCheck: apps.checkedAt } });
-    } catch (e) {
-      get().showToast(errorText(e), "error");
-    } finally {
-      set({ checking: false });
-    }
-  },
-
-  refreshApps: async () => {
-    try {
-      set({ apps: await api.appsStatus() });
-    } catch {
-      /* the list simply stays as it was */
-    }
-  },
-
-  install: async (app, version) => {
-    if (get().installing) return;
-    set({ installing: { app, version, step: "download", received: 0, total: 0 } });
-    try {
-      const apps = await api.appInstall(app, version);
-      set({ apps });
-      const name = apps.apps.find((a) => a.id === app)?.name ?? app;
-      get().showToast(tr("{name} {version} is installed.", { name, version }));
-    } catch (e) {
-      get().showToast(errorText(e), "error");
-    } finally {
-      set({ installing: null });
-    }
-  },
-
-  installAll: async (items) => {
-    if (get().installing || get().queue.length) return;
-    const ordered = [...items.filter((i) => i.app !== "launcher"), ...items.filter((i) => i.app === "launcher")];
-    set({ queue: ordered });
-    try {
-      while (get().queue.length) {
-        const [next, ...rest] = get().queue;
-        set({ queue: rest });
-        await get().install(next.app, next.version);
+    refresh: async () => {
+      if (isBusy(get())) return;
+      try {
+        const apps = await api.appsStatus();
+        // The reason of the last failed check stays until the next check.
+        if (!isBusy(get())) set((s) => ({ apps: { ...apps, error: s.apps?.error ?? null } }));
+      } catch {
+        /* the page simply stays as it was */
       }
-    } finally {
-      set({ queue: [] });
-    }
-  },
+    },
 
-  hold: async (app, keep) => {
-    try {
-      set({ apps: await api.appHold(app, keep) });
-    } catch (e) {
-      get().showToast(errorText(e), "error");
-    }
-  },
+    checkUpdates: async () => {
+      if (isBusy(get())) return;
+      set({ checking: true });
+      try {
+        set({ apps: await api.updatesCheck() });
+      } catch (e) {
+        fail(e);
+      } finally {
+        set({ checking: false });
+      }
+    },
 
-  bumpCovers: () => set((s) => ({ coverStamp: s.coverStamp + 1 })),
-}));
+    open: async (app) => {
+      get().showToast(tr("Opening {name}…", { name: appName(app) }));
+      await api.appLaunch(app).catch((e) => {
+        fail(e);
+        void get().refresh();
+      });
+    },
+
+    showInFolder: async (app) => {
+      await api.appShowInFolder(app).catch(fail);
+    },
+
+    install: async (items) => {
+      if (isBusy(get()) || items.length === 0) return;
+      let done = 0;
+      try {
+        for (let i = 0; i < items.length; i++) {
+          const { app, version, keep = false } = items[i];
+          set({ queue: items.slice(i + 1), installing: { app, version, step: "download", received: 0, total: 0 } });
+          try {
+            set({ apps: await api.appInstall(app, version, keep) });
+            done++;
+            get().showToast(tr("{name} {v} is installed.", { name: appName(app), v: version }));
+          } catch (e) {
+            get().showToast(`${appName(app)}: ${explain(tr, e)}`, "error");
+          }
+        }
+        if (items.length > 1 && done === items.length) get().showToast(tr("All the updates are installed."));
+      } finally {
+        set({ installing: null, queue: [] });
+      }
+    },
+
+    uninstall: async (app) => {
+      if (isBusy(get())) return;
+      set({ removing: app });
+      try {
+        set({ apps: await api.appUninstall(app) });
+        get().showToast(tr("{name} has been removed.", { name: appName(app) }));
+      } catch (e) {
+        fail(e);
+      } finally {
+        set({ removing: null });
+      }
+    },
+
+    hold: async (app, keep) => {
+      try {
+        set({ apps: await api.appHold(app, keep) });
+      } catch (e) {
+        fail(e);
+      }
+    },
+  };
+});

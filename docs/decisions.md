@@ -54,3 +54,7 @@
 2026-12-18 · Cue · PAKE (SPAKE2) per l'abbinamento non fatto in questa revisione: cambia il protocollo e va provato con due PC veri. Resta il rischio principale su un Wi-Fi condiviso col pubblico (vedi `docs/cue/NETWORK.md`).
 2026-12-18 · Suite · Avvio più leggero: in Bardo l'esportazione Word/LibreOffice e in Granvelo lo schema luci del telefono si caricano solo quando servono (−276 kB e −200 kB di JavaScript all'avvio).
 2026-12-18 · Diaframma, Granvelo · Pagina del telefono su un server proprio condiviso (`crates/phone-server`, solo libreria standard) al posto di `tiny_http`, che apriva un thread per ogni connessione senza limiti né tempi massimi: ora 16 richieste insieme, 5 s per richiesta, solo indirizzi locali.
+2026-12-23 · Launcher · Solo gestore delle app (richiesta di Tommaso): tolti spettacoli, copie, copertine, documenti e il crate `theatre-project`. I file `progetto.theatre` e le cartelle già creati non vengono toccati.
+2026-12-23 · Launcher · Versioni dal sito, GitHub di riserva finché è pubblico. Si accetta solo l'indirizzo esatto previsto per app, versione e nome del file, con SHA-256 obbligatorio; la fonte non si può più cambiare dalle impostazioni.
+2026-12-23 · Launcher · Installando una versione vecchia "Resta su questa versione" è già acceso: chi torna indietro non vuole vedersi riproporre subito l'aggiornamento.
+2026-12-23 · Launcher · Disinstallazione dal launcher: toglie solo il programma, file e impostazioni restano.
