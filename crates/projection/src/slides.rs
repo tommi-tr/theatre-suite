@@ -32,12 +32,17 @@ pub struct Rendered {
 }
 
 pub fn tools() -> Tools {
-    Tools { powerpoint: powerpoint::available(), libreoffice: find_libreoffice().is_some() }
+    Tools {
+        powerpoint: powerpoint::available(),
+        libreoffice: find_libreoffice().is_some(),
+    }
 }
 
 pub fn is_presentation(path: &Path) -> bool {
     const EXTS: [&str; 7] = ["pptx", "pptm", "ppsx", "ppsm", "ppt", "pps", "odp"];
-    path.extension().and_then(|e| e.to_str()).is_some_and(|e| EXTS.contains(&e.to_ascii_lowercase().as_str()))
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| EXTS.contains(&e.to_ascii_lowercase().as_str()))
 }
 
 /// Draws the slides of `path`, `width` pixels wide. Errors: `not-presentation`, `missing`, `no-renderer`,
@@ -60,16 +65,28 @@ pub fn render(path: &Path, width: u32) -> Result<Rendered, String> {
 
 fn render_into(path: &Path, dir: &Path, width: u32) -> Result<Rendered, String> {
     let mut first_error = None;
-    let is_odp = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("odp"));
+    let is_odp = path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("odp"));
     if powerpoint::available() && !is_odp {
         match powerpoint::export(path, dir, width, EXPORT_TIMEOUT).and_then(|_| pictures_in(dir)) {
-            Ok(files) => return Ok(Rendered { how: "images", files, dir: dir.to_string_lossy().into() }),
+            Ok(files) => {
+                return Ok(Rendered {
+                    how: "images",
+                    files,
+                    dir: dir.to_string_lossy().into(),
+                });
+            }
             Err(e) => first_error = Some(e),
         }
     }
     if let Some(soffice) = find_libreoffice() {
         let pdf = libreoffice_pdf(&soffice, path, dir, EXPORT_TIMEOUT)?;
-        return Ok(Rendered { how: "pdf", files: vec![pdf.to_string_lossy().into()], dir: dir.to_string_lossy().into() });
+        return Ok(Rendered {
+            how: "pdf",
+            files: vec![pdf.to_string_lossy().into()],
+            dir: dir.to_string_lossy().into(),
+        });
     }
     Err(first_error.unwrap_or_else(|| "no-renderer".into()))
 }
@@ -79,10 +96,19 @@ fn pictures_in(dir: &Path) -> Result<Vec<String>, String> {
         .map_err(|e| format!("io: {e}"))?
         .filter_map(|e| Some(e.ok()?.path()))
         .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("png")))
-        .map(|p| (slide_number(&p.file_stem().unwrap_or_default().to_string_lossy()), p.to_string_lossy().to_string()))
+        .map(|p| {
+            (
+                slide_number(&p.file_stem().unwrap_or_default().to_string_lossy()),
+                p.to_string_lossy().to_string(),
+            )
+        })
         .collect();
     files.sort();
-    if files.is_empty() { Err("export-failed: no slides came out".into()) } else { Ok(files.into_iter().map(|(_, p)| p).collect()) }
+    if files.is_empty() {
+        Err("export-failed: no slides came out".into())
+    } else {
+        Ok(files.into_iter().map(|(_, p)| p).collect())
+    }
 }
 
 /// "slide12" → 12 (the number at the end of the name).
@@ -93,9 +119,14 @@ fn slide_number(stem: &str) -> u32 {
 
 /// Is `path` inside a folder made by `render`?
 pub fn is_ours(path: &Path) -> bool {
-    let Ok(rest) = path.strip_prefix(std::env::temp_dir()) else { return false };
+    let Ok(rest) = path.strip_prefix(std::env::temp_dir()) else {
+        return false;
+    };
     let mut parts = rest.components();
-    parts.next().is_some_and(|c| c.as_os_str().to_string_lossy().starts_with(DIR_PREFIX)) && parts.all(|c| matches!(c, std::path::Component::Normal(_)))
+    parts
+        .next()
+        .is_some_and(|c| c.as_os_str().to_string_lossy().starts_with(DIR_PREFIX))
+        && parts.all(|c| matches!(c, std::path::Component::Normal(_)))
 }
 
 /// Removes a folder made by `render` (nothing else).
@@ -141,7 +172,12 @@ pub fn find_libreoffice() -> Option<PathBuf> {
     if cfg!(windows) {
         for var in ["ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"] {
             if let Some(base) = std::env::var_os(var) {
-                places.push(PathBuf::from(base).join("LibreOffice").join("program").join("soffice.exe"));
+                places.push(
+                    PathBuf::from(base)
+                        .join("LibreOffice")
+                        .join("program")
+                        .join("soffice.exe"),
+                );
             }
         }
     } else if cfg!(target_os = "macos") {
@@ -153,9 +189,21 @@ pub fn find_libreoffice() -> Option<PathBuf> {
 }
 
 /// `path` as a PDF in `dir`, hidden slides included. Its own profile folder: a LibreOffice already open is not touched.
-fn libreoffice_pdf(soffice: &Path, path: &Path, dir: &Path, timeout: Duration) -> Result<PathBuf, String> {
+fn libreoffice_pdf(
+    soffice: &Path,
+    path: &Path,
+    dir: &Path,
+    timeout: Duration,
+) -> Result<PathBuf, String> {
     let profile = dir.join("profile");
-    let url = format!("file://{}{}", if cfg!(windows) { "/" } else { "" }, profile.to_string_lossy().replace('\\', "/").replace(' ', "%20"));
+    let url = format!(
+        "file://{}{}",
+        if cfg!(windows) { "/" } else { "" },
+        profile
+            .to_string_lossy()
+            .replace('\\', "/")
+            .replace(' ', "%20")
+    );
     let mut child = hidden(soffice)
         .arg(format!("-env:UserInstallation={url}"))
         .args(["--headless", "--norestore", "--nolockcheck", "--convert-to"])
@@ -170,14 +218,21 @@ fn libreoffice_pdf(soffice: &Path, path: &Path, dir: &Path, timeout: Duration) -
         .map_err(|e| format!("export-failed: {e}"))?;
     let ok = wait(&mut child, timeout)?;
     let _ = std::fs::remove_dir_all(&profile);
-    let pdf = dir.join(path.file_stem().unwrap_or_default()).with_extension("pdf");
+    let pdf = dir
+        .join(path.file_stem().unwrap_or_default())
+        .with_extension("pdf");
     // `with_extension` cuts a name with dots ("Atto 1.2"): look for any PDF as well.
     let found = if pdf.is_file() {
         Some(pdf)
     } else {
-        std::fs::read_dir(dir).ok().and_then(|d| d.filter_map(|e| Some(e.ok()?.path())).find(|p| p.extension().is_some_and(|e| e == "pdf")))
+        std::fs::read_dir(dir).ok().and_then(|d| {
+            d.filter_map(|e| Some(e.ok()?.path()))
+                .find(|p| p.extension().is_some_and(|e| e == "pdf"))
+        })
     };
-    found.filter(|_| ok).ok_or_else(|| "export-failed: LibreOffice could not read the presentation".into())
+    found
+        .filter(|_| ok)
+        .ok_or_else(|| "export-failed: LibreOffice could not read the presentation".into())
 }
 
 // ---------------- PowerPoint ----------------
@@ -190,13 +245,22 @@ pub mod powerpoint {
     /// UTF-16 base64, the form `-EncodedCommand` wants: nothing to quote, and values travel in variables.
     pub fn encoded(script: &str) -> String {
         use base64::Engine;
-        let utf16: Vec<u8> = script.encode_utf16().flat_map(|u| u.to_le_bytes()).collect();
+        let utf16: Vec<u8> = script
+            .encode_utf16()
+            .flat_map(|u| u.to_le_bytes())
+            .collect();
         base64::engine::general_purpose::STANDARD.encode(utf16)
     }
 
     pub fn powershell(script: &str) -> Command {
         let mut c = hidden("powershell.exe");
-        c.args(["-NoProfile", "-NoLogo", "-NonInteractive", "-EncodedCommand"]).arg(encoded(script));
+        c.args([
+            "-NoProfile",
+            "-NoLogo",
+            "-NonInteractive",
+            "-EncodedCommand",
+        ])
+        .arg(encoded(script));
         c
     }
 
@@ -256,14 +320,25 @@ try {
         let out = drain(child.stdout.take());
         let err = drain(child.stderr.take());
         let done = wait(&mut child, timeout);
-        let (out, err) = (out.join().unwrap_or_default(), err.join().unwrap_or_default());
+        let (out, err) = (
+            out.join().unwrap_or_default(),
+            err.join().unwrap_or_default(),
+        );
         match done {
             Ok(true) => Ok(()),
             Ok(false) => Err(format!("export-failed: {}", err.trim())),
             Err(e) => {
                 // Only the PowerPoint this script started.
-                if let Some(pid) = out.lines().find_map(|l| l.strip_prefix("pid ")).filter(|p| p.trim().bytes().all(|b| b.is_ascii_digit())) {
-                    let _ = hidden("taskkill").args(["/F", "/PID", pid.trim()]).stdout(Stdio::null()).stderr(Stdio::null()).status();
+                if let Some(pid) = out
+                    .lines()
+                    .find_map(|l| l.strip_prefix("pid "))
+                    .filter(|p| p.trim().bytes().all(|b| b.is_ascii_digit()))
+                {
+                    let _ = hidden("taskkill")
+                        .args(["/F", "/PID", pid.trim()])
+                        .stdout(Stdio::null())
+                        .stderr(Stdio::null())
+                        .status();
                 }
                 Err(e)
             }
@@ -279,7 +354,12 @@ pub mod powerpoint {
         false
     }
 
-    pub fn export(_path: &Path, _dir: &Path, _width: u32, _timeout: Duration) -> Result<(), String> {
+    pub fn export(
+        _path: &Path,
+        _dir: &Path,
+        _width: u32,
+        _timeout: Duration,
+    ) -> Result<(), String> {
         Err("windows-only".into())
     }
 }
@@ -312,7 +392,17 @@ mod tests {
             std::fs::write(dir.path().join(format!("slide{n}.png")), b"x").unwrap();
         }
         std::fs::write(dir.path().join("notes.txt"), b"x").unwrap();
-        let names: Vec<_> = pictures_in(dir.path()).unwrap().iter().map(|p| Path::new(p).file_name().unwrap().to_string_lossy().to_string()).collect();
+        let names: Vec<_> = pictures_in(dir.path())
+            .unwrap()
+            .iter()
+            .map(|p| {
+                Path::new(p)
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .to_string()
+            })
+            .collect();
         assert_eq!(names, ["slide1.png", "slide2.png", "slide10.png"]);
     }
 
@@ -330,15 +420,25 @@ mod tests {
 
     #[test]
     fn refuses_what_is_not_a_presentation() {
-        assert_eq!(render(Path::new("/x/a.txt"), 1920).unwrap_err(), "not-presentation");
-        assert!(render(Path::new("/x/a.pptx"), 1920).unwrap_err().starts_with("missing"));
+        assert_eq!(
+            render(Path::new("/x/a.txt"), 1920).unwrap_err(),
+            "not-presentation"
+        );
+        assert!(
+            render(Path::new("/x/a.pptx"), 1920)
+                .unwrap_err()
+                .starts_with("missing")
+        );
     }
 
     #[test]
     fn a_slow_program_is_stopped() {
         if cfg!(unix) {
             let mut c = Command::new("sleep").arg("30").spawn().unwrap();
-            assert_eq!(wait(&mut c, Duration::from_millis(200)).unwrap_err(), "timeout");
+            assert_eq!(
+                wait(&mut c, Duration::from_millis(200)).unwrap_err(),
+                "timeout"
+            );
         }
     }
 }

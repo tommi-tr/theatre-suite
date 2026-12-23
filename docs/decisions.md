@@ -58,3 +58,8 @@
 2026-12-23 · Launcher · Versioni dal sito, GitHub di riserva finché è pubblico. Si accetta solo l'indirizzo esatto previsto per app, versione e nome del file, con SHA-256 obbligatorio; la fonte non si può più cambiare dalle impostazioni.
 2026-12-23 · Launcher · Installando una versione vecchia "Resta su questa versione" è già acceso: chi torna indietro non vuole vedersi riproporre subito l'aggiornamento.
 2026-12-23 · Launcher · Disinstallazione dal launcher: toglie solo il programma, file e impostazioni restano.
+2026-12-23 · Video · Nuova app per tutto ciò che si proietta (richiesta di Tommaso), file `.tvideo`. La sera si apre solo Cue: chi disegna e comanda gli schermi sta in `packages/projection` e `crates/projection`, che Video usa e Cue userà uguali.
+2026-12-23 · Video · Tre soli livelli con un nome (Sfondo, Sopra, Testo): un passo di sfondo toglie ciò che ha sopra, salvo "Lascia ciò che è sopra". Più livelli sarebbero difficili da capire durante lo spettacolo.
+2026-12-23 · Video · Immagini e diapositive dentro il file, video fuori in `video/` accanto al file: si copiano da soli, anche salvando in un'altra cartella.
+2026-12-23 · Video · PowerPoint: di norma diapositive ferme (sicure, veloci, con titoli e note); "PowerPoint dal vivo" solo per chi vuole le animazioni e solo su Windows. Le macro sono sempre disattivate.
+2026-12-23 · Video · L'immagine non va mai sul monitor dove c'è la finestra di Video, e la finestra del proiettore non prende mai la tastiera.

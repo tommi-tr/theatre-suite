@@ -73,7 +73,9 @@ impl fmt::Display for FileError {
             FileError::Io(e) => e.clone(),
             FileError::NotZip => "The file is not a zip archive.".into(),
             FileError::NotShow => "This is not a Video show (theatre.video).".into(),
-            FileError::Newer(v) => format!("Format version {v} is newer than this Video reads ({FORMAT_VERSION})."),
+            FileError::Newer(v) => {
+                format!("Format version {v} is newer than this Video reads ({FORMAT_VERSION}).")
+            }
             FileError::Damaged(e) => e.clone(),
             FileError::BadPartName(n) => format!("Part name not allowed: {n}"),
             FileError::NoSuchPart(n) => format!("The file has no part {n}"),
@@ -135,14 +137,21 @@ pub struct AddPart {
 }
 
 pub fn has_ext(p: &Path) -> bool {
-    p.extension().map(|e| e.to_string_lossy().eq_ignore_ascii_case(EXT)).unwrap_or(false)
+    p.extension()
+        .map(|e| e.to_string_lossy().eq_ignore_ascii_case(EXT))
+        .unwrap_or(false)
 }
 
 /// Checks `show.json`: a JSON object with `format: "theatre.video"` and `formatVersion` 1. Everything
 /// else is optional (the launcher creates `{format, formatVersion, id, title}` and that must open).
-pub fn validate_show_json(text: &str) -> Result<serde_json::Map<String, serde_json::Value>, FileError> {
-    let v: serde_json::Value = serde_json::from_str(text).map_err(|e| FileError::Damaged(format!("show.json is not valid JSON: {e}")))?;
-    let serde_json::Value::Object(obj) = v else { return Err(FileError::NotShow) };
+pub fn validate_show_json(
+    text: &str,
+) -> Result<serde_json::Map<String, serde_json::Value>, FileError> {
+    let v: serde_json::Value = serde_json::from_str(text)
+        .map_err(|e| FileError::Damaged(format!("show.json is not valid JSON: {e}")))?;
+    let serde_json::Value::Object(obj) = v else {
+        return Err(FileError::NotShow);
+    };
     if obj.get("format").and_then(|f| f.as_str()) != Some(FORMAT) {
         return Err(FileError::NotShow);
     }
@@ -156,14 +165,22 @@ pub fn validate_show_json(text: &str) -> Result<serde_json::Map<String, serde_js
 /// Part names: relative, forward slashes, letters/digits/`._-` only, no `..`, not `show.json`.
 pub fn check_part_name(name: &str) -> Result<(), FileError> {
     let bad = || FileError::BadPartName(name.to_string());
-    if name.is_empty() || name.len() > 200 || name == SHOW_JSON || name.starts_with('/') || name.ends_with('/') {
+    if name.is_empty()
+        || name.len() > 200
+        || name == SHOW_JSON
+        || name.starts_with('/')
+        || name.ends_with('/')
+    {
         return Err(bad());
     }
     for seg in name.split('/') {
         if seg.is_empty() || seg == "." || seg == ".." {
             return Err(bad());
         }
-        if !seg.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-')) {
+        if !seg
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+        {
             return Err(bad());
         }
     }
@@ -173,9 +190,16 @@ pub fn check_part_name(name: &str) -> Result<(), FileError> {
 /// Already compressed content is stored as it is; text is deflated.
 fn options_for(name: &str, size: u64) -> SimpleFileOptions {
     let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
-    let stored = matches!(ext.as_str(), "pdf" | "jpg" | "jpeg" | "png" | "webp" | "gif" | "mp4" | "m4v" | "mov" | "zip" | "pptx");
+    let stored = matches!(
+        ext.as_str(),
+        "pdf" | "jpg" | "jpeg" | "png" | "webp" | "gif" | "mp4" | "m4v" | "mov" | "zip" | "pptx"
+    );
     SimpleFileOptions::default()
-        .compression_method(if stored { CompressionMethod::Stored } else { CompressionMethod::Deflated })
+        .compression_method(if stored {
+            CompressionMethod::Stored
+        } else {
+            CompressionMethod::Deflated
+        })
         .unix_permissions(0o644)
         .large_file(size >= u32::MAX as u64)
 }
@@ -189,7 +213,9 @@ pub fn sha256_file(path: &Path) -> Result<String, FileError> {
     let mut h = Sha256::new();
     let mut buf = vec![0u8; 256 * 1024];
     loop {
-        let n = f.read(&mut buf).map_err(|e| io_err("Cannot read", path, e))?;
+        let n = f
+            .read(&mut buf)
+            .map_err(|e| io_err("Cannot read", path, e))?;
         if n == 0 {
             break;
         }
@@ -204,7 +230,10 @@ fn open_archive(path: &Path) -> Result<Archive, FileError> {
     let f = File::open(path).map_err(|e| io_err("Cannot open", path, e))?;
     let zip = ZipArchive::new(BufReader::new(f)).map_err(|_| FileError::NotZip)?;
     if zip.len() > MAX_ENTRIES {
-        return Err(FileError::Damaged(format!("Too many entries ({})", zip.len())));
+        return Err(FileError::Damaged(format!(
+            "Too many entries ({})",
+            zip.len()
+        )));
     }
     Ok(zip)
 }
@@ -239,7 +268,10 @@ fn parts_of(zip: &mut Archive) -> Result<Vec<PartInfo>, FileError> {
         if f.is_dir() || name == SHOW_JSON {
             continue;
         }
-        parts.push(PartInfo { name, size: f.size() });
+        parts.push(PartInfo {
+            name,
+            size: f.size(),
+        });
     }
     Ok(parts)
 }
@@ -251,7 +283,11 @@ pub fn open(path: &Path) -> Result<Opened, FileError> {
     validate_show_json(&show_json)?;
     let parts = parts_of(&mut zip)?;
     drop(zip);
-    Ok(Opened { show_json, parts, sha256: sha256_file(path)? })
+    Ok(Opened {
+        show_json,
+        parts,
+        sha256: sha256_file(path)?,
+    })
 }
 
 /// Only `show.json`, checked (versions list, restore).
@@ -268,15 +304,22 @@ pub fn read_part(path: &Path, name: &str) -> Result<Vec<u8>, FileError> {
     let mut zip = open_archive(path)?;
     let entry = match zip.by_name(name) {
         Ok(e) => e,
-        Err(zip::result::ZipError::FileNotFound) => return Err(FileError::NoSuchPart(name.to_string())),
+        Err(zip::result::ZipError::FileNotFound) => {
+            return Err(FileError::NoSuchPart(name.to_string()));
+        }
         Err(e) => return Err(zip_err(e)),
     };
     if entry.size() > MAX_PART {
-        return Err(FileError::Damaged(format!("{name} is too large to read at once")));
+        return Err(FileError::Damaged(format!(
+            "{name} is too large to read at once"
+        )));
     }
     // The size in the zip header is only a hint: never trusted for the allocation.
     let mut out = Vec::with_capacity(entry.size().min(64 * 1024 * 1024) as usize);
-    entry.take(MAX_PART + 1).read_to_end(&mut out).map_err(|e| FileError::Damaged(format!("Cannot read {name}: {e}")))?;
+    entry
+        .take(MAX_PART + 1)
+        .read_to_end(&mut out)
+        .map_err(|e| FileError::Damaged(format!("Cannot read {name}: {e}")))?;
     Ok(out)
 }
 
@@ -285,7 +328,10 @@ pub fn read_part(path: &Path, name: &str) -> Result<Vec<u8>, FileError> {
 pub fn tmp_path(target: &Path) -> PathBuf {
     static COUNTER: AtomicU64 = AtomicU64::new(0);
     let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let mut name = target.file_name().map(|n| n.to_os_string()).unwrap_or_default();
+    let mut name = target
+        .file_name()
+        .map(|n| n.to_os_string())
+        .unwrap_or_default();
     name.push(format!(".{}-{n}.tmp", std::process::id()));
     target.with_file_name(name)
 }
@@ -294,7 +340,10 @@ pub fn tmp_path(target: &Path) -> PathBuf {
 pub fn path_lock(target: &Path) -> Arc<Mutex<()>> {
     static LOCKS: OnceLock<Mutex<HashMap<PathBuf, Arc<Mutex<()>>>>> = OnceLock::new();
     let key = std::path::absolute(target).unwrap_or_else(|_| target.to_path_buf());
-    let mut map = LOCKS.get_or_init(|| Mutex::new(HashMap::new())).lock().unwrap_or_else(|e| e.into_inner());
+    let mut map = LOCKS
+        .get_or_init(|| Mutex::new(HashMap::new()))
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
     map.entry(key).or_default().clone()
 }
 
@@ -317,7 +366,10 @@ pub fn rename_retry(from: &Path, to: &Path) -> io::Result<()> {
 pub fn new_id() -> String {
     use std::collections::hash_map::RandomState;
     use std::hash::{BuildHasher, Hasher};
-    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
     let mut out = String::with_capacity(32);
     for salt in 0u8..2 {
         let mut h = RandomState::new().build_hasher();
@@ -351,7 +403,13 @@ pub fn new_file(path: &Path, title: &str) -> Result<Opened, FileError> {
 ///   `None` for a brand-new show, so an existing file chosen as target is replaced, never mixed in).
 /// - `show_json`: new `show.json` (checked); `None` keeps the source's one byte for byte.
 /// - `add`: parts to add or replace; `remove`: parts to drop.
-pub fn save(target: &Path, source: Option<&Path>, show_json: Option<&str>, add: &[AddPart], remove: &[String]) -> Result<Saved, FileError> {
+pub fn save(
+    target: &Path,
+    source: Option<&Path>,
+    show_json: Option<&str>,
+    add: &[AddPart],
+    remove: &[String],
+) -> Result<Saved, FileError> {
     if let Some(text) = show_json {
         validate_show_json(text)?;
     }
@@ -362,7 +420,10 @@ pub fn save(target: &Path, source: Option<&Path>, show_json: Option<&str>, add: 
             return Err(FileError::BadPartName(format!("{} (twice)", a.name)));
         }
         if a.data.is_some() == a.from_path.is_some() {
-            return Err(FileError::BadPartName(format!("{} (needs data or fromPath)", a.name)));
+            return Err(FileError::BadPartName(format!(
+                "{} (needs data or fromPath)",
+                a.name
+            )));
         }
     }
     let removed: HashSet<&str> = remove.iter().map(|s| s.as_str()).collect();
@@ -371,9 +432,10 @@ pub fn save(target: &Path, source: Option<&Path>, show_json: Option<&str>, add: 
         return Err(FileError::Damaged("Nothing to save: no show.json".into()));
     }
     if let Some(parent) = target.parent()
-        && !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent).map_err(|e| io_err("Cannot create the folder", parent, e))?;
-        }
+        && !parent.as_os_str().is_empty()
+    {
+        fs::create_dir_all(parent).map_err(|e| io_err("Cannot create the folder", parent, e))?;
+    }
     let lock = path_lock(target);
     let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
     let tmp = tmp_path(target);
@@ -389,17 +451,31 @@ pub fn save(target: &Path, source: Option<&Path>, show_json: Option<&str>, add: 
     #[cfg(unix)]
     if let Some(parent) = target.parent() {
         // Makes the rename itself durable (best effort).
-        if let Ok(d) = File::open(if parent.as_os_str().is_empty() { Path::new(".") } else { parent }) {
+        if let Ok(d) = File::open(if parent.as_os_str().is_empty() {
+            Path::new(".")
+        } else {
+            parent
+        }) {
             let _ = d.sync_all();
         }
     }
     let mut zip = open_archive(target)?;
     let parts = parts_of(&mut zip)?;
     drop(zip);
-    Ok(Saved { parts, sha256: sha256_file(target)? })
+    Ok(Saved {
+        parts,
+        sha256: sha256_file(target)?,
+    })
 }
 
-fn write_zip(tmp: &Path, src: Option<&Path>, show_json: Option<&str>, add: &[AddPart], added: &HashSet<&str>, removed: &HashSet<&str>) -> Result<(), FileError> {
+fn write_zip(
+    tmp: &Path,
+    src: Option<&Path>,
+    show_json: Option<&str>,
+    add: &[AddPart],
+    added: &HashSet<&str>,
+    removed: &HashSet<&str>,
+) -> Result<(), FileError> {
     let file = File::create(tmp).map_err(|e| io_err("Cannot write", tmp, e))?;
     let mut zw = ZipWriter::new(BufWriter::new(file));
     let w = |e: io::Error| io_err("Cannot write", tmp, e);
@@ -412,7 +488,8 @@ fn write_zip(tmp: &Path, src: Option<&Path>, show_json: Option<&str>, add: &[Add
     // show.json first: a reader finds it at once.
     match show_json {
         Some(text) => {
-            zw.start_file(SHOW_JSON, options_for(SHOW_JSON, text.len() as u64)).map_err(zip_err)?;
+            zw.start_file(SHOW_JSON, options_for(SHOW_JSON, text.len() as u64))
+                .map_err(zip_err)?;
             zw.write_all(text.as_bytes()).map_err(w)?;
         }
         None => {
@@ -429,7 +506,8 @@ fn write_zip(tmp: &Path, src: Option<&Path>, show_json: Option<&str>, add: &[Add
         for i in 0..zip.len() {
             let entry = zip.by_index_raw(i).map_err(zip_err)?;
             let name = entry_name(&entry);
-            if name == SHOW_JSON || removed.contains(name.as_str()) || added.contains(name.as_str()) {
+            if name == SHOW_JSON || removed.contains(name.as_str()) || added.contains(name.as_str())
+            {
                 continue;
             }
             zw.raw_copy_file(entry).map_err(zip_err)?;
@@ -439,14 +517,18 @@ fn write_zip(tmp: &Path, src: Option<&Path>, show_json: Option<&str>, add: &[Add
         if let Some(data) = &a.data {
             let bytes = base64::engine::general_purpose::STANDARD
                 .decode(data.as_bytes())
-                .map_err(|e| FileError::BadPartName(format!("{} (data is not base64: {e})", a.name)))?;
-            zw.start_file(a.name.as_str(), options_for(&a.name, bytes.len() as u64)).map_err(zip_err)?;
+                .map_err(|e| {
+                    FileError::BadPartName(format!("{} (data is not base64: {e})", a.name))
+                })?;
+            zw.start_file(a.name.as_str(), options_for(&a.name, bytes.len() as u64))
+                .map_err(zip_err)?;
             zw.write_all(&bytes).map_err(w)?;
         } else if let Some(p) = &a.from_path {
             let p = Path::new(p);
             let mut f = File::open(p).map_err(|e| io_err("Cannot read", p, e))?;
             let size = f.metadata().map(|m| m.len()).unwrap_or(0);
-            zw.start_file(a.name.as_str(), options_for(&a.name, size)).map_err(zip_err)?;
+            zw.start_file(a.name.as_str(), options_for(&a.name, size))
+                .map_err(zip_err)?;
             io::copy(&mut f, &mut zw).map_err(|e| io_err("Cannot copy", p, e))?;
         }
     }
@@ -489,24 +571,34 @@ pub fn stage_copy(from: &Path, dir: &Path, part_name: &str) -> Result<Staged, Fi
     let tmp = tmp_path(&target);
     let result = (|| -> Result<Staged, FileError> {
         let mut src = File::open(from).map_err(|e| io_err("Cannot open", from, e))?;
-        let mut out = BufWriter::new(File::create(&tmp).map_err(|e| io_err("Cannot write", &tmp, e))?);
+        let mut out =
+            BufWriter::new(File::create(&tmp).map_err(|e| io_err("Cannot write", &tmp, e))?);
         let mut h = Sha256::new();
         let mut buf = vec![0u8; 256 * 1024];
         let mut size = 0u64;
         loop {
-            let n = src.read(&mut buf).map_err(|e| io_err("Cannot read", from, e))?;
+            let n = src
+                .read(&mut buf)
+                .map_err(|e| io_err("Cannot read", from, e))?;
             if n == 0 {
                 break;
             }
             h.update(&buf[..n]);
-            out.write_all(&buf[..n]).map_err(|e| io_err("Cannot write", &tmp, e))?;
+            out.write_all(&buf[..n])
+                .map_err(|e| io_err("Cannot write", &tmp, e))?;
             size += n as u64;
         }
-        let f = out.into_inner().map_err(|e| io_err("Cannot write", &tmp, e.into_error()))?;
+        let f = out
+            .into_inner()
+            .map_err(|e| io_err("Cannot write", &tmp, e.into_error()))?;
         f.sync_all().map_err(|e| io_err("Cannot write", &tmp, e))?;
         drop(f);
         rename_retry(&tmp, &target).map_err(|e| io_err("Cannot save", &target, e))?;
-        Ok(Staged { path: target.to_string_lossy().to_string(), sha256: hex(&h.finalize()), size })
+        Ok(Staged {
+            path: target.to_string_lossy().to_string(),
+            sha256: hex(&h.finalize()),
+            size,
+        })
     })();
     if result.is_err() {
         let _ = fs::remove_file(&tmp);
@@ -516,23 +608,29 @@ pub fn stage_copy(from: &Path, dir: &Path, part_name: &str) -> Result<Staged, Fi
 
 /// Is `path` a file directly inside the staging folder `dir`? (Only those can be read or removed.)
 pub fn is_staged(dir: &Path, path: &Path) -> bool {
-    let (Ok(d), Ok(p)) = (dir.canonicalize(), path.canonicalize()) else { return false };
+    let (Ok(d), Ok(p)) = (dir.canonicalize(), path.canonicalize()) else {
+        return false;
+    };
     p.parent() == Some(d.as_path()) && p.is_file()
 }
 
 /// Writes `reader` to `dest` atomically (temporary file next to it, flush, rename).
 fn write_atomically(dest: &Path, reader: &mut dyn Read) -> Result<(), FileError> {
     if let Some(parent) = dest.parent()
-        && !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent).map_err(|e| io_err("Cannot create the folder", parent, e))?;
-        }
+        && !parent.as_os_str().is_empty()
+    {
+        fs::create_dir_all(parent).map_err(|e| io_err("Cannot create the folder", parent, e))?;
+    }
     let lock = path_lock(dest);
     let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
     let tmp = tmp_path(dest);
     let result = (|| -> Result<(), FileError> {
-        let mut out = BufWriter::new(File::create(&tmp).map_err(|e| io_err("Cannot write", &tmp, e))?);
+        let mut out =
+            BufWriter::new(File::create(&tmp).map_err(|e| io_err("Cannot write", &tmp, e))?);
         io::copy(reader, &mut out).map_err(|e| io_err("Cannot write", &tmp, e))?;
-        let f = out.into_inner().map_err(|e| io_err("Cannot write", &tmp, e.into_error()))?;
+        let f = out
+            .into_inner()
+            .map_err(|e| io_err("Cannot write", &tmp, e.into_error()))?;
         f.sync_all().map_err(|e| io_err("Cannot write", &tmp, e))?;
         drop(f);
         rename_retry(&tmp, dest).map_err(|e| io_err("Cannot save", dest, e))
@@ -549,7 +647,9 @@ pub fn export_part(path: &Path, name: &str, dest: &Path) -> Result<(), FileError
     let mut zip = open_archive(path)?;
     let mut entry = match zip.by_name(name) {
         Ok(e) => e,
-        Err(zip::result::ZipError::FileNotFound) => return Err(FileError::NoSuchPart(name.to_string())),
+        Err(zip::result::ZipError::FileNotFound) => {
+            return Err(FileError::NoSuchPart(name.to_string()));
+        }
         Err(e) => return Err(zip_err(e)),
     };
     write_atomically(dest, &mut entry)
@@ -565,12 +665,17 @@ pub fn export_file(from: &Path, dest: &Path) -> Result<(), FileError> {
 
 /// `Serata.tvideo` → `Serata.versions` (next to it), as Diaframma and Granvelo do.
 pub fn versions_dir_of(path: &Path) -> PathBuf {
-    let stem = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let stem = path
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
     path.with_file_name(format!("{stem}.versions"))
 }
 
 pub fn is_versions_dir(dir: &Path) -> bool {
-    dir.file_name().map(|n| n.to_string_lossy().to_lowercase().ends_with(".versions")).unwrap_or(false)
+    dir.file_name()
+        .map(|n| n.to_string_lossy().to_lowercase().ends_with(".versions"))
+        .unwrap_or(false)
 }
 
 /// One saved version.
@@ -593,17 +698,28 @@ pub struct VersionEntry {
 
 /// Copies the file into its versions folder as `version_name` (`2026-11-20_213000_auto.tvideo`),
 /// with `versionKind` and `versionNote` added to its `show.json`. Parts are copied raw.
-pub fn save_version(path: &Path, version_name: &str, kind: &str, note: &str) -> Result<PathBuf, FileError> {
+pub fn save_version(
+    path: &Path,
+    version_name: &str,
+    kind: &str,
+    note: &str,
+) -> Result<PathBuf, FileError> {
     let ok_name = version_name.len() <= 120
         && version_name.to_ascii_lowercase().ends_with(".tvideo")
-        && version_name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
+        && version_name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
     if !ok_name || !matches!(kind, "named" | "auto") {
         return Err(FileError::BadPartName(version_name.to_string()));
     }
     let mut obj = validate_show_json(&read_show_json(path)?)?;
     obj.insert("versionKind".into(), serde_json::Value::String(kind.into()));
-    obj.insert("versionNote".into(), serde_json::Value::String(note.chars().take(200).collect()));
-    let text = serde_json::to_string_pretty(&serde_json::Value::Object(obj)).map_err(|e| FileError::Damaged(e.to_string()))?;
+    obj.insert(
+        "versionNote".into(),
+        serde_json::Value::String(note.chars().take(200).collect()),
+    );
+    let text = serde_json::to_string_pretty(&serde_json::Value::Object(obj))
+        .map_err(|e| FileError::Damaged(e.to_string()))?;
     let dir = versions_dir_of(path);
     fs::create_dir_all(&dir).map_err(|e| io_err("Cannot create the folder", &dir, e))?;
     let stem = version_name[..version_name.len() - 5].to_string();
@@ -620,21 +736,30 @@ pub fn save_version(path: &Path, version_name: &str, kind: &str, note: &str) -> 
 /// The versions in `dir`, newest first. A missing folder is an empty list.
 pub fn list_versions(dir: &Path) -> Vec<VersionEntry> {
     let mut out = Vec::new();
-    let Ok(rd) = fs::read_dir(dir) else { return out };
+    let Ok(rd) = fs::read_dir(dir) else {
+        return out;
+    };
     for entry in rd.flatten() {
         let p = entry.path();
         let Ok(meta) = entry.metadata() else { continue };
         if !meta.is_file() || !has_ext(&p) {
             continue;
         }
-        let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let name = p
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_default();
         let modified_ms = meta
             .modified()
             .ok()
             .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
             .map(|d| d.as_millis() as u64)
             .unwrap_or(0);
-        let by_name = if name.to_lowercase().contains("_auto") { "auto" } else { "named" };
+        let by_name = if name.to_lowercase().contains("_auto") {
+            "auto"
+        } else {
+            "named"
+        };
         let mut v = VersionEntry {
             path: p.to_string_lossy().to_string(),
             name,
@@ -645,19 +770,38 @@ pub fn list_versions(dir: &Path) -> Vec<VersionEntry> {
             app_version: String::new(),
             damaged: false,
         };
-        match read_show_json(&p).ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok()) {
+        match read_show_json(&p)
+            .ok()
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        {
             Some(j) => {
-                if let Some(k) = j.get("versionKind").and_then(|k| k.as_str()).filter(|k| matches!(*k, "named" | "auto")) {
+                if let Some(k) = j
+                    .get("versionKind")
+                    .and_then(|k| k.as_str())
+                    .filter(|k| matches!(*k, "named" | "auto"))
+                {
                     v.kind = k.into();
                 }
-                v.note = j.get("versionNote").and_then(|n| n.as_str()).unwrap_or("").to_string();
-                v.app_version = j.pointer("/savedWith/version").and_then(|n| n.as_str()).unwrap_or("").to_string();
+                v.note = j
+                    .get("versionNote")
+                    .and_then(|n| n.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                v.app_version = j
+                    .pointer("/savedWith/version")
+                    .and_then(|n| n.as_str())
+                    .unwrap_or("")
+                    .to_string();
             }
             None => v.damaged = true,
         }
         out.push(v);
     }
-    out.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms).then_with(|| b.name.cmp(&a.name)));
+    out.sort_by(|a, b| {
+        b.modified_ms
+            .cmp(&a.modified_ms)
+            .then_with(|| b.name.cmp(&a.name))
+    });
     out
 }
 
@@ -670,7 +814,8 @@ pub fn restore_version(path: &Path, version: &Path) -> Result<Saved, FileError> 
     let mut obj = validate_show_json(&read_show_json(version)?)?;
     obj.remove("versionKind");
     obj.remove("versionNote");
-    let text = serde_json::to_string_pretty(&serde_json::Value::Object(obj)).map_err(|e| FileError::Damaged(e.to_string()))?;
+    let text = serde_json::to_string_pretty(&serde_json::Value::Object(obj))
+        .map_err(|e| FileError::Damaged(e.to_string()))?;
     save(path, Some(version), Some(&text), &[], &[])
 }
 
@@ -694,7 +839,11 @@ mod tests {
     }
 
     fn part(name: &str, bytes: &[u8]) -> AddPart {
-        AddPart { name: name.into(), data: Some(b64(bytes)), from_path: None }
+        AddPart {
+            name: name.into(),
+            data: Some(b64(bytes)),
+            from_path: None,
+        }
     }
 
     /// A fake PDF of ~200 KB with some repetition (so deflate would change it if it were used).
@@ -720,11 +869,18 @@ mod tests {
 
     /// Temporary files left in a folder (there must be none after a save, failed or not).
     fn leftovers(dir: &Path) -> Vec<String> {
-        fs::read_dir(dir).unwrap().filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".tmp")).collect()
+        fs::read_dir(dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|n| n.ends_with(".tmp"))
+            .collect()
     }
 
     fn show(extra: &str) -> String {
-        format!(r#"{{"format":"theatre.video","formatVersion":1,"id":"abc","title":"La locandiera"{extra}}}"#)
+        format!(
+            r#"{{"format":"theatre.video","formatVersion":1,"id":"abc","title":"La locandiera"{extra}}}"#
+        )
     }
 
     #[test]
@@ -748,7 +904,8 @@ mod tests {
     fn opens_exactly_what_the_launcher_creates() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Serata.tvideo");
-        let launcher = r#"{"format":"theatre.video","formatVersion":1,"id":"0f3c","title":"Amleto"}"#;
+        let launcher =
+            r#"{"format":"theatre.video","formatVersion":1,"id":"0f3c","title":"Amleto"}"#;
         save(&path, None, Some(launcher), &[], &[]).unwrap();
         let o = open(&path).unwrap();
         assert_eq!(o.show_json, launcher);
@@ -760,22 +917,60 @@ mod tests {
         let path = dir.path().join("Serata.tvideo");
         let pdf = fake_pdf();
         let jpg = vec![0xFFu8, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4];
-        let saved = save(&path, None, Some(&show("")), &[part("script.pdf", &pdf), part("thumbs/g1.jpg", &jpg)], &[]).unwrap();
+        let saved = save(
+            &path,
+            None,
+            Some(&show("")),
+            &[part("script.pdf", &pdf), part("thumbs/g1.jpg", &jpg)],
+            &[],
+        )
+        .unwrap();
         assert_eq!(saved.parts.len(), 2);
         let o = open(&path).unwrap();
         assert_eq!(o.show_json, show(""));
         assert_eq!(o.sha256, saved.sha256);
-        assert_eq!(o.parts, vec![PartInfo { name: "script.pdf".into(), size: pdf.len() as u64 }, PartInfo { name: "thumbs/g1.jpg".into(), size: 8 }]);
+        assert_eq!(
+            o.parts,
+            vec![
+                PartInfo {
+                    name: "script.pdf".into(),
+                    size: pdf.len() as u64
+                },
+                PartInfo {
+                    name: "thumbs/g1.jpg".into(),
+                    size: 8
+                }
+            ]
+        );
         assert_eq!(read_part(&path, "script.pdf").unwrap(), pdf);
         assert_eq!(read_part(&path, "thumbs/g1.jpg").unwrap(), jpg);
         // PDFs and images are stored, not compressed.
         assert_eq!(raw_entry(&path, "script.pdf").2, CompressionMethod::Stored);
-        assert_eq!(raw_entry(&path, "thumbs/g1.jpg").2, CompressionMethod::Stored);
-        assert!(matches!(read_part(&path, "missing.pdf"), Err(FileError::NoSuchPart(_))));
+        assert_eq!(
+            raw_entry(&path, "thumbs/g1.jpg").2,
+            CompressionMethod::Stored
+        );
+        assert!(matches!(
+            read_part(&path, "missing.pdf"),
+            Err(FileError::NoSuchPart(_))
+        ));
         // Remove one part, replace the other.
-        save(&path, Some(&path), Some(&show("")), &[part("thumbs/g1.jpg", b"new")], &["script.pdf".into()]).unwrap();
+        save(
+            &path,
+            Some(&path),
+            Some(&show("")),
+            &[part("thumbs/g1.jpg", b"new")],
+            &["script.pdf".into()],
+        )
+        .unwrap();
         let o = open(&path).unwrap();
-        assert_eq!(o.parts, vec![PartInfo { name: "thumbs/g1.jpg".into(), size: 3 }]);
+        assert_eq!(
+            o.parts,
+            vec![PartInfo {
+                name: "thumbs/g1.jpg".into(),
+                size: 3
+            }]
+        );
         assert!(leftovers(dir.path()).is_empty());
     }
 
@@ -783,7 +978,14 @@ mod tests {
     fn a_new_show_over_an_existing_file_replaces_it() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Serata.tvideo");
-        save(&path, None, Some(&show("")), &[part("script.pdf", &fake_pdf())], &[]).unwrap();
+        save(
+            &path,
+            None,
+            Some(&show("")),
+            &[part("script.pdf", &fake_pdf())],
+            &[],
+        )
+        .unwrap();
         save(&path, None, Some(&show("")), &[], &[]).unwrap();
         assert!(open(&path).unwrap().parts.is_empty());
     }
@@ -794,7 +996,11 @@ mod tests {
         let pdf_path = dir.path().join("copione.pdf");
         fs::write(&pdf_path, fake_pdf()).unwrap();
         let path = dir.path().join("Serata.tvideo");
-        let add = AddPart { name: "script.pdf".into(), data: None, from_path: Some(pdf_path.to_string_lossy().to_string()) };
+        let add = AddPart {
+            name: "script.pdf".into(),
+            data: None,
+            from_path: Some(pdf_path.to_string_lossy().to_string()),
+        };
         save(&path, None, Some(&show("")), &[add], &[]).unwrap();
         assert_eq!(read_part(&path, "script.pdf").unwrap(), fake_pdf());
     }
@@ -803,10 +1009,19 @@ mod tests {
     fn unknown_fields_are_preserved() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Serata.tvideo");
-        let text = show(r#","futureThing":{"a":[1,2,{"b":null}]},"gos":[{"id":"g1","fromTheFuture":true}]"#);
+        let text = show(
+            r#","futureThing":{"a":[1,2,{"b":null}]},"gos":[{"id":"g1","fromTheFuture":true}]"#,
+        );
         save(&path, None, Some(&text), &[], &[]).unwrap();
         // Saving without a new show.json keeps it byte for byte.
-        save(&path, Some(&path), None, &[part("notes.txt", b"hello")], &[]).unwrap();
+        save(
+            &path,
+            Some(&path),
+            None,
+            &[part("notes.txt", b"hello")],
+            &[],
+        )
+        .unwrap();
         let o = open(&path).unwrap();
         assert_eq!(o.show_json, text);
         let v: serde_json::Value = serde_json::from_str(&o.show_json).unwrap();
@@ -819,13 +1034,27 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Serata.tvideo");
         let pdf = fake_pdf();
-        save(&path, None, Some(&show("")), &[part("script.pdf", &pdf), part("notes.txt", &pdf[..5000])], &[]).unwrap();
+        save(
+            &path,
+            None,
+            Some(&show("")),
+            &[part("script.pdf", &pdf), part("notes.txt", &pdf[..5000])],
+            &[],
+        )
+        .unwrap();
         let before_pdf = raw_entry(&path, "script.pdf");
         let before_txt = raw_entry(&path, "notes.txt");
         assert_eq!(before_txt.2, CompressionMethod::Deflated);
         // Change only show.json, twice, and a Save as to another file.
         save(&path, Some(&path), Some(&show(r#","notes":[]"#)), &[], &[]).unwrap();
-        save(&path, Some(&path), Some(&show(r#","notes":[{"id":"n1"}]"#)), &[], &[]).unwrap();
+        save(
+            &path,
+            Some(&path),
+            Some(&show(r#","notes":[{"id":"n1"}]"#)),
+            &[],
+            &[],
+        )
+        .unwrap();
         let other = dir.path().join("Copia.tvideo");
         save(&other, Some(&path), Some(&show("")), &[], &[]).unwrap();
         for p in [&path, &other] {
@@ -841,20 +1070,57 @@ mod tests {
     fn a_failed_save_leaves_the_old_file_intact() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Serata.tvideo");
-        save(&path, None, Some(&show("")), &[part("script.pdf", &fake_pdf())], &[]).unwrap();
+        save(
+            &path,
+            None,
+            Some(&show("")),
+            &[part("script.pdf", &fake_pdf())],
+            &[],
+        )
+        .unwrap();
         let old = fs::read(&path).unwrap();
         // Fails half way: the second part comes from a file that does not exist.
-        let missing = AddPart { name: "images/a.png".into(), data: None, from_path: Some(dir.path().join("nope.png").to_string_lossy().to_string()) };
-        let err = save(&path, Some(&path), Some(&show(r#","notes":[]"#)), &[part("thumbs/x.jpg", b"123"), missing], &[]).unwrap_err();
+        let missing = AddPart {
+            name: "images/a.png".into(),
+            data: None,
+            from_path: Some(dir.path().join("nope.png").to_string_lossy().to_string()),
+        };
+        let err = save(
+            &path,
+            Some(&path),
+            Some(&show(r#","notes":[]"#)),
+            &[part("thumbs/x.jpg", b"123"), missing],
+            &[],
+        )
+        .unwrap_err();
         assert_eq!(err.code(), "io");
         assert_eq!(fs::read(&path).unwrap(), old);
         assert!(leftovers(dir.path()).is_empty());
         // Fails before writing: the file the parts come from is not there.
-        assert!(save(&path, Some(&dir.path().join("gone.tvideo")), Some(&show("")), &[], &[]).is_err());
+        assert!(
+            save(
+                &path,
+                Some(&dir.path().join("gone.tvideo")),
+                Some(&show("")),
+                &[],
+                &[]
+            )
+            .is_err()
+        );
         assert_eq!(fs::read(&path).unwrap(), old);
         assert!(leftovers(dir.path()).is_empty());
         // A wrong show.json is refused before touching anything.
-        assert_eq!(save(&path, Some(&path), Some(r#"{"format":"theatre.granvelo"}"#), &[], &[]).unwrap_err(), FileError::NotShow);
+        assert_eq!(
+            save(
+                &path,
+                Some(&path),
+                Some(r#"{"format":"theatre.granvelo"}"#),
+                &[],
+                &[]
+            )
+            .unwrap_err(),
+            FileError::NotShow
+        );
         assert_eq!(fs::read(&path).unwrap(), old);
     }
 
@@ -869,7 +1135,8 @@ mod tests {
         let nojson = dir.path().join("b.tvideo");
         {
             let mut zw = ZipWriter::new(File::create(&nojson).unwrap());
-            zw.start_file("other.txt", SimpleFileOptions::default()).unwrap();
+            zw.start_file("other.txt", SimpleFileOptions::default())
+                .unwrap();
             zw.write_all(b"x").unwrap();
             zw.finish().unwrap();
         }
@@ -878,16 +1145,40 @@ mod tests {
         let write = |name: &str, json: &str| {
             let p = dir.path().join(name);
             let mut zw = ZipWriter::new(File::create(&p).unwrap());
-            zw.start_file(SHOW_JSON, SimpleFileOptions::default()).unwrap();
+            zw.start_file(SHOW_JSON, SimpleFileOptions::default())
+                .unwrap();
             zw.write_all(json.as_bytes()).unwrap();
             zw.finish().unwrap();
             p
         };
-        assert_eq!(open(&write("c.tvideo", r#"{"format":"theatre.granvelo","formatVersion":1}"#)).unwrap_err(), FileError::NotShow);
-        assert_eq!(open(&write("d.tvideo", r#"{"format":"theatre.video"}"#)).unwrap_err(), FileError::NotShow);
-        assert_eq!(open(&write("e.tvideo", r#"{"format":"theatre.video","formatVersion":2}"#)).unwrap_err(), FileError::Newer(2));
-        assert_eq!(open(&write("f.tvideo", "[1,2]")).unwrap_err(), FileError::NotShow);
-        assert_eq!(open(&write("g.tvideo", "{broken")).unwrap_err().code(), "damaged");
+        assert_eq!(
+            open(&write(
+                "c.tvideo",
+                r#"{"format":"theatre.granvelo","formatVersion":1}"#
+            ))
+            .unwrap_err(),
+            FileError::NotShow
+        );
+        assert_eq!(
+            open(&write("d.tvideo", r#"{"format":"theatre.video"}"#)).unwrap_err(),
+            FileError::NotShow
+        );
+        assert_eq!(
+            open(&write(
+                "e.tvideo",
+                r#"{"format":"theatre.video","formatVersion":2}"#
+            ))
+            .unwrap_err(),
+            FileError::Newer(2)
+        );
+        assert_eq!(
+            open(&write("f.tvideo", "[1,2]")).unwrap_err(),
+            FileError::NotShow
+        );
+        assert_eq!(
+            open(&write("g.tvideo", "{broken")).unwrap_err().code(),
+            "damaged"
+        );
         // The interface reads the code before the colon.
         assert!(FileError::NotShow.to_string().starts_with("not-show: "));
     }
@@ -897,12 +1188,28 @@ mod tests {
         for ok in ["script.pdf", "thumbs/g-1.jpg", "images/a_b.png"] {
             assert!(check_part_name(ok).is_ok(), "{ok}");
         }
-        for bad in ["", "show.json", "/abs.pdf", "../x.pdf", "a/../b", "a//b", "C:\\x.pdf", "a b.pdf", "dir/", "à.pdf"] {
+        for bad in [
+            "",
+            "show.json",
+            "/abs.pdf",
+            "../x.pdf",
+            "a/../b",
+            "a//b",
+            "C:\\x.pdf",
+            "a b.pdf",
+            "dir/",
+            "à.pdf",
+        ] {
             assert!(check_part_name(bad).is_err(), "{bad}");
         }
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("x.tvideo");
-        assert_eq!(save(&path, None, Some(&show("")), &[part("../evil", b"x")], &[]).unwrap_err().code(), "bad-part");
+        assert_eq!(
+            save(&path, None, Some(&show("")), &[part("../evil", b"x")], &[])
+                .unwrap_err()
+                .code(),
+            "bad-part"
+        );
         assert!(!path.exists());
     }
 
@@ -911,11 +1218,29 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Serata.tvideo");
         let pdf = fake_pdf();
-        save(&path, None, Some(&show(r#","savedWith":{"app":"Video","version":"0.1.0"}"#)), &[part("script.pdf", &pdf)], &[]).unwrap();
-        let v1 = save_version(&path, "2026-11-20_210000.tvideo", "named", "Dopo la prova tecnica").unwrap();
+        save(
+            &path,
+            None,
+            Some(&show(r#","savedWith":{"app":"Video","version":"0.1.0"}"#)),
+            &[part("script.pdf", &pdf)],
+            &[],
+        )
+        .unwrap();
+        let v1 = save_version(
+            &path,
+            "2026-11-20_210000.tvideo",
+            "named",
+            "Dopo la prova tecnica",
+        )
+        .unwrap();
         let v2 = save_version(&path, "2026-11-20_210000.tvideo", "auto", "").unwrap();
         assert_eq!(v1.parent().unwrap(), dir.path().join("Serata.versions"));
-        assert!(v2.file_name().unwrap().to_string_lossy().ends_with("-2.tvideo"));
+        assert!(
+            v2.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .ends_with("-2.tvideo")
+        );
         assert_eq!(raw_entry(&v1, "script.pdf"), raw_entry(&path, "script.pdf"));
         let list = list_versions(&versions_dir_of(&path));
         assert_eq!(list.len(), 2);
@@ -924,7 +1249,14 @@ mod tests {
         assert_eq!(named.app_version, "0.1.0");
         assert!(list.iter().any(|v| v.kind == "auto"));
         // Change the file, then go back to the named version.
-        save(&path, Some(&path), Some(&show(r#","notes":[1]"#)), &[], &["script.pdf".into()]).unwrap();
+        save(
+            &path,
+            Some(&path),
+            Some(&show(r#","notes":[1]"#)),
+            &[],
+            &["script.pdf".into()],
+        )
+        .unwrap();
         restore_version(&path, &v1).unwrap();
         let o = open(&path).unwrap();
         let j: serde_json::Value = serde_json::from_str(&o.show_json).unwrap();
@@ -958,7 +1290,11 @@ mod tests {
         // The original may go away: the staged copy is what the save uses.
         fs::remove_file(&pdf_path).unwrap();
         let path = dir.path().join("Serata.tvideo");
-        let add = AddPart { name: "script.pdf".into(), data: None, from_path: Some(staged.path.clone()) };
+        let add = AddPart {
+            name: "script.pdf".into(),
+            data: None,
+            from_path: Some(staged.path.clone()),
+        };
         save(&path, None, Some(&show("")), &[add], &[]).unwrap();
         assert_eq!(read_part(&path, "script.pdf").unwrap(), fake_pdf());
         assert!(stage_copy(&dir.path().join("missing.pdf"), &staging, "script.pdf").is_err());
@@ -969,12 +1305,24 @@ mod tests {
     fn exports_a_part_and_a_staged_file() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Serata.tvideo");
-        save(&path, None, Some(&show("")), &[part("script.pdf", &fake_pdf())], &[]).unwrap();
+        save(
+            &path,
+            None,
+            Some(&show("")),
+            &[part("script.pdf", &fake_pdf())],
+            &[],
+        )
+        .unwrap();
         let dest = dir.path().join("out").join("Copione.pdf");
         export_part(&path, "script.pdf", &dest).unwrap();
         assert_eq!(fs::read(&dest).unwrap(), fake_pdf());
         assert!(leftovers(dest.parent().unwrap()).is_empty());
-        assert_eq!(export_part(&path, "thumbs/x.jpg", &dest).unwrap_err().code(), "no-part");
+        assert_eq!(
+            export_part(&path, "thumbs/x.jpg", &dest)
+                .unwrap_err()
+                .code(),
+            "no-part"
+        );
         let copy = dir.path().join("Copia.pdf");
         export_file(&dest, &copy).unwrap();
         assert_eq!(fs::read(&copy).unwrap(), fake_pdf());
@@ -993,13 +1341,27 @@ mod tests {
     fn concurrent_saves_of_one_file_never_mix() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Serata.tvideo");
-        save(&path, None, Some(&show("")), &[part("script.pdf", &fake_pdf())], &[]).unwrap();
+        save(
+            &path,
+            None,
+            Some(&show("")),
+            &[part("script.pdf", &fake_pdf())],
+            &[],
+        )
+        .unwrap();
         let threads: Vec<_> = (0..6)
             .map(|i| {
                 let path = path.clone();
                 std::thread::spawn(move || {
                     let big = vec![i as u8; 300_000 + i * 1000];
-                    save(&path, Some(&path), Some(&show(&format!(r#","n":{i}"#))), &[part("images/a.png", &big)], &[]).unwrap();
+                    save(
+                        &path,
+                        Some(&path),
+                        Some(&show(&format!(r#","n":{i}"#))),
+                        &[part("images/a.png", &big)],
+                        &[],
+                    )
+                    .unwrap();
                 })
             })
             .collect();
@@ -1008,8 +1370,13 @@ mod tests {
         }
         // Whatever save came last, the file is whole: its show.json and its image belong together.
         let json = read_show_json(&path).unwrap();
-        let n: usize = serde_json::from_str::<serde_json::Value>(&json).unwrap()["n"].as_u64().unwrap() as usize;
-        assert_eq!(read_part(&path, "images/a.png").unwrap(), vec![n as u8; 300_000 + n * 1000]);
+        let n: usize = serde_json::from_str::<serde_json::Value>(&json).unwrap()["n"]
+            .as_u64()
+            .unwrap() as usize;
+        assert_eq!(
+            read_part(&path, "images/a.png").unwrap(),
+            vec![n as u8; 300_000 + n * 1000]
+        );
         assert_eq!(read_part(&path, "script.pdf").unwrap(), fake_pdf());
         assert!(leftovers(dir.path()).is_empty());
     }

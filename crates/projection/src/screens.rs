@@ -11,7 +11,10 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::webview::{PermissionKind, PermissionResponse};
-use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::{
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
+    WebviewWindowBuilder, WindowEvent,
+};
 
 use crate::Options;
 
@@ -113,7 +116,9 @@ pub fn assign(monitors: &[MonitorInfo], wants: &[Option<Want>]) -> Vec<Option<us
 
 /// Letters, digits and `-`: safe in a window label and in an address.
 fn check_id(id: &str) -> Result<(), String> {
-    let ok = !id.is_empty() && id.len() <= 64 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
+    let ok = !id.is_empty()
+        && id.len() <= 64
+        && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
     if ok { Ok(()) } else { Err("bad-output".into()) }
 }
 
@@ -126,12 +131,18 @@ pub fn monitors(app: &AppHandle) -> Result<Vec<MonitorInfo>, String> {
     let at = |m: &tauri::Monitor| (m.position().x, m.position().y);
     let primary = app.primary_monitor().ok().flatten().map(|m| at(&m));
     let main = app.get_webview_window(crate::MAIN);
-    let current = main.and_then(|w| w.current_monitor().ok().flatten()).map(|m| at(&m)).or(primary);
+    let current = main
+        .and_then(|w| w.current_monitor().ok().flatten())
+        .map(|m| at(&m))
+        .or(primary);
     Ok(list
         .iter()
         .enumerate()
         .map(|(i, m)| MonitorInfo {
-            name: m.name().cloned().unwrap_or_else(|| format!("Screen {}", i + 1)),
+            name: m
+                .name()
+                .cloned()
+                .unwrap_or_else(|| format!("Screen {}", i + 1)),
             width: m.size().width,
             height: m.size().height,
             x: at(m).0,
@@ -175,7 +186,18 @@ pub fn open(app: &AppHandle, id: &str, want: Option<Want>, windowed: bool) -> Re
     {
         let mut g = screens.outputs.lock().map_err(|_| "busy")?;
         let order = g.values().map(|o| o.order + 1).max().unwrap_or(0);
-        g.insert(id.to_string(), Output { want, windowed, opened: Instant::now(), ready: false, order, monitor: None, state: Value::Null });
+        g.insert(
+            id.to_string(),
+            Output {
+                want,
+                windowed,
+                opened: Instant::now(),
+                ready: false,
+                order,
+                monitor: None,
+                state: Value::Null,
+            },
+        );
     }
     let built = build_window(app, id, windowed);
     if let Err(e) = built {
@@ -191,24 +213,28 @@ pub fn open(app: &AppHandle, id: &str, want: Option<Want>, windowed: bool) -> Re
 fn build_window(app: &AppHandle, id: &str, windowed: bool) -> Result<WebviewWindow, String> {
     let options = app.state::<Options>();
     #[allow(unused_mut)]
-    let mut b = WebviewWindowBuilder::new(app, label(id), WebviewUrl::App(format!("index.html?output={id}").into()))
-        .title(options.title.as_str())
-        .visible(false)
-        .focused(false)
-        // Never the keyboard: Space must always reach the app, whatever is clicked.
-        .focusable(windowed)
-        .skip_taskbar(!windowed)
-        .decorations(windowed)
-        .resizable(windowed)
-        .shadow(windowed)
-        .background_color(tauri::window::Color(0, 0, 0, 255))
-        .inner_size(960.0, 540.0)
-        .on_permission_request(|_, kind| match kind {
-            // A camera of the show: the operator chose it in the app, nobody can answer a question on the projector.
-            PermissionKind::Camera | PermissionKind::Autoplay => PermissionResponse::Allow,
-            _ => PermissionResponse::Deny,
-        })
-        .disable_drag_drop_handler();
+    let mut b = WebviewWindowBuilder::new(
+        app,
+        label(id),
+        WebviewUrl::App(format!("index.html?output={id}").into()),
+    )
+    .title(options.title.as_str())
+    .visible(false)
+    .focused(false)
+    // Never the keyboard: Space must always reach the app, whatever is clicked.
+    .focusable(windowed)
+    .skip_taskbar(!windowed)
+    .decorations(windowed)
+    .resizable(windowed)
+    .shadow(windowed)
+    .background_color(tauri::window::Color(0, 0, 0, 255))
+    .inner_size(960.0, 540.0)
+    .on_permission_request(|_, kind| match kind {
+        // A camera of the show: the operator chose it in the app, nobody can answer a question on the projector.
+        PermissionKind::Camera | PermissionKind::Autoplay => PermissionResponse::Allow,
+        _ => PermissionResponse::Deny,
+    })
+    .disable_drag_drop_handler();
     #[cfg(windows)]
     if let Some(args) = &options.browser_args {
         b = b.additional_browser_args(args);
@@ -223,7 +249,12 @@ fn build_window(app: &AppHandle, id: &str, windowed: bool) -> Result<WebviewWind
     let (handle, id) = (app.clone(), id.to_string());
     win.on_window_event(move |ev| match ev {
         WindowEvent::Destroyed => {
-            let gone = handle.state::<Screens>().outputs.lock().map(|mut g| g.remove(&id).is_some()).unwrap_or(false);
+            let gone = handle
+                .state::<Screens>()
+                .outputs
+                .lock()
+                .map(|mut g| g.remove(&id).is_some())
+                .unwrap_or(false);
             if gone {
                 publish(&handle);
             }
@@ -258,8 +289,22 @@ pub fn close_all(app: &AppHandle) {
 
 pub fn list(app: &AppHandle) -> Vec<OutputInfo> {
     let screens = app.state::<Screens>();
-    let Ok(g) = screens.outputs.lock() else { return Vec::new() };
-    let mut v: Vec<(u64, OutputInfo)> = g.iter().map(|(id, o)| (o.order, OutputInfo { id: id.clone(), windowed: o.windowed, monitor: o.monitor.clone() })).collect();
+    let Ok(g) = screens.outputs.lock() else {
+        return Vec::new();
+    };
+    let mut v: Vec<(u64, OutputInfo)> = g
+        .iter()
+        .map(|(id, o)| {
+            (
+                o.order,
+                OutputInfo {
+                    id: id.clone(),
+                    windowed: o.windowed,
+                    monitor: o.monitor.clone(),
+                },
+            )
+        })
+        .collect();
     v.sort_by_key(|(n, _)| *n);
     v.into_iter().map(|(_, i)| i).collect()
 }
@@ -291,10 +336,13 @@ pub fn ready(app: &AppHandle, window: &WebviewWindow) -> Value {
 pub fn set_state(app: &AppHandle, id: &str, state: Value) -> Result<(), String> {
     let screens = app.state::<Screens>();
     let mut g = screens.outputs.lock().map_err(|_| "busy")?;
-    let Some(o) = g.get_mut(id) else { return Ok(()) };
+    let Some(o) = g.get_mut(id) else {
+        return Ok(());
+    };
     o.state = state.clone();
     drop(g);
-    app.emit_to(label(id), EV_STATE, state).map_err(|e| e.to_string())
+    app.emit_to(label(id), EV_STATE, state)
+        .map_err(|e| e.to_string())
 }
 
 /// Puts every output on its screen, hides the ones without a screen, tells the main window if something changed.
@@ -304,13 +352,20 @@ pub fn place_all(app: &AppHandle) {
     let mut todo: Vec<(String, Option<MonitorInfo>, bool)> = Vec::new();
     let mut changed = false;
     {
-        let Ok(mut g) = screens.outputs.lock() else { return };
+        let Ok(mut g) = screens.outputs.lock() else {
+            return;
+        };
         let mut full: Vec<(&String, &mut Output)> = g.iter_mut().collect();
         full.sort_by_key(|(_, o)| o.order);
-        let (windowed, mut full): (Vec<_>, Vec<_>) = full.into_iter().partition(|(_, o)| o.windowed);
+        let (windowed, mut full): (Vec<_>, Vec<_>) =
+            full.into_iter().partition(|(_, o)| o.windowed);
         for (id, o) in windowed {
             if (o.ready || o.opened.elapsed() > READY_TIMEOUT) && o.monitor.is_none() {
-                o.monitor = monitors.iter().find(|m| m.current).or(monitors.first()).cloned();
+                o.monitor = monitors
+                    .iter()
+                    .find(|m| m.current)
+                    .or(monitors.first())
+                    .cloned();
                 todo.push((id.clone(), None, true));
                 changed = true;
             }
@@ -329,7 +384,9 @@ pub fn place_all(app: &AppHandle) {
         }
     }
     for (id, target, windowed) in todo {
-        let Some(w) = app.get_webview_window(&label(&id)) else { continue };
+        let Some(w) = app.get_webview_window(&label(&id)) else {
+            continue;
+        };
         match target {
             Some(m) => {
                 let _ = w.set_fullscreen(false);
@@ -350,7 +407,11 @@ pub fn place_all(app: &AppHandle) {
             }
         }
     }
-    let new_monitors = screens.seen.lock().map(|mut s| std::mem::replace(&mut *s, monitors.clone()) != monitors).unwrap_or(false);
+    let new_monitors = screens
+        .seen
+        .lock()
+        .map(|mut s| std::mem::replace(&mut *s, monitors.clone()) != monitors)
+        .unwrap_or(false);
     if new_monitors {
         let _ = app.emit_to(crate::MAIN, EV_MONITORS, monitors);
     }
@@ -376,10 +437,25 @@ mod tests {
     use super::*;
 
     fn mon(name: &str, x: i32, w: u32, current: bool) -> MonitorInfo {
-        MonitorInfo { name: name.into(), width: w, height: 1080, x, y: 0, scale: 1.0, primary: current, current }
+        MonitorInfo {
+            name: name.into(),
+            width: w,
+            height: 1080,
+            x,
+            y: 0,
+            scale: 1.0,
+            primary: current,
+            current,
+        }
     }
     fn want(name: &str, x: i32, w: u32) -> Option<Want> {
-        Some(Want { name: name.into(), width: w, height: 1080, x, y: 0 })
+        Some(Want {
+            name: name.into(),
+            width: w,
+            height: 1080,
+            x,
+            y: 0,
+        })
     }
 
     #[test]
@@ -391,7 +467,11 @@ mod tests {
 
     #[test]
     fn automatic_outputs_take_the_free_screens_in_order() {
-        let m = [mon("A", 0, 1920, true), mon("B", 1920, 1280, false), mon("C", 3200, 1920, false)];
+        let m = [
+            mon("A", 0, 1920, true),
+            mon("B", 1920, 1280, false),
+            mon("C", 3200, 1920, false),
+        ];
         assert_eq!(assign(&m, &[None, None, None]), [Some(1), Some(2), None]);
         // The one that knows its screen comes first, whatever the order.
         assert_eq!(assign(&m, &[None, want("B", 0, 1280)]), [Some(2), Some(1)]);
@@ -399,13 +479,20 @@ mod tests {
 
     #[test]
     fn a_screen_is_recognised_by_name_then_by_place() {
-        let m = [mon("A", 0, 1920, true), mon("B", 1920, 1280, false), mon("C", 3200, 1920, false)];
+        let m = [
+            mon("A", 0, 1920, true),
+            mon("B", 1920, 1280, false),
+            mon("C", 3200, 1920, false),
+        ];
         assert_eq!(assign(&m, &[want("C", 9, 800)]), [Some(2)]);
         assert_eq!(assign(&m, &[want("Z", 3200, 1920)]), [Some(2)]);
         // Another theatre, another projector: the first free screen.
         assert_eq!(assign(&m, &[want("Z", 7, 7)]), [Some(1)]);
         // Two outputs that ask for the same screen do not overlap.
-        assert_eq!(assign(&m, &[want("C", 3200, 1920), want("C", 3200, 1920)]), [Some(2), Some(1)]);
+        assert_eq!(
+            assign(&m, &[want("C", 3200, 1920), want("C", 3200, 1920)]),
+            [Some(2), Some(1)]
+        );
     }
 
     #[test]

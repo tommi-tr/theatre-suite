@@ -52,7 +52,9 @@ mod imp {
 
     use serde_json::{Value, json};
     use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::WindowsAndMessaging::{HWND_TOP, SWP_NOACTIVATE, SWP_SHOWWINDOW, SetWindowPos};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        HWND_TOP, SWP_NOACTIVATE, SWP_SHOWWINDOW, SetWindowPos,
+    };
 
     const SCRIPT: &str = r#"
 $ErrorActionPreference = 'Stop'
@@ -124,10 +126,30 @@ Close-All
 
     fn request(h: &mut Helper, cmd: &Value, timeout: u64) -> Result<Value, String> {
         while h.lines.try_recv().is_ok() {}
-        writeln!(h.stdin, "{cmd}").and_then(|_| h.stdin.flush()).map_err(|_| "ended".to_string())?;
-        let answer = h.lines.recv_timeout(Duration::from_secs(timeout)).map_err(|e| if e == mpsc::RecvTimeoutError::Timeout { "timeout" } else { "ended" }.to_string())?;
-        let v: Value = serde_json::from_str(&answer).map_err(|_| "failed: bad answer".to_string())?;
-        if v["ok"] == true { Ok(v) } else { Err(format!("failed: {}", v["detail"].as_str().unwrap_or_default())) }
+        writeln!(h.stdin, "{cmd}")
+            .and_then(|_| h.stdin.flush())
+            .map_err(|_| "ended".to_string())?;
+        let answer = h
+            .lines
+            .recv_timeout(Duration::from_secs(timeout))
+            .map_err(|e| {
+                if e == mpsc::RecvTimeoutError::Timeout {
+                    "timeout"
+                } else {
+                    "ended"
+                }
+                .to_string()
+            })?;
+        let v: Value =
+            serde_json::from_str(&answer).map_err(|_| "failed: bad answer".to_string())?;
+        if v["ok"] == true {
+            Ok(v)
+        } else {
+            Err(format!(
+                "failed: {}",
+                v["detail"].as_str().unwrap_or_default()
+            ))
+        }
     }
 
     fn status(v: &Value) -> Status {
@@ -151,7 +173,11 @@ Close-All
                 }
             }
         });
-        let mut h = Helper { child, stdin, lines };
+        let mut h = Helper {
+            child,
+            stdin,
+            lines,
+        };
         if h.lines.recv_timeout(Duration::from_secs(20)).is_err() {
             let _ = h.child.kill();
             let _ = h.child.wait();
@@ -167,7 +193,11 @@ Close-All
                 end(old);
             }
             let mut h = launch()?;
-            let v = match request(&mut h, &json!({ "op": "start", "path": path, "slide": slide }), 60) {
+            let v = match request(
+                &mut h,
+                &json!({ "op": "start", "path": path, "slide": slide }),
+                60,
+            ) {
                 Ok(v) => v,
                 Err(e) => {
                     end(h);
@@ -177,7 +207,15 @@ Close-All
             if let (Some(a), Some(hwnd)) = (area, v["hwnd"].as_i64().filter(|h| *h != 0)) {
                 // SAFETY: a window handle of another process; a wrong one only makes the call fail.
                 unsafe {
-                    let _ = SetWindowPos(HWND(hwnd as *mut _), Some(HWND_TOP), a.x, a.y, a.width as i32, a.height as i32, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                    let _ = SetWindowPos(
+                        HWND(hwnd as *mut _),
+                        Some(HWND_TOP),
+                        a.x,
+                        a.y,
+                        a.width as i32,
+                        a.height as i32,
+                        SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                    );
                 }
             }
             *guard = Some(h);
@@ -232,7 +270,12 @@ mod imp {
     pub struct Live;
 
     impl Live {
-        pub fn start(&self, _path: &str, _slide: u32, _area: Option<Area>) -> Result<Status, String> {
+        pub fn start(
+            &self,
+            _path: &str,
+            _slide: u32,
+            _area: Option<Area>,
+        ) -> Result<Status, String> {
             Err("windows-only".into())
         }
         pub fn command(&self, _op: Op) -> Result<Status, String> {
@@ -250,8 +293,19 @@ mod tests {
 
     #[test]
     fn status_reads_what_the_helper_answers() {
-        let s: Status = serde_json::from_str(r#"{"ok":true,"running":true,"slide":3,"count":9,"done":false,"hwnd":1234}"#).unwrap();
-        assert_eq!(s, Status { running: true, slide: 3, count: 9, done: false });
+        let s: Status = serde_json::from_str(
+            r#"{"ok":true,"running":true,"slide":3,"count":9,"done":false,"hwnd":1234}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            s,
+            Status {
+                running: true,
+                slide: 3,
+                count: 9,
+                done: false
+            }
+        );
     }
 
     #[test]

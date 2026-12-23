@@ -71,7 +71,12 @@ mod commands {
     }
 
     #[tauri::command(async)]
-    pub fn output_open(app: AppHandle, id: String, monitor: Option<screens::Want>, windowed: bool) -> Result<(), String> {
+    pub fn output_open(
+        app: AppHandle,
+        id: String,
+        monitor: Option<screens::Want>,
+        windowed: bool,
+    ) -> Result<(), String> {
         screens::open(&app, &id, monitor, windowed)
     }
 
@@ -98,23 +103,44 @@ mod commands {
 
     /// Something an output window tells the main one (a video that cannot be played…).
     #[tauri::command]
-    pub fn output_report(app: AppHandle, window: WebviewWindow, report: Value) -> Result<(), String> {
+    pub fn output_report(
+        app: AppHandle,
+        window: WebviewWindow,
+        report: Value,
+    ) -> Result<(), String> {
         let output = screens::output_of(&window).ok_or("bad-output")?;
-        app.emit_to(MAIN, screens::EV_REPORT, serde_json::json!({ "output": output, "report": report })).map_err(|e| e.to_string())
+        app.emit_to(
+            MAIN,
+            screens::EV_REPORT,
+            serde_json::json!({ "output": output, "report": report }),
+        )
+        .map_err(|e| e.to_string())
     }
 
     #[tauri::command(async)]
-    pub fn media_file_url(media: State<media::Media>, show_file: String, rel: String) -> Result<String, String> {
+    pub fn media_file_url(
+        media: State<media::Media>,
+        show_file: String,
+        rel: String,
+    ) -> Result<String, String> {
         media.file_url(&show_file, &rel)
     }
 
     #[tauri::command]
-    pub fn media_part_url(media: State<media::Media>, show_file: String, part: String) -> Result<String, String> {
+    pub fn media_part_url(
+        media: State<media::Media>,
+        show_file: String,
+        part: String,
+    ) -> Result<String, String> {
         media.part_url(&show_file, &part)
     }
 
     #[tauri::command(async)]
-    pub fn media_temp_url(media: State<media::Media>, folders: State<TempFolders>, path: String) -> Result<String, String> {
+    pub fn media_temp_url(
+        media: State<media::Media>,
+        folders: State<TempFolders>,
+        path: String,
+    ) -> Result<String, String> {
         let allowed = folders.0.lock().map_err(|_| "io: busy")?.clone();
         media.temp_url(&allowed, &path)
     }
@@ -180,11 +206,26 @@ mod commands {
 
     /// Starts PowerPoint's own slide show on the screen of `output` (or where PowerPoint puts it).
     #[tauri::command(async)]
-    pub fn live_start(app: AppHandle, live: State<live::Live>, path: String, slide: u32, output: String) -> Result<live::Status, String> {
+    pub fn live_start(
+        app: AppHandle,
+        live: State<live::Live>,
+        path: String,
+        slide: u32,
+        output: String,
+    ) -> Result<live::Status, String> {
         if !slides::is_presentation(Path::new(&path)) {
             return Err("not-presentation".into());
         }
-        let area = screens::list(&app).into_iter().find(|o| o.id == output && !o.windowed).and_then(|o| o.monitor).map(|m| live::Area { x: m.x, y: m.y, width: m.width, height: m.height });
+        let area = screens::list(&app)
+            .into_iter()
+            .find(|o| o.id == output && !o.windowed)
+            .and_then(|o| o.monitor)
+            .map(|m| live::Area {
+                x: m.x,
+                y: m.y,
+                width: m.width,
+                height: m.height,
+            });
         let r = live.start(&path, slide.max(1), area);
         // PowerPoint takes the keyboard when it starts: the GO needs it back.
         screens::focus_main(&app);
@@ -192,7 +233,11 @@ mod commands {
     }
 
     #[tauri::command(async)]
-    pub fn live_command(live: State<live::Live>, op: String, slide: Option<u32>) -> Result<live::Status, String> {
+    pub fn live_command(
+        live: State<live::Live>,
+        op: String,
+        slide: Option<u32>,
+    ) -> Result<live::Status, String> {
         live.command(match (op.as_str(), slide) {
             ("next", _) => live::Op::Next,
             ("previous", _) => live::Op::Previous,
@@ -250,8 +295,15 @@ pub fn init(options: Options) -> TauriPlugin<Wry> {
         .register_asynchronous_uri_scheme_protocol(media::SCHEME, |ctx, request, responder| {
             let app = ctx.app_handle().clone();
             tauri::async_runtime::spawn_blocking(move || {
-                let range = request.headers().get(tauri::http::header::RANGE).and_then(|v| v.to_str().ok()).map(String::from);
-                responder.respond(app.state::<media::Media>().serve(request.uri().path(), range.as_deref()));
+                let range = request
+                    .headers()
+                    .get(tauri::http::header::RANGE)
+                    .and_then(|v| v.to_str().ok())
+                    .map(String::from);
+                responder.respond(
+                    app.state::<media::Media>()
+                        .serve(request.uri().path(), range.as_deref()),
+                );
             });
         })
         .setup(move |app, _| {

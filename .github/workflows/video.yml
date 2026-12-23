@@ -1,0 +1,24 @@
+name: Video · installers
+
+on:
+  push:
+    branches: [main]
+    tags: ["video-v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: video-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/app.yml
+    with:
+      app: video
+      product: Video
+      js-tests: "--filter @theatre-suite/projection --filter video"
+      rust-tests: "-p projection -p video --lib"
