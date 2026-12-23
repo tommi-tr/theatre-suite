@@ -7,8 +7,8 @@
 //! restores it by itself when the process ends.
 //!
 //! macOS delays the timers of ordinary threads to save energy, and slows down an app that is not in front ("App Nap").
-//! While a cable is connected the frame thread asks for the highest class of service, and the app declares an activity
-//! that cannot wait. Both end on disconnect. Linux needs nothing.
+//! While a cable is connected the frame thread is a real-time one, as those that play sound: its timers are never
+//! put off. The app also declares an activity that cannot wait. Both end on disconnect. Linux needs nothing.
 
 #[cfg(windows)]
 mod imp {
@@ -47,20 +47,55 @@ mod imp {
     // SAFETY: the token is only kept and given back to NSProcessInfo, which may be used from any thread.
     unsafe impl Send for HighResTimer {}
 
-    fn set_class(class: libc::qos_class_t) {
-        // SAFETY: changes only the calling thread, no pointers. A refusal leaves the priority as it was.
+    /// Real time for the calling thread: a frame every 25 ms, a few milliseconds of work, done within 10 ms.
+    #[allow(deprecated)] // the clock functions of libc say to use another crate, for three lines
+    fn real_time() -> bool {
+        // SAFETY: both calls only read and write the values given here, and change only the calling thread.
         unsafe {
-            libc::pthread_set_qos_class_self_np(class, 0);
+            let mut base = libc::mach_timebase_info { numer: 0, denom: 0 };
+            if libc::mach_timebase_info(&mut base) != 0 || base.numer == 0 {
+                return false;
+            }
+            let ticks =
+                |ms: u64| (ms * 1_000_000 * u64::from(base.denom) / u64::from(base.numer)) as u32;
+            let mut policy = libc::thread_time_constraint_policy {
+                period: ticks(25),
+                computation: ticks(5),
+                constraint: ticks(10),
+                preemptible: 1,
+            };
+            libc::thread_policy_set(
+                libc::pthread_mach_thread_np(libc::pthread_self()),
+                libc::THREAD_TIME_CONSTRAINT_POLICY as _,
+                (&raw mut policy).cast(),
+                libc::THREAD_TIME_CONSTRAINT_POLICY_COUNT,
+            ) == 0
+        }
+    }
+
+    fn ordinary() {
+        let mut policy = libc::thread_standard_policy { no_data: 0 };
+        // SAFETY: changes only the calling thread. A refusal leaves it as it was.
+        unsafe {
+            libc::thread_policy_set(
+                libc::pthread_mach_thread_np(libc::pthread_self()),
+                libc::THREAD_STANDARD_POLICY as _,
+                (&raw mut policy).cast(),
+                libc::THREAD_STANDARD_POLICY_COUNT as _,
+            );
         }
     }
 
     impl HighResTimer {
         pub fn begin() -> Option<Self> {
-            set_class(libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE);
+            real_time();
             // The computer may still go to sleep by itself: keeping it awake is up to the app, during a show.
-            let options = NSActivityOptions::UserInitiatedAllowingIdleSystemSleep | NSActivityOptions::LatencyCritical;
+            let options = NSActivityOptions::UserInitiatedAllowingIdleSystemSleep
+                | NSActivityOptions::LatencyCritical;
             let reason = NSString::from_str("DMX output");
-            Some(HighResTimer(NSProcessInfo::processInfo().beginActivityWithOptions_reason(options, &reason)))
+            Some(HighResTimer(
+                NSProcessInfo::processInfo().beginActivityWithOptions_reason(options, &reason),
+            ))
         }
     }
 
@@ -68,7 +103,7 @@ mod imp {
         fn drop(&mut self) {
             // SAFETY: the token comes from beginActivityWithOptions and is given back once.
             unsafe { NSProcessInfo::processInfo().endActivity(&self.0) };
-            set_class(libc::qos_class_t::QOS_CLASS_DEFAULT);
+            ordinary();
         }
     }
 }
