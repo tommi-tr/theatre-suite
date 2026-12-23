@@ -1012,6 +1012,9 @@ dependencies = [
 name = "dmx-engine"
 version = "0.1.0"
 dependencies = [
+ "libc",
+ "objc2",
+ "objc2-foundation",
  "serde",
  "serde_json",
  "serialport",

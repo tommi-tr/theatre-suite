@@ -113,11 +113,12 @@ fn start(view: &WKWebView, window: &NSWindow, paper: Paper, title: &str, file: O
     let delegate = Delegate::alloc(mtm).set_ivars(Ivars { answer, to_file: file.is_some() });
     // SAFETY: plain NSObject init.
     let delegate: Retained<Delegate> = unsafe { msg_send![super(delegate), init] };
+    // Kept before starting: without a panel the answer can come while the call below is still running.
+    CURRENT.with(|c| *c.borrow_mut() = Some(delegate.clone()));
     let target: &AnyObject = &delegate;
     // SAFETY: the selector exists on the delegate, which is kept in CURRENT until it is called.
     unsafe {
         op.runOperationModalForWindow_delegate_didRunSelector_contextInfo(window, Some(target), Some(sel!(printOperationDidRun:success:contextInfo:)), std::ptr::null_mut());
     }
-    CURRENT.with(|c| *c.borrow_mut() = Some(delegate));
     Ok(())
 }
