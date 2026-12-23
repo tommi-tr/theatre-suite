@@ -13,6 +13,10 @@ import { APP_NAME } from "./lib/version";
 import { useSettings } from "./state/settings";
 import { useDoc } from "./state/doc";
 import { useUi } from "./state/ui";
+import { ConsoleMode } from "./console/ConsoleMode";
+import { startDecks, useConsole, usePlayerDecks } from "./state/decks";
+import { onAir } from "./lib/decks";
+import { mod, modText } from "./lib/keys";
 import { ShowMode } from "./show/ShowMode";
 import { RehearsalMode } from "./rehearsal/RehearsalMode";
 import { SettingsDialog } from "./common/SettingsDialog";
@@ -73,9 +77,14 @@ function Shell() {
   useEffect(() => {
     let disposed = false;
     const stops: Array<() => void> = [];
+    startDecks();
     (async () => {
       if (!isTauri) {
         if (location.search.includes("demo")) (await import("./lib/demo")).loadDemo();
+        const q = new URLSearchParams(location.search);
+        const [lang, theme] = [q.get("lang"), q.get("theme")];
+        if (lang === "it" || lang === "en") useSettings.getState().update({ language: lang });
+        if (theme === "light" || theme === "dark") useSettings.getState().update({ theme });
         return;
       }
       try {
@@ -122,7 +131,7 @@ function Shell() {
       appWindow.onCloseRequested(async (prevent) => {
         prevent();
         const live = useDoc.getState().live;
-        if (live.voices.some((v) => !v.paused)) {
+        if ([...useConsole.getState().live.decks, ...usePlayerDecks.getState().live.decks].some((d) => onAir(d)) || live.voices.some((v) => !v.paused)) {
           const ok = await ask(t("Sound is playing. Close Diaframma anyway?"), { title: "Diaframma", kind: "warning", okLabel: t("Close"), cancelLabel: t("Cancel") });
           if (!ok) return;
         }
@@ -141,16 +150,16 @@ function Shell() {
     (e: KeyboardEvent) => {
       if (useUi.getState().dialog) return;
       const k = e.key.toLowerCase();
-      if (e.ctrlKey && k === "s") {
+      if (mod(e) && k === "s") {
         e.preventDefault();
         if (!useDoc.getState().locked) saveDoc(t, e.shiftKey);
-      } else if (e.ctrlKey && k === "o") {
+      } else if (mod(e) && k === "o") {
         e.preventDefault();
         if (!useDoc.getState().locked) openDocDialog(t);
-      } else if (e.ctrlKey && k === "n") {
+      } else if (mod(e) && k === "n") {
         e.preventDefault();
         if (!useDoc.getState().locked) newDocConfirm(t);
-      } else if (e.ctrlKey && k === ",") {
+      } else if (mod(e) && k === ",") {
         e.preventDefault();
         useUi.getState().openDialog("settings");
       } else if (e.key === "F1") {
@@ -185,6 +194,7 @@ function Shell() {
             onChange={(m) => useUi.getState().setMode(m)}
             options={[
               { value: "show", label: t("Show"), icon: "curtain" },
+              { value: "console", label: t("Console"), icon: "sliders" },
               { value: "rehearsal", label: t("Rehearsal"), icon: "headphones" },
             ]}
           />
@@ -192,14 +202,14 @@ function Shell() {
         actions={
           <>
             {mode !== "rehearsal" ? <FileMenu /> : null}
-            <Button variant="ghost" icon="book" onClick={() => ui.openDialog("guide")} title="F1">
-              <span className="df-bl">{t("Guide")}</span>
+            <Button variant="ghost" icon="book" onClick={() => ui.openDialog("guide")} title={`${t("Guide")} (F1)`}>
+              <span className="df-tl">{t("Guide")}</span>
             </Button>
-            <Button variant="ghost" icon="settings" onClick={() => ui.openDialog("settings")} title="Ctrl ,">
-              <span className="df-bl">{t("Settings")}</span>
+            <Button variant="ghost" icon="settings" onClick={() => ui.openDialog("settings")} title={`${t("Settings")} (${modText(",")})`}>
+              <span className="df-tl">{t("Settings")}</span>
             </Button>
-            <Button variant="ghost" icon="phone" onClick={() => ui.openDialog("phone")}>
-              <span className="df-bl">{t("Phone")}</span>
+            <Button variant="ghost" icon="phone" onClick={() => ui.openDialog("phone")} title={t("Phone")}>
+              <span className="df-tl">{t("Phone")}</span>
               <span className={phoneOn ? "ts-dot ts-dot--go" : "ts-dot"} />
             </Button>
           </>
@@ -236,7 +246,7 @@ function Shell() {
           </Button>
         </div>
       ) : null}
-      {mode === "rehearsal" ? <RehearsalMode /> : <ShowMode />}
+      {mode === "rehearsal" ? <RehearsalMode /> : mode === "console" ? <ConsoleMode /> : <ShowMode />}
       {dialog === "settings" ? <SettingsDialog onClose={() => ui.closeDialog()} /> : null}
       {dialog === "guide" ? <GuideDialog onClose={() => ui.closeDialog()} /> : null}
       {dialog === "phone" ? <PhoneDialog onClose={() => ui.closeDialog()} /> : null}

@@ -2,10 +2,25 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::tone::ToneParams;
+
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Default)]
 pub struct EnvPoint {
     pub t: f64,
     pub v: f64,
+    /// Bend of the stretch from this point to the next: -1 (slow, then fast) … +1 (fast, then slow).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub b: f64,
+}
+
+impl EnvPoint {
+    pub fn new(t: f64, v: f64) -> Self {
+        Self { t, v, b: 0.0 }
+    }
+}
+
+fn is_zero(v: &f64) -> bool {
+    *v == 0.0
 }
 
 /// What a track does when GO starts it (optional, "Entrata").
@@ -36,6 +51,42 @@ pub enum OthersOnGo {
 
 /// Five-band equalizer, gains in dB: 60 Hz (shelf), 230 Hz, 910 Hz, 4 kHz, 14 kHz (shelf).
 pub type Eq5 = [f64; 5];
+
+/// The rest of the tone of a track, all optional: cuts, distortion, mono, room.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct TrackTone {
+    /// Everything below is removed, Hz (0 = off).
+    pub low_cut: f64,
+    /// Everything above is removed, Hz (0 = off).
+    pub high_cut: f64,
+    /// 0…1.
+    pub drive: f64,
+    pub mono: bool,
+    /// 0…1.
+    pub room: f64,
+}
+
+/// The tone chain settings of an equalizer and its extras.
+pub fn tone_params(eq: &Eq5, freqs: Option<&Eq5>, tone: &TrackTone) -> ToneParams {
+    let mut p = ToneParams {
+        gains: eq.map(|g| g as f32),
+        low_cut: tone.low_cut.clamp(0.0, 20000.0) as f32,
+        high_cut: tone.high_cut.clamp(0.0, 20000.0) as f32,
+        drive: tone.drive.clamp(0.0, 1.0) as f32,
+        mono: tone.mono,
+        room: tone.room.clamp(0.0, 1.0) as f32,
+        ..Default::default()
+    };
+    if let Some(f) = freqs {
+        for (to, f) in p.freqs.iter_mut().zip(f) {
+            if f.is_finite() && *f > 0.0 {
+                *to = f.clamp(20.0, 20000.0) as f32;
+            }
+        }
+    }
+    p
+}
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -70,6 +121,11 @@ pub struct TrackParams {
     pub volume_db: f64,
     #[serde(default, deserialize_with = "de_eq")]
     pub eq: Eq5,
+    /// Frequencies of the five bands, Hz; None = the standard ones.
+    #[serde(default)]
+    pub eq_freqs: Option<Eq5>,
+    #[serde(default)]
+    pub tone: TrackTone,
     /// Balance, -1 (left) … +1 (right).
     #[serde(default)]
     pub pan: f64,
@@ -133,6 +189,9 @@ impl TrackParams {
     /// Where the track stops (None = end of the file).
     pub fn eff_out(&self) -> Option<f64> {
         if self.ignore_cut { None } else { self.out_sec }
+    }
+    pub fn tone_params(&self) -> ToneParams {
+        tone_params(&self.eq, self.eq_freqs.as_ref(), &self.tone)
     }
     pub fn volume_curve(&self) -> &[EnvPoint] {
         if self.ignore_envelope {
@@ -263,4 +322,9 @@ pub struct TrackInfo {
     pub peaks: Vec<f32>,
     /// Mean square per bin after K-weighting (for loudness matching).
     pub loudness: Vec<f32>,
+    /// Fine waveform for the live decks: peaks 0…255, `detail_rate` per second (asked for apart).
+    #[serde(skip)]
+    pub detail: Vec<u8>,
+    #[serde(skip)]
+    pub detail_rate: f64,
 }

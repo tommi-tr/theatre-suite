@@ -57,10 +57,8 @@ export const api = {
   engineStandbyStep: (delta: number) => call<void>("engine_standby_step", { delta }),
   engineGo: () => call<void>("engine_go"),
   enginePause: (trackId: string) => call<void>("engine_pause", { trackId }),
-  enginePauseAll: () => call<void>("engine_pause_all"),
   engineSeek: (trackId: string, sec: number) => call<void>("engine_seek", { trackId, sec }),
-  engineStopAll: (immediate: boolean) => call<void>("engine_stop_all", { immediate }),
-  engineStopTrack: (trackId: string) => call<void>("engine_stop_track", { trackId }),
+  engineStopTrack: (trackId: string, sec?: number) => call<void>("engine_stop_track", { trackId, sec: sec ?? null }),
   engineAnalyze: (path: string) => call<TrackInfo>("engine_analyze", { path }),
   engineState: () => call<LiveState>("engine_state"),
   selftestRun: (tracks: EngineTrack[], config: EngineConfig, runs: number) => call<TestReport>("selftest_run", { tracks, config, runs }),
@@ -74,20 +72,15 @@ export const api = {
   rhPauseAll: () => call<void>("rh_pause_all"),
   rhSetOutputVolume: (id: string, volume: number) => call<void>("rh_set_output_volume", { id, volume }),
 
-  // Internal player (Rehearsal mode)
-  playerSync: (tracks: EngineTrack[], config: EngineConfig) => call<void>("player_sync", { tracks, config }),
-  playerPlay: (trackId: string) => call<void>("player_play", { trackId }),
-  playerPause: (trackId: string) => call<void>("player_pause", { trackId }),
-  playerSeek: (trackId: string, sec: number) => call<void>("player_seek", { trackId, sec }),
-  playerStop: () => call<void>("player_stop"),
-  playerSetSpeed: (speed: number) => call<void>("player_set_speed", { speed }),
-  playerSetDevice: (name: string | null) => call<void>("player_set_device", { name }),
-  playerState: () => call<LiveState>("player_state"),
+  // Every sound Diaframma is making, whatever mode is on screen
+  pauseAllSound: () => call<void>("pause_all_sound"),
+  stopAllSound: (immediate: boolean) => call<void>("stop_all_sound", { immediate }),
+  /** Fine waveform for the live decks: peaks 0…255, `rate` per second. */
+  waveDetail: (path: string) => call<{ peaks: number[]; rate: number }>("wave_detail", { path }),
 
   // The chime of Test output
   chimeSync: (tracks: EngineTrack[], config: EngineConfig) => call<void>("chime_sync", { tracks, config }),
   chimePlay: (trackId: string) => call<void>("chime_play", { trackId }),
-  chimeStopAll: () => call<void>("chime_stop_all"),
   chimeSetDevice: (name: string | null) => call<void>("chime_set_device", { name }),
 
   // Connections (off until the user turns them on)

@@ -80,15 +80,15 @@ pub struct FeederHandles {
     pub ctl: Arc<FeederCtl>,
 }
 
-struct Source {
-    format: Box<dyn FormatReader>,
-    decoder: Box<dyn Decoder>,
-    track_id: u32,
-    sample_rate: u32,
-    duration: f64,
+pub(crate) struct Source {
+    pub format: Box<dyn FormatReader>,
+    pub decoder: Box<dyn Decoder>,
+    pub track_id: u32,
+    pub sample_rate: u32,
+    pub duration: f64,
 }
 
-fn open_source(path: &Path) -> Result<Source, String> {
+pub(crate) fn open_source(path: &Path) -> Result<Source, String> {
     let file = File::open(path).map_err(|e| format!("Cannot open the file: {e}"))?;
     let mss = MediaSourceStream::new(Box::new(file), Default::default());
     let mut hint = Hint::new();
@@ -204,7 +204,7 @@ impl Resampler {
     }
 }
 
-fn to_stereo(samples: &[f32], channels: usize, mut f: impl FnMut(f32, f32)) {
+pub(crate) fn to_stereo(samples: &[f32], channels: usize, mut f: impl FnMut(f32, f32)) {
     match channels {
         0 => {}
         1 => samples.iter().for_each(|&s| f(s, s)),
@@ -219,7 +219,7 @@ fn to_stereo(samples: &[f32], channels: usize, mut f: impl FnMut(f32, f32)) {
 /// need a few frames to "warm up" after a jump; those frames are dropped by
 /// the caller (`skip_until`), so loops stay seamless and starts stay exact.
 /// Returns `secs`, or -1 if seeking failed.
-fn seek(src: &mut Source, secs: f64) -> f64 {
+pub(crate) fn seek(src: &mut Source, secs: f64) -> f64 {
     const PREROLL: f64 = 0.15;
     let at = (secs - PREROLL).max(0.0);
     match src.format.seek(
@@ -559,6 +559,11 @@ pub fn analyze(path: &str) -> Result<TrackInfo, String> {
         channels: channels_seen,
         peaks,
         loudness,
+        detail: blocks
+            .iter()
+            .map(|p| (p.min(1.0) * 255.0).round() as u8)
+            .collect(),
+        detail_rate: src.sample_rate as f64 / block as f64,
     })
 }
 
