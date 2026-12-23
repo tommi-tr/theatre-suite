@@ -69,7 +69,8 @@ pub struct Snapshot {
     pub sources: Vec<Source>,
     pub outputs: Vec<Output>,
     pub pending_restore: usize,
-    /// Something that went wrong after the command was accepted, given once (macOS: a permission refused).
+    /// Something that went wrong after the command was accepted (macOS: a permission refused).
+    /// It stays for a few seconds: show it when it changes.
     pub notice: Option<String>,
 }
 

@@ -87,7 +87,7 @@ impl Rehearsal {
                 sources: self.sources(&outputs, default),
                 outputs: self.outputs(&outputs, default),
                 pending_restore: journal.due.len(),
-                notice: self.shared.notice.lock().take(),
+                notice: self.shared.notice(),
             }
         })
     }

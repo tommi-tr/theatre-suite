@@ -44,8 +44,18 @@ pub struct Routed {
 pub struct Shared {
     pub wishes: Mutex<HashMap<String, Wish>>,
     pub routed: Mutex<HashMap<String, Routed>>,
-    /// Something to tell the user, once.
-    pub notice: Mutex<Option<String>>,
+    /// Something to tell the user, and when it was written.
+    notice: Mutex<Option<(String, Instant)>>,
+}
+
+impl Shared {
+    fn tell(&self, s: &str) {
+        *self.notice.lock() = Some((s.to_string(), Instant::now()));
+    }
+    /// Stays a few seconds: both the window and the phone ask.
+    pub fn notice(&self) -> Option<String> {
+        self.notice.lock().as_ref().filter(|(_, at)| at.elapsed() < Duration::from_secs(6)).map(|(s, _)| s.clone())
+    }
 }
 
 struct Slot {
@@ -178,7 +188,7 @@ impl Router {
                         // macOS cannot say whether the permission was given, and only silence arrives.
                         if permission == Permission::Unknown && stuck > Duration::from_secs(20) && !s.told {
                             s.told = true;
-                            *self.shared.notice.lock() = Some(UNHEARD.into());
+                            self.shared.tell(UNHEARD);
                         }
                     } else if stuck > Duration::from_secs(3) {
                         s.stuck_since = None;
@@ -271,7 +281,7 @@ impl Router {
             w.remove(key);
         }
         errors.insert(key.to_string(), why.to_string());
-        *self.shared.notice.lock() = Some(why.to_string());
+        self.shared.tell(why);
     }
 }
 
