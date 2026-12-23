@@ -54,3 +54,7 @@
 2026-12-18 · Cue · PAKE (SPAKE2) per l'abbinamento non fatto in questa revisione: cambia il protocollo e va provato con due PC veri. Resta il rischio principale su un Wi-Fi condiviso col pubblico (vedi `docs/cue/NETWORK.md`).
 2026-12-18 · Suite · Avvio più leggero: in Bardo l'esportazione Word/LibreOffice e in Granvelo lo schema luci del telefono si caricano solo quando servono (−276 kB e −200 kB di JavaScript all'avvio).
 2026-12-18 · Diaframma, Granvelo · Pagina del telefono su un server proprio condiviso (`crates/phone-server`, solo libreria standard) al posto di `tiny_http`, che apriva un thread per ogni connessione senza limiti né tempi massimi: ora 16 richieste insieme, 5 s per richiesta, solo indirizzi locali.
+2026-12-23 · Diaframma · Nuova modalità Console (0.4.0): i deck partono dalla scaletta ma non la cambiano mai, salvo "Salva nella traccia"; un deck che suona rifiuta sempre un'altra traccia.
+2026-12-23 · Diaframma · Cambiare modalità non ferma il suono: ogni modalità comanda solo i propri suoni, una riga mostra quelli delle altre, Stop all e Pause all valgono per tutto.
+2026-12-23 · Diaframma · Un solo equalizzatore per le tre modalità, con otto suoni pronti in parole semplici; anche frequenze, tagli, eco, distorsione e mono si salvano nella traccia (campi facoltativi, formato 3 invariato).
+2026-12-23 · Diaframma · Prove: il lettore interno unico è sostituito da fino a 12 file preparati, che partono insieme e restano alla riapertura; l'equalizzatore generale di Prove è tolto, ogni file ha il suo.
