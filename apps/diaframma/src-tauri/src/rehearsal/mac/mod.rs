@@ -27,13 +27,12 @@ use parking_lot::Mutex;
 use super::mac_logic::{Wish, stays_for};
 use super::{JournalEntry, Output, Snapshot, Source};
 use apps::{App, Apps};
-use players::{Ask, Board, PLAYERS, player};
+use players::{Ask, Board, PLAYERS, WAITING, player};
 use router::{Msg, Shared, natural_output};
 
 const GONE: &str = "This player is no longer open";
 const NO_COMMANDS: &str = "This program cannot be controlled, only its volume and output";
 const TOO_OLD: &str = "Choosing the volume and output of each program needs macOS 14.2 or later";
-const WAITING: &str = "macOS is waiting for your answer: allow Diaframma, then try again";
 
 struct Program {
     app: App,

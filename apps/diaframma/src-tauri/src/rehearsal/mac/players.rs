@@ -19,6 +19,7 @@ use super::super::mac_logic::{Track, track};
 use super::apps::{png_of_data, running};
 
 pub const REFUSED: &str = "macOS does not let Diaframma control this player. Open System Settings → Privacy & Security → Automation, allow it under Diaframma, then try again.";
+pub const WAITING: &str = "macOS is waiting for your answer: allow Diaframma, then try again";
 const SILENT: &str = "This player did not answer";
 const CLOSED: &str = "This player is no longer open";
 const NOTHING: &str = "This player has nothing open to play";
@@ -266,7 +267,9 @@ impl Desk {
         let rx = self.checks.remove(p.id).unwrap_or_else(|| {
             let (tx, rx) = mpsc::channel();
             let id = p.id;
-            let _ = std::thread::Builder::new().name("diaframma-rehearsal-permission".into()).spawn(move || drop(tx.send(permission(id, ask))));
+            let _ = std::thread::Builder::new().name("diaframma-rehearsal-permission".into()).spawn(move || {
+                let _ = tx.send(permission(id, ask));
+            });
             rx
         });
         match rx.recv_timeout(wait) {
