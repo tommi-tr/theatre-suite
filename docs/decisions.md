@@ -54,3 +54,6 @@
 2026-12-18 · Cue · PAKE (SPAKE2) per l'abbinamento non fatto in questa revisione: cambia il protocollo e va provato con due PC veri. Resta il rischio principale su un Wi-Fi condiviso col pubblico (vedi `docs/cue/NETWORK.md`).
 2026-12-18 · Suite · Avvio più leggero: in Bardo l'esportazione Word/LibreOffice e in Granvelo lo schema luci del telefono si caricano solo quando servono (−276 kB e −200 kB di JavaScript all'avvio).
 2026-12-18 · Diaframma, Granvelo · Pagina del telefono su un server proprio condiviso (`crates/phone-server`, solo libreria standard) al posto di `tiny_http`, che apriva un thread per ogni connessione senza limiti né tempi massimi: ora 16 richieste insieme, 5 s per richiesta, solo indirizzi locali.
+2026-12-23 · Granvelo · Un solo schema luci al posto di "per americane" e "pianta": lo stesso disegno (`src/plot`) per schermo, carta e telefono, con i colori in variabili `--gp-*`.
+2026-12-23 · Granvelo · Nello schema il clic seleziona, come nelle altre viste; la mappa degli indirizzi si apre con il doppio clic o con "Canali DMX".
+2026-12-23 · Granvelo · Controller di gioco: lettura condivisa in `packages/core`, tasti pericolosi solo tenuti premuti 1 secondo; fermo con Lock e quando Granvelo non è in primo piano (evita il doppio GO con Cue).
