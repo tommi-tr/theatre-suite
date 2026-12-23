@@ -58,7 +58,7 @@ const expireAt = (doc: SessionDoc, created: string): number => Date.parse(`${exp
 
 /* ---------------- Limits ---------------- */
 
-/** The address of the caller becomes a code that cannot be turned back, and it lasts at most a day. */
+/** The address of the caller becomes a code that cannot be turned back, and it lasts at most an hour. */
 function callerKey(ctx: Context): string {
   const salt = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "local";
   return createHmac("sha256", salt).update(ctx.ip).digest("hex").slice(0, 24);

@@ -42,6 +42,9 @@ export function macOf(release: Release | undefined): Asset | undefined {
   return ofKind(release, "dmg")[0];
 }
 
+/** True from the first release of any app with a file for the Mac: the pages then talk about both systems. */
+export const ON_MAC = releases.some((r) => macOf(r));
+
 /** Other files for people (for example the Chrome extension of Diaframma). */
 export function extrasOf(release: Release | undefined): Asset[] {
   return ofKind(release, "extra");

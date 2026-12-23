@@ -4,7 +4,7 @@ import AppLogo from "../components/AppLogo.astro";
 import DownloadTicket from "../components/DownloadTicket.astro";
 import { DOWNLOADS_ENABLED } from "../config";
 import { appText, type AppInfo } from "../lib/apps";
-import { extrasOf, formatDate, installerOf, latestFor } from "../lib/releases";
+import { extrasOf, formatDate, installerOf, latestFor, macOf } from "../lib/releases";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang, app } = Astro.props as { lang: Lang; app: AppInfo };
@@ -54,7 +54,7 @@ const s = pick(
       <p class="lead" style={`color: ${app.accent}; font-weight: 500`}>{text.summary}</p>
       <div class="chips">
         {
-          DOWNLOADS_ENABLED && installer && release ? (
+          DOWNLOADS_ENABLED && (installer || macOf(release)) && release ? (
             <>
               <span class="chip chip--ok">{s.ok}</span>
               <span class="chip">{s.version} {release.version}</span>
