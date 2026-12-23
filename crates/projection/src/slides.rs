@@ -288,6 +288,21 @@ pub mod powerpoint {
 mod tests {
     use super::*;
 
+    /// By hand, with LibreOffice or PowerPoint installed:
+    /// `PPTX=/path/to/file.pptx cargo test -p projection real_presentation -- --ignored --nocapture`
+    #[test]
+    #[ignore = "needs a presentation and PowerPoint or LibreOffice"]
+    fn real_presentation() {
+        let path = PathBuf::from(std::env::var("PPTX").expect("PPTX"));
+        let deck = crate::pptx::read(&path).unwrap();
+        let r = render(&path, 1920).unwrap();
+        println!("{} {:?}", r.how, r.files);
+        assert!(!deck.slides.is_empty() && r.files.iter().all(|f| Path::new(f).is_file()));
+        assert!(is_ours(Path::new(&r.dir)));
+        cleanup(Path::new(&r.dir));
+        assert!(!Path::new(&r.dir).exists());
+    }
+
     #[test]
     fn slide_numbers_sort_numerically() {
         assert_eq!(slide_number("slide12"), 12);

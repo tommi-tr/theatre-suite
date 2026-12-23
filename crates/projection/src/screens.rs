@@ -74,6 +74,8 @@ struct Output {
 
 #[derive(Default)]
 pub struct Screens {
+    /// One window at a time is opened: two calls close together must not build the same window twice.
+    opening: Mutex<()>,
     outputs: Mutex<HashMap<String, Output>>,
     seen: Mutex<Vec<MonitorInfo>>,
 }
@@ -146,6 +148,7 @@ pub fn monitors(app: &AppHandle) -> Result<Vec<MonitorInfo>, String> {
 pub fn open(app: &AppHandle, id: &str, want: Option<Want>, windowed: bool) -> Result<(), String> {
     check_id(id)?;
     let screens = app.state::<Screens>();
+    let _one = screens.opening.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(w) = app.get_webview_window(&label(id)) {
         let mut g = screens.outputs.lock().map_err(|_| "busy")?;
         match g.get_mut(id) {
