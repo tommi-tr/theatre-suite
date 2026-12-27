@@ -5,7 +5,9 @@ import { FixtureSymbol } from "../../common/FixtureSymbol";
 import { CHANNEL_INFO, channelColor, channelLabel, fixtureType, isOnOff } from "../../model/fixtureTypes";
 import { intensityOf } from "../../model/desk";
 import { intensityIndexes, valuesOf, visibleLight } from "../../model/universe";
-import type { Fixture, FixtureValues, Group, Id } from "../../model/types";
+import { isHead, type Ties } from "../../model/heads";
+import type { FaderStop } from "../../model/looks";
+import type { Fixture, FixtureValues, Group, Id, StagePoint } from "../../model/types";
 import type { Units } from "../../store/settings";
 import { lightName, symbolRotation } from "../setup/common";
 import { Fader } from "./Fader";
@@ -36,6 +38,13 @@ export interface LightCardsProps {
   onSelect: (id: Id, mode: SelectMode) => void;
   onChannel: (id: Id, index: number, value: number) => void;
   onIntensity: (id: Id, level: number) => void;
+  /** Points of the stage and the heads tied to them (or untied by moving them by hand). */
+  points?: readonly StagePoint[];
+  ties?: Ties;
+  loose?: Ties;
+  onTie?: (id: Id, pointId: Id | null) => void;
+  /** What the controller moves. */
+  current?: { id: Id; stop: FaderStop } | null;
   /** Every fader still (Show: Lock, emergency). */
   disabled?: boolean;
 }
@@ -43,7 +52,7 @@ export interface LightCardsProps {
 /** What the single fader of the compact density moves: the intensity, or the first channel of a light that has none (smoke). */
 export const compactTarget = (f: Pick<Fixture, "channels">): "intensity" | "first" => (intensityIndexes(f).length ? "intensity" : "first");
 
-export function LightCards({ fixtures, values, selection, density, units, onSelect, onChannel, onIntensity, disabled = false }: LightCardsProps) {
+export function LightCards({ fixtures, values, selection, density, units, onSelect, onChannel, onIntensity, points = [], ties = {}, loose = {}, onTie, current = null, disabled = false }: LightCardsProps) {
   const t = useT();
   if (density === "mini") return null;
   const sel = new Set(selection);
@@ -59,6 +68,12 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
         const off = f.unused;
         const still = off || disabled;
         const name = lightName(t, f);
+        const head = points.length > 0 && isHead(f);
+        const tied = head ? points.find((p) => p.id === ties[f.id]) : undefined;
+        const was = head && !tied ? points.find((p) => p.id === loose[f.id]) : undefined;
+        const tieText = tied ? t("tied to {point}", { point: tied.name }) : was ? t("untied from {point}", { point: was.name }) : null;
+        const stop = current?.id === f.id ? current.stop : null;
+        const isCurrent = (i: number) => !!stop && (stop.kind === "channel" ? stop.index === i : stop.kind === "level" && intensityIndexes(f).includes(i));
         return (
           <section
             key={f.id}
@@ -71,14 +86,42 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
             <button
               type="button"
               className="gv-lcard__head"
-              title={[name, off ? t("not used in this production") : f.address === null ? t("no address") : null].filter(Boolean).join(" · ")}
+              title={[name, off ? t("not used in this production") : f.address === null ? t("no address") : null, tieText].filter(Boolean).join(" · ")}
               onClick={(e) => onSelect(f.id, e.shiftKey || e.ctrlKey || e.metaKey ? "add" : "one")}
             >
               {density !== "narrow" ? <FixtureSymbol kind={type.symbol} state={off ? "unused" : "normal"} rotate={symbolRotation(f)} size={density === "compact" ? 18 : 22} lens={lens} /> : null}
               <span className="gv-lcard__num">{f.number}</span>
               {density === "extended" ? <span className="gv-lcard__name ts-ellipsis">{name}</span> : null}
+              {density !== "extended" && (tied || was) ? (
+                <span className="gv-tiemark" data-state={tied ? "tied" : "loose"}>
+                  <Icon name={tied ? "link" : "alert"} size={11} />
+                </span>
+              ) : null}
             </button>
-            {density === "extended" ? (
+            {density === "extended" && head && !off ? (
+              <select
+                className="gv-tie"
+                data-state={tied ? "tied" : was ? "loose" : "free"}
+                data-current={stop?.kind === "point" ? "" : undefined}
+                aria-label={t("Point of the stage for light {n}", { n: f.number })}
+                title={tied ? t("This head follows the point “{point}”. Moving it by hand unties it.", { point: tied.name }) : was ? t("Moved by hand: it no longer follows “{point}”. Choose the point again to tie it.", { point: was.name }) : t("Choose a point: the head turns there and follows it if it is moved in Setup.")}
+                value={tied ? tied.id : was ? "loose" : ""}
+                disabled={disabled}
+                onChange={(e) => onTie?.(f.id, e.currentTarget.value || null)}
+              >
+                {was ? (
+                  <option value="loose" disabled>
+                    {t("Untied from {point}", { point: was.name })}
+                  </option>
+                ) : null}
+                <option value="">{t("No point")}</option>
+                {points.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {`◎ ${p.name}`}
+                  </option>
+                ))}
+              </select>
+            ) : density === "extended" ? (
               <div className="gv-lcard__note">{off ? t("not used") : f.address === null ? t("no address") : " "}</div>
             ) : null}
             <div className="gv-lcard__faders">
@@ -101,6 +144,7 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
                         disabled={still}
                         tight={density === "narrow"}
                         onOff={isOnOff(f) && ch.function === "dimmer"}
+                        current={isCurrent(i)}
                       />
                     );
                   })
@@ -118,6 +162,7 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
                         disabled={still}
                         narrow
                         onOff={isOnOff(f)}
+                        current={!!stop && (stop.kind === "level" || (stop.kind === "channel" && (first ? stop.index === 0 : intensityIndexes(f).includes(stop.index))))}
                       />
                     );
                   })()}

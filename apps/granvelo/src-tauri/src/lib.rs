@@ -90,6 +90,7 @@ pub fn run() {
             remote::phone_new_code,
             remote::phone_update,
             remote::phone_plot,
+            remote::phone_pad,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Granvelo");

@@ -1,24 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { padMeaning, type PadEvent } from "@theatre-suite/core";
-import { DEFAULT_PAD_MAP, needsHold, normalizePadMap, padBlock, type PadMap } from "./pad";
+import { DEFAULT_PAD_MAP, PAD_ACTIONS, normalizePadLayouts, normalizePadMap, padBlock, padMapOf, padPress } from "./pad";
 
-const meaning = (m: PadMap, e: PadEvent) => padMeaning(m, (a) => (needsHold(a) ? "hold" : "press"), e);
-const press = (button: "cross" | "triangle" | "up") => ({ type: "press", button, heldMs: 0 }) as const;
+describe("controller", () => {
+  it("one button, one command", () => {
+    const used = Object.values(DEFAULT_PAD_MAP).filter(Boolean);
+    expect(new Set(used).size).toBe(used.length);
+    expect(DEFAULT_PAD_MAP).toMatchObject({ go: "cross", solo: "triangle", group: "circle", reset: "square", save: "options" });
+  });
 
-describe("controller in the Show", () => {
-  it("GO acts at once, Blackout only when held", () => {
-    const m = DEFAULT_PAD_MAP;
-    expect(meaning(m, press("cross"))).toEqual({ action: "go", what: "run" });
-    expect(meaning(m, { type: "hold", button: "cross", heldMs: 1000 })).toBeNull();
-    expect(meaning(m, press("triangle"))).toEqual({ action: "blackout", what: "hold" });
-    expect(meaning(m, { type: "hold", button: "triangle", heldMs: 1000 })).toEqual({ action: "blackout", what: "run" });
-    expect(meaning(m, { type: "release", button: "triangle", heldMs: 300 })).toEqual({ action: "blackout", what: "end" });
-    expect(meaning(m, press("up"))).toBeNull();
+  it("GO acts at once; what overwrites or darkens the stage must be held", () => {
+    expect(padPress("go")).toBe("press");
+    expect([padPress("save"), padPress("reset")]).toEqual(["short", "short"]);
+    expect(padPress("blackout")).toBe("hold");
+    expect([padPress("solo"), padPress("group"), padPress("faderUp")]).toEqual(["while", "while", "while"]);
+  });
+
+  it("every command belongs to exactly one of the two listeners", () => {
+    const a = padMapOf(DEFAULT_PAD_MAP, false);
+    const b = padMapOf(DEFAULT_PAD_MAP, true);
+    for (const x of PAD_ACTIONS) expect([a[x], b[x]].filter(Boolean)).toEqual(DEFAULT_PAD_MAP[x] ? [DEFAULT_PAD_MAP[x]] : []);
   });
 
   it("keeps the usual buttons when nothing was saved", () => {
-    expect(normalizePadMap(undefined)).toEqual<PadMap>(DEFAULT_PAD_MAP);
-    expect(normalizePadMap({ go: "r1", emergency: "cross" })).toMatchObject({ go: "r1", emergency: "cross", back: "circle" });
+    expect(normalizePadMap(undefined)).toEqual(DEFAULT_PAD_MAP);
+    expect(normalizePadMap({ go: "r1", lightNext: "cross" })).toMatchObject({ go: "r1", lightNext: "cross", solo: "triangle" });
+    expect(normalizePadLayouts({ x: { buttons: { cross: { button: 2 } }, sticks: { lx: { axis: 0, sign: -1 } } }, y: "no" })).toEqual({ x: { buttons: { cross: { button: 2 } }, sticks: { lx: { axis: 0, sign: -1 } } } });
   });
 
   it("does nothing when off, with a dialog open or behind another window", () => {

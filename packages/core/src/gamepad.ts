@@ -591,6 +591,8 @@ export interface PadCommands<A extends string> {
   /** The button of a held command went down (for the bar that fills up), null = no longer. */
   onHold?: (h: { action: A; button: PadButton } | null) => void;
   onSticks?: (s: PadSticks) => void;
+  /** How long a `hold` command asks for (default `PAD_HOLD_MS`). */
+  holdMs?: number;
 }
 
 /** Gives the commands of an app from its controller, until the returned function is called. */
@@ -605,6 +607,7 @@ export function padCommands<A extends string>(o: PadCommands<A>, monitor: PadMon
   };
   return monitor.listen({
     enabled: o.enabled,
+    holdMs: o.holdMs,
     onSticks: o.onSticks,
     onMuted: () => {
       setHold(null);

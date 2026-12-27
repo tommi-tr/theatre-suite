@@ -297,3 +297,52 @@
     print-color-adjust: exact;
   }
 }
+
+/* ---------- The instructions of the controller: one A4 landscape ---------- */
+@page gv-pad {
+  size: A4 landscape;
+  margin: 10mm;
+}
+.gv-sheet--pad {
+  page: gv-pad;
+  width: 277mm;
+  color: #111;
+}
+.gv-sheet--pad h2 {
+  margin: 0 0 2mm;
+  font-size: 15px;
+}
+.gv-sheet--pad .pg {
+  --pg-accent: #b0267f;
+  --pg-accent-soft: #f7e3f0;
+  color: #111;
+}
+.gv-sheet--pad .pg-svg {
+  width: 200mm;
+  margin: 0 auto;
+}
+.gv-sheet--pad .pg h3 {
+  margin: 2mm 0 1mm;
+  font-size: 11.5px;
+}
+.gv-sheet--pad .pg ol {
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.gv-sheet--pad .pg-list {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6mm 5mm;
+  margin: 1mm 0 0;
+}
+.gv-sheet--pad .pg-list li {
+  grid-template-columns: 44px 1fr;
+  font-size: 9.5px;
+  line-height: 1.25;
+}
+.gv-sheet--pad .pg-keys svg {
+  width: 20px;
+  height: 20px;
+}
+.gv-sheet--pad .pg-list span.pg-help {
+  color: #444;
+}

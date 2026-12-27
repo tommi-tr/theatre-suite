@@ -46,6 +46,9 @@ const ARROWS: { b: PadButton; turn: number }[] = [
 ];
 const STICK_TRAVEL = 6;
 
+/** The shapes of `PadPicture` (260 × 168), for a page that must draw it by itself: on paper, on a phone. */
+export const PAD_SHAPES = { body: BODY, face: FACE, arrows: ARROWS, arrow: "M-5.5 -20.5A2 2 0 0 1 -3.5 -22.5H3.5A2 2 0 0 1 5.5 -20.5V-11L0 -5L-5.5 -11Z" };
+
 /** The controller drawn from the front: what is pressed lights up in the accent, the sticks move with the real ones. */
 export function PadPicture({ width = 210, monitor = pads, label }: { width?: number; monitor?: PadMonitor; label: string }) {
   const { pad, down } = usePadState(monitor);
@@ -79,7 +82,7 @@ export function PadPicture({ width = 210, monitor = pads, label }: { width?: num
       <rect className="ts-padpic__btn" data-on={on("share")} x={82} y={32} width={6} height={13} rx={3} />
       <rect className="ts-padpic__btn" data-on={on("options")} x={172} y={32} width={6} height={13} rx={3} />
       {ARROWS.map(({ b, turn }) => (
-        <path key={b} className="ts-padpic__btn" data-on={on(b)} transform={`translate(62 66) rotate(${turn})`} d="M-5.5 -20.5A2 2 0 0 1 -3.5 -22.5H3.5A2 2 0 0 1 5.5 -20.5V-11L0 -5L-5.5 -11Z" />
+        <path key={b} className="ts-padpic__btn" data-on={on(b)} transform={`translate(62 66) rotate(${turn})`} d={PAD_SHAPES.arrow} />
       ))}
       {FACE.map(({ b, x, y, d, letter }) => (
         <g key={b} className="ts-padpic__btn" data-on={on(b)} transform={`translate(${x} ${y})`}>

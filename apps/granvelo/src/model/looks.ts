@@ -107,27 +107,30 @@ export function withHue(doc: Lights, values: FixtureValues, ids: readonly Id[], 
 
 /* ---------------- The faders of a light, one after the other ---------------- */
 
-/** A stop of ← →: a channel, or the point of the stage a head is tied to. */
-export type FaderStop = { kind: "channel"; index: number } | { kind: "point" };
+/** A stop of ← →: a channel, the intensity of a light without a Main (its colours together), or the point a head is tied to. */
+export type FaderStop = { kind: "channel"; index: number } | { kind: "level" } | { kind: "point" };
 
-/** Where ← and → go on a light: the point first (heads, when there are points), then its channels. The fine ones are left to the stick. */
+/** Where ← and → go on a light: the point (heads, when there are points), the intensity, its channels. The fine ones are left to the stick. */
 export function faderStops(f: Pick<Fixture, "channels">, hasPoints: boolean): FaderStop[] {
   const head = headChannels(f);
   const stops: FaderStop[] = head && hasPoints ? [{ kind: "point" }] : [];
+  if (!f.channels.some((c) => c.function === "dimmer") && intensityIndexes(f).length > 1) stops.push({ kind: "level" });
   f.channels.forEach((c, index) => {
     if (c.function !== "panFine" && c.function !== "tiltFine") stops.push({ kind: "channel", index });
   });
   return stops;
 }
 
-const stopKey = (f: Pick<Fixture, "channels">, s: FaderStop) => (s.kind === "point" ? "point" : f.channels[s.index].function);
+const stopKey = (f: Pick<Fixture, "channels">, s: FaderStop) => (s.kind !== "channel" ? s.kind : f.channels[s.index].function);
 
 /** The same fader on another light ("red" → "red"); otherwise its intensity; otherwise its first channel. */
 export function sameStop(from: Pick<Fixture, "channels"> | null, stop: FaderStop | null, to: Pick<Fixture, "channels">, hasPoints: boolean): FaderStop | null {
   const stops = faderStops(to, hasPoints);
-  const key = from && stop && (stop.kind === "point" || from.channels[stop.index]) ? stopKey(from, stop) : null;
+  const key = from && stop && (stop.kind !== "channel" || from.channels[stop.index]) ? stopKey(from, stop) : null;
   const level = intensityIndexes(to)[0];
-  return stops.find((s) => stopKey(to, s) === key) ?? stops.find((s) => s.kind === "channel" && s.index === level) ?? stops.find((s) => s.kind === "channel") ?? null;
+  const same = stops.find((s) => stopKey(to, s) === key);
+  // From the Main of a light to the intensity of one that has none, and back.
+  return (key === "level" || key === "dimmer" ? null : same) ?? stops.find((s) => s.kind === "level") ?? stops.find((s) => s.kind === "channel" && s.index === level) ?? stops.find((s) => s.kind === "channel") ?? null;
 }
 
 /** What a channel goes back to when there is no memory to go back to: the middle for pan and tilt, zero for the rest. */

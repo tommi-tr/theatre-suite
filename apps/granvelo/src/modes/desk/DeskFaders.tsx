@@ -7,6 +7,8 @@ import { useUi } from "../../store/ui";
 import { setGroupLevel } from "../../model/desk";
 import { Masters, LightCards, type Density, type SelectMode } from "./Faders";
 import { createGroupFromSelection, deleteGroupAsk, renameGroupTo } from "./actions";
+import { usePadActive } from "../pad/Hud";
+import { stopFor, tiePoint, usePad } from "../pad/engine";
 import { scrollCardIntoView } from "./parts";
 
 /** Selects a light of the desk (click: only it; Shift/Ctrl: add or remove). Shared by the cards and the stage. */
@@ -39,6 +41,13 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
   const values = useDesk((s) => (s.blind ? s.blind.values : s.values));
   const gm = useDesk((s) => s.grandMaster);
   const blind = useDesk((s) => !!s.blind);
+  const ties = useDesk((s) => (s.blind ? s.blind.ties : s.ties));
+  const loose = useDesk((s) => (s.blind ? s.blind.loose : s.loose));
+  const padActive = usePadActive();
+  const chosen = usePad((s) => s.stop);
+  const cursor = useUi((s) => s.fixtureId);
+  const light = padActive ? doc.fixtures.find((f) => f.id === cursor && !f.unused) : undefined;
+  const stop = light && stopFor(light, chosen, !!doc.points?.length);
   const fixtures = useMemo(() => doc.fixtures, [doc.fixtures]);
   return (
     <div className={`gv-faders gv-faders--${density}`}>
@@ -52,6 +61,11 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
             density={density}
             units={units}
             disabled={disabled}
+            points={doc.points}
+            ties={ties}
+            loose={loose}
+            onTie={(id, point) => tiePoint(t, [id, ...linkedTo(id)], point)}
+            current={light && stop ? { id: light.id, stop } : null}
             onSelect={selectLight}
             onChannel={(id, i, v) => useDesk.getState().setChannel(id, i, v, linkedTo(id))}
             onIntensity={(id, v) => useDesk.getState().setIntensity(id, v, linkedTo(id))}

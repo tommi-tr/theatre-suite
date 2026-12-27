@@ -10,6 +10,7 @@ import { DeskStage } from "./desk/DeskStage";
 import { MemoryList, OnStageBox } from "./desk/MemoryPanel";
 import { exitBlindAsk, toggleBlind } from "./desk/actions";
 import { isTyping, questionOpen } from "./desk/parts";
+import { PadHold, PadHud, usePadKeys } from "./pad/Hud";
 import { ShowBands } from "./show/ShowBars";
 import "./desk/desk.css";
 import "./show/show.css";
@@ -45,6 +46,8 @@ export function DeskMode() {
     return () => window.removeEventListener("keydown", onKey);
   }, [t]);
 
+  usePadKeys();
+
   return (
     <div className="gv-desk" data-blind={blind ? "" : undefined}>
       <main className="gv-desk__main" ref={mainRef}>
@@ -52,6 +55,7 @@ export function DeskMode() {
         <ShowBands where="desk" />
         <DeskStage />
         <Splitter container={mainRef} value={split} reset={DEFAULT_SETTINGS.deskSplit} onChange={(deskSplit) => useSettings.getState().update({ deskSplit })} />
+        <PadHud />
         <div className="gv-desk__faders" style={{ flexBasis: `${split * 100}%` }}>
           <DeskFaders density="extended" editable />
         </div>
@@ -61,6 +65,7 @@ export function DeskMode() {
         <ColorPicker />
         <MemoryList />
       </aside>
+      <PadHold />
     </div>
   );
 }
