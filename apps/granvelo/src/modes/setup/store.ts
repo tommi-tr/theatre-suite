@@ -33,11 +33,11 @@ interface SetupStore {
   /** Point of the stage selected with the "Punti" tool. */
   pointId: Id | null;
   /** What the last move of a point (or a calibration) recalculated. */
-  pointNews: { text: string; warn: boolean } | null;
+  pointNews: { text: string; warn: boolean; doc: GranveloDoc } | null;
   /** Moving head being calibrated. */
   headId: Id | null;
   setPointId: (id: Id | null) => void;
-  setPointNews: (n: { text: string; warn: boolean } | null) => void;
+  setPointNews: (n: { text: string; warn: boolean; doc: GranveloDoc } | null) => void;
   openHead: (id: Id | null) => void;
   setAddOpen: (v: boolean) => void;
   setCentre: (c: SetupCentre, fromPlot?: boolean) => void;

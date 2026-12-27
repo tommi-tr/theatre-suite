@@ -36,7 +36,7 @@ export function applyReport(t: TFunc, run: (d: GranveloDoc) => RecalcReport, key
   const r = run(doc);
   change(() => r.doc, key);
   const said = reportText(t, r);
-  useSetup.getState().setPointNews(said);
+  useSetup.getState().setPointNews(said && { ...said, doc: useDoc.getState().doc! });
   if (said) useUi.getState().showToast(said.text, said.warn ? "error" : "info");
 }
 
@@ -47,7 +47,8 @@ export function PointsPanel() {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
   const pointId = useSetup((s) => s.pointId);
-  const news = useSetup((s) => s.pointNews);
+  // Only while the document is the one it speaks of: after Undo it would be false.
+  const news = useSetup((s) => (s.pointNews?.doc === doc ? s.pointNews : null));
   const points = doc.points ?? [];
   const point = points.find((p) => p.id === pointId) ?? null;
   const heads = doc.fixtures.filter(isHead);
