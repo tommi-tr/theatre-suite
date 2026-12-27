@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parse, serialize } from "./file";
-import { aimHead, aimRow, headDirection, headLooksAt, headModel, isHead, readHeadPosition, recalcTies, solveCalibration, withHeadPosition, type HeadModel } from "./heads";
+import { aimHead, guessHead, aimRow, headDirection, headLooksAt, headModel, isHead, readHeadPosition, recalcTies, solveCalibration, withHeadPosition, type HeadModel } from "./heads";
 import { captureState, setMemoryBinding, stateValues } from "./memories";
 import { docWith, light } from "./testkit";
 import type { Memory, Vec3 } from "./types";
@@ -143,5 +143,27 @@ describe("points of the stage in the memories", () => {
     const gone = file({ ...start, points: [start.points![1]] });
     expect(gone.memories[0].points).toBeUndefined();
     expect(gone.memories[2].points).toEqual({ h1: "desk" });
+  });
+});
+
+describe("a first guess, before the calibration", () => {
+  const travel = { panRange: 540, tiltRange: 270 };
+  const drawn = at(1, 3, 4);
+  const real: HeadModel = { position: at(1.1, 2.9, 4), rotation: rot("z", 130), panSign: -1, tiltZero: 0, ...travel };
+  const read = (n: number) => CORNERS.slice(0, n).map((c) => ({ ...aimHead(real, c), at: c }));
+
+  it("after two readings the head goes near the third mark", () => {
+    const m = guessHead(read(2), drawn, travel)!;
+    expect(miss(real, aimHead(m, CORNERS[2]), CORNERS[2])).toBeLessThan(6);
+  });
+  it("with a head already done, one reading is enough, whatever way it is turned", () => {
+    const m = guessHead(read(1), drawn, travel, { rotation: rot("z", 20), panSign: -1, tiltZero: 0 })!;
+    expect(miss(real, aimHead(m, CORNERS[1]), CORNERS[1])).toBeLessThan(6);
+  });
+  it("says nothing when it does not know", () => {
+    expect(guessHead([], drawn, travel)).toBeNull();
+    expect(guessHead(read(1), drawn, travel)).toBeNull();
+    const wrong = [{ pan: 0.5, tilt: 0.5, at: CORNERS[0] }, { pan: 0.5, tilt: 0.5, at: CORNERS[2] }];
+    expect(guessHead(wrong, drawn, travel)).toBeNull();
   });
 });

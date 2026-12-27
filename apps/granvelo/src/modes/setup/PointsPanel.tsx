@@ -52,6 +52,7 @@ export function PointsPanel() {
   const points = doc.points ?? [];
   const point = points.find((p) => p.id === pointId) ?? null;
   const heads = doc.fixtures.filter(isHead);
+  const ready = heads.filter((f) => !f.unused && f.address !== null).map((f) => f.id);
   const add = () => {
     let id = "";
     change((d) => {
@@ -96,7 +97,12 @@ export function PointsPanel() {
         <Section title={t("Moving heads")}>
           {heads.length ? (
             <>
-              <p className="gv-su-hint">{t("To hit the points for real, each head must be calibrated once in every theatre: you aim it at four places on the stage.")}</p>
+              <p className="gv-su-hint">{t("To hit the points for real, each head must be calibrated once in every theatre: you aim it at three marks on the floor, and from those Granvelo works out how it is mounted. Then it finds every point by itself.")}</p>
+              {ready.length > 1 ? (
+                <Button variant="sm" icon="pin" onClick={() => useSetup.getState().openHead(ready[0], ready.slice(1))}>
+                  {t("Calibrate them all, one after the other")}
+                </Button>
+              ) : null}
               <ul className="gv-su-pieces">
                 {heads.map((f) => (
                   <li key={f.id} className="gv-su-pieceRow">

@@ -415,3 +415,30 @@ export function solveCalibration(samples: readonly HeadSample[], drawn: Vec3, se
     }
   return better ? { calibration, better } : { calibration };
 }
+
+/**
+ * A first idea of how a head is mounted, to bring it near the next place by itself before it can be calibrated (fewer than
+ * `MIN_SAMPLES` readings). `like` is a head already done: heads of a show are usually hung the same way. Null when nothing
+ * can be said, or when the readings do not fit: better no movement than a wrong one.
+ */
+export function guessHead(samples: readonly HeadSample[], drawn: Vec3, setup: Pick<HeadSetup, "panRange" | "tiltRange">, like?: Pick<HeadCalibration, "rotation" | "panSign" | "tiltZero">): HeadModel | null {
+  const model = (rotation: M3, panSign: 1 | -1, tiltZero: number): HeadModel => ({ position: drawn, rotation, panSign, tiltZero, panRange: setup.panRange, tiltRange: setup.tiltRange });
+  if (!samples.length) return like ? model(like.rotation, like.panSign, like.tiltZero) : null;
+  if (samples.length === 1 && !like) return null;
+  const upright = rotVec(drawn.z < 1.5 ? Math.PI : 0, 0, 0);
+  const bases: HeadModel[] = [...(like ? [model(like.rotation, like.panSign, like.tiltZero)] : []), ...(samples.length > 1 ? [model(upright, 1, 0), model(upright, -1, 0)] : [])];
+  let best: { m: HeadModel; off: number } | null = null;
+  for (const b of bases)
+    for (let yaw = 0; yaw < 360; yaw += 2) {
+      const m = { ...b, rotation: mm(rotVec(0, 0, yaw * DEG), b.rotation) };
+      const off = Math.max(
+        ...samples.map((s) => {
+          const d = headDirection(m, s);
+          const u = unit(sub(s.at, drawn));
+          return Math.acos(Math.min(1, Math.max(-1, d.x * u.x + d.y * u.y + d.z * u.z))) / DEG;
+        }),
+      );
+      if (!best || off < best.off - 1e-6) best = { m, off };
+    }
+  return best && best.off < 15 ? best.m : null;
+}

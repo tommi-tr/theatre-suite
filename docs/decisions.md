@@ -87,4 +87,4 @@
 2026-12-23 · Diaframma · Il computer resta sveglio con il Lock attivo, mentre suona qualcosa e nei 15 minuti dopo.
 2026-12-27 · Granvelo · Controller: un solo schema di tasti per Banco e Show, nessuna combinazione. Options salva e □ azzera solo tenuti mezzo secondo, per non sovrascrivere per sbaglio.
 2026-12-27 · Granvelo · Le teste legate a un punto si ricalcolano in tutte le memorie con un avviso, senza chiedere conferma; muovere la testa a mano la sgancia. I valori restano nella memoria: Cue legge il file come prima.
-2026-12-27 · Granvelo · La posizione vera di una testa si ricava puntandola su quattro segni del palco, non chiedendo angoli di montaggio.
+2026-12-27 · Granvelo · La posizione vera di una testa si ricava puntandola su tre segni del palco (il quarto è facoltativo: in simulazione migliora di pochi centimetri), non chiedendo angoli di montaggio.

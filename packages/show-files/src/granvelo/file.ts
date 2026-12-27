@@ -66,7 +66,7 @@ export class GranveloFileError extends Error {
 }
 
 const HEADER_KEYS = ["app", "format", "savedWith", "savedAt"];
-const DOC_KEYS = ["id", "title", "stage", "trusses", "fixtures", "scenery", "groups", "memories", "sequence", "skip", "points", "settings"];
+const DOC_KEYS = ["id", "title", "stage", "trusses", "fixtures", "scenery", "groups", "memories", "sequence", "skip", "points", "headMarks", "settings"];
 const KNOWN_KEYS = new Set([...HEADER_KEYS, ...DOC_KEYS]);
 
 /** A new, empty show. */
@@ -112,6 +112,7 @@ export function serialize(doc: GranveloDoc, app: { name: string; version: string
     sequence: doc.sequence,
     ...(doc.skip?.length ? { skip: doc.skip } : {}),
     ...(doc.points?.length ? { points: doc.points } : {}),
+    ...(doc.headMarks?.length ? { headMarks: doc.headMarks } : {}),
     settings: doc.settings,
     ...doc.extra,
   };
@@ -431,6 +432,7 @@ export function parse(text: string): GranveloDoc {
   const sceneryIds = new Set(scenery.map((s) => s.id));
   const points = arr(v.points, "points").map((x, i) => readPoint(x, `points[${i}]`));
   unique(points, (p) => p.id, "points", "points with id");
+  const headMarks = arr(v.headMarks, "headMarks").map((x, i) => vec3(x, `headMarks[${i}]`));
   const pointIds = new Set(points.map((p) => p.id));
   const memories = arr(v.memories, "memories").map((x, i) => readMemory(x, `memories[${i}]`, settings, fixtures, sceneryIds, pointIds));
   unique(memories, (m) => m.id, "memories", "memories with id");
@@ -454,6 +456,7 @@ export function parse(text: string): GranveloDoc {
     sequence,
     ...(skip.length ? { skip } : {}),
     ...(points.length ? { points } : {}),
+    ...(headMarks.length ? { headMarks } : {}),
     settings,
     extra,
   };

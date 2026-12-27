@@ -307,6 +307,8 @@ export interface GranveloDoc {
   skip?: Id[];
   /** The places on the stage the moving heads can be tied to. Missing = none. */
   points?: StagePoint[];
+  /** The marks on the floor the moving heads are calibrated on, the same for all of them. Missing = the usual ones. */
+  headMarks?: Vec3[];
   settings: DocSettings;
   /** Unknown top-level keys read from the file, written back unchanged. */
   extra: Record<string, unknown>;

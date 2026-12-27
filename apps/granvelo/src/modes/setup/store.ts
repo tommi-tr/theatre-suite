@@ -34,11 +34,12 @@ interface SetupStore {
   pointId: Id | null;
   /** What the last move of a point (or a calibration) recalculated. */
   pointNews: { text: string; warn: boolean; doc: GranveloDoc } | null;
-  /** Moving head being calibrated. */
+  /** Moving head being calibrated, and the ones to do after it. */
   headId: Id | null;
+  headQueue: Id[];
   setPointId: (id: Id | null) => void;
   setPointNews: (n: { text: string; warn: boolean; doc: GranveloDoc } | null) => void;
-  openHead: (id: Id | null) => void;
+  openHead: (id: Id | null, then?: Id[]) => void;
   setAddOpen: (v: boolean) => void;
   setCentre: (c: SetupCentre, fromPlot?: boolean) => void;
   setTool: (t: StageTool) => void;
@@ -66,9 +67,10 @@ export const useSetup = create<SetupStore>((set) => ({
   pointId: null,
   pointNews: null,
   headId: null,
+  headQueue: [],
   setPointId: (pointId) => set({ pointId }),
   setPointNews: (pointNews) => set({ pointNews }),
-  openHead: (headId) => set({ headId }),
+  openHead: (headId, headQueue = []) => set({ headId, headQueue }),
   setAddOpen: (addOpen) => set({ addOpen }),
   setCentre: (centre, fromPlot = false) => set({ centre, fromPlot }),
   setTool: (tool) => set({ tool }),

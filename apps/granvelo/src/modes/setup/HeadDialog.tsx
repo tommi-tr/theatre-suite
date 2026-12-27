@@ -4,11 +4,11 @@ import { Button, Dialog, Icon } from "@theatre-suite/ui";
 import { fmtNum } from "../../lib/format";
 import { FINE, PAD_SPEEDS } from "../../lib/pad";
 import { restorePoint } from "../../model/check";
-import { POOR_ERROR, aimHead, headModel, headSetup, solveCalibration, withHeadPosition, type CalibrationResult } from "../../model/heads";
+import { MIN_SAMPLES, POOR_ERROR, aimHead, guessHead, headModel, headSetup, solveCalibration, withHeadPosition, type CalibrationResult } from "../../model/heads";
 import { whiteRow } from "../../model/looks";
 import { setHeadSetup } from "../../model/points";
 import { patchValues } from "../../model/universe";
-import type { Fixture, GranveloDoc, HeadSample, Vec3 } from "../../model/types";
+import type { Fixture, GranveloDoc, HeadCalibration, HeadSample, Vec3 } from "../../model/types";
 import { StageView2D, lightPosition } from "../../stage";
 import { useDoc } from "../../store/doc";
 import { isSending, useOutput } from "../../store/output";
@@ -19,10 +19,15 @@ import { applyReport } from "./PointsPanel";
 import { useSetup } from "./store";
 
 /**
- * Calibration of a moving head. Nobody can know from the drawing how a real head was hung: the person points it at four
- * places marked on the stage, and from those Granvelo works out how it is mounted (`solveCalibration`). Only that head is
- * lit meanwhile; closing in any way gives the stage back as it was.
+ * Calibration of the moving heads. Nobody can know from the drawing how a real head was hung: the person points it at
+ * three marks on the floor (a fourth is optional), and from those Granvelo works out how it is mounted
+ * (`solveCalibration`). The marks are of the show, the same for every head; the heads can be done one after the other, and
+ * as soon as something is known of a head it goes near the next mark by itself (`guessHead`).
+ * Only that head is lit meanwhile; closing in any way gives the stage back as it was.
  */
+
+/** Marks that are enough; the one after them makes the result a little better. */
+const NEEDED = MIN_SAMPLES;
 
 /** Four marks easy to measure: half a metre inside the corners of the stage. */
 function marks(doc: GranveloDoc): Vec3[] {
@@ -48,63 +53,94 @@ export function HeadDialog() {
   useEffect(() => {
     if (id && !f) useSetup.getState().openHead(null);
   }, [id, f]);
-  return f ? <Calibrate key={f.id} fixture={f} /> : null;
+  /* The whole run, head after head: the stage as it was before the first movement, given back at the end. */
+  const run = useRef<Run>({ before: null, started: false, like: null });
+  useEffect(() => {
+    if (id) return;
+    const { before } = run.current;
+    run.current = { before: null, started: false, like: null };
+    if (before) void giveBack(before);
+  }, [id]);
+  useEffect(
+    () => () => {
+      if (run.current.before) void giveBack(run.current.before);
+      run.current.before = null;
+      useSetup.getState().openHead(null);
+    },
+    [],
+  );
+  return f ? <Calibrate key={f.id} fixture={f} run={run.current} /> : null;
 }
 
-function Calibrate({ fixture: f }: { fixture: Fixture }) {
+interface Run {
+  before: Uint8Array | null;
+  started: boolean;
+  /** The last head done: the next one is probably hung like it. */
+  like: HeadCalibration | null;
+}
+
+const giveBack = (values: Uint8Array) =>
+  useOutput
+    .getState()
+    .setUniverse(values)
+    .catch((e) => console.error("[head] restore", e));
+
+function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
   const t = useT();
   const lang = useLang();
   const doc = useDoc((s) => s.doc)!;
   const sending = useOutput((s) => isSending(s.status));
   const setup = headSetup(f);
   const [ranges, setRanges] = useState({ panRange: setup.panRange, tiltRange: setup.tiltRange });
-  const [places, setPlaces] = useState(() => marks(doc));
+  const [places, setPlaces] = useState(() => (doc.headMarks?.length === 4 ? doc.headMarks : marks(doc)));
+  const queue = useSetup((s) => s.headQueue);
   const [samples, setSamples] = useState<(HeadSample | null)[]>([null, null, null, null]);
   const [i, setI] = useState(0);
-  const [started, setStarted] = useState(false);
-  const [aim, setAim] = useState<Aim>({ pan: 0.5, tilt: 0.5 });
+  const [started, setStarted] = useState(run.started);
+  /** The person wants the fourth mark too. */
+  const [extra, setExtra] = useState(false);
+  const total = extra ? places.length : NEEDED;
+  const drawn = lightPosition(f, doc);
+  /** Where the head should be turned to look at a place, from what is known up to now. */
+  const near = (known: readonly HeadSample[], target: Vec3, from: Aim): Aim => {
+    const r = known.length >= NEEDED ? solveCalibration(known, drawn, ranges) : null;
+    const m = r ? headModel({ ...f, head: { ...ranges, calibration: r.calibration } }, doc) : guessHead(known, drawn, ranges, run.like ?? undefined);
+    if (!m) return from;
+    const a = aimHead(m, target, from);
+    return { pan: a.pan, tilt: a.tilt };
+  };
+  const [aim, setAim] = useState<Aim>(() => (run.started ? near([], places[0], { pan: 0.5, tilt: 0.5 }) : { pan: 0.5, tilt: 0.5 }));
   const [fine, setFine] = useState(false);
-  const done = i >= places.length;
+  const done = i >= total;
   const result = useMemo<CalibrationResult | null>(() => (done ? solveCalibration(samples.filter((s): s is HeadSample => !!s), lightPosition(f, doc), ranges) : null), [done, samples, ranges, f, doc]);
 
-  /* The stage: as it was before the first movement, given back at the end. */
-  const before = useRef<Uint8Array | null>(null);
-  const restore = useCallback(() => {
-    const b = before.current;
-    before.current = null;
-    if (b) void useOutput.getState().setUniverse(b).catch((e) => console.error("[head] restore", e));
-  }, []);
-  useEffect(() => restore, [restore]);
   const values = useMemo(() => patchValues(doc, { [f.id]: withHeadPosition(f, whiteRow(f, []), aim) }), [doc, f, aim]);
   useEffect(() => {
     if (!started) return;
     const out = useOutput.getState();
-    if (!before.current) before.current = restorePoint(out.under);
+    if (!run.before) run.before = restorePoint(out.under);
     out.setUniverse(values).catch((e) => useUi.getState().showToast(String(e), "error"));
-  }, [started, values, sending]);
-  const close = useCallback(() => {
-    restore();
-    useSetup.getState().openHead(null);
-  }, [restore]);
+  }, [started, values, sending, run]);
+  const close = () => useSetup.getState().openHead(null);
+  const start = () => {
+    run.started = true;
+    setStarted(true);
+    setAim(near([], places[0], aim));
+  };
 
   const step = useCallback(
     (pan: number, tilt: number) => setAim((a) => ({ pan: clamp(a.pan + pan / ranges.panRange), tilt: clamp(a.tilt + tilt / ranges.tiltRange) })),
     [ranges],
   );
 
-  const record = useCallback(() => {
+  const record = () => {
     if (!started || done) return;
     const next = samples.map((s, k) => (k === i ? { ...aim, at: places[i] } : s));
     setSamples(next);
     setI(i + 1);
-    // From the third place on the next one can be guessed: the head goes near it by itself.
-    const known = next.filter((s): s is HeadSample => !!s);
-    const target = places[i + 1];
-    if (known.length >= 3 && target) {
-      const r = solveCalibration(known, lightPosition(f, doc), ranges);
-      if (r) setAim(aimHead(headModel({ ...f, head: { ...ranges, calibration: r.calibration } }, doc), target, aim));
-    }
-  }, [started, done, samples, i, aim, places, f, doc, ranges]);
+    // The head goes near the next mark by itself, as soon as something is known of it.
+    if (i + 1 < total) setAim(near(next.slice(0, i + 1).filter((s): s is HeadSample => !!s), places[i + 1], aim));
+  };
 
   const latest = useRef({ record, step, fine });
   latest.current = { record, step, fine };
@@ -157,11 +193,16 @@ function Calibrate({ fixture: f }: { fixture: Fixture }) {
 
   const save = () => {
     if (!result) return;
-    restore();
-    applyReport(t, (d) => setHeadSetup(d, f.id, { ...ranges, calibration: result.calibration }));
-    useSetup.getState().openHead(null);
+    applyReport(t, (d) => setHeadSetup({ ...d, headMarks: places }, f.id, { ...ranges, calibration: result.calibration }));
+    run.like = result.calibration;
+    useSetup.getState().openHead(queue[0] ?? null, queue.slice(1));
+  };
+  const fourth = () => {
+    setExtra(true);
+    setAim(near(samples.filter((s): s is HeadSample => !!s), places[NEEDED], aim));
   };
   const again = () => {
+    setExtra(false);
     setSamples([null, null, null, null]);
     setI(0);
   };
@@ -190,7 +231,7 @@ function Calibrate({ fixture: f }: { fixture: Fixture }) {
                 {t("Do it again")}
               </Button>
               <Button variant="primary" icon="check" disabled={!result} onClick={save}>
-                {t("Save the calibration")}
+                {queue.length ? t("Save and go to the next head") : t("Save the calibration")}
               </Button>
             </>
           ) : started ? (
@@ -198,7 +239,7 @@ function Calibrate({ fixture: f }: { fixture: Fixture }) {
               {t("It is on mark {n}", { n: i + 1 })}
             </Button>
           ) : (
-            <Button variant="primary" icon="bulb" onClick={() => setStarted(true)}>
+            <Button variant="primary" icon="bulb" onClick={start}>
               {t("Turn it on and start")}
             </Button>
           )}
@@ -207,12 +248,12 @@ function Calibrate({ fixture: f }: { fixture: Fixture }) {
     >
       <div className="gv-cal">
         <div className="gv-stagebox gv-cal__plan">
-          <StageView2D doc={plan} view="plan" values={started ? values : undefined} drawnAim={!result} hotPoints={done ? [] : [String(i)]} />
+          <StageView2D doc={plan} view="plan" values={started ? values : undefined} drawnAim={false} hotPoints={done ? [] : [String(i)]} />
         </div>
         <div className="gv-cal__side">
           {!started ? (
             <>
-              <p>{t("Put four marks on the floor of the stage (tape), where the drawing shows them. Then you point the head at each one.")}</p>
+              <p>{t("Put these marks on the floor of the stage (tape), where the drawing shows them. They are the same for every head: you point each head at them. Three are enough, the fourth makes it a little more precise.")}</p>
               <ol className="gv-cal__marks">
                 {places.map((p, k) => (
                   <li key={k}>
@@ -238,7 +279,7 @@ function Calibrate({ fixture: f }: { fixture: Fixture }) {
           ) : !done ? (
             <>
               <div className="gv-cal__now">
-                <b>{t("Mark {n} of {total}", { n: i + 1, total: places.length })}</b>
+                <b>{t("Mark {n} of {total}", { n: i + 1, total })}</b>
                 <span>
                   {markName(t, i)}: {side(place.x)}, {t("{m} m from the front edge", { m: fmtNum(place.y, lang) })}
                 </span>
@@ -262,7 +303,7 @@ function Calibrate({ fixture: f }: { fixture: Fixture }) {
             <>
               <div className={`gv-note${poor ? " gv-note--stop" : ""}`}>
                 <Icon name={poor ? "alert" : "check"} size={14} />
-                <span>{t("Typical error: {deg}°.", { deg: fmtNum(result.calibration.error, lang) })} {poor ? t("It is a lot: check the marks and the travels, then do it again.") : t("Good.")}</span>
+                <span>{t("Typical error: {deg}°.", { deg: fmtNum(result.calibration.error, lang) })} {poor ? t("It is a lot: check the marks, the travels and where the light is in the drawing, then do it again.") : t("Good.")}</span>
               </div>
               {result.better ? (
                 <div className="gv-note">
@@ -271,6 +312,11 @@ function Calibrate({ fixture: f }: { fixture: Fixture }) {
                     {t("Use these")}
                   </Button>
                 </div>
+              ) : null}
+              {!extra ? (
+                <Button variant="sm" icon="plus" onClick={fourth}>
+                  {t("Add the fourth mark (more precise)")}
+                </Button>
               ) : null}
               <p>{t("Try it: the head goes to")}</p>
               <div className="gv-cal__tools">

@@ -154,7 +154,7 @@ export const itV10: Dict = {
   "Give a name to the places where the heads look: Centre, Lectern, Desk. In the Desk you tie a head to a point; if you move the point here, the heads tied to it are recalculated in every memory.":
     "Dai un nome ai posti che le teste guardano: Centro, Leggio, Scrivania. Nel Banco leghi una testa a un punto; se qui sposti il punto, le teste legate vengono ricalcolate in tutte le memorie.",
   "Good.": "Va bene.",
-  "It is a lot: check the marks and the travels, then do it again.": "È tanto: controlla i segni e le corse, poi rifai la taratura.",
+  "It is a lot: check the marks, the travels and where the light is in the drawing, then do it again.": "È tanto: controlla i segni, le corse e la posizione della luce nel disegno, poi rifai la taratura.",
   "It is on mark {n}": "È sul segno {n}",
   "It needs an address and must be used in this production.": "Deve avere un indirizzo ed essere usata in questa produzione.",
   "Mark before": "Segno precedente",
@@ -170,8 +170,11 @@ export const itV10: Dict = {
   "Point {n}": "Punto {n}",
   "Points of the stage": "Punti sul palco",
   Points: "Punti",
-  "Put four marks on the floor of the stage (tape), where the drawing shows them. Then you point the head at each one.":
-    "Metti quattro segni sul pavimento del palco (nastro), dove li mostra il disegno. Poi punti la testa su ciascuno.",
+  "Put these marks on the floor of the stage (tape), where the drawing shows them. They are the same for every head: you point each head at them. Three are enough, the fourth makes it a little more precise.":
+    "Metti questi segni sul pavimento del palco (nastro), dove li mostra il disegno. Valgono per tutte le teste: ognuna va puntata su questi. Tre bastano, il quarto la rende un po' più precisa.",
+  "Save and go to the next head": "Salva e passa alla prossima testa",
+  "Add the fourth mark (more precise)": "Aggiungi il quarto segno (più precisa)",
+  "Calibrate them all, one after the other": "Tarale tutte, una dopo l'altra",
   "Save the calibration": "Salva la taratura",
   "The heads tied to it stay where they are now, but no longer follow it (memories {memories}).": "Le teste legate restano dove sono adesso, ma non lo seguono più (memorie {memories}).",
   "The output is not connected: the head does not move.": "L'uscita non è collegata: la testa non si muove.",
@@ -182,8 +185,8 @@ export const itV10: Dict = {
   "This point": "Questo punto",
   "Tied to it: lights {lights}, in memories {memories}.": "Legate a questo punto: luci {lights}, nelle memorie {memories}.",
   "Tilt travel": "Corsa del tilt",
-  "To hit the points for real, each head must be calibrated once in every theatre: you aim it at four places on the stage.":
-    "Per centrare davvero i punti, ogni testa va tarata una volta in ogni teatro: la punti su quattro posti del palco.",
+  "To hit the points for real, each head must be calibrated once in every theatre: you aim it at three marks on the floor, and from those Granvelo works out how it is mounted. Then it finds every point by itself.":
+    "Per centrare davvero i punti, ogni testa va tarata una volta in ogni teatro: la punti su tre segni sul pavimento e Granvelo capisce com'è montata. Poi trova da sola tutti i punti.",
   "Try it: the head goes to": "Prova: la testa va a",
   "Turn it on and start": "Accendila e comincia",
   "Typical error: {deg}°.": "Errore tipico: {deg}°.",
