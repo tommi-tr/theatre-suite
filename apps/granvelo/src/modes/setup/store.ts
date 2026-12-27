@@ -7,7 +7,7 @@ import type { StageCamera } from "../../stage/types";
 /** What the centre of Allestimento shows: the stage, or the map of the 512 DMX addresses. */
 export type SetupCentre = "stage" | "map" | "plot";
 /** The tools above the stage ("Numera a clic" is a run of its own: `numbering`). */
-export type StageTool = "move" | "aim" | "scenery";
+export type StageTool = "move" | "aim" | "scenery" | "points";
 
 /** State of the Allestimento screen that is not part of the document (and not shared with other modes). */
 interface SetupStore {
@@ -30,6 +30,15 @@ interface SetupStore {
   sceneryId: Id | null;
   /** Memory whose scenery is shown and edited with the "Scenografia" tool; null = every piece where it was built. */
   sceneryMemoryId: Id | null;
+  /** Point of the stage selected with the "Punti" tool. */
+  pointId: Id | null;
+  /** What the last move of a point (or a calibration) recalculated. */
+  pointNews: { text: string; warn: boolean } | null;
+  /** Moving head being calibrated. */
+  headId: Id | null;
+  setPointId: (id: Id | null) => void;
+  setPointNews: (n: { text: string; warn: boolean } | null) => void;
+  openHead: (id: Id | null) => void;
   setAddOpen: (v: boolean) => void;
   setCentre: (c: SetupCentre, fromPlot?: boolean) => void;
   setTool: (t: StageTool) => void;
@@ -54,6 +63,12 @@ export const useSetup = create<SetupStore>((set) => ({
   camera: "perspective",
   sceneryId: null,
   sceneryMemoryId: null,
+  pointId: null,
+  pointNews: null,
+  headId: null,
+  setPointId: (pointId) => set({ pointId }),
+  setPointNews: (pointNews) => set({ pointNews }),
+  openHead: (headId) => set({ headId }),
   setAddOpen: (addOpen) => set({ addOpen }),
   setCentre: (centre, fromPlot = false) => set({ centre, fromPlot }),
   setTool: (tool) => set({ tool }),

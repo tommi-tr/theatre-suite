@@ -1,7 +1,8 @@
+import { recalcTies } from "./heads";
 import { defaultChannels, fixtureType } from "./fixtureTypes";
 import { captureState } from "./memories";
 import { defaultAim } from "./ops";
-import { DEFAULT_DOC_SETTINGS, type ChannelFunction, type Fixture, type FixtureTypeId, type FixtureValues, type GranveloDoc, type Memory, type Mount, type Scenery, type SceneryPlacement, type Transition, type Truss, type Vec3 } from "./types";
+import { DEFAULT_DOC_SETTINGS, type ChannelFunction, type Fixture, type FixtureTypeId, type FixtureValues, type GranveloDoc, type Memory, type Mount, type Scenery, type SceneryPlacement, type StagePoint, type Transition, type Truss, type Vec3 } from "./types";
 
 /**
  * The demo show *La locandiera* (Goldoni), loaded by `/?demo`: a believable rig of an amateur company on an
@@ -114,7 +115,16 @@ function valuesFor(f: Fixture, look: Look | undefined): number[] {
 const all = (ns: number[], look: Look): Record<number, Look> => Object.fromEntries(ns.map((n) => [n, look]));
 const HOUSE = [1, 2, 3, 4];
 
+/** Where the two moving heads look, in the memories that tie them to a point. */
+const POINTS: StagePoint[] = [
+  { id: "pt-centre", name: "Centro", position: { x: 0, y: 2.5, z: 1.3 } },
+  { id: "pt-counter", name: "Bancone", position: { x: -2.2, y: 3.8, z: 1.4 } },
+  { id: "pt-table", name: "Tavolo", position: { x: 0.8, y: 2.4, z: 1 } },
+];
+
 interface MemorySpec {
+  /** Number of the moving head → point it is tied to. */
+  points?: Record<number, string>;
   n: number;
   label: string;
   note?: string;
@@ -152,6 +162,7 @@ const MEMORIES: MemorySpec[] = [
   {
     n: 3,
     label: "Il Cavaliere di Ripafratta",
+    points: { 12: "pt-counter" },
     looks: {
       ...all(HOUSE, { r: 150, g: 180, b: 255, w: 200 }),
       5: { dim: 120 },
@@ -168,6 +179,7 @@ const MEMORIES: MemorySpec[] = [
   {
     n: 4,
     label: "Mirandolina sola",
+    points: { 13: "pt-centre" },
     note: "Sul monologo del primo atto",
     looks: { ...all(HOUSE, { r: 40, g: 30, b: 20, w: 40 }), 6: { dim: 255 }, 13: { dim: 255, r: 255, g: 170, b: 110, pan: 150, tilt: 120 } },
     scenery: SET,
@@ -191,6 +203,7 @@ const MEMORIES: MemorySpec[] = [
   {
     n: 6,
     label: "Atto II · Il pranzo",
+    points: { 12: "pt-table", 13: "pt-table" },
     note: "Parte da sola verso il tramonto",
     looks: {
       ...all(HOUSE, { r: 255, g: 160, b: 40, w: 120 }),
@@ -237,6 +250,7 @@ const MEMORIES: MemorySpec[] = [
   {
     n: 9,
     label: "Finale e inchini",
+    points: { 12: "pt-centre", 13: "pt-centre" },
     looks: {
       ...all(HOUSE, { r: 255, g: 255, b: 255, w: 255 }),
       5: { dim: 255 },
@@ -263,7 +277,7 @@ function placement(id: string): SceneryPlacement {
 export function demoDoc(): GranveloDoc {
   const fx = fixtures();
   const base = { fixtures: fx };
-  const memories: Memory[] = MEMORIES.map((m) => {
+  const drawn: Memory[] = MEMORIES.map((m) => {
     const values: FixtureValues = {};
     for (const f of fx) values[f.id] = valuesFor(f, m.looks[f.number]);
     return {
@@ -274,8 +288,12 @@ export function demoDoc(): GranveloDoc {
       state: captureState(base, values, "address"),
       scenery: m.scenery.map(placement),
       transition: { fadeIn: 3, fadeOut: 3, delay: 0, autoFollow: false, moveInDark: false, ...m.transition },
+      ...(m.points ? { points: Object.fromEntries(Object.entries(m.points).map(([n, p]) => [fxId(Number(n)), p])) } : {}),
     };
   });
+  const settings = { ...DEFAULT_DOC_SETTINGS };
+  const points = POINTS.map((p) => ({ ...p, position: { ...p.position } }));
+  const { memories } = recalcTies({ fixtures: fx, trusses: TRUSSES, memories: drawn, points, settings } as GranveloDoc).doc;
   return {
     id: "demo-locandiera",
     title: "La locandiera",
@@ -291,7 +309,8 @@ export function demoDoc(): GranveloDoc {
     ],
     memories,
     sequence: memories.map((m) => m.id),
-    settings: { ...DEFAULT_DOC_SETTINGS },
+    points,
+    settings,
     extra: {},
   };
 }

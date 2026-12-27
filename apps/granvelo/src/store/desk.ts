@@ -4,7 +4,7 @@ import { applyColor, deskUniverse, emptyValues, memoryValues, reconcileValues, s
 import { fadePayload, intensityMask } from "../model/enginePayload";
 import { aimTied, headMoved, isHead, type Ties } from "../model/heads";
 import { dimmedUniverse } from "../model/looks";
-import { saveTies, tiesDiffer } from "../model/points";
+import { headsPosed, saveTies, tiesDiffer } from "../model/points";
 import { patchValues, valuesOf } from "../model/universe";
 import { DMX_MAX, type FixtureValues, type GranveloDoc, type Id } from "../model/types";
 import { useDoc } from "./doc";
@@ -481,7 +481,7 @@ useDoc.subscribe((s) => {
   const loaded = s.loadRev !== lastRev;
   const fixturesChanged = s.doc?.fixtures !== lastDoc?.fixtures;
   const groupsChanged = s.doc?.groups !== lastDoc?.groups;
-  const pointsChanged = s.doc?.points !== lastDoc?.points || (fixturesChanged && !!s.doc?.fixtures.some((f) => f.head !== lastDoc?.fixtures.find((x) => x.id === f.id)?.head));
+  const pointsChanged = s.doc?.points !== lastDoc?.points || headsPosed(lastDoc, s.doc);
   lastDoc = s.doc;
   lastRev = s.loadRev;
   if (loaded) return resetFor(s.doc);

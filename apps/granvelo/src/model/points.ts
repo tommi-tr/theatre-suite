@@ -1,5 +1,5 @@
 import { uid } from "@theatre-suite/core";
-import { headSetup, isHead, recalcTies, type RecalcReport, type Ties } from "./heads";
+import { headModel, headSetup, isHead, recalcTies, type RecalcReport, type Ties } from "./heads";
 import { type GranveloDoc, type HeadSetup, type Id, type Memory, type StagePoint, type Vec3 } from "./types";
 
 /** Points of the stage and the moving heads tied to them: the changes of the document (pure). The geometry is in heads.ts. */
@@ -88,3 +88,18 @@ export function saveTies(doc: GranveloDoc, memoryId: Id, ties: Ties): GranveloDo
   };
 }
 
+
+type Placed = Pick<GranveloDoc, "fixtures" | "trusses">;
+
+/** Does some moving head stand, or turn, in another way than before (moved, hung elsewhere, calibrated, another aim)? */
+export function headsPosed(before: Placed | null | undefined, after: Placed | null | undefined): boolean {
+  if (!before || !after || (before.fixtures === after.fixtures && before.trusses === after.trusses)) return false;
+  const old = new Map(before.fixtures.map((f) => [f.id, f]));
+  return after.fixtures.some((f) => {
+    const was = old.get(f.id);
+    return !!was && isHead(f) && isHead(was) && JSON.stringify(headModel(was, before)) !== JSON.stringify(headModel(f, after));
+  });
+}
+
+/** After any change of the document: heads tied to a point keep looking at it, also when it is the light that moved. */
+export const followHeads = (before: GranveloDoc, after: GranveloDoc): GranveloDoc => (after.points?.length && headsPosed(before, after) ? recalcTies(after).doc : after);
