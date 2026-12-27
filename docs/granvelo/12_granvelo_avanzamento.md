@@ -1,16 +1,28 @@
-# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.7.0)
+# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.8.0)
 
 `10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.6.0**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
 
 ## Stato
-**Granvelo 0.7.0** (novità qui sotto; non ancora rilasciata). Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 277 test dell'interfaccia verdi in locale; la build Windows della 0.7.0 è da controllare. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
+**Granvelo 0.8.0** (novità qui sotto; non ancora rilasciata; provata solo nell'anteprima del browser con un controller simulato). Prima: 0.7.0. Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 299 test dell'interfaccia verdi in locale. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
+
+## Novità della 0.8.0 (27/12/2026; provate solo nell'anteprima del browser)
+- **Controller nel Banco e nello Show, stessi tasti**, senza combinazioni. Si accende in Impostazioni → Controller (spento di base: collegandone uno, un avviso lo propone). Leva destra = pan e tilt (premuta: movimenti fini); leva sinistra = ruota dei colori (premuta: bianco ottico, neutro, freddo); ↑↓ muovono il cursore corrente, ←→ lo cambiano; L1/R1 luce, L2/R2 memoria; ✕ GO; △ tenuto = solo quella luce, bianca al 100%; ○ tenuto = il suo gruppo; □ tenuto mezzo secondo = azzera il cursore; Options tenuto mezzo secondo = salva la memoria, le luci lampeggiano due volte.
+- **L2/R2**: nel Banco mettono in scena la memoria (con modifiche non salvate chiedono una seconda pressione), dopo l'ultima ne comincia una nuova con le stesse luci; nello Show scelgono la memoria pronta per il GO.
+- **Fascia del controller** sopra il banco: luce e cursore correnti, punto a cui è legata la testa, memoria. **Istruzioni** (pulsante ⓘ nella fascia, o nelle Impostazioni): riquadro che resta aperto e si sposta, stampa in un foglio A4 orizzontale, scheda "Controller" sul telefono.
+- **Controller non originali**: "Riconosci i tasti" fa premere i tasti uno alla volta e li ricorda per quel modello. Personalizzabili: tasti, velocità delle teste, versi del pan e del tilt, lampeggio, vibrazione. I tasti scelti nella 0.7.0 non si conservano.
+- **Punti sul palco** (Allestimento → Punti, tasto P): posti con un nome. Nel Banco, sulla scheda della testa mobile, si sceglie il punto: etichetta piena con il nome = legata, ambra tratteggiata "Sganciata da…" = mossa a mano (si salva così), grigia = libera. Spostando il punto si ricalcolano le teste legate in **tutte le memorie**, con un avviso che dice luci e memorie toccate e chi non ci arriva; Ctrl Z annulla tutto. Vale anche se si sposta la testa o l'americana.
+- **Taratura della testa** (pulsante "Tara"): si punta la testa su quattro segni sul pavimento; Granvelo ricava com'è montata, dice l'errore tipico e, se le corse di pan e tilt sembrano sbagliate, propone quelle giuste. Senza taratura il calcolo si fida del disegno: può mancare il punto anche di molto.
+- L'**anteprima del palco** segue il pan e il tilt veri delle teste (prima puntavano sempre dove diceva il disegno).
+- File: campi nuovi facoltativi `points`, `memories[].points`, `fixtures[].head`; formato sempre 1.
+- Codice: `packages/show-files/src/granvelo/heads.ts` (geometria e taratura), `src/model/points.ts`, `src/model/looks.ts`, `src/modes/pad/`, `src/modes/setup/PointsPanel.tsx`, `HeadDialog.tsx`.
+- **Da provare**: controller vero (originale e non) via USB e Bluetooth, testa mobile vera con la taratura, stampa e telefono veri.
 
 ## Novità della 0.7.0 (23/12/2026; provate solo nell'anteprima del browser)
 - **Schema luci rifatto**, con l'aspetto di Granvelo (scuro e chiaro, niente foglio bianco né Courier). Un solo disegno al posto di "per americane" e "pianta": contorno del palco, boccascena, fondo, lato del pubblico; americane alla loro profondità con nome, distanza e altezza; un simbolo per famiglia di luce, girato dove punta, con numero sopra e canali DMX sotto; luci a terra e su stativo; scenografia in ombra. Le scritte non si coprono mai: se le luci sono troppo vicine il disegno le allarga e un trattino segna il punto vero; se due americane sono troppo vicine le distanzia; la sala vuota è accorciata (linea spezzata).
 - **Uso**: clic seleziona (la stessa selezione delle altre viste, Ctrl o Maiusc per più luci), passando sopra compaiono i dettagli, doppio clic o "Canali DMX" apre la mappa degli indirizzi. Interruttori Indirizzi, Nomi, Colori, Puntamento; rotella per lo zoom, trascinare per spostarsi, "Adatta". La lente mostra il colore che la luce sta facendo.
 - **Stampa**: Tutti / Schema / Elenco. Schema in A4 o A3 orizzontale, con Nomi e Puntamento a scelta; in A3 l'elenco sta accanto al disegno se ci sta (circa 46 righe), altrimenti ha il suo foglio A4 verticale. Tutto in inchiostro, leggibile in bianco e nero.
 - **Telefono**: lo stesso disegno, con "Tutto" e "Grande".
-- **Controller di gioco** finito (Impostazioni → Controller): PlayStation, Xbox e simili, tasti assegnabili. Di base ✕ = GO, ○ = Indietro, □ = Pausa, △ tenuto premuto 1 secondo = Blackout. Funziona solo nello Show, con Granvelo in primo piano, anche con il Lock attivo (come la tastiera); avvisa se il controller si scollega. Vibrazione spenta di base.
+- **Controller di gioco** finito (Impostazioni → Controller): PlayStation, Xbox e simili, tasti assegnabili. Tasti di allora (cambiati nella 0.8.0): ✕ = GO, ○ = Indietro, □ = Pausa, △ tenuto premuto 1 secondo = Blackout. Funziona solo nello Show, con Granvelo in primo piano, anche con il Lock attivo (come la tastiera); avvisa se il controller si scollega. Vibrazione spenta di base.
 - Codice: `src/plot/` (`layout.ts` calcola le posizioni, `PlotDrawing.tsx` disegna per schermo, carta e telefono), `src/lib/pad.ts`, `packages/core/src/gamepad.ts`.
 - **Da provare**: controller vero, Windows, stampante vera, telefono vero. A 1024×600 lo schema è piccolo: serve lo zoom.
 

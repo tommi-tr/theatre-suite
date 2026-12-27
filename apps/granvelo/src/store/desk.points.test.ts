@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { headLooksAt } from "../model/heads";
 import { captureState } from "../model/memories";
 import { addPoint, movePoint, removePoint } from "../model/points";
-import { removeFixtures } from "../model/ops";
+import { demoDoc } from "../model/demo";
+import { removeFixtures, setPosition } from "../model/ops";
 import { soloValues } from "../model/looks";
 import { docWith, light } from "../model/testkit";
 import type { Memory } from "../model/types";
@@ -111,5 +112,20 @@ describe("looks held by the controller", () => {
     desk().loadMemory("m2");
     vi.advanceTimersByTime(FLICKER_MS * 10);
     expect(last()[29]).toBe(10);
+  });
+});
+
+describe("a tied head that is moved in the drawing", () => {
+  it("keeps looking at its point in every memory, in the same undo step", () => {
+    const doc = demoDoc();
+    useDoc.getState().load(doc, { filePath: null, dirty: false });
+    const m = doc.memories.find((x) => x.points && Object.keys(x.points).length)!;
+    const id = Object.keys(m.points!)[0];
+    const row = () => JSON.stringify(useDoc.getState().doc!.memories.find((x) => x.id === m.id));
+    const was = row();
+    useDoc.getState().change((d) => setPosition(d, [id], { x: 0.4 }));
+    expect(row()).not.toEqual(was);
+    useDoc.getState().undo();
+    expect(row()).toEqual(was);
   });
 });

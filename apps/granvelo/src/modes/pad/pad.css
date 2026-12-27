@@ -208,6 +208,7 @@
 
 /* Settings → Controller. */
 .gv-padset__tools {
+  margin: 8px 0 14px;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -243,4 +244,10 @@
   display: block;
   height: 100%;
   background: var(--accent);
+}
+
+/* Room for the longer names. */
+.ts-padassign__select.ts-select {
+  padding-left: 7px;
+  font-size: 12px;
 }
