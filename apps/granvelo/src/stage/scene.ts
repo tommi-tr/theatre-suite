@@ -2,6 +2,7 @@ import { addressProblems } from "../model/addresses";
 import { COLOR_FUNCTIONS, fixtureType, isPointSource, type SymbolKind } from "../model/fixtureTypes";
 import { visibleLight } from "../model/universe";
 import type { Fixture, GranveloDoc, Id, Vec3 } from "../model/types";
+import { headLooksAt } from "../model/heads";
 import { beamPool, lightPosition, type Pool } from "./geometry";
 import { lightValues, sceneryOnStage } from "@theatre-suite/show-files/granvelo/stage";
 
@@ -11,7 +12,7 @@ import { lightValues, sceneryOnStage } from "@theatre-suite/show-files/granvelo/
  */
 
 /** The part of the document a stage view needs. */
-export type StageDoc = Pick<GranveloDoc, "stage" | "trusses" | "fixtures" | "scenery">;
+export type StageDoc = Pick<GranveloDoc, "stage" | "trusses" | "fixtures" | "scenery" | "points">;
 
 /** How the symbol is drawn (10_granvelo.md, "Simboli delle luci"). */
 export type LightLook = "normal" | "selected" | "conflict" | "unused";
@@ -27,6 +28,8 @@ export interface StageLight {
   /** The light it makes: colour at full (`#rrggbb`) and brightness 0–1; null = dark (no state, no address, unused, at 0). */
   light: { hue: string; level: number } | null;
   pool: Pool;
+  /** Where it points now: its aim, or where pan and tilt turn a moving head. */
+  aim: Vec3;
   /** A bulb on stage: light all around from where it is (no beam, no aim; the symbol is never turned). */
   point: boolean;
 }
@@ -63,9 +66,10 @@ export function warmWhenDimmed(hue: string, level: number): string {
 /**
  * Every light as the views draw it. `values` = the 512 DMX values (index = channel − 1) of the state to show;
  * undefined = no light (only the symbols). `withConflicts` = mark address conflicts in amber (not in thumbnails).
+ * `drawnAim`: moving heads point at their aim (while placing the lights), not where pan and tilt turn them.
  * `warmHalogens` ("Alta"): lights without colour channels turn warmer as they are dimmed.
  */
-export function stageLights(doc: StageDoc, values: ArrayLike<number> | undefined, selected: readonly Id[] = [], withConflicts = true, warmHalogens = false): StageLight[] {
+export function stageLights(doc: StageDoc, values: ArrayLike<number> | undefined, selected: readonly Id[] = [], withConflicts = true, warmHalogens = false, drawnAim = false): StageLight[] {
   const problems = withConflicts ? addressProblems(doc) : null;
   const sel = new Set(selected);
   return doc.fixtures.map((f) => {
@@ -79,7 +83,8 @@ export function stageLights(doc: StageDoc, values: ArrayLike<number> | undefined
       if (v.hue && v.level > 0.004) light = { hue: warmHalogens && !hasColourChannels(f) ? warmWhenDimmed(v.hue, v.level) : v.hue, level: v.level };
     }
     const point = isPointSource(f);
-    return { f, pos, symbol: fixtureType(f.typeId).symbol, look, selected: isSel, light, pool: point ? pointPool(pos) : beamPool(pos, f.aim, f.beam.angle), point };
+    const aim = (!drawnAim && values && !f.unused && f.address !== null && headLooksAt(f, doc, lightValues(f, values))) || f.aim;
+    return { f, pos, aim, symbol: fixtureType(f.typeId).symbol, look, selected: isSel, light, pool: point ? pointPool(pos) : beamPool(pos, aim, f.beam.angle), point };
   });
 }
 

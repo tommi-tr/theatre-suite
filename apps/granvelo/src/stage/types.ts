@@ -7,7 +7,7 @@ import type { StageDoc } from "./scene";
  */
 
 /** What is under the mouse. */
-export type StageHit = { kind: "light"; id: Id } | { kind: "aim"; id: Id } | { kind: "scenery"; id: Id } | { kind: "truss"; id: Id } | { kind: "empty" };
+export type StageHit = { kind: "light"; id: Id } | { kind: "aim"; id: Id } | { kind: "scenery"; id: Id } | { kind: "truss"; id: Id } | { kind: "point"; id: Id } | { kind: "empty" };
 
 /**
  * Which coordinates a drag changes: `xy` = on a horizontal plane (plan, perspective), `xz` = on a vertical plane facing
@@ -46,6 +46,7 @@ export interface StagePick {
   aims?: boolean;
   scenery?: boolean;
   trusses?: boolean;
+  points?: boolean;
 }
 
 /** Lights inside a box dragged on empty space (Shift or Ctrl held on press = add to the selection). */
@@ -62,6 +63,10 @@ export interface StageViewProps {
   /** Selected scenery piece (outlined in the accent). */
   selectedScenery?: Id | null;
   detail?: StageDetail;
+  /** Points of the stage drawn stronger: chosen in the list, or the ones the selected heads are tied to. */
+  hotPoints?: readonly Id[];
+  /** Moving heads point at their aim (placing the lights) instead of where pan and tilt turn them. */
+  drawnAim?: boolean;
   /** Show the aim points of the selected lights as handles ("Orienta"). */
   showAims?: boolean;
   pick?: StagePick;

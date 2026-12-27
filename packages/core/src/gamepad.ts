@@ -180,6 +180,78 @@ export function stickCurve(raw: number, dead = STICK_DEAD): number {
   return Math.sign(raw) * k * k;
 }
 
+/* ------------------------------------------------------------------ */
+/* Controllers whose layout the browser does not know                    */
+/* ------------------------------------------------------------------ */
+
+/** Where a button is on a controller: one of its buttons, or an axis near `value` (arrows and triggers of cheap pads). */
+export type PadInput = { button: number } | { axis: number; value: number };
+/** An axis of a stick; `sign` −1 when it runs the other way. */
+export interface PadAxis {
+  axis: number;
+  sign: 1 | -1;
+}
+/** What was learned of a controller by pressing its buttons one at a time. A missing button does not exist on it. */
+export interface PadLayout {
+  buttons: Partial<Record<PadButton, PadInput>>;
+  sticks: Partial<Record<keyof PadSticks, PadAxis>>;
+}
+export type PadRaw = { buttons: readonly boolean[]; axes: readonly number[] };
+
+const near = (v: number | undefined, to: number) => v !== undefined && Math.abs(v - to) < 0.12;
+const inputDown = (raw: PadRaw, i: PadInput): boolean => {
+  if ("button" in i) return !!raw.buttons[i.button];
+  const v = raw.axes[i.axis];
+  if (v === undefined) return false;
+  // At the end of its travel an axis counts from half way (a trigger); in between it is one position of a hat.
+  if (Math.abs(i.value) > 0.95) return i.value > 0 ? v > 0.5 && v <= 1.1 : v < -0.5 && v >= -1.1;
+  return near(v, i.value);
+};
+
+/** The reading of a controller put in the standard order with what was learned of it. */
+export function applyPadLayout(raw: PadRaw, l: PadLayout): { buttons: boolean[]; axes: number[] } {
+  const axis = (k: keyof PadSticks) => {
+    const a = l.sticks[k];
+    return a ? (raw.axes[a.axis] ?? 0) * a.sign : 0;
+  };
+  // Some hats say two arrows at once with a value in between: only the learned positions count.
+  return { buttons: PAD_BUTTONS.map((b) => !!l.buttons[b] && inputDown(raw, l.buttons[b]!)), axes: [axis("lx"), axis("ly"), axis("rx"), axis("ry")] };
+}
+
+/** What the person is doing now compared with the controller at rest: the button (or axis) that moved most, null = nothing. */
+export function detectPadInput(rest: PadRaw, now: PadRaw): PadInput | null {
+  const b = now.buttons.findIndex((d, i) => d && !rest.buttons[i]);
+  if (b >= 0) return { button: b };
+  let best: PadInput | null = null;
+  let most = 0.55;
+  now.axes.forEach((v, axis) => {
+    const d = Math.abs(v - (rest.axes[axis] ?? 0));
+    if (d > most) {
+      most = d;
+      best = { axis, value: Math.round(v * 100) / 100 };
+    }
+  });
+  return best;
+}
+
+/** A layout read from the settings: what is not valid is dropped; null when nothing is left. */
+export function readPadLayout(v: unknown): PadLayout | null {
+  const o = v && typeof v === "object" ? (v as { buttons?: Record<string, unknown>; sticks?: Record<string, unknown> }) : {};
+  const int = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0 && (x as number) < 64;
+  const out: PadLayout = { buttons: {}, sticks: {} };
+  for (const b of PAD_BUTTONS) {
+    const i = o.buttons?.[b] as { button?: unknown; axis?: unknown; value?: unknown } | undefined;
+    if (!i || typeof i !== "object") continue;
+    if (int(i.button)) out.buttons[b] = { button: i.button };
+    else if (int(i.axis) && typeof i.value === "number" && Number.isFinite(i.value)) out.buttons[b] = { axis: i.axis, value: i.value };
+  }
+  for (const k of ["lx", "ly", "rx", "ry"] as const) {
+    const a = o.sticks?.[k] as { axis?: unknown; sign?: unknown } | undefined;
+    if (a && typeof a === "object" && int(a.axis)) out.sticks[k] = { axis: a.axis, sign: a.sign === -1 ? -1 : 1 };
+  }
+  return Object.keys(out.buttons).length ? out : null;
+}
+
 /** With an unknown layout only the first stick is trusted: the other axes may be triggers, which rest at −1. */
 const readSticks = (axes: readonly number[], standard: boolean): PadSticks => ({
   lx: stickCurve(axes[0] ?? 0),
@@ -200,8 +272,10 @@ export interface PadInfo {
   /** Name for people. */
   name: string;
   playstation: boolean;
-  /** The browser knows its layout; when false the buttons may be in another order. */
+  /** Its layout is known (by the browser, or learned); when false the buttons may be in another order. */
   standard: boolean;
+  /** Its layout was learned by pressing its buttons (`setLayouts`). */
+  learned: boolean;
   canVibrate: boolean;
 }
 
@@ -240,6 +314,12 @@ export interface PadMonitor {
   listen(l: PadListener): () => void;
   /** Where the sticks are now (not in the state: they move all the time). */
   sticks(): PadSticks;
+  /** Where the sticks really are, −1 … 1, without dead zone nor curve (for a direction, e.g. on a colour wheel). */
+  stickPositions(): PadSticks;
+  /** The controller as the browser gives it, in its own order (to learn its layout); null = none. */
+  raw(): (PadRaw & { id: string }) | null;
+  /** The layouts learned, by the id of the controller: they come before the one of the browser. */
+  setLayouts(layouts: Readonly<Record<string, PadLayout>>): void;
   /** A short vibration, where the controller and the system can do it. */
   vibrate(v?: PadVibration): void;
 }
@@ -286,6 +366,8 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
   let state = NONE;
   let current: string | null = null;
   let sticks: PadSticks = STICKS_AT_REST;
+  let positions: PadSticks = STICKS_AT_REST;
+  let layouts: Readonly<Record<string, PadLayout>> = {};
   const watchers = new Set<() => void>();
   interface Entry {
     tracker: PadTracker;
@@ -333,23 +415,27 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
       }
     }
     if (!p) {
-      sticks = STICKS_AT_REST;
+      sticks = positions = STICKS_AT_REST;
       if (state !== NONE) set(NONE);
       stopTimer?.();
       stopTimer = null;
       return;
     }
-    const raw = p.buttons.map((b) => b.pressed);
+    const learned = layouts[p.id];
+    const read = { buttons: p.buttons.map((b) => b.pressed), axes: [...(p.axes ?? [])] };
+    const standard = !!learned || p.mapping === "standard";
+    const { buttons: raw, axes } = learned ? applyPadLayout(read, learned) : read;
     const down = PAD_BUTTONS.filter((_, i) => raw[i]);
     const pressed = down.filter((b) => fresh || !state.down.includes(b));
     if (fresh || pressed.length || down.length !== state.down.length)
       set({
-        pad: fresh || !state.pad ? { id: p.id, kind: padKind(p.id), name: padName(p.id), playstation: isPlayStation(p.id), standard: p.mapping === "standard", canVibrate: !!actuatorOf(p)?.playEffect } : state.pad,
+        pad: fresh || !state.pad ? { id: p.id, kind: padKind(p.id), name: padName(p.id), playstation: isPlayStation(p.id), standard, learned: !!learned, canVibrate: !!actuatorOf(p)?.playEffect } : state.pad,
         down,
         last: pressed.at(-1) ?? (fresh ? null : state.last),
       });
     const now = src.now();
-    sticks = readSticks(p.axes ?? [], p.mapping === "standard");
+    sticks = readSticks(axes, standard);
+    positions = { lx: axes[0] ?? 0, ly: axes[1] ?? 0, rx: standard ? (axes[2] ?? 0) : 0, ry: standard ? (axes[3] ?? 0) : 0 };
     for (const [l, entry] of [...listeners]) {
       const events = entry.tracker.read(raw, now);
       let open = l.enabled();
@@ -383,12 +469,23 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
     stopTimer = stopEvents = null;
     current = null;
     state = NONE;
-    sticks = STICKS_AT_REST;
+    sticks = positions = STICKS_AT_REST;
   };
 
   return {
     getState: () => state,
     sticks: () => sticks,
+    stickPositions: () => positions,
+    raw: () => {
+      const p = find();
+      return p && { id: p.id, buttons: p.buttons.map((b) => b.pressed), axes: [...(p.axes ?? [])] };
+    },
+    setLayouts(next) {
+      layouts = next;
+      // Read it again as a controller just found: what is down now must be released first.
+      current = null;
+      if (watchers.size || listeners.size) wake();
+    },
     subscribe(fn) {
       watchers.add(fn);
       begin();

@@ -15,6 +15,7 @@ import {
   type FixtureValues,
   type GranveloDoc,
   type Group,
+  type HeadSetup,
   type Id,
   type Memory,
   type MemoryBinding,
@@ -24,6 +25,7 @@ import {
   type SceneryPlacement,
   type SceneryShape,
   type Stage,
+  type StagePoint,
   type Transition,
   type Truss,
   type Vec3,
@@ -64,7 +66,7 @@ export class GranveloFileError extends Error {
 }
 
 const HEADER_KEYS = ["app", "format", "savedWith", "savedAt"];
-const DOC_KEYS = ["id", "title", "stage", "trusses", "fixtures", "scenery", "groups", "memories", "sequence", "skip", "settings"];
+const DOC_KEYS = ["id", "title", "stage", "trusses", "fixtures", "scenery", "groups", "memories", "sequence", "skip", "points", "settings"];
 const KNOWN_KEYS = new Set([...HEADER_KEYS, ...DOC_KEYS]);
 
 /** A new, empty show. */
@@ -109,6 +111,7 @@ export function serialize(doc: GranveloDoc, app: { name: string; version: string
     memories: doc.memories,
     sequence: doc.sequence,
     ...(doc.skip?.length ? { skip: doc.skip } : {}),
+    ...(doc.points?.length ? { points: doc.points } : {}),
     settings: doc.settings,
     ...doc.extra,
   };
@@ -258,7 +261,45 @@ function readFixture(v: unknown, path: string, stage: Stage, trussIds: Set<Id>, 
     aim: vec3(o.aim, `${path}.aim`, defaultAim(position, mount, stage)),
     unused: bool(o.unused, `${path}.unused`, false),
     broken: bool(o.broken, `${path}.broken`, false),
+    ...(o.head === undefined ? {} : { head: readHead(o.head, `${path}.head`) }),
   };
+}
+
+function readHead(v: unknown, path: string): HeadSetup {
+  const o = obj(v, path);
+  const out: HeadSetup = { panRange: num(o.panRange, `${path}.panRange`, { min: 10, max: 3600, def: 540 }), tiltRange: num(o.tiltRange, `${path}.tiltRange`, { min: 10, max: 720, def: 270 }) };
+  if (o.calibration === undefined) return out;
+  const c = obj(o.calibration, `${path}.calibration`);
+  const rotation = arr(c.rotation, `${path}.calibration.rotation`, false).map((x, i) => num(x, `${path}.calibration.rotation[${i}]`, { min: -1.001, max: 1.001 }));
+  if (rotation.length !== 9) fail(`${path}.calibration.rotation`, "expected 9 numbers");
+  out.calibration = {
+    samples: arr(c.samples, `${path}.calibration.samples`).map((x, i) => {
+      const at = `${path}.calibration.samples[${i}]`;
+      const q = obj(x, at);
+      return { pan: num(q.pan, `${at}.pan`, { min: 0, max: 1 }), tilt: num(q.tilt, `${at}.tilt`, { min: 0, max: 1 }), at: vec3(q.at, `${at}.at`) };
+    }),
+    drawnAt: vec3(c.drawnAt, `${path}.calibration.drawnAt`),
+    position: vec3(c.position, `${path}.calibration.position`),
+    rotation,
+    panSign: c.panSign === -1 ? -1 : 1,
+    tiltZero: num(c.tiltZero, `${path}.calibration.tiltZero`, { min: -360, max: 360, def: 0 }),
+    error: num(c.error, `${path}.calibration.error`, { min: 0, def: 0 }),
+  };
+  return out;
+}
+
+function readPoint(v: unknown, path: string): StagePoint {
+  const o = obj(v, path);
+  return { id: id(o.id, `${path}.id`), name: str(o.name, `${path}.name`, "", 200), position: vec3(o.position, `${path}.position`) };
+}
+
+/** Ties to points or lights that are not there are dropped: the head keeps its pan and tilt. */
+function readTies(v: unknown, path: string, fixtures: Fixture[], pointIds: Set<Id>): Record<Id, Id> | undefined {
+  if (v === undefined) return undefined;
+  const o = obj(v, path);
+  const out: Record<Id, Id> = {};
+  for (const f of fixtures) if (typeof o[f.id] === "string" && pointIds.has(o[f.id] as Id)) out[f.id] = o[f.id] as Id;
+  return Object.keys(out).length ? out : undefined;
 }
 
 const SHAPES: SceneryShape[] = ["box", "cone", "sphere", "plane", "cylinder"];
@@ -324,8 +365,9 @@ function readTransition(v: unknown, path: string, def: number): Transition {
   };
 }
 
-function readMemory(v: unknown, path: string, settings: DocSettings, fixtures: Fixture[], sceneryIds: Set<Id>): Memory {
+function readMemory(v: unknown, path: string, settings: DocSettings, fixtures: Fixture[], sceneryIds: Set<Id>, pointIds: Set<Id>): Memory {
   const o = obj(v, path);
+  const ties = readTies(o.points, `${path}.points`, fixtures, pointIds);
   const scenery: SceneryPlacement[] = [];
   arr(o.scenery, `${path}.scenery`).forEach((p, i) => {
     const q = obj(p, `${path}.scenery[${i}]`);
@@ -341,6 +383,7 @@ function readMemory(v: unknown, path: string, settings: DocSettings, fixtures: F
     state: readState(o.state, `${path}.state`, settings.memoryBinding, fixtures),
     scenery,
     transition: readTransition(o.transition, `${path}.transition`, settings.defaultCrossfade),
+    ...(ties ? { points: ties } : {}),
   };
 }
 
@@ -386,7 +429,10 @@ export function parse(text: string): GranveloDoc {
   const groups = arr(v.groups, "groups").map((x, i) => readGroup(x, `groups[${i}]`, fixtureIds));
   unique(groups, (g) => g.id, "groups", "groups with id");
   const sceneryIds = new Set(scenery.map((s) => s.id));
-  const memories = arr(v.memories, "memories").map((x, i) => readMemory(x, `memories[${i}]`, settings, fixtures, sceneryIds));
+  const points = arr(v.points, "points").map((x, i) => readPoint(x, `points[${i}]`));
+  unique(points, (p) => p.id, "points", "points with id");
+  const pointIds = new Set(points.map((p) => p.id));
+  const memories = arr(v.memories, "memories").map((x, i) => readMemory(x, `memories[${i}]`, settings, fixtures, sceneryIds, pointIds));
   unique(memories, (m) => m.id, "memories", "memories with id");
   unique(memories, (m) => m.number, "memories", "memories with number");
   const memoryIds = new Set(memories.map((m) => m.id));
@@ -407,6 +453,7 @@ export function parse(text: string): GranveloDoc {
     memories,
     sequence,
     ...(skip.length ? { skip } : {}),
+    ...(points.length ? { points } : {}),
     settings,
     extra,
   };

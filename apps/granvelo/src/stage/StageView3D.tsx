@@ -141,6 +141,28 @@ function handleCanvas(pal: Palette): HTMLCanvasElement {
   return c;
 }
 
+function pointCanvas(color: string): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  g.strokeStyle = color;
+  g.fillStyle = "rgba(11,12,15,0.7)";
+  g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(32, 8);
+  g.lineTo(56, 32);
+  g.lineTo(32, 56);
+  g.lineTo(8, 32);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.fillStyle = color;
+  g.beginPath();
+  g.arc(32, 32, 6, 0, Math.PI * 2);
+  g.fill();
+  return c;
+}
+
 function softCanvas(): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = c.height = 128;
@@ -338,7 +360,7 @@ export default function StageView3D(props: StageView3DProps) {
     rebuild(ctx);
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.doc, props.values, props.selected, props.scenery, props.selectedScenery, props.detail, props.showAims, props.compact, props.pick, t]);
+  }, [props.doc, props.values, props.selected, props.scenery, props.selectedScenery, props.detail, props.showAims, props.compact, props.pick, props.hotPoints, props.drawnAim, t]);
 
   function invalidate() {
     const ctx = ctxRef.current;
@@ -525,7 +547,7 @@ export default function StageView3D(props: StageView3DProps) {
     }
 
     // Lights, their light, their labels.
-    const lights = stageLights(doc, p.values, p.selected ?? [], !p.compact, high);
+    const lights = stageLights(doc, p.values, p.selected ?? [], !p.compact, high, p.drawnAim);
     const spotSpecs: SpotSpec[] = [];
     const soft = medium ? texture(ctx, "soft", softCanvas) : null;
     let order = 0;
@@ -544,7 +566,7 @@ export default function StageView3D(props: StageView3DProps) {
           glow.renderOrder = 4;
           G.add(glow);
         }
-        if (high && pool.kind !== "up" && !l.point) spotSpecs.push({ position: pos, target: W(l.f.aim), color: hue, level, beam: l.f.beam.angle });
+        if (high && pool.kind !== "up" && !l.point) spotSpecs.push({ position: pos, target: W(l.aim), color: hue, level, beam: l.f.beam.angle });
         if (pool.kind !== "up") {
           const mat = track(ctx, new THREE.MeshBasicMaterial({ color: hue, map: soft, transparent: true, opacity: medium ? 0.08 + 0.27 * level : 0.12 + 0.3 * level, depthWrite: false, blending: THREE.AdditiveBlending }));
           const disc = new THREE.Mesh(ctx.shared.circle, mat);
@@ -592,12 +614,12 @@ export default function StageView3D(props: StageView3DProps) {
         ctx.pickables.push(sprite);
       }
       G.add(sprite);
-      if (!l.point) ctx.facing.push({ sprite, from: pos, to: W(l.f.aim), offset: symbolOffset(l.symbol) });
+      if (!l.point) ctx.facing.push({ sprite, from: pos, to: W(l.aim), offset: symbolOffset(l.symbol) });
 
       if (l.selected && !p.compact) {
         // Where it points: a dashed line to the aim and the outline of its pool.
         const accentLine = track(ctx, new THREE.LineDashedMaterial({ color: pal.accent, dashSize: 0.12, gapSize: 0.09, depthTest: false, transparent: true }));
-        const aimLine = new THREE.Line(track(ctx, new THREE.BufferGeometry().setFromPoints([pos, W(l.f.aim)])), accentLine);
+        const aimLine = new THREE.Line(track(ctx, new THREE.BufferGeometry().setFromPoints([pos, W(l.aim)])), accentLine);
         aimLine.computeLineDistances();
         aimLine.renderOrder = 8;
         G.add(aimLine);
@@ -630,6 +652,37 @@ export default function StageView3D(props: StageView3DProps) {
         G.add(handle);
       }
     }
+    // The points of the stage: a diamond where the heads look, a thin line down to the floor, the name.
+    if (!p.compact)
+      for (const q of doc.points ?? []) {
+        const hot = !!p.hotPoints?.includes(q.id);
+        const color = hot ? pal.accent : pal.text;
+        const c = W(q.position);
+        if (q.position.z > 0.05) {
+          const line = new THREE.Line(track(ctx, new THREE.BufferGeometry().setFromPoints([c, W({ ...q.position, z: 0 })])), track(ctx, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.7 })));
+          line.renderOrder = 7;
+          G.add(line);
+        }
+        const pin = new THREE.Sprite(track(ctx, new THREE.SpriteMaterial({ map: texture(ctx, `point|${color}`, () => pointCanvas(color)), depthTest: false, transparent: true })));
+        pin.scale.set(0.34, 0.34, 1);
+        pin.position.copy(c);
+        pin.renderOrder = 12;
+        if (pick.points) {
+          pin.userData.hit = { kind: "point", id: q.id } satisfies StageHit;
+          ctx.pickables.push(pin);
+        }
+        G.add(pin);
+        if (!q.name) continue;
+        const lab = labelCanvas(q.name, hot ? { ...pal, text: pal.accent } : pal);
+        const labTex = track(ctx, new THREE.CanvasTexture(lab.canvas));
+        labTex.colorSpace = THREE.SRGBColorSpace;
+        const label = new THREE.Sprite(track(ctx, new THREE.SpriteMaterial({ map: labTex, depthTest: false, transparent: true })));
+        label.scale.set(0.24 * lab.aspect, 0.24, 1);
+        label.center.set(0.5, 1);
+        label.position.copy(c).add(new THREE.Vector3(0, -0.2, 0));
+        label.renderOrder = 11;
+        G.add(label);
+      }
     // Shadows of the scenery ("Alta"): the strongest lights, in a small fixed set of spotlights.
     if (high) {
       ctx.spots ??= new SpotPool(ctx.scene);
@@ -707,7 +760,7 @@ export default function StageView3D(props: StageView3DProps) {
     const rc = raycaster.current;
     rc.setFromCamera(ndc(e), ctx.camera);
     const hits = rc.intersectObjects(ctx.pickables, false);
-    const rank = { aim: 0, light: 1, scenery: 2, truss: 3, empty: 4 } as const;
+    const rank = { point: 0, aim: 0, light: 1, scenery: 2, truss: 3, empty: 4 } as const;
     let best: StageHit = { kind: "empty" };
     for (const h of hits) {
       const hit = h.object.userData.hit as StageHit;
@@ -795,7 +848,7 @@ export default function StageView3D(props: StageView3DProps) {
       return;
     }
     const mode = ctxRef.current?.mode ?? "perspective";
-    const axes: DragAxes = mode === "front" ? "xz" : mode === "plan" ? "xy" : e.shiftKey && hit.kind === "light" ? "z" : "xy";
+    const axes: DragAxes = mode === "front" ? "xz" : mode === "plan" ? "xy" : e.shiftKey && (hit.kind === "light" || hit.kind === "point") ? "z" : "xy";
     const startWorld = planePoint(e, drag.from, axes);
     e.stopPropagation();
     e.preventDefault();
@@ -832,7 +885,7 @@ export default function StageView3D(props: StageView3DProps) {
     if (!d) {
       // Hover: say what can be grabbed.
       const hit = hitAt(e);
-      const cur = hit.kind === "light" || hit.kind === "scenery" ? "grab" : hit.kind === "aim" ? "aim" : hit.kind === "truss" ? "pointer" : "";
+      const cur = hit.kind === "light" || hit.kind === "scenery" || hit.kind === "point" ? "grab" : hit.kind === "aim" ? "aim" : hit.kind === "truss" ? "pointer" : "";
       if (boxRef.current && boxRef.current.dataset.cursor !== cur) boxRef.current.dataset.cursor = cur;
       return;
     }
