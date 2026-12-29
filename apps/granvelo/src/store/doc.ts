@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { History, type ShowInfo } from "@theatre-suite/core";
+import { followHeads } from "../model/points";
 import type { GranveloDoc } from "../model/types";
 
 /** Changes to the same thing within this time are one step of undo (typing a name, moving a fader). */
@@ -52,8 +53,10 @@ export const useDoc = create<DocStore>((set, get) => ({
   change: (recipe, key) => {
     const prev = get().doc;
     if (!prev) return;
-    const next = recipe(prev);
-    if (next === prev) return;
+    const changed = recipe(prev);
+    if (changed === prev) return;
+    // A moving head tied to a point keeps looking at it when the head itself is moved, in the same undo step.
+    const next = followHeads(prev, changed);
     const now = Date.now();
     if (!(key && key === lastKey && now - lastAt < COALESCE_MS)) history.record(prev);
     lastKey = key ?? null;

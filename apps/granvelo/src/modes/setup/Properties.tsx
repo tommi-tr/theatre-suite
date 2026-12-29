@@ -27,6 +27,8 @@ import { fmtAddress } from "../../lib/format";
 import { useDoc } from "../../store/doc";
 import { useUi } from "../../store/ui";
 import { deleteLights, duplicateLights, warnNewProblems } from "./actions";
+import { isHead } from "../../model/heads";
+import { HeadLine } from "./PointsPanel";
 import { ChannelsEditor } from "./ChannelsEditor";
 import { FieldNumber, Section, channelRange, common, conflictSentences, lightName, symbolRotation, trussName, useSelectedIds } from "./common";
 
@@ -247,6 +249,15 @@ function Body({ fixtures, doc, tab, onTab }: { fixtures: Fixture[]; doc: Granvel
           </Button>
         </div>
       </Section>
+
+      {fixtures.some(isHead) ? (
+        <Section title={t("Moving head")}>
+          {fixtures.filter(isHead).map((f) => (
+            <HeadLine key={f.id} f={f} />
+          ))}
+          <p className="gv-su-hint">{t("Calibrated, a head really looks at the points of the stage (Points tool).")}</p>
+        </Section>
+      ) : null}
 
       </>
       ) : null}

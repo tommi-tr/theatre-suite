@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { makeT, type Lang, type TFunc } from "@theatre-suite/core";
+import { makeT, pads, type Lang, type TFunc } from "@theatre-suite/core";
 import { DICTS } from "../i18n";
 import { channelColor, channelLabel, fixtureType } from "../model/fixtureTypes";
 import { intensityOf } from "../model/desk";
@@ -13,6 +13,7 @@ import { useSettings } from "../store/settings";
 import { useShow } from "../store/show";
 import { useUi, type Mode } from "../store/ui";
 import { api, isTauri, onEvent, type PhoneInfo } from "./api";
+import type { PadMap } from "./pad";
 
 /**
  * The phone remote (Settings → Phone): what the technicians' phones see — the lights with their faders, groups and Grand
@@ -54,6 +55,8 @@ export interface PhoneView {
   open: boolean;
   lang: Lang;
   title: string;
+  /** The page with the instructions of the controller is there. */
+  pad: boolean;
   mode: Mode;
   /** The faders move the lights (Banco or Show open on the computer). */
   deskLive: boolean;
@@ -76,6 +79,8 @@ export interface PhoneInputs {
   mode: Mode;
   lang: Lang;
   units: "dmx" | "percent";
+  /** A controller is in use on the computer. */
+  pad?: boolean;
   locked: boolean;
   blindMemoryId: Id | null;
   grandMaster: number;
@@ -86,7 +91,7 @@ export interface PhoneInputs {
 /** What the phone shows (pure: tested). */
 export function phoneView(i: PhoneInputs, t: TFunc): PhoneView {
   const doc = i.doc;
-  const base = { lang: i.lang, mode: i.mode, units: i.units, output: i.output };
+  const base = { lang: i.lang, mode: i.mode, units: i.units, output: i.output, pad: !!i.pad };
   if (!doc) return { ...base, open: false, title: "", deskLive: false, locked: false, emergency: false, blind: "", dark: false, show: null, gm: i.grandMaster, groups: [], lights: [] };
   const memName = (id: Id | null) => {
     const m = id ? doc.memories.find((x) => x.id === id) : null;
@@ -150,6 +155,7 @@ function inputsNow(): PhoneInputs {
     mode: useUi.getState().mode,
     lang: s.language,
     units: s.units,
+    pad: s.gamepad,
     locked: st.locked,
     blindMemoryId: desk.blind?.memoryId ?? null,
     grandMaster: desk.grandMaster,
@@ -175,6 +181,12 @@ export async function plotMarkup(doc: GranveloDoc, t: TFunc, lang: Lang): Promis
   const plot = plotLayout(doc, t, lang, { addresses: true, names: false, labels: "above" });
   const { x0, y0, x1, y1 } = plot.box;
   return renderToStaticMarkup(createElement("svg", { viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`, "data-width": Math.round(x1 - x0), role: "img", "aria-label": t("Light plot") }, createElement(PlotDrawing, { t, plot, colours: true })));
+}
+
+/** The instructions of the controller as markup for the phone (the same page of the panel and of the paper). */
+export async function padMarkup(t: TFunc, map: PadMap): Promise<string> {
+  const [{ renderToStaticMarkup }, { PadPage }] = await Promise.all([import("react-dom/server"), import("../modes/pad/PadPage")]);
+  return renderToStaticMarkup(createElement(PadPage, { t, map, kind: pads.getState().pad?.kind }));
 }
 
 /** A command from a phone (see phone.html). Returns false when it was refused (Lock, emergency, wrong mode…). */
@@ -236,6 +248,7 @@ export function startPhone(handlers: PhoneHandlers): () => void {
   let plotTimer: number | null = null;
   let lastView = "";
   let plotSeq = 0;
+  let padKindSent = pads.getState().pad?.kind;
   const tOf = () => makeT(DICTS, useSettings.getState().settings.language);
   const push = () => {
     if (!on || timer !== null) return;
@@ -261,6 +274,11 @@ export function startPhone(handlers: PhoneHandlers): () => void {
         .catch((e) => console.error("[phone] plot", e));
     }, 800);
   };
+  const pushPad = () => {
+    const s = useSettings.getState().settings;
+    if (!on) return;
+    (s.gamepad ? padMarkup(tOf(), s.padMap) : Promise.resolve("")).then((html) => (on ? api.phonePad(html) : undefined)).catch((e) => console.error("[phone] controller", e));
+  };
   const turn = (v: boolean) => {
     on = v;
     api.phoneEnable(v).catch(() => {});
@@ -268,6 +286,7 @@ export function startPhone(handlers: PhoneHandlers): () => void {
       lastView = "";
       push();
       pushPlot();
+      pushPad();
     }
   };
   if (on) turn(true);
@@ -278,6 +297,17 @@ export function startPhone(handlers: PhoneHandlers): () => void {
         push();
         pushPlot();
       }
+      if (s.settings.gamepad !== p.settings.gamepad || s.settings.padMap !== p.settings.padMap || s.settings.language !== p.settings.language) {
+        push();
+        pushPad();
+      }
+    }),
+    // The names of the buttons follow the controller (A B X Y on an Xbox one).
+    pads.subscribe(() => {
+      const kind = pads.getState().pad?.kind;
+      if (kind === padKindSent) return;
+      padKindSent = kind;
+      pushPad();
     }),
     useDoc.subscribe((s, p) => {
       push();

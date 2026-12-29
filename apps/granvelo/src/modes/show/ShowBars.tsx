@@ -9,7 +9,7 @@ import { useSettings, type ShowDesk } from "../../store/settings";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
 import { clock, useNow } from "./Nastro";
-import { PadChip } from "./pad";
+import { PadChip } from "../pad/Hud";
 import { MastersToggles } from "../desk/BlindButton";
 import { back, blackout, emergency, fadeToBlack, fromTheTop, go, leaveEmergency, lockedSays, pause, showBlind, toggleLock } from "./actions";
 

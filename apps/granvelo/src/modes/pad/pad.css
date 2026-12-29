@@ -1,0 +1,253 @@
+/* Strip of the controller, over the faders of Banco and Show. */
+.gv-hud {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 6px 0 12px;
+  border-block: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.gv-hud b {
+  color: var(--text);
+  font-weight: 600;
+}
+.gv-hud__cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.gv-hud__light {
+  max-width: 220px;
+}
+.gv-hud__mem {
+  max-width: 340px;
+}
+.gv-hud__val {
+  min-width: 30px;
+  font-family: var(--font-mono);
+  text-align: right;
+}
+.gv-hud__bar {
+  width: 72px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.gv-hud__bar span {
+  display: block;
+  height: 100%;
+}
+.gv-hud__cell[data-tied] {
+  color: var(--accent);
+}
+.gv-hud__cell[data-loose],
+.gv-hud__dirty {
+  color: var(--sb);
+}
+.gv-hud__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  color: var(--accent);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* The fader ↑ ↓ move. */
+.gv-fader[data-current] {
+  border-radius: 6px;
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+/* A moving head and its point: tied (accent), untied by hand (amber), free (grey). */
+.gv-tie {
+  flex: none;
+  max-width: 100%;
+  height: 20px;
+  margin-bottom: 3px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-3);
+  font: inherit;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+.gv-tie[data-state="tied"] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.gv-tie[data-state="loose"] {
+  border-style: dashed;
+  border-color: var(--sb);
+  color: var(--sb);
+}
+.gv-tie[data-current] {
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+.gv-tie option {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 400;
+}
+.gv-tiemark {
+  flex: none;
+  display: inline-flex;
+  color: var(--accent);
+}
+.gv-tiemark[data-state="loose"] {
+  color: var(--sb);
+}
+
+/* Instructions: a panel that stays open and never takes the controller away. */
+.gv-guide {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 760px;
+  max-width: calc(100vw - 24px);
+  height: 560px;
+  max-height: calc(100vh - 60px);
+  min-width: 380px;
+  min-height: 240px;
+  border: 1px solid var(--border-2, var(--border));
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  resize: both;
+}
+.gv-guide__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.gv-guide__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.gv-guide__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 16px 18px;
+}
+
+/* The page itself: the same on the screen, on paper and (with the colours of phone.html) on the phone. */
+.pg {
+  --pg-accent: var(--accent);
+  color: var(--text);
+}
+.pg-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pg-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 8px 22px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pg-list li {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 8px;
+  align-items: start;
+  break-inside: avoid;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.pg-keys {
+  display: flex;
+  gap: 3px;
+  justify-content: flex-end;
+}
+.pg-list b {
+  display: block;
+}
+.pg-list span.pg-help {
+  color: var(--text-2);
+}
+.pg h3 {
+  margin: 16px 0 6px;
+  font-size: 13px;
+}
+.pg ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Settings → Controller. */
+.gv-padset__tools {
+  margin: 8px 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gv-padset__sticks {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.gv-learn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.gv-learn__ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.gv-learn__bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.gv-learn__bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* Room for the longer names. */
+.ts-padassign__select.ts-select {
+  padding-left: 7px;
+  font-size: 12px;
+}

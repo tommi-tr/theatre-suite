@@ -10,6 +10,8 @@ import { AddDialog } from "./setup/AddDialog";
 import { AddressMap } from "./setup/AddressMap";
 import { LightsList } from "./setup/LightsList";
 import { NumberingBar } from "./setup/NumberingBar";
+import { HeadDialog } from "./setup/HeadDialog";
+import { PointsPanel } from "./setup/PointsPanel";
 import { Properties } from "./setup/Properties";
 import { SceneryPanel } from "./setup/SceneryPanel";
 import { StagePanel } from "./setup/StagePanel";
@@ -52,7 +54,7 @@ export function SetupMode() {
 
   // Keyboard, wherever the focus is in Allestimento (the list handles its own keys first):
   // Canc deletes, Ctrl D duplicates, Ctrl A selects all, F2 renames, Ins adds, Esc deselects,
-  // M / O / G choose the tool (Sposta, Orienta, scenoGrafia), 1 2 3 choose the centre.
+  // M / O / G / P choose the tool (Sposta, Orienta, scenoGrafia, Punti), 1 2 3 choose the centre.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || questionOpen() || isTyping(e.target)) return;
@@ -64,7 +66,7 @@ export function SetupMode() {
       const k = e.key;
       const plain = !mod && !e.altKey && !e.shiftKey;
       if ((k === "Delete" || k === "Backspace") && !mod && sel.length) {
-        if (st.centre === "stage" && st.tool === "scenery") return;
+        if (st.centre === "stage" && (st.tool === "scenery" || st.tool === "points")) return;
         e.preventDefault();
         void deleteLights(t, sel);
       } else if (mod && !e.shiftKey && k.toLowerCase() === "d" && sel.length) {
@@ -82,9 +84,9 @@ export function SetupMode() {
         st.setAddOpen(true);
       } else if (k === "Escape" && sel.length) {
         ui.setSelection([]);
-      } else if (plain && st.centre === "stage" && (e.code === "KeyM" || e.code === "KeyO" || e.code === "KeyG")) {
+      } else if (plain && st.centre === "stage" && (e.code === "KeyM" || e.code === "KeyO" || e.code === "KeyG" || e.code === "KeyP")) {
         e.preventDefault();
-        st.setTool(e.code === "KeyM" ? "move" : e.code === "KeyO" ? "aim" : "scenery");
+        st.setTool(e.code === "KeyM" ? "move" : e.code === "KeyO" ? "aim" : e.code === "KeyG" ? "scenery" : "points");
       } else if (plain && (e.code === "Digit1" || e.code === "Digit2" || e.code === "Digit3")) {
         e.preventDefault();
         st.setCentre(e.code === "Digit1" ? "stage" : e.code === "Digit2" ? "map" : "plot");
@@ -120,7 +122,8 @@ export function SetupMode() {
         )}
         <NumberingBar />
       </main>
-      {centre === "stage" && tool === "scenery" ? <SceneryPanel /> : <Properties />}
+      {centre === "stage" && tool === "scenery" ? <SceneryPanel /> : centre === "stage" && tool === "points" ? <PointsPanel /> : <Properties />}
+      <HeadDialog />
       {addOpen ? <AddDialog /> : null}
     </div>
   );

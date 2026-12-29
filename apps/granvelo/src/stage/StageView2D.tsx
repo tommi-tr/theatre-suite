@@ -18,7 +18,7 @@ const NONE: readonly string[] = [];
  * Units of the drawing = metres.
  */
 export function StageView2D(props: StageViewProps & { view: View2D }) {
-  const { doc, view, values, selected = NONE, scenery = "all", selectedScenery = null, detail = "medium", showAims, pick = {}, onPress, onBox, margin, compact, className, label } = props;
+  const { doc, view, values, selected = NONE, scenery = "all", selectedScenery = null, detail = "medium", showAims, drawnAim = false, hotPoints = NONE, pick = {}, onPress, onBox, margin, compact, className, label } = props;
   const t = useT();
   const uid = useId().replace(/:/g, "");
   const svgRef = useRef<SVGSVGElement>(null);
@@ -27,7 +27,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
   const boxing = useRef<{ from: { x: number; y: number }; info: PressInfo; pointer: number; moved: boolean } | null>(null);
   const [box, setBox] = useState<Box2 | null>(null);
 
-  const lights = useMemo(() => stageLights(doc, values, selected, !compact, detail === "high"), [doc, values, selected, compact, detail]);
+  const lights = useMemo(() => stageLights(doc, values, selected, !compact, detail === "high", drawnAim), [doc, values, selected, compact, detail, drawnAim]);
   const pieces = useMemo(() => sceneryOnStage(doc, scenery), [doc, scenery]);
   const live = useMemo(() => viewBounds(doc, view, margin), [doc, view, margin]);
   // While dragging, the drawing does not re-frame itself under the mouse.
@@ -196,6 +196,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
   const pickLights = !!pick.lights && !!onPress;
   const pickScenery = !!pick.scenery && !!onPress;
   const pickTrusses = !!pick.trusses && !!onPress;
+  const pickPoints = !!pick.points && !!onPress;
   const pickAims = !!pick.aims && !!onPress;
   const sel = lights.filter((l) => l.selected);
 
@@ -299,7 +300,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
         ? sel.map((l) => {
             const ps = poolShape(l);
             const a = P(l.pos);
-            const aim = P(l.f.aim);
+            const aim = P(l.aim);
             return (
               <g key={`o${l.f.id}`} className="gv-stage2d__aimline">
                 <line x1={a.x} y1={a.y} x2={aim.x} y2={aim.y} strokeWidth={stroke} strokeDasharray={`${s * 0.18} ${s * 0.14}`} />
@@ -331,7 +332,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
         {ordered.map((l) => {
           const p = P(l.pos);
           const fallback = view === "plan" ? 0 : 180;
-          const rot = l.point ? 0 : facing(l.pos, l.f.aim, view, fallback) + symbolOffset(l.symbol);
+          const rot = l.point ? 0 : facing(l.pos, l.aim, view, fallback) + symbolOffset(l.symbol);
           const lens = l.light ? l.light.hue : null;
           return (
             <g key={l.f.id} transform={`translate(${p.x - s / 2} ${p.y - s / 2}) scale(${s / 24})`} data-hit={pickLights ? `light:${l.f.id}` : undefined} className="gv-stage2d__fixture">
@@ -341,6 +342,25 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
           );
         })}
       </g>
+
+      {/* The points of the stage the heads can be tied to: a pin, with the foot on the floor in the front view. */}
+      {!compact
+        ? (doc.points ?? []).map((q) => {
+            const c = P(q.position);
+            const r = s * 0.3;
+            const foot = P({ ...q.position, z: 0 });
+            return (
+              <g key={q.id} className="gv-stage2d__point" data-hot={hotPoints.includes(q.id) ? "" : undefined} data-hit={pickPoints ? `point:${q.id}` : undefined}>
+                {view === "front" && q.position.z > 0.1 ? <line x1={c.x} y1={c.y} x2={foot.x} y2={foot.y} strokeWidth={stroke * 1.4} /> : null}
+                <circle cx={c.x} cy={c.y} r={r * 1.7} className="gv-stage2d__hitarea" />
+                <path d={`M${c.x} ${c.y - r}L${c.x + r} ${c.y}L${c.x} ${c.y + r}L${c.x - r} ${c.y}Z`} strokeWidth={stroke * 2} />
+                <text x={c.x} y={c.y + r + s * 0.44} textAnchor="middle" className="gv-stage2d__label" fontSize={s * 0.4} strokeWidth={s * 0.12}>
+                  {q.name}
+                </text>
+              </g>
+            );
+          })
+        : null}
 
       {/* Handles of the aim points ("Orienta"). */}
       {showAims

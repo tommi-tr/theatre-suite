@@ -13,5 +13,6 @@ export * from "./engine";
 export * from "./enginePayload";
 export * from "./sequence";
 export * from "./stage";
+export * from "./heads";
 export * from "./file";
 export * from "./library";

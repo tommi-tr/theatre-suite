@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { PAD_BUTTONS, assignPad, createPadMonitor, createPadTracker, isPlayStation, padAction, padCommands, stickCurve, padButtonName, padKind, padName, readPadMap, type PadButton, type PadEvent, type PadSource } from "./gamepad";
+import { PAD_BUTTONS, assignPad, createPadMonitor, createPadTracker, isPlayStation, padAction, padCommands, stickCurve, padButtonName, padKind, padName, readPadMap, type PadButton, type PadEvent, type PadSource, applyPadLayout, detectPadInput, readPadLayout } from "./gamepad";
 
 const SENSE = "DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)";
 const XBOX = "Xbox 360 Controller (XInput STANDARD GAMEPAD)";
@@ -271,5 +271,36 @@ describe("from buttons to commands", () => {
     s.map = { go: "l1", blackout: null, reserve: null };
     b.press(SENSE, 20);
     expect(log).toEqual(["reserve", "end reserve"]);
+  });
+});
+
+describe("a controller whose layout is not known", () => {
+  const rest = { buttons: [false, false, false], axes: [0, 0, -1, 3.28] };
+  it("is learned from what moves: buttons, triggers on an axis, arrows on a hat", () => {
+    expect(detectPadInput(rest, rest)).toBeNull();
+    expect(detectPadInput(rest, { ...rest, buttons: [false, true, false] })).toEqual({ button: 1 });
+    expect(detectPadInput(rest, { ...rest, axes: [0, 0, 1, 3.28] })).toEqual({ axis: 2, value: 1 });
+    expect(detectPadInput(rest, { ...rest, axes: [0, 0, -1, -0.43] })).toEqual({ axis: 3, value: -0.43 });
+  });
+  it("then reads like a standard one", () => {
+    const l = { buttons: { cross: { button: 1 }, l2: { axis: 2, value: 1 }, up: { axis: 3, value: -1 }, right: { axis: 3, value: -0.43 } }, sticks: { rx: { axis: 0, sign: -1 as const } } };
+    const down = (raw: Parameters<typeof applyPadLayout>[0]) => PAD_BUTTONS.filter((_, i) => applyPadLayout(raw, l).buttons[i]);
+    expect(down(rest)).toEqual([]);
+    expect(down({ buttons: [true, true, false], axes: [0.5, 0, 1, -1] })).toEqual(["cross", "l2", "up"]);
+    expect(down({ buttons: [], axes: [0, 0, -1, -0.43] })).toEqual(["right"]);
+    expect(applyPadLayout({ buttons: [], axes: [0.5, 0, 0, 0] }, l).axes).toEqual([0, 0, -0.5, 0]);
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    m.setLayouts({ "Cheap pad": l });
+    const got: string[] = [];
+    m.listen({ enabled: () => true, onEvent: (e) => got.push(`${e.type} ${e.button}`) });
+    b.connect("Cheap pad", { mapping: "" });
+    expect(m.getState().pad).toMatchObject({ standard: true, learned: true });
+    b.press("Cheap pad", 20, "circle"); // its second button
+    expect(got).toEqual(["press cross"]);
+  });
+  it("is kept only when it makes sense", () => {
+    expect(readPadLayout({ buttons: { cross: { button: 3 }, circle: { button: -1 }, up: { axis: 9, value: "x" } }, sticks: { lx: { axis: 0 } } })).toEqual({ buttons: { cross: { button: 3 } }, sticks: { lx: { axis: 0, sign: 1 } } });
+    expect(readPadLayout("nonsense")).toBeNull();
   });
 });

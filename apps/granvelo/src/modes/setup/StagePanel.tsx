@@ -12,6 +12,8 @@ import { useUi } from "../../store/ui";
 import { StageView, lightPosition, webglAvailable, resolveDrop, type DragAxes, type OnStagePress, type PressInfo, type StageCamera, type StageDrag } from "../../stage";
 import { trussName, useSelectedIds } from "./common";
 import { numberClick } from "./LightsList";
+import { commitPoint } from "./PointsPanel";
+import { previewPoint } from "../../model/points";
 import { useSetup, type StageTool } from "./store";
 
 /** States of the output in which the stage shows the light: what goes to the lights (also simulated). */
@@ -30,6 +32,7 @@ export function StagePanel() {
   const tool = useSetup((s) => s.tool);
   const camera = useSetup((s) => s.camera);
   const sceneryId = useSetup((s) => s.sceneryId);
+  const pointId = useSetup((s) => s.pointId);
   const memoryId = useSetup((s) => s.sceneryMemoryId);
   const numbering = useSetup((s) => s.numbering);
   const ask = useSetup((s) => s.numberingAsk);
@@ -72,6 +75,27 @@ export function StagePanel() {
         setReadout(`${piece.name || t("Piece")} · ${xyz(to)}`);
         return updateScenery(start, piece.id, { position: to });
       }, (d, to) => updateScenery(d, piece.id, { position: to }));
+    }
+    if (tool === "points") {
+      const start = useDoc.getState().doc!;
+      const p = hit.kind === "point" ? start.points?.find((x) => x.id === hit.id) : undefined;
+      if (!p) {
+        if (hit.kind === "empty") setup.setPointId(null);
+        return null;
+      }
+      setup.setPointId(p.id);
+      return {
+        from: p.position,
+        move: (to) => {
+          setReadout(`${p.name} · ${xyz(to)}`);
+          setPreview(previewPoint(start, p.id, to));
+        },
+        end: (to) => {
+          setPreview(null);
+          setReadout(null);
+          if (to) commitPoint(t, p.id, to);
+        },
+      };
     }
     if (hit.kind === "truss") {
       const start = useDoc.getState().doc!;
@@ -217,7 +241,7 @@ export function StagePanel() {
   const can3D = !no3D && webglAvailable();
   const cam: StageCamera = !can3D && camera === "perspective" ? "plan" : camera;
   const pick = useMemo(
-    () => (numbering ? { lights: true } : tool === "scenery" ? { scenery: true } : { lights: true, aims: tool === "aim", trusses: true }),
+    () => (numbering ? { lights: true } : tool === "scenery" ? { scenery: true } : tool === "points" ? { points: true } : { lights: true, aims: tool === "aim", trusses: true }),
     [numbering, tool],
   );
 
@@ -231,6 +255,10 @@ export function StagePanel() {
         ? selected.length
           ? t("Drag the round handle to where the selected lights should point.")
           : t("Select one or more lights, then drag the round handle to where they should point.")
+        : tool === "points"
+          ? doc.points?.length
+            ? t("Drag a point (in perspective, Shift: up and down): the heads tied to it are recalculated in every memory.")
+            : t("Add a point on the right, then drag it to its place on the stage.")
         : memoryId
           ? t("Drag a piece to move it in this memory only. Pieces that are not on stage in this memory are added from the list on the right.")
           : t("Add a piece on the right, then drag it on the stage. Size, turn and colour are on the right.");
@@ -253,6 +281,7 @@ export function StagePanel() {
             { value: "move", label: t("Move") },
             { value: "aim", label: t("Aim") },
             { value: "scenery", label: t("Scenery") },
+            { value: "points", label: t("Points") },
           ]}
         />
         <Button
@@ -291,10 +320,12 @@ export function StagePanel() {
           scenery={sceneryOfMemory}
           selectedScenery={tool === "scenery" ? sceneryId : null}
           detail={detail}
+          hotPoints={tool === "points" && pointId ? [pointId] : undefined}
+          drawnAim={tool !== "points"}
           showAims={tool === "aim" && !numbering}
           pick={pick}
           onPress={onPress}
-          onBox={!numbering && tool !== "scenery" ? onBox : undefined}
+          onBox={!numbering && tool !== "scenery" && tool !== "points" ? onBox : undefined}
           onNo3D={() => setNo3D(true)}
           className="gv-su-stagebox"
         />
@@ -303,7 +334,7 @@ export function StagePanel() {
           {hint}
           {cam === "perspective" ? <span className="gv-su-stagehint__nav"> {t("Mouse: left turns, right moves, wheel zooms.")}</span> : null}
           {tool === "move" || tool === "aim" ? <span className="gv-su-stagehint__nav"> {t("Hold X, Y or Z while dragging: that coordinate stays still.")}</span> : null}
-          <span className="gv-su-stagehint__nav"> {t("Keys: Del deletes, Ctrl D duplicates, Ins adds, M O G change tool, 1 2 3 stage / map / plot.")}</span>
+          <span className="gv-su-stagehint__nav"> {t("Keys: Del deletes, Ctrl D duplicates, Ins adds, M O G P change tool, 1 2 3 stage / map / plot.")}</span>
         </p>
       </div>
     </section>

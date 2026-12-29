@@ -1,3 +1,4 @@
+import { tidyTies } from "./points";
 import { uid } from "@theatre-suite/core";
 import { defaultChannels, fixtureType } from "./fixtureTypes";
 import { nextFreeAddress, occupiedChannels } from "./addresses";
@@ -386,7 +387,7 @@ export function addFixtures(doc: GranveloDoc, spec: AddFixturesSpec): { doc: Gra
 
 /** Removes several lights. The others keep their numbers and addresses. */
 export function removeFixtures(doc: GranveloDoc, ids: Id[]): GranveloDoc {
-  return ids.reduce((d, id) => removeFixture(d, id), doc);
+  return tidyTies(ids.reduce((d, id) => removeFixture(d, id), doc));
 }
 
 /**
@@ -433,6 +434,8 @@ export function duplicateFixtures(doc: GranveloDoc, ids: Id[]): { doc: GranveloD
       aim: { ...src.aim, x: round2(src.aim.x + dx) },
       broken: false,
     };
+    // Another head is hung in its own way: it keeps the travels, not the calibration.
+    if (src.head?.calibration) copy.head = { panRange: src.head.panRange, tiltRange: src.head.tiltRange };
     d = { ...d, fixtures: [...d.fixtures, copy] };
     created.push(copy.id);
   }
@@ -467,7 +470,7 @@ export function giveFirstFreeAddress(doc: GranveloDoc, id: Id): GranveloDoc {
 
 /** Changes the type of several lights (channels and beam go back to the defaults of the type). */
 export function changeFixtureTypes(doc: GranveloDoc, ids: Id[], typeId: FixtureTypeId): GranveloDoc {
-  return ids.reduce((d, id) => changeFixtureType(d, id, typeId), doc);
+  return tidyTies(ids.reduce((d, id) => changeFixtureType(d, id, typeId), doc));
 }
 
 /** True if the channels of a light are not the default ones of its type (changing the type would lose the changes). */

@@ -1732,7 +1732,7 @@ dependencies = [
 
 [[package]]
 name = "granvelo"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "dmx-engine",
  "getrandom 0.4.4",

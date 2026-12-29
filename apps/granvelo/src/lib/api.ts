@@ -40,6 +40,7 @@ export const api = {
   phoneInfo: () => call<PhoneInfo>("phone_info"),
   phoneNewCode: () => call<PhoneInfo>("phone_new_code"),
   phoneUpdate: (view: string) => call<void>("phone_update", { view }),
+  phonePad: (html: string) => call<void>("phone_pad", { html }),
   phonePlot: (html: string) => call<void>("phone_plot", { html }),
   /** Is the launcher installed ("Torna al launcher")? In the browser demo: yes, to see the button. */
   launcherAvailable: () => (isTauri ? call<boolean>("launcher_available") : Promise.resolve(typeof location !== "undefined" && location.search.includes("demo"))),

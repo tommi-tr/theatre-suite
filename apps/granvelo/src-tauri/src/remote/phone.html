@@ -77,6 +77,17 @@
   .plot svg { width: 100%; height: auto; display: block; }
   .plot [data-light] { cursor: pointer; }
   .plot .hit .gp-hit { fill: var(--accSoft); stroke: var(--acc); }
+  /* Instructions of the controller, made by the computer (PadPage.tsx). */
+  .pg { --pg-accent: var(--acc); --pg-accent-soft: var(--accSoft); --font-ui: "Segoe UI", system-ui, sans-serif; }
+  .pg-draw { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .pg-svg { display: block; width: 100%; min-width: 700px; height: auto; }
+  .pg h3 { margin: 16px 0 6px; }
+  .pg ol { margin: 0; padding-left: 20px; }
+  .pg-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px 20px; }
+  .pg-list li { display: grid; grid-template-columns: 58px 1fr; gap: 10px; }
+  .pg-list b { display: block; }
+  .pg-help { color: var(--t2); font-size: 13.5px; }
+  .pg-keys { display: flex; gap: 3px; justify-content: flex-end; }
   .plotbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
   .plotbar p { flex: 1; margin: 0; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -95,6 +106,7 @@
     <button data-tab="desk" aria-pressed="true">Banco</button>
     <button data-tab="map" aria-pressed="false">DMX</button>
     <button data-tab="plot" aria-pressed="false">Schema</button>
+    <button data-tab="pad" id="padtab" aria-pressed="false" data-t="Controller" hidden></button>
   </div>
 </header>
 <main>
@@ -132,6 +144,9 @@
     <div class="plot" id="plot"></div>
     <h3 data-t="List of lights"></h3>
     <table><thead><tr><th>N.</th><th data-t="Name"></th><th>DMX</th><th data-t="Type"></th></tr></thead><tbody id="list"></tbody></table>
+  </section>
+  <section id="tab-pad" hidden>
+    <div class="card" id="pad"></div>
   </section>
 </main>
 <div id="err"></div>
@@ -417,6 +432,16 @@
     if (tab === "desk") (full ? renderLights() : refreshValues());
     if (tab === "map") renderMap();
     if (tab === "plot") renderPlot();
+    const pad = !!(view && view.pad);
+    $("padtab").hidden = !pad;
+    if (tab === "pad") (pad ? renderPad() : goTab("desk"));
+  }
+
+  let padAt = 0;
+  async function renderPad() {
+    if (Date.now() - padAt < 2000) return;
+    padAt = Date.now();
+    try { $("pad").innerHTML = await (await fetch(`/api/pad?k=${K}`, { cache: "no-store" })).text(); } catch {}
   }
 
   let shape = "";
@@ -442,8 +467,8 @@
   function goTab(name) {
     tab = name;
     document.querySelectorAll(".tabs [data-tab]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tab === name)));
-    for (const k of ["desk", "map", "plot"]) $("tab-" + k).hidden = k !== tab;
-    plotAt = 0;
+    for (const k of ["desk", "map", "plot", "pad"]) $("tab-" + k).hidden = k !== tab;
+    plotAt = padAt = 0;
     infoKey = "";
     render(true);
   }

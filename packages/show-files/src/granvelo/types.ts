@@ -111,6 +111,46 @@ export type FixtureTypeId = (typeof FIXTURE_TYPE_IDS)[number];
 /** Where a light is: hanging on a truss (magnet), floating (in the house, between the wings…) or standing on the floor. */
 export type Mount = { kind: "truss"; trussId: Id } | { kind: "floating" } | { kind: "floor" };
 
+/**
+ * A place on the stage the moving heads can be tied to ("Leggio", "Centro"): moving it recalculates pan and tilt of every
+ * head tied to it, in every memory (see heads.ts).
+ */
+export interface StagePoint {
+  id: Id;
+  name: string;
+  /** Metres; `z` is the height the heads aim at (a face, the top of a desk). */
+  position: Vec3;
+}
+
+/** One reading of the calibration: with these pan and tilt (0–1 of their travel) the real head hits `at`. */
+export interface HeadSample {
+  pan: number;
+  tilt: number;
+  at: Vec3;
+}
+
+/** What the calibration found: how the real head is mounted (heads.ts, `HeadModel`). */
+export interface HeadCalibration {
+  samples: HeadSample[];
+  /** Where the drawing had the head then: if it is moved in the drawing, the real position moves with it. */
+  drawnAt: Vec3;
+  position: Vec3;
+  /** The frame of the head, 9 numbers (rows of a rotation matrix). */
+  rotation: number[];
+  panSign: 1 | -1;
+  /** Tilt (degrees) at the middle of its travel. */
+  tiltZero: number;
+  /** Typical error of the readings, degrees. */
+  error: number;
+}
+
+/** How a moving head moves; missing = 540° of pan, 270° of tilt, not calibrated. */
+export interface HeadSetup {
+  panRange: number;
+  tiltRange: number;
+  calibration?: HeadCalibration;
+}
+
 export interface Fixture {
   id: Id;
   /** Number of the light for people (in lists, prints, the desk). Unique positive integer; never recomputed by removals. */
@@ -138,6 +178,8 @@ export interface Fixture {
   unused: boolean;
   /** Marked as not working by "Controllo luci". Only a mark: it changes nothing in the output. */
   broken: boolean;
+  /** Moving heads only: travel of pan and tilt, calibration. */
+  head?: HeadSetup;
 }
 
 export type SceneryShape = "box" | "cone" | "sphere" | "plane" | "cylinder";
@@ -225,6 +267,8 @@ export interface Memory {
   state: MemoryState;
   scenery: SceneryPlacement[];
   transition: Transition;
+  /** Moving heads tied to a point of the stage in this memory: fixture id → point id. Missing = none. */
+  points?: Record<Id, Id>;
 }
 
 /** Settings that belong to the show (saved in the file), not to the computer. */
@@ -261,6 +305,10 @@ export interface GranveloDoc {
    * back returns it where it was. Missing = none.
    */
   skip?: Id[];
+  /** The places on the stage the moving heads can be tied to. Missing = none. */
+  points?: StagePoint[];
+  /** The marks on the floor the moving heads are calibrated on, the same for all of them. Missing = the usual ones. */
+  headMarks?: Vec3[];
   settings: DocSettings;
   /** Unknown top-level keys read from the file, written back unchanged. */
   extra: Record<string, unknown>;

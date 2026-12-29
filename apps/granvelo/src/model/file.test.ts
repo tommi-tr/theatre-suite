@@ -51,6 +51,14 @@ describe("file round trip", () => {
     expect(parse(serialize(doc, APP, NOW))).toEqual(doc);
   });
 
+  it("keeps the marks and the calibration of the moving heads", () => {
+    const d = demoDoc();
+    const at = { x: -3.5, y: 0.5, z: 0 };
+    const calibration = { samples: [{ pan: 0.4, tilt: 0.6, at }], drawnAt: at, position: at, rotation: [1, 0, 0, 0, 1, 0, 0, 0, 1], panSign: -1 as const, tiltZero: 0.5, error: 0.3 };
+    const doc = { ...d, headMarks: [at], fixtures: d.fixtures.map((f) => (f.number === 12 ? { ...f, head: { panRange: 540, tiltRange: 270, calibration } } : f)) };
+    expect(parse(serialize(doc, APP, NOW))).toEqual(doc);
+  });
+
   it("round-trips an empty new show", () => {
     const doc = newDocument({ title: "Vuoto" });
     expect(parse(serialize(doc, APP, NOW))).toEqual(doc);

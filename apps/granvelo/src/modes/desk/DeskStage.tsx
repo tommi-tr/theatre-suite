@@ -36,7 +36,10 @@ export function DeskStage() {
     }
     return null;
   };
-  const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery]);
+  const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery, points: doc.points }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery, doc.points]);
+  const ties = useDesk((s) => (s.blind ? s.blind.ties : s.ties));
+  // The points the selected heads are tied to stand out.
+  const hotPoints = useMemo(() => [...new Set(selection.flatMap((id) => (ties[id] ? [ties[id]] : [])))], [selection, ties]);
   const scenery = (blindMemory ?? liveMemory)?.scenery ?? "all";
   return (
     <div className="gv-dstage" data-blind={blind ? "" : undefined}>
@@ -48,6 +51,7 @@ export function DeskStage() {
         selected={selection}
         scenery={scenery}
         detail={detail}
+        hotPoints={hotPoints}
         pick={{ lights: true }}
         onPress={onPress}
         onNo3D={() => setNo3D(true)}
@@ -62,6 +66,7 @@ export function DeskStage() {
         selected={selection}
         scenery={scenery}
         detail={detail}
+        hotPoints={hotPoints}
         pick={{ lights: true }}
         onPress={onPress}
         className="gv-dstage__view gv-dstage__view--plan"

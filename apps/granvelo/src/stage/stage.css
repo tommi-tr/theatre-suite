@@ -188,3 +188,23 @@
   font-size: 12px;
   text-decoration: underline;
 }
+
+/* The points of the stage the moving heads can be tied to; the accent = tied to the selected heads, or chosen in the list. */
+.gv-stage2d__point path {
+  fill: rgba(11, 12, 15, 0.7);
+  stroke: var(--gv-stage-text);
+}
+.gv-stage2d__point line {
+  stroke: var(--gv-stage-text);
+  opacity: 0.6;
+}
+.gv-stage2d__point[data-hot] path,
+.gv-stage2d__point[data-hot] line {
+  stroke: var(--accent);
+}
+.gv-stage2d__point[data-hot] text {
+  fill: var(--accent);
+}
+.gv-stage2d__point[data-hit] {
+  cursor: grab;
+}

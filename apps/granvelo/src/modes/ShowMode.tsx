@@ -12,7 +12,7 @@ import { isTyping, questionOpen } from "./desk/parts";
 import { Nastro } from "./show/Nastro";
 import { DeskBar, GoBar, ShowBands, ShowFooter } from "./show/ShowBars";
 import { back, blackout, emergency, fadeToBlack, go, pause, showBlind, toggleLock } from "./show/actions";
-import { PadHold, usePadKeys } from "./show/pad";
+import { PadHold, PadHud, usePadKeys } from "./pad/Hud";
 import "./desk/desk.css";
 import "./show/show.css";
 
@@ -47,6 +47,7 @@ export function ShowMode() {
       <Nastro />
       <GoBar />
       <DeskBar />
+      <PadHud />
       {density !== "none" ? (
         <Splitter
           container={rootRef}

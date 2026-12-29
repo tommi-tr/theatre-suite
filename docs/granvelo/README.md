@@ -36,6 +36,8 @@ src/model/       pure TypeScript, no React — the foundations of the next phase
   ops.ts           document operations (add/remove light, channels, trusses, places, memories)
   desk.ts          the desk, pure: fader values → universe, "modified" compare, one intensity per light, colour picker,
                    groups, memory save / save as new / rename / renumber
+  points.ts        points of the stage, heads tied to them, recalculation (geometry: show-files heads.ts)
+  looks.ts         what the controller needs: solo, group, whites, hue, the faders of one light in order
   sequence.ts      order of the show (move, leave out / put back) and transitions (times cleaned 0…600 s, 1 decimal)
   show.ts          the Show engine, pure: GO / Indietro / Pausa / parte da sola / Blackout / FTB / Emergenza (see "The Show")
   reliability.ts   the reliability test (Settings → Test): the sequence through SimCore, accelerated, + document checks
@@ -57,6 +59,7 @@ src/modes/       Allestimento (list of lights, stage or address map, properties 
                  check/ = Controllo luci dialog (opened with ui.openDialog("check"), also for Show);
                  desk/ = Banco: Fader, Faders (LightCards, Masters: props only), DeskFaders (store-connected), DeskStage,
                  MemoryPanel (on stage box + list), ColorPicker, BlindButton/BlindBand, actions (questions), desk.css;
+                 pad/ = game controller: engine (buttons → desk/show), Hud, PadPage (instructions: screen, paper, phone);
                  show/ = Show: Nastro (the strip), ShowBars (GO bar, desk selector, bands, bottom bar, top-bar tools),
                  SequenceDialog, actions (messages, mode switch, Lock), show.css
 src/print/       electricians' prints: printData (pure), PrintSheets, PrintDialog (preview), printLayer (system print dialog)

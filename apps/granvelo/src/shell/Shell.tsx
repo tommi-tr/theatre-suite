@@ -27,6 +27,8 @@ import { ShowMode } from "../modes/ShowMode";
 import { CheckDialog } from "../modes/check/CheckDialog";
 import { GroupsDialog } from "../modes/desk/GroupsDialog";
 import { SequenceDialog } from "../modes/show/SequenceDialog";
+import { PadGuide } from "../modes/pad/PadGuide";
+import { usePadSetup } from "../modes/pad/usePadSetup";
 import { ShowTools } from "../modes/show/ShowBars";
 import { lockedSays, switchMode } from "../modes/show/actions";
 import { useShow } from "../store/show";
@@ -51,6 +53,7 @@ export function Shell() {
   // During the show, or with a real cable connected, the computer must not go to sleep.
   const onAir = useOutput((s) => s.status.link.state === "connected" || s.status.link.state === "lost");
   useKeepAwake(mode === "show" || onAir);
+  usePadSetup();
   const dialog = useUi((s) => s.dialog);
   const banner = useUi((s) => s.banner);
   const [maximized, setMaximized] = useState(false);
@@ -252,6 +255,7 @@ export function Shell() {
           <PrintDialog />
         </Suspense>
       ) : null}
+      {doc ? <PadGuide /> : null}
       <ConfirmHost />
       <AppToast />
     </div>

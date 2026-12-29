@@ -101,7 +101,7 @@ function execute(doc: GranveloDoc | null, e: ShowEffect) {
     case "emergencyOn": {
       if (!doc) return;
       // The emergency takes the output from the desk: nothing of it (a document change, Ctrl Z) may replace these lights.
-      useDesk.setState({ active: false });
+      useDesk.setState({ active: false, override: null });
       run(out.setUniverse(emergencyUniverse(doc, e.memoryId, useDesk.getState().values)));
       run(out.blackout(false));
       run(out.releaseBlack(0));

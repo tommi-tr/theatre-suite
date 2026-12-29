@@ -35,13 +35,15 @@ export interface FaderProps {
   tight?: boolean;
   /** An on/off light (a bulb that cannot be dimmed): every move ends at 0 or 255. */
   onOff?: boolean;
+  /** The fader the controller moves. */
+  current?: boolean;
 }
 
 const MAX = 255;
 const WHEEL_STEP = 5;
 const clamp = (v: number) => Math.min(MAX, Math.max(0, Math.round(v)));
 
-export function Fader({ value, onChange: change, label, color, swatch, sub, units, disabled, narrow, shortLabel, resetTo = 0, tight, onOff }: FaderProps) {
+export function Fader({ value, onChange: change, label, color, swatch, sub, units, disabled, narrow, shortLabel, resetTo = 0, tight, onOff, current }: FaderProps) {
   const t = useT();
   // On/off: any move up switches it on, any move down switches it off (wheel, arrows, drag, a typed value).
   const onChange = onOff ? (v: number) => change(v > value ? MAX : v < value ? 0 : value) : change;
@@ -88,7 +90,7 @@ export function Fader({ value, onChange: change, label, color, swatch, sub, unit
     return n === null ? null : units === "percent" ? Math.round((n * MAX) / 100) : Math.round(n);
   };
   return (
-    <div className={`gv-fader${narrow ? " gv-fader--narrow" : ""}${tight ? " gv-fader--tight" : ""}`} data-disabled={disabled ? "" : undefined} data-onoff={onOff ? "" : undefined}>
+    <div className={`gv-fader${narrow ? " gv-fader--narrow" : ""}${tight ? " gv-fader--tight" : ""}`} data-disabled={disabled ? "" : undefined} data-onoff={onOff ? "" : undefined} data-current={current ? "" : undefined}>
       <NumberField
         value={value}
         text={text}

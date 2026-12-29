@@ -2,7 +2,7 @@
 //!
 //! The technicians on stage open it on their phones (QR code + access code) to move the lights of the desk, call GO /
 //! Back / Pause, read the DMX address map and the light plot. The page only shows what the app pushes here
-//! (`phone_update`, `phone_plot`) and hands every command back to the app as the `phone-cmd` event: the phone goes
+//! (`phone_update`, `phone_plot`, `phone_pad`) and hands every command back to the app as the `phone-cmd` event: the phone goes
 //! through the same code as the buttons on screen (Lock, Blind and the emergency are respected there). Nothing leaves
 //! the local network.
 
@@ -28,6 +28,8 @@ struct State {
     rev: u64,
     /// The plan of the lights (SVG markup made by the app).
     plot: String,
+    /// The instructions of the controller (markup made by the app; empty = no controller in use).
+    pad: String,
     error: Option<String>,
 }
 
@@ -112,6 +114,7 @@ fn run(st: Arc<Mutex<State>>, app: AppHandle) {
                     }
                 }
                 ("GET", "/api/plot") => Response::html(st.lock().plot.clone()),
+                ("GET", "/api/pad") => Response::html(st.lock().pad.clone()),
                 ("POST", "/api/cmd") => match serde_json::from_slice::<serde_json::Value>(&req.body) {
                     Ok(v) if v.get("action").and_then(|a| a.as_str()).is_some() => {
                         let _ = app.emit("phone-cmd", v);
@@ -168,6 +171,12 @@ pub fn phone_update(p: tauri::State<'_, Phone>, view: String) {
 #[tauri::command]
 pub fn phone_plot(p: tauri::State<'_, Phone>, html: String) {
     p.st.lock().plot = html;
+}
+
+/// The instructions of the controller for the phone (markup made by the app).
+#[tauri::command]
+pub fn phone_pad(p: tauri::State<'_, Phone>, html: String) {
+    p.st.lock().pad = html;
 }
 
 #[cfg(test)]
