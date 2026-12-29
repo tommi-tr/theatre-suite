@@ -3,7 +3,7 @@ import { COLOR_FUNCTIONS } from "./fixtureTypes";
 import { captureState, stateValues } from "./memories";
 import { addMemory } from "./ops";
 import { applyMasters, intensityIndexes, patchValues, parseHex, rgbToHex, setColor, valuesOf, visibleLight, type Rgb } from "./universe";
-import { DMX_MAX, type Fixture, type FixtureValues, type GranveloDoc, type Group, type Id, type Memory, type MemoryBinding } from "./types";
+import { DMX_MAX, type Fixture, type FixtureValues, type GranveloDoc, type Group, type Id, type Memory, type MemoryBinding, type ColourLevels, type SavedColour } from "./types";
 
 /**
  * The pure part of the virtual desk (Banco, and Show in the next phase): the values "on the faders", what they make
@@ -14,6 +14,9 @@ import { DMX_MAX, type Fixture, type FixtureValues, type GranveloDoc, type Group
  */
 
 const clamp = (v: number) => (Number.isFinite(v) ? Math.min(DMX_MAX, Math.max(0, Math.floor(v + 0.5))) : 0);
+
+/** The lights in the order of their numbers: the cards of the desk, and "next light" on the controller. */
+export const byNumber = (fixtures: readonly Fixture[]): Fixture[] => [...fixtures].sort((a, b) => a.number - b.number);
 
 /** Every light at zero. */
 export function emptyValues(doc: Pick<GranveloDoc, "fixtures">): FixtureValues {
@@ -161,6 +164,46 @@ export function applyColor(doc: Pick<GranveloDoc, "fixtures">, values: FixtureVa
     if (!want.has(f.id) || !hasColorPicker(f)) continue;
     const row = setColor(f, valuesOf(f, out), rgb as Rgb);
     out = { ...out, [f.id]: row };
+  }
+  return out;
+}
+
+/** The level of each colour channel of a light. */
+export function colourLevels(f: Pick<Fixture, "channels">, row: readonly number[]): ColourLevels {
+  const out: ColourLevels = {};
+  f.channels.forEach((c, i) => {
+    if (COLOR_FUNCTIONS.includes(c.function)) out[c.function as keyof ColourLevels] ??= row[i] ?? 0;
+  });
+  return out;
+}
+
+export const sameLevels = (a: ColourLevels, b: ColourLevels): boolean => Object.keys({ ...a, ...b }).every((k) => a[k as keyof ColourLevels] === b[k as keyof ColourLevels]);
+
+/** Keeps the colour a light has now in the palette of the show; null when it is there already, or every colour is at zero. */
+export function saveColour(doc: GranveloDoc, f: Pick<Fixture, "channels" | "typeId">, row: readonly number[]): GranveloDoc | null {
+  const levels = colourLevels(f, row);
+  if (!Object.values(levels).some(Boolean) || doc.colours?.some((c) => sameLevels(c.levels, levels))) return null;
+  return { ...doc, colours: [...(doc.colours ?? []), { id: uid(), hex: pickerColor(f, row), levels }] };
+}
+
+export function removeColour(doc: GranveloDoc, id: Id): GranveloDoc {
+  const { colours = [], ...rest } = doc;
+  const left = colours.filter((c) => c.id !== id);
+  return left.length ? { ...rest, colours: left } : rest;
+}
+
+/** A saved colour on lights: exactly as it was on the ones with the same colour channels, as near as they can on the others. */
+export function applySavedColour(doc: Pick<GranveloDoc, "fixtures">, values: FixtureValues, ids: readonly Id[], c: SavedColour): FixtureValues {
+  let out = values;
+  const keys = Object.keys(c.levels).sort().join();
+  const { red = 0, green = 0, blue = 0 } = c.levels;
+  const rgb = keys === "blue,green,red" ? { r: red, g: green, b: blue } : parseHex(c.hex);
+  for (const f of doc.fixtures) {
+    if (!ids.includes(f.id) || !hasColorPicker(f)) continue;
+    const row = valuesOf(f, out);
+    const same = Object.keys(colourLevels(f, row)).sort().join() === keys;
+    const next = same ? row.map((v, i) => c.levels[f.channels[i].function as keyof ColourLevels] ?? v) : rgb ? setColor(f, row, rgb) : row;
+    out = { ...out, [f.id]: next };
   }
   return out;
 }

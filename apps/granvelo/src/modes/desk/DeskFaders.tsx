@@ -4,7 +4,7 @@ import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
 import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
-import { setGroupLevel } from "../../model/desk";
+import { byNumber, setGroupLevel } from "../../model/desk";
 import { Masters, LightCards, type Density, type SelectMode } from "./Faders";
 import { createGroupFromSelection, deleteGroupAsk, renameGroupTo } from "./actions";
 import { usePadActive } from "../pad/Hud";
@@ -48,7 +48,7 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
   const cursor = useUi((s) => s.fixtureId);
   const light = padActive ? doc.fixtures.find((f) => f.id === cursor && !f.unused) : undefined;
   const stop = light && stopFor(light, chosen, !!doc.points?.length);
-  const fixtures = useMemo(() => doc.fixtures, [doc.fixtures]);
+  const fixtures = useMemo(() => byNumber(doc.fixtures), [doc.fixtures]);
   return (
     <div className={`gv-faders gv-faders--${density}`}>
       {density !== "mini" ? (

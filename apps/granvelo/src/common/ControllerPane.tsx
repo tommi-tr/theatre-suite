@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { assignPad, padButtonName, pads, usePadState, useT } from "@theatre-suite/core";
+import { PAD_ORDERS, assignPad, padButtonName, usePadState, useT } from "@theatre-suite/core";
 import { Button, PadAssign, Segmented, SettingsRow as Row, StatusLight, Switch } from "@theatre-suite/ui";
 import { DEFAULT_PAD_MAP, PAD_ACTIONS, padActionLabel, padPress, usualPad, type PadSpeed } from "../lib/pad";
-import { useSettings } from "../store/settings";
+import { useSettings, type Settings } from "../store/settings";
 import { useUi } from "../store/ui";
 import { showSide } from "../side/store";
 import { PadLearn } from "./PadLearn";
@@ -18,14 +18,16 @@ export function ControllerPane() {
   const kind = pad?.kind ?? "playstation";
   if (learning) return <PadLearn onDone={() => setLearning(false)} />;
   const forget = () => {
-    const id = pads.raw()?.id;
-    if (!id) return;
-    const { [id]: _gone, ...padLayouts } = s.padLayouts;
+    if (!pad) return;
+    const { [pad.id]: _gone, ...padLayouts } = s.padLayouts;
     update({ padLayouts });
   };
+  const learned = pad ? s.padLayouts[pad.id] : undefined;
+  const isOrder = (o: keyof typeof PAD_ORDERS) => JSON.stringify(learned) === JSON.stringify(PAD_ORDERS[o]);
+  const order = !learned || isOrder("direct") ? "direct" : isOrder("adapter") ? "adapter" : "own";
   return (
     <>
-      <Row label={t("Use a controller")} hint={t("A PlayStation controller, or another one, moves the lights and gives GO in Desk and Show. It waits while a window is open; with Lock on only the commands of the evening work.")}>
+      <Row label={t("Use a controller")} hint={t("Moves the lights and gives GO in Desk and Show. It waits while a window is open; with Lock on only the commands of the evening work.")}>
         <Switch checked={s.gamepad} label={t("Use a controller")} onChange={(gamepad) => update({ gamepad })} />
       </Row>
       <div className="gv-pad__state" role="status">
@@ -34,12 +36,37 @@ export function ControllerPane() {
           {!pad
             ? t("Connect it by USB or Bluetooth and press any button on it.")
             : !pad.standard
-              ? t("Its buttons may be in another order: press “Recognise the buttons”.")
+              ? t("Windows does not know its buttons: press them, and if the wrong one lights up try the other order below.")
               : last
                 ? t("Last button: {b}", { b: padButtonName(last, kind) })
                 : t("Press a button: it lights up here.")}
         </span>
       </div>
+      <Row label={t("Type of controller")} hint={t("Names and drawing of the buttons. Automatic recognises it by itself; other brands are nearly always seen as Xbox. The commands stay in the same places.")}>
+        <Segmented<Settings["padLook"]>
+          small
+          ariaLabel={t("Type of controller")}
+          value={s.padLook}
+          onChange={(padLook) => update({ padLook })}
+          options={[
+            { value: "auto", label: t("Automatic kind") },
+            { value: "playstation", label: "PlayStation" },
+            { value: "xbox", label: "Xbox" },
+            { value: "nintendo", label: "Nintendo" },
+          ]}
+        />
+      </Row>
+      {pad && !pad.known ? (
+        <Row label={t("Order of the buttons")} hint={t("Windows does not know this controller. Try A, then B; if neither is right, press “Recognise the buttons”.")}>
+          <Segmented<"direct" | "adapter" | "own">
+            small
+            ariaLabel={t("Order of the buttons")}
+            value={order}
+            onChange={(o) => o !== "own" && update({ padLayouts: { ...s.padLayouts, [pad.id]: PAD_ORDERS[o] } })}
+            options={[{ value: "direct", label: "A" }, { value: "adapter", label: "B" }, ...(order === "own" ? [{ value: "own" as const, label: t("Recognised") }] : [])]}
+          />
+        </Row>
+      ) : null}
       <div className="gv-padset__tools">
         <Button
           variant="sm"

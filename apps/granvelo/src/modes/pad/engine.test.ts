@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PAD_BUTTONS, makeT, type PadButton } from "@theatre-suite/core";
+import { PAD_BUTTONS, makeT, pads, type PadButton } from "@theatre-suite/core";
 import { DICTS } from "../../i18n";
+import { stickColour } from "../../lib/pad";
 import { captureState } from "../../model/memories";
 import { headLooksAt } from "../../model/heads";
 import { addPoint } from "../../model/points";
@@ -12,7 +13,7 @@ import { useOutput } from "../../store/output";
 import { DEFAULT_SETTINGS, useSettings } from "../../store/settings";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
-import { memoryStep, startPad, stickColour, usePad } from "./engine";
+import { memoryStep, startPad, usePad } from "./engine";
 
 /** The whole way: buttons of a (fake) controller → desk store → what goes to the lights. */
 
@@ -103,13 +104,20 @@ describe("the controller on the desk", () => {
     expect(last().slice(29, 32)).toEqual([0, 0, 0]);
   });
 
-  it("○ held: the group; a light in no group says so", () => {
+  it("○ held: only the group; a light in no group says so", () => {
+    useDesk.getState().apply((_, v) => ({ ...v, h1: head.channels.map((c) => (c.function === "dimmer" ? 200 : 128)) }));
+    run(60);
+    const before = last();
+    const main = 9 + head.channels.findIndex((c) => c.function === "dimmer");
+    expect(before[main]).toBe(200);
     down = ["circle"];
     run(60);
     expect(last().slice(29, 32)).toEqual([255, 255, 255]);
     expect(last()[39]).toBe(255);
+    expect(last()[main]).toBe(0);
     down = [];
     run(60);
+    expect(last()).toEqual(before);
     useUi.getState().selectFixture("h1");
     tap("circle");
     expect(says()).toMatch(/not in any group/);
@@ -124,7 +132,7 @@ describe("the controller on the desk", () => {
     expect(last()).toEqual(before);
   });
 
-  it("← → choose the fader, ↑ moves it, □ held brings it to zero and never raises it", () => {
+  it("← → choose the fader, ↑ moves it, □ held brings it to the minimum, and from there to the maximum", () => {
     useUi.getState().selectFixture("c3");
     tap("up");
     expect(desk().values.c3).toEqual([105]);
@@ -138,7 +146,17 @@ describe("the controller on the desk", () => {
     tap("square", 700);
     expect(desk().values.c3).toEqual([0]);
     tap("square", 700);
+    expect(desk().values.c3).toEqual([255]);
+    tap("down");
+    tap("square", 700); // from halfway: down
     expect(desk().values.c3).toEqual([0]);
+    useDesk.getState().apply((_, v) => ({ ...v, p2: [100, 50, 0] }));
+    useUi.getState().selectFixture("p2");
+    tap("square", 700);
+    expect(desk().values.p2).toEqual([0, 0, 0]);
+    tap("square", 700); // the colour comes back, at full
+    expect(desk().values.p2).toEqual([255, 128, 0]);
+    useDesk.getState().apply((_, v) => ({ ...v, p2: [10, 20, 30] }));
     useUi.getState().selectFixture("p2");
     tap("right"); // from the intensity to red
     tap("right"); // green
@@ -225,7 +243,35 @@ describe("the controller on the desk", () => {
   });
 });
 
+describe("the lights with R1", () => {
+  it("go in the order of their numbers, whatever the order in the file or on the trusses", () => {
+    useDoc.getState().change((d) => ({ ...d, fixtures: [...d.fixtures].reverse() }));
+    const numbers = doc().fixtures.map((f) => f.number).sort((a, b) => a - b);
+    useUi.getState().selectFixture(doc().fixtures.find((f) => f.number === numbers[0])!.id);
+    const seen = numbers.map(() => {
+      const n = doc().fixtures.find((f) => f.id === useUi.getState().fixtureId)!.number;
+      tap("r1");
+      return n;
+    });
+    expect(seen).toEqual(numbers);
+  });
+});
+
 describe("the controller in the Show", () => {
+  it("GO plays the memory that was made ready, from the button chosen for it, also one that was not learned", () => {
+    useUi.setState({ mode: "show" });
+    useShow.getState().dispatch({ type: "onStage", id: "m2" });
+    useShow.getState().dispatch({ type: "setReady", id: "m1" });
+    useSettings.getState().update({ padMap: { ...useSettings.getState().settings.padMap, go: "touchpad" } });
+    const id = pads.getState().pad!.id;
+    pads.setLayouts({ [id]: { buttons: { cross: { button: 0 }, circle: { button: 1 } }, sticks: {} } });
+    run(100);
+    tap("touchpad");
+    pads.setLayouts({});
+    expect(fadeTo).toHaveBeenCalledTimes(1);
+    expect(desk().liveMemoryId).toBe("m1");
+  });
+
   it("R2 only chooses what ✕ will play", () => {
     useUi.setState({ mode: "show" });
     useShow.getState().dispatch({ type: "onStage", id: "m1" });

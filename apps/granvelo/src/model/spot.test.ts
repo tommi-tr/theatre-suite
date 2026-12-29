@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { headLooksAt, withHeadPosition } from "./heads";
-import { moveSpot, type SpotMove } from "./spot";
+import { aimHead, guessHead, headLooksAt, modelLooksAt, withHeadPosition } from "./heads";
+import { moveModelSpot, moveSpot, type SpotMove } from "./spot";
 import { docWith, light } from "./testkit";
 import type { Fixture, Vec3 } from "./types";
 
@@ -53,5 +53,31 @@ describe("the spot moved on the plan", () => {
     const { end } = push(hung, 0.1, 0, 2, up);
     expect(end.z).toBe(0);
     expect(Math.abs(end.x)).toBeLessThanOrEqual(doc.stage.width / 2 + 2.1);
+  });
+});
+
+describe("the spot while a head is calibrated", () => {
+  it("after two corners the stick goes right and to the back on the real stage too, with no borders", () => {
+    // The real head hangs turned by 70°, its pan runs the other way, and it is 30 cm from where it is drawn.
+    const [c, s] = [Math.cos(1.22), Math.sin(1.22)];
+    const real = { position: { x: -1.7, y: 1.2, z: 5 }, rotation: [c, -s, 0, s, c, 0, 0, 0, 1], panSign: -1 as const, tiltZero: 0, panRange: 540, tiltRange: 270 };
+    const { width, depth } = doc.stage;
+    const at = [{ x: -width / 2, y: 0, z: 0 }, { x: width / 2, y: 0, z: 0 }];
+    const samples = at.map((p) => ({ ...aimHead(real, p), at: p }));
+    const m = guessHead(samples, turned.position, { panRange: 540, tiltRange: 270 })!;
+    expect(m).not.toBeNull();
+    let pos = { pan: samples[1].pan, tilt: samples[1].tilt };
+    let move: ReturnType<typeof moveModelSpot> | undefined;
+    for (let k = 0; k < 80; k++) {
+      move = moveModelSpot(m, pos, { x: 0, y: depth / 80 }, 0.025, move);
+      pos = { pan: move.pan, tilt: move.tilt };
+    }
+    const end = modelLooksAt(real, pos);
+    expect(Math.hypot(end.x - width / 2, end.y - depth)).toBeLessThan(1);
+    for (let k = 0; k < 80; k++) {
+      move = moveModelSpot(m, pos, { x: 0.05, y: 0 }, 0.025, move);
+      pos = { pan: move.pan, tilt: move.tilt };
+    }
+    expect(modelLooksAt(real, pos).x).toBeGreaterThan(width / 2 + 2.5);
   });
 });

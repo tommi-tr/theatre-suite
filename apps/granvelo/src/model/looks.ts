@@ -24,13 +24,6 @@ export function soloValues(doc: Lights, values: FixtureValues, ids: readonly Id[
   return out;
 }
 
-/** The lights as they are, with these ones white at full. */
-export function liftValues(doc: Lights, values: FixtureValues, ids: readonly Id[]): FixtureValues {
-  const out = { ...values };
-  for (const f of doc.fixtures) if (ids.includes(f.id)) out[f.id] = whiteRow(f, valuesOf(f, values));
-  return out;
-}
-
 /** The lights of every group a light is in (itself included), or none when it is in no group. */
 export function groupMates(doc: Pick<GranveloDoc, "groups" | "fixtures">, id: Id): Id[] {
   const mates = new Set(doc.groups.filter((g) => g.fixtureIds.includes(id)).flatMap((g) => g.fixtureIds));
@@ -81,15 +74,20 @@ export function withWhite(f: Fixture, row: readonly number[], white: White): num
   );
 }
 
+/** The colour at a place of the wheel: `hue` in turns (0–1), `sat` 0–1. */
+export function hueRgb(hue: number, sat: number): { r: number; g: number; b: number } {
+  const at = (n: number) => {
+    const k = (n + hue * 6) % 6;
+    return Math.round(255 * (1 - sat * Math.max(0, Math.min(k, 4 - k, 1))));
+  };
+  return { r: at(5), g: at(3), b: at(1) };
+}
+
 /** `hue` in turns (0–1), `sat` 0–1, on every light among `ids` that can: RGB, or the position of a colour wheel. */
 export function withHue(doc: Lights, values: FixtureValues, ids: readonly Id[], hue: number, sat: number): FixtureValues {
   let out = values;
   const h = ((hue % 1) + 1) % 1;
-  const at = (n: number) => {
-    const k = (n + h * 6) % 6;
-    return Math.round(255 * (1 - sat * Math.max(0, Math.min(k, 4 - k, 1))));
-  };
-  const rgb = { r: at(5), g: at(3), b: at(1) };
+  const rgb = hueRgb(h, sat);
   for (const f of doc.fixtures) {
     if (!ids.includes(f.id) || !canColour(f)) continue;
     const row = valuesOf(f, out);

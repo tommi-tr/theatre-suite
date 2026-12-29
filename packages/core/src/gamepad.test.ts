@@ -362,6 +362,39 @@ describe("a controller whose layout is not known", () => {
     b.press("Cheap pad", 20, "circle"); // its second button
     expect(got).toEqual(["press cross"]);
   });
+  it("a button that was not learned works where the browser knows it is, unless that place is of another", () => {
+    const l = { buttons: { cross: { button: 1 }, circle: { button: 0 } }, sticks: {} };
+    const raw = { buttons: PAD_BUTTONS.map((b) => b === "touchpad" || b === "circle"), axes: [] };
+    const down = (known: boolean) => PAD_BUTTONS.filter((_, i) => applyPadLayout(raw, l, known).buttons[i]);
+    expect(down(true)).toEqual(["cross", "touchpad"]);
+    expect(down(false)).toEqual(["cross"]);
+  });
+  it("a pad Windows does not know is read in the usual order of those pads", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    m.listen({ enabled: () => true, onEvent: () => {} });
+    const axes = [0, 0, 1, 0, 0, -1, 0, 0, 0, 0.14];
+    const buttons = Array.from({ length: 13 }, (_, i) => ({ pressed: i === 1, touched: false, value: 0 }));
+    b.connect("USB pad");
+    b.tilt("USB pad", 20, axes, { mapping: "", buttons });
+    expect(m.getState()).toMatchObject({ down: ["cross", "down"], pad: { standard: true } });
+    b.unplug();
+    b.connect("USB pad", { mapping: "", buttons, axes });
+    expect(m.getState()).toMatchObject({ down: ["cross", "down"], pad: { standard: false, known: false } });
+    expect(m.sticks()).toMatchObject({ rx: 1, ry: -1 });
+  });
+  it("the kind can be chosen: names and drawing follow it", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    m.subscribe(() => {});
+    b.connect(SENSE);
+    m.setKind("xbox");
+    expect(m.getState().pad?.kind).toBe("xbox");
+    m.setKind(null);
+    expect(m.getState().pad?.kind).toBe("dualsense");
+    expect(padKind("Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)")).toBe("nintendo");
+    expect([padButtonName("cross", "nintendo"), padButtonName("share", "dualsense"), padButtonName("l3", "xbox")]).toEqual(["B", "Create", "LS"]);
+  });
   it("is kept only when it makes sense", () => {
     expect(readPadLayout({ buttons: { cross: { button: 3 }, circle: { button: -1 }, up: { axis: 9, value: "x" } }, sticks: { lx: { axis: 0 } } })).toEqual({ buttons: { cross: { button: 3 } }, sticks: { lx: { axis: 0, sign: 1 } } });
     expect(readPadLayout("nonsense")).toBeNull();

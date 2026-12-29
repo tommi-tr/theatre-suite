@@ -1,4 +1,4 @@
-import { aimHead, headLooksAt, headModel, headMoved, readHeadPosition, withHeadPosition } from "./heads";
+import { aimHead, headLooksAt, headModel, headMoved, modelLooksAt, readHeadPosition, withHeadPosition, type HeadModel } from "./heads";
 import type { Fixture, GranveloDoc, Vec3 } from "./types";
 
 /**
@@ -22,6 +22,24 @@ export interface SpotMove {
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
+type Position = { pan: number; tilt: number };
+/** From `pos` towards `aim`, as far as a head may turn in `dt` seconds. */
+function turned(m: HeadModel, pos: Position, aim: Position, dt: number): Position {
+  const turn = (a: number, b: number, range: number) => a + clamp(b - a, (-MAX_TURN * dt) / range, (MAX_TURN * dt) / range);
+  return { pan: turn(pos.pan, aim.pan, m.panRange), tilt: turn(pos.tilt, aim.tilt, m.tiltRange) };
+}
+
+/**
+ * The same movement while a head is being calibrated: its model is only an idea, so the spot has no borders (the real
+ * corner may be farther than it seems). `before` is what the last call gave, as long as nothing else moved the head.
+ */
+export function moveModelSpot(m: HeadModel, pos: Position, by: { x: number; y: number }, dt: number, before?: { target: Vec3 } & Position): { target: Vec3 } & Position {
+  const from = before && before.pan === pos.pan && before.tilt === pos.tilt ? before.target : { ...modelLooksAt(m, pos), z: 0 };
+  const ways = [{ x: from.x + by.x, y: from.y + by.y, z: 0 }, { x: from.x + by.x, y: from.y, z: 0 }, { x: from.x, y: from.y + by.y, z: 0 }];
+  const target = ways.find((p) => aimHead(m, p, pos).reached) ?? from;
+  return { target, ...turned(m, pos, aimHead(m, target, pos), dt) };
+}
+
 /** `by`: metres on the plan (x to the right seen from the audience, y towards the back). `f` must be a moving head. */
 export function moveSpot(f: Fixture, doc: Pick<GranveloDoc, "trusses" | "stage">, row: readonly number[], by: { x: number; y: number }, dt: number, before?: SpotMove): { row: number[]; move: SpotMove } {
   const model = headModel(f, doc);
@@ -43,8 +61,7 @@ export function moveSpot(f: Fixture, doc: Pick<GranveloDoc, "trusses" | "stage">
   const reach = (p: Vec3) => aimHead(model, p, pos).reached;
   const target = ways.find(reach) ?? (reach({ ...from, z: 0 }) ? { ...from, z: 0 } : ways[0]);
   const aim = aimHead(model, target, pos);
-  const turn = (a: number, b: number, range: number) => a + clamp(b - a, (-MAX_TURN * dt) / range, (MAX_TURN * dt) / range);
-  const next = { pan: turn(pos.pan, aim.pan, model.panRange), tilt: turn(pos.tilt, aim.tilt, model.tiltRange) };
+  const next = turned(model, pos, aim, dt);
   const out = withHeadPosition(f, row, next);
   return { row: out, move: { target, ...next, row: out } };
 }

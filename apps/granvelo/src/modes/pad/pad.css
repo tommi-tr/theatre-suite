@@ -157,6 +157,31 @@
   margin: 16px 0 6px;
   font-size: 13px;
 }
+.pg-how {
+  display: grid;
+  grid-template-columns: 1fr 250px;
+  gap: 8px 24px;
+  align-items: start;
+}
+.pg-wheel {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.pg-wheel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pg-wheel figcaption {
+  margin-top: 4px;
+  color: var(--text-2);
+}
+@media (max-width: 640px) {
+  .pg-how {
+    grid-template-columns: 1fr;
+  }
+}
 .pg ol {
   margin: 0;
   padding-left: 20px;

@@ -40,11 +40,12 @@ export type PadButton = (typeof PAD_BUTTONS)[number];
 
 export const isPadButton = (v: unknown): v is PadButton => PAD_BUTTONS.includes(v as PadButton);
 
-export type PadKind = "dualsense" | "dualshock" | "playstation" | "xbox" | "generic";
+export type PadKind = "dualsense" | "dualshock" | "playstation" | "xbox" | "nintendo" | "generic";
 
 /** What controller this is, from the name the browser gives ("… (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)"). */
 export function padKind(id: string): PadKind {
   if (/xbox|xinput|045e/i.test(id)) return "xbox";
+  if (/nintendo|057e|joy-?con|^\s*pro controller/i.test(id)) return "nintendo";
   if (/dualsense|0ce6|0df2/i.test(id)) return "dualsense";
   if (/dualshock|05c4|09cc|0ba0/i.test(id)) return "dualshock";
   // "Wireless Controller" alone is how Windows and macOS call Sony's pads; other brands put their own name before it.
@@ -68,6 +69,8 @@ export function padName(id: string): string {
       return "PlayStation";
     case "xbox":
       return "Xbox";
+    case "nintendo":
+      return "Nintendo";
     default:
       // Chromium: "Name (Vendor: …)"; WebKit/Firefox: "054c-0ce6-Name".
       return id.replace(/\s*\(.*$/, "").replace(/^[0-9a-f]{1,4}-[0-9a-f]{1,4}-/i, "").trim() || "—";
@@ -96,8 +99,12 @@ const PS_NAMES: Record<PadButton, string> = {
 };
 const XBOX_NAMES: Partial<Record<PadButton, string>> = { cross: "A", circle: "B", square: "X", triangle: "Y", l1: "LB", r1: "RB", l2: "LT", r2: "RT", share: "View", options: "Menu", l3: "LS", r3: "RS", ps: "Xbox", touchpad: "Share" };
 
+/** By position, as everything here: the lower button of the four is `cross`, "B" on a Nintendo controller. */
+const NINTENDO_NAMES: Partial<Record<PadButton, string>> = { cross: "B", circle: "A", square: "Y", triangle: "X", l1: "L", r1: "R", l2: "ZL", r2: "ZR", share: "−", options: "+", l3: "LS", r3: "RS", ps: "Home", touchpad: "Capture" };
+const NAMES: Partial<Record<PadKind, Partial<Record<PadButton, string>>>> = { xbox: XBOX_NAMES, nintendo: NINTENDO_NAMES, dualsense: { share: "Create" } };
+
 /** What is written on a button, as text (for tooltips, menus and messages). */
-export const padButtonName = (b: PadButton, kind: PadKind = "playstation"): string => (kind === "xbox" ? XBOX_NAMES[b] : undefined) ?? PS_NAMES[b];
+export const padButtonName = (b: PadButton, kind: PadKind = "playstation"): string => NAMES[kind]?.[b] ?? PS_NAMES[b];
 
 /* ------------------------------------------------------------------ */
 /* From readings to events                                              */
@@ -208,14 +215,39 @@ const inputDown = (raw: PadRaw, i: PadInput): boolean => {
   return near(v, i.value);
 };
 
-/** The reading of a controller put in the standard order with what was learned of it. */
-export function applyPadLayout(raw: PadRaw, l: PadLayout): { buttons: boolean[]; axes: number[] } {
+/** The four arrows as Windows gives them on pads it does not know: one axis, a value for each direction. */
+const HAT = { up: { axis: 9, value: -1 }, right: { axis: 9, value: -0.43 }, down: { axis: 9, value: 0.14 }, left: { axis: 9, value: 0.71 } } as const;
+const inOrder = (list: readonly PadButton[]): PadLayout["buttons"] => Object.fromEntries(list.map((b, button) => [b, { button }]));
+/**
+ * The two orders in which nearly all the controllers without a standard layout give their buttons on Windows:
+ * `direct` = most USB pads (and the "D" switch of many brands), `adapter` = PlayStation 2 style pads and their adapters.
+ */
+export const PAD_ORDERS: Readonly<Record<"direct" | "adapter", PadLayout>> = {
+  direct: {
+    buttons: { ...inOrder(["square", "cross", "circle", "triangle", "l1", "r1", "l2", "r2", "share", "options", "l3", "r3", "ps", "touchpad"]), ...HAT },
+    sticks: { lx: { axis: 0, sign: 1 }, ly: { axis: 1, sign: 1 }, rx: { axis: 2, sign: 1 }, ry: { axis: 5, sign: 1 } },
+  },
+  adapter: {
+    buttons: { ...inOrder(["triangle", "circle", "cross", "square", "l2", "r2", "l1", "r1", "share", "options", "l3", "r3"]), ...HAT },
+    sticks: { lx: { axis: 0, sign: 1 }, ly: { axis: 1, sign: 1 }, rx: { axis: 5, sign: 1 }, ry: { axis: 2, sign: 1 } },
+  },
+};
+/** Ten axes with the arrows on the last one: how Windows shows a pad it does not know. */
+const looksDirect = (raw: PadRaw) => raw.axes.length === 10 && raw.buttons.length >= 10;
+
+/**
+ * The reading of a controller put in the standard order with what was learned of it. `known`: the browser knows its layout
+ * too, so a button that was not learned (the touchpad, Share…) still works where the browser says it is.
+ */
+export function applyPadLayout(raw: PadRaw, l: PadLayout, known = false): { buttons: boolean[]; axes: number[] } {
+  const taken = new Set(Object.values(l.buttons).flatMap((i) => ("button" in i ? [i.button] : [])));
+  const down = (b: PadButton, i: number) => (l.buttons[b] ? inputDown(raw, l.buttons[b]) : known && !taken.has(i) && !!raw.buttons[i]);
   const axis = (k: keyof PadSticks) => {
     const a = l.sticks[k];
     return a ? (raw.axes[a.axis] ?? 0) * a.sign : 0;
   };
   // Some hats say two arrows at once with a value in between: only the learned positions count.
-  return { buttons: PAD_BUTTONS.map((b) => !!l.buttons[b] && inputDown(raw, l.buttons[b]!)), axes: [axis("lx"), axis("ly"), axis("rx"), axis("ry")] };
+  return { buttons: PAD_BUTTONS.map(down), axes: [axis("lx"), axis("ly"), axis("rx"), axis("ry")] };
 }
 
 /** What the learner has to say at each reading. */
@@ -365,6 +397,8 @@ export interface PadInfo {
   standard: boolean;
   /** Its layout was learned by pressing its buttons (`setLayouts`). */
   learned: boolean;
+  /** The browser itself knows its layout. */
+  known: boolean;
   canVibrate: boolean;
 }
 
@@ -409,6 +443,8 @@ export interface PadMonitor {
   raw(): (PadRaw & { id: string }) | null;
   /** The layouts learned, by the id of the controller: they come before the one of the browser. */
   setLayouts(layouts: Readonly<Record<string, PadLayout>>): void;
+  /** The kind chosen by the person (names and drawing of the buttons); null = recognised by itself. */
+  setKind(kind: PadKind | null): void;
   /** A short vibration, where the controller and the system can do it. */
   vibrate(v?: PadVibration): void;
 }
@@ -459,6 +495,7 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
   let sticks: PadSticks = STICKS_AT_REST;
   let positions: PadSticks = STICKS_AT_REST;
   let layouts: Readonly<Record<string, PadLayout>> = {};
+  let chosen: PadKind | null = null;
   const watchers = new Set<() => void>();
   interface Entry {
     tracker: PadTracker;
@@ -538,19 +575,21 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
     }
     const learned = layouts[p.id];
     const read = { buttons: p.buttons.map((b) => b.pressed), axes: [...(p.axes ?? [])] };
-    const standard = !!learned || p.mapping === "standard";
-    const { buttons: raw, axes } = learned ? applyPadLayout(read, learned) : read;
+    const known = p.mapping === "standard";
+    const standard = !!learned || known;
+    const layout = learned ?? (!known && looksDirect(read) ? PAD_ORDERS.direct : null);
+    const { buttons: raw, axes } = layout ? applyPadLayout(read, layout, known) : read;
     const down = PAD_BUTTONS.filter((_, i) => raw[i]);
     const pressed = down.filter((b) => fresh || !state.down.includes(b));
     if (fresh || pressed.length || down.length !== state.down.length)
       set({
-        pad: fresh || !state.pad ? { id: p.id, kind: padKind(p.id), name: padName(p.id), playstation: isPlayStation(p.id), standard, learned: !!learned, canVibrate: !!actuatorOf(p)?.playEffect } : state.pad,
+        pad: fresh || !state.pad ? { id: p.id, kind: chosen ?? padKind(p.id), name: padName(p.id), playstation: isPlayStation(p.id), standard, learned: !!learned, known, canVibrate: !!actuatorOf(p)?.playEffect } : state.pad,
         down,
         last: pressed.at(-1) ?? (fresh ? null : state.last),
       });
     const now = src.now();
-    sticks = readSticks(axes, standard);
-    positions = { lx: axes[0] ?? 0, ly: axes[1] ?? 0, rx: standard ? (axes[2] ?? 0) : 0, ry: standard ? (axes[3] ?? 0) : 0 };
+    sticks = readSticks(axes, standard || !!layout);
+    positions = { lx: axes[0] ?? 0, ly: axes[1] ?? 0, rx: standard || layout ? (axes[2] ?? 0) : 0, ry: standard || layout ? (axes[3] ?? 0) : 0 };
     for (const [l, entry] of [...listeners]) {
       const events = entry.tracker.read(raw, now);
       let open = l.enabled();
@@ -598,6 +637,12 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
     setLayouts(next) {
       layouts = next;
       // Read it again as a controller just found: what is down now must be released first.
+      current = null;
+      if (watchers.size || listeners.size) wake();
+    },
+    setKind(kind) {
+      if (kind === chosen) return;
+      chosen = kind;
       current = null;
       if (watchers.size || listeners.size) wake();
     },

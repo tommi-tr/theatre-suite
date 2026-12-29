@@ -93,3 +93,7 @@
 2026-12-29 · Granvelo · □ porta sempre a zero (prima alternava valore della memoria e zero): il tasto non deve mai rialzare una luce.
 2026-12-29 · Granvelo · La leva destra sposta il punto illuminato sulla pianta del palco, non pan e tilt; tolte le inversioni: se una testa vera va dalla parte sbagliata va tarata. Solo nella taratura la leva muove ancora pan e tilt.
 2026-12-29 · Granvelo · Istruzioni e palco dal vivo sono finestre di sistema separate (nome `side-…`): non salvano nulla, ricevono tutto dalla principale; nello Show le passano i tasti, così Spazio è sempre GO. Sul Mac Cmd W chiude solo quella in primo piano.
+2026-12-29 · Granvelo · □ tenuto alterna minimo e massimo (chiesto da Tommaso; sostituisce "porta sempre a zero"); da metà va al minimo. ○ tenuto spegne tutto ciò che non è nel gruppo.
+2026-12-29 · Granvelo · Taratura delle teste sugli angoli del palco, senza segni a terra: contano le misure del palco nel disegno.
+2026-12-29 · Granvelo · I colori salvati stanno nel file dello spettacolo, con i livelli esatti dei canali, non nelle impostazioni del computer: seguono lo spettacolo.
+2026-12-29 · Granvelo · Il Mac si riprende dopo questo giro di modifiche: la CI costruisce il file, ma non si dedica lavoro né prove.

@@ -1,16 +1,15 @@
 import { create } from "zustand";
 import { padButtonName, padCommands, pads, STICKS_AT_REST, type PadButton, type PadSticks, type TFunc } from "@theatre-suite/core";
-import { FINE, SPOT_SPEEDS, SHORT_HOLD_MS, padActionLabel, padBlock, padMapOf, padPress, type PadAction, type PadBlock } from "../../lib/pad";
+import { FINE, SPOT_SPEEDS, SHORT_HOLD_MS, padActionLabel, padBlock, padMapOf, padPress, stickColour, type PadAction, type PadBlock } from "../../lib/pad";
 import { isOnOff } from "../../model/fixtureTypes";
 import { hasRaisedFaders } from "../../model/deskRaised";
-import { intensityOf, withIntensity } from "../../model/desk";
+import { byNumber, intensityOf, withIntensity } from "../../model/desk";
 import { headChannels, headSetup, isHead, pointOf, type Ties } from "../../model/heads";
-import { WHITES, canColour, faderStops, groupMates, liftValues, restValue, sameStop, soloValues, withHue, withWhite, type FaderStop, type White } from "../../model/looks";
+import { WHITES, canColour, faderStops, groupMates, restValue, sameStop, soloValues, withHue, withWhite, type FaderStop, type White } from "../../model/looks";
 import { memoriesInOrder, nextMemoryNumber } from "../../model/memories";
-import { listOrder } from "../../model/ops";
 import { moveSpot, type SpotMove } from "../../model/spot";
 import { sequenceMemories } from "../../model/sequence";
-import { valuesOf } from "../../model/universe";
+import { intensityIndexes, valuesOf } from "../../model/universe";
 import type { Fixture, GranveloDoc, Id, Memory } from "../../model/types";
 import { appFocused } from "../../side/store";
 import { useDesk } from "../../store/desk";
@@ -61,12 +60,8 @@ function mayChange(t: TFunc): boolean {
 
 /* ---------------- Lights ---------------- */
 
-const usable = (doc: GranveloDoc): Fixture[] => {
-  const by = new Map(doc.fixtures.map((f) => [f.id, f]));
-  return listOrder(doc)
-    .map((id) => by.get(id)!)
-    .filter((f) => !f.unused);
-};
+/** In the order of the cards of the desk: by number. */
+const usable = (doc: GranveloDoc): Fixture[] => byNumber(doc.fixtures).filter((f) => !f.unused);
 
 /** The light with the cursor (one is chosen if there is none), and the ones selected with it. */
 export function currentLight(doc: GranveloDoc | null): Fixture | null {
@@ -157,7 +152,13 @@ export function tiePoint(t: TFunc, ids: readonly Id[], pointId: Id | null) {
   toast(t("Out of reach: light {lights} cannot turn as far as “{point}”. It is as near as it can get.", { lights: lights.join(", "), point: p.name }), "error");
 }
 
-/** □: to zero (pan and tilt to the middle, a head tied to a point is freed). It never raises a fader. */
+/** The colours of the lights without a Main that □ put out: the next □ gives them back at full, not white. */
+const putOut = new Map<Id, number[]>();
+
+/**
+ * □: from the minimum to the maximum and back; from anywhere else to the minimum (pan and tilt to the middle).
+ * A head tied to a point is freed.
+ */
 function resetFader(t: TFunc) {
   const w = withLight();
   if (!w || !mayChange(t)) return;
@@ -165,11 +166,19 @@ function resetFader(t: TFunc) {
   if (!stop) return;
   const d = useDesk.getState();
   if (stop.kind === "point") return tiePoint(t, [w.f.id], null);
-  if (stop.kind === "level") return d.apply((_, v) => ({ ...v, [w.f.id]: withIntensity(w.f, valuesOf(w.f, v), 0) }));
-  // Pan and tilt go with their fine channel, or the head would not be exactly in the middle.
+  const row = valuesOf(w.f, editing().values);
+  const value = faderValue(w.f, stop, row);
+  if (stop.kind === "level") {
+    if (value > 0) putOut.set(w.f.id, row);
+    const from = value > 0 ? row : (putOut.get(w.f.id) ?? row);
+    const usable = from.length === row.length ? row.map((x, i) => (intensityIndexes(w.f).includes(i) ? from[i] : x)) : row;
+    return d.apply((_, v) => ({ ...v, [w.f.id]: withIntensity(w.f, usable, value > 0 ? 0 : 255) }));
+  }
+  const to = value === 0 ? 255 : value === 255 ? 0 : restValue(w.f, stop.index);
+  // Pan and tilt go with their fine channel, or the head would not be exactly there.
   const h = headChannels(w.f);
   const fine = h && (stop.index === h.pan ? h.panFine : stop.index === h.tilt ? h.tiltFine : -1);
-  d.apply((_, v) => ({ ...v, [w.f.id]: valuesOf(w.f, v).map((x, i) => (i === stop.index ? restValue(w.f, i) : i === fine ? 0 : x)) }));
+  d.apply((_, v) => ({ ...v, [w.f.id]: valuesOf(w.f, v).map((x, i) => (i === stop.index ? to : i === fine ? (to === 255 ? 255 : 0) : x)) }));
 }
 
 /* ---------------- Colour ---------------- */
@@ -201,7 +210,7 @@ function refreshLook() {
   const f = currentLight(doc);
   if (!doc || !f) return;
   const ids = look === "solo" ? [f.id] : groupMates(doc, f.id);
-  useDesk.getState().setOverride((d, v) => (look === "solo" ? soloValues(d, v, ids) : liftValues(d, v, ids)));
+  useDesk.getState().setOverride((d, v) => soloValues(d, v, ids));
 }
 
 function startLook(t: TFunc, look: "solo" | "group") {
@@ -315,7 +324,6 @@ const TICK_MS = 25;
 const REPEAT_MS = 350;
 /** A colour is taken from where the stick was a moment ago, so that letting it go does not change it. */
 const COLOUR_LAG_MS = 100;
-const COLOUR_EDGE = 0.35;
 
 let timer: ReturnType<typeof setInterval> | null = null;
 let last = 0;
@@ -403,13 +411,6 @@ function sayUntied(t: TFunc, doc: GranveloDoc, before: Ties) {
   const f = doc.fixtures.find((x) => x.id === gone[0]);
   toast(t("Light {n} untied from “{point}”: you are moving it by hand.", { n: f?.number ?? "", point: pointOf(doc, before[gone[0]])?.name ?? "" }));
   buzz();
-}
-
-/** Where on the colour wheel the stick is: up = red, clockwise; the further from the centre, the fuller the colour. */
-export function stickColour(x: number, y: number): { hue: number; sat: number } | null {
-  const d = Math.hypot(x, y);
-  if (d < COLOUR_EDGE) return null;
-  return { hue: (Math.atan2(x, -y) / (Math.PI * 2) + 1) % 1, sat: Math.min(1, (d - COLOUR_EDGE + 0.12) / 0.6) };
 }
 
 function pickColour(t: TFunc, w: { doc: GranveloDoc; f: Fixture; ids: Id[] }, now: number) {
