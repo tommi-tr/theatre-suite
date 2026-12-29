@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useT } from "@theatre-suite/core";
-import { shownUniverse } from "../../model/desk";
+import { heldUniverse, shownUniverse } from "../../model/desk";
 import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
 import { useStageDetail } from "../../store/previewDetail";
@@ -21,10 +21,15 @@ export function DeskStage() {
   const values = useDesk((s) => s.values);
   const blind = useDesk((s) => s.blind);
   const gm = useDesk((s) => s.grandMaster);
+  const override = useDesk((s) => s.override);
   const selection = useUi((s) => s.selection);
   const detail = useStageDetail();
   const [, setNo3D] = useState(false);
-  const shown = useMemo(() => shownUniverse(doc, blind ? blind.values : values, gm), [doc.fixtures, doc.groups, blind ? blind.values : values, gm]);
+  // While ○ or △ is held the picture does what the stage does.
+  const shown = useMemo(
+    () => (override && !blind ? heldUniverse(doc, override(doc, values), gm) : shownUniverse(doc, blind ? blind.values : values, gm)),
+    [doc.fixtures, doc.groups, blind ? blind.values : values, gm, override, !!blind],
+  );
   const real = useMemo(() => (blind ? shownUniverse(doc, values, gm) : null), [doc.fixtures, doc.groups, values, gm, !!blind]);
   const live = useDesk((s) => s.liveMemoryId);
   const liveMemory = doc.memories.find((m) => m.id === live);

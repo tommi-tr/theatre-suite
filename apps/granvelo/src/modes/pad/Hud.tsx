@@ -13,7 +13,7 @@ import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
 import { lightName } from "../setup/common";
 import { currentLight, faderValue, holdText, memoryTitle, startPad, stopFor, usePad } from "./engine";
-import { useGuide } from "./guideStore";
+import { toggleSide } from "../../side/store";
 import "./pad.css";
 
 /** Banco and Show: the controller works while they are open. */
@@ -122,7 +122,7 @@ export function PadHud() {
           </>
         )}
       </span>
-      <Button variant="ghost" iconOnly icon="info" aria-label={t("Controller instructions")} title={t("Controller instructions")} onMouseDown={(e) => e.preventDefault()} onClick={() => useGuide.getState().toggle()} />
+      <Button variant="ghost" iconOnly icon="info" aria-label={t("Controller instructions")} title={t("Controller instructions")} onMouseDown={(e) => e.preventDefault()} onClick={() => toggleSide(t, "guide")} />
     </div>
   );
 }

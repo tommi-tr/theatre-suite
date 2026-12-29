@@ -34,7 +34,8 @@
   height: 50px;
   flex: none;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* The selector is centred while there is room; when a side needs more it moves over, it never covers anything. */
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: 12px;
   padding: 0 14px;

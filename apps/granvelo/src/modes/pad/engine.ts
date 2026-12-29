@@ -1,18 +1,21 @@
 import { create } from "zustand";
 import { padButtonName, padCommands, pads, STICKS_AT_REST, type PadButton, type PadSticks, type TFunc } from "@theatre-suite/core";
-import { FINE, PAD_SPEEDS, SHORT_HOLD_MS, padActionLabel, padBlock, padMapOf, padPress, type PadAction, type PadBlock } from "../../lib/pad";
+import { FINE, SPOT_SPEEDS, SHORT_HOLD_MS, padActionLabel, padBlock, padMapOf, padPress, type PadAction, type PadBlock } from "../../lib/pad";
 import { isOnOff } from "../../model/fixtureTypes";
 import { hasRaisedFaders } from "../../model/deskRaised";
-import { intensityOf, memoryValues, withIntensity } from "../../model/desk";
-import { headChannels, headSetup, isHead, pointOf, readHeadPosition, withHeadPosition, type Ties } from "../../model/heads";
+import { intensityOf, withIntensity } from "../../model/desk";
+import { headChannels, headSetup, isHead, pointOf, type Ties } from "../../model/heads";
 import { WHITES, canColour, faderStops, groupMates, liftValues, restValue, sameStop, soloValues, withHue, withWhite, type FaderStop, type White } from "../../model/looks";
 import { memoriesInOrder, nextMemoryNumber } from "../../model/memories";
 import { listOrder } from "../../model/ops";
+import { moveSpot, type SpotMove } from "../../model/spot";
 import { sequenceMemories } from "../../model/sequence";
 import { valuesOf } from "../../model/universe";
 import type { Fixture, GranveloDoc, Id, Memory } from "../../model/types";
+import { appFocused } from "../../side/store";
 import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
+import { useOutput } from "../../store/output";
 import { useSettings } from "../../store/settings";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
@@ -154,34 +157,19 @@ export function tiePoint(t: TFunc, ids: readonly Id[], pointId: Id | null) {
   toast(t("Out of reach: light {lights} cannot turn as far as “{point}”. It is as near as it can get.", { lights: lights.join(", "), point: p.name }), "error");
 }
 
-/** □: back to the memory; when it is already there, to rest. */
+/** □: to zero (pan and tilt to the middle, a head tied to a point is freed). It never raises a fader. */
 function resetFader(t: TFunc) {
   const w = withLight();
   if (!w || !mayChange(t)) return;
   const stop = stopFor(w.f, usePad.getState().stop, !!w.doc.points?.length);
   if (!stop) return;
   const d = useDesk.getState();
-  const m = w.doc.memories.find((x) => x.id === (d.blind ? d.blind.memoryId : d.liveMemoryId));
-  const saved = m && valuesOf(w.f, memoryValues(w.doc, m));
-  const row = valuesOf(w.f, editing().values);
-  if (stop.kind === "point") {
-    const tied = m?.points?.[w.f.id];
-    if (tied) return tiePoint(t, [w.f.id], tied);
-    const at = saved && readHeadPosition(w.f, saved);
-    if (at) d.apply((doc, v) => ({ ...v, [w.f.id]: withHeadPosition(doc.fixtures.find((f) => f.id === w.f.id)!, valuesOf(w.f, v), at) }));
-    return;
-  }
-  if (stop.kind === "level") {
-    const back = saved ? intensityOf(w.f, saved) : 0;
-    const to = back !== intensityOf(w.f, row) ? back : 0;
-    return d.apply((_, v) => ({ ...v, [w.f.id]: withIntensity(w.f, valuesOf(w.f, v), to) }));
-  }
-  // Pan and tilt go back with their fine channel, or the head would not be exactly where it was.
+  if (stop.kind === "point") return tiePoint(t, [w.f.id], null);
+  if (stop.kind === "level") return d.apply((_, v) => ({ ...v, [w.f.id]: withIntensity(w.f, valuesOf(w.f, v), 0) }));
+  // Pan and tilt go with their fine channel, or the head would not be exactly in the middle.
   const h = headChannels(w.f);
   const fine = h && (stop.index === h.pan ? h.panFine : stop.index === h.tilt ? h.tiltFine : -1);
-  const list = [stop.index, ...(fine !== null && fine >= 0 ? [fine] : [])];
-  const isBack = !!saved && list.every((i) => saved[i] === row[i]);
-  d.apply((_, v) => ({ ...v, [w.f.id]: valuesOf(w.f, v).map((x, i) => (!list.includes(i) ? x : saved && !isBack ? saved[i] : i === stop.index ? restValue(w.f, i) : 0)) }));
+  d.apply((_, v) => ({ ...v, [w.f.id]: valuesOf(w.f, v).map((x, i) => (i === stop.index ? restValue(w.f, i) : i === fine ? 0 : x)) }));
 }
 
 /* ---------------- Colour ---------------- */
@@ -334,8 +322,11 @@ let last = 0;
 let sticks: PadSticks = STICKS_AT_REST;
 let arrow: { dir: 1 | -1; since: number; at: number } | null = null;
 let colours: { at: number; hue: number; sat: number }[] = [];
-/** Exact position of the heads being moved (the channels round it). */
-let exact = new Map<Id, { pan: number; tilt: number }>();
+/** Where the heads being moved are going, exactly (the channels round it). */
+let spots = new Map<Id, SpotMove>();
+/** Heads already said to be not calibrated: once is enough. */
+const warnedHeads = new Set<Id>();
+let moved = false;
 /** What was already said during this movement (once is enough). */
 let refused = false;
 let stickStarted = false;
@@ -347,9 +338,9 @@ function moving(t: TFunc) {
     if (timer) clearInterval(timer);
     timer = null;
     colours = [];
-    exact = new Map();
+    spots = new Map();
     refused = false;
-    stickStarted = false;
+    stickStarted = moved = false;
     return;
   }
   if (timer) return;
@@ -383,30 +374,26 @@ function moveHeads(t: TFunc, w: { doc: GranveloDoc; f: Fixture; ids: Id[] }, dt:
     refused = true;
     return toast(t("Light {n} is not a moving head.", { n: w.f.number }));
   }
-  const s = settings();
-  const step = (PAD_SPEEDS[s.padSpeed] / (usePad.getState().fine ? FINE : 1)) * dt;
+  const step = (SPOT_SPEEDS[settings().padSpeed] / (usePad.getState().fine ? FINE : 1)) * dt;
   const tiesBefore = editing().ties;
-  useDesk.getState().apply((_, values) => {
+  useDesk.getState().apply((doc, values) => {
     const out = { ...values };
     for (const f of heads) {
-      const row = valuesOf(f, values);
-      const shown = readHeadPosition(f, row)!;
-      const fine = headChannels(f)!.panFine >= 0;
-      const e = exact.get(f.id);
-      const slack = fine ? 0.0001 : 0.0045;
-      const from = e && Math.abs(e.pan - shown.pan) < slack && Math.abs(e.tilt - shown.tilt) < slack ? e : shown;
-      const { panRange, tiltRange } = headSetup(f);
-      const clamp = (v: number) => Math.min(1, Math.max(0, v));
-      const to = {
-        pan: clamp(from.pan + ((s.padInvertPan ? -1 : 1) * sticks.rx * step) / panRange),
-        tilt: clamp(from.tilt + ((s.padInvertTilt ? 1 : -1) * sticks.ry * step) / tiltRange),
-      };
-      exact.set(f.id, to);
-      out[f.id] = withHeadPosition(f, row, to);
+      // As on the stage seen from above: right is right, down is towards the audience.
+      const r = moveSpot(f, doc, valuesOf(f, values), { x: sticks.rx * step, y: -sticks.ry * step }, dt, spots.get(f.id));
+      spots.set(f.id, r.move);
+      out[f.id] = r.row;
     }
     return out;
   }, `pad:move:${w.f.id}`);
   sayUntied(t, w.doc, tiesBefore);
+  // Only with real lights, once for each head, and not over what was just said.
+  if (moved || useOutput.getState().status.link.state !== "connected") return;
+  moved = true;
+  const rough = heads.find((f) => !headSetup(f).calibration && !warnedHeads.has(f.id));
+  if (!rough || heads.some((f) => tiesBefore[f.id])) return;
+  warnedHeads.add(rough.id);
+  toast(t("Light {n} is not calibrated: on the real stage its spot may go another way. Calibrate it in Setup → Points.", { n: rough.number }));
 }
 
 function sayUntied(t: TFunc, doc: GranveloDoc, before: Ties) {
@@ -535,7 +522,7 @@ function run(t: TFunc, a: PadAction) {
   }
 }
 
-const blockNow = (): PadBlock | null => padBlock({ on: settings().gamepad, dialog: !!useUi.getState().dialog || questionOpen(), focused: document.hasFocus() });
+const blockNow = (): PadBlock | null => padBlock({ on: settings().gamepad, dialog: !!useUi.getState().dialog || questionOpen(), focused: appFocused() });
 
 /** The controller works until the returned function is called (Banco and Show). */
 export function startPad(t: TFunc): () => void {

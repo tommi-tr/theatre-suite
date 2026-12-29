@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { detectPadInput, padButtonName, pads, useT, type PadAxis, type PadButton, type PadInput, type PadLayout, type PadRaw, type PadSticks } from "@theatre-suite/core";
+import { useEffect, useRef, useState } from "react";
+import { createPadLearner, padButtonName, pads, samePadInput, useT, type PadButton, type PadInput, type PadLayout, type PadSticks } from "@theatre-suite/core";
 import { Button, PadGlyph } from "@theatre-suite/ui";
 import { useSettings } from "../store/settings";
+import { useUi } from "../store/ui";
 
 /**
  * "Riconosci i tasti": for a controller whose buttons come in an order nobody knows (many cheap ones), the person presses
@@ -19,73 +20,97 @@ const STEPS: Step[] = [
   { button: "r3" },
 ];
 
-const same = (a: PadInput, b: PadInput) => ("button" in a ? "button" in b && a.button === b.button : "axis" in b && a.axis === b.axis && Math.abs(a.value - b.value) < 0.12);
-const still = (a: PadRaw, b: PadRaw) => a.buttons.every((x, i) => x === b.buttons[i]) && a.axes.every((x, i) => Math.abs(x - (b.axes[i] ?? 0)) < 0.06);
-
-/** How long nothing must move: to trust the reading at rest, and to trust an axis at the end of its travel. */
-const REST_MS = 250;
-const SETTLE_MS = 120;
+/** After this long with nothing coming, it says what to try. */
+const SILENT_MS = 6000;
 
 export function PadLearn({ onDone }: { onDone: () => void }) {
   const t = useT();
   const [i, setI] = useState(0);
-  const [twice, setTwice] = useState(false);
+  /** The step whose button was pressed again. */
+  const [twice, setTwice] = useState<PadButton | "stick" | null>(null);
+  const [coming, setComing] = useState<PadInput | null>(null);
+  const [silent, setSilent] = useState(false);
+  const [plugged, setPlugged] = useState(true);
   const got = useRef<PadLayout>({ buttons: {}, sticks: {} });
   const id = useRef<string | null>(null);
+  const learner = useRef(createPadLearner());
   const step = STEPS[i];
 
-  const next = useCallback(() => {
-    setTwice(false);
-    if (i + 1 < STEPS.length) return setI(i + 1);
+  const go = (to: number) => {
+    setTwice(null);
+    learner.current.next();
+    if (to < STEPS.length) return setI(to);
     const { settings, update } = useSettings.getState();
-    if (id.current && Object.keys(got.current.buttons).length) update({ padLayouts: { ...settings.padLayouts, [id.current]: got.current } });
+    if (id.current && Object.keys(got.current.buttons).length) {
+      update({ padLayouts: { ...settings.padLayouts, [id.current]: got.current } });
+      useUi.getState().showToast(t("Buttons recognised: press one, it lights up on the drawing."));
+    }
     onDone();
-  }, [i, onDone]);
+  };
+  const skip = () => {
+    if ("stick" in step) delete got.current.sticks[step.stick];
+    else delete got.current.buttons[step.button];
+    go(i + 1);
+  };
+  const back = () => {
+    const to = STEPS[i - 1];
+    if ("stick" in to) delete got.current.sticks[to.stick];
+    else delete got.current.buttons[to.button];
+    go(i - 1);
+  };
 
+  const take = (d: PadInput, restAxis: number) => {
+    const l = got.current;
+    if ("stick" in step) {
+      if (!("axis" in d)) return;
+      if (Object.values(l.sticks).some((a) => a.axis === d.axis)) return setTwice("stick");
+      l.sticks[step.stick] = { axis: d.axis, sign: d.value - restAxis < 0 ? -1 : 1 };
+    } else {
+      const used = (Object.keys(l.buttons) as PadButton[]).find((b) => samePadInput(l.buttons[b]!, d));
+      if (used) return setTwice(used);
+      l.buttons[step.button] = d;
+    }
+    go(i + 1);
+  };
+
+  // The reading goes on by itself: every button pressed draws this screen again, and that must not start it over.
+  const latest = useRef({ step, take });
+  latest.current = { step, take };
   useEffect(() => {
-    let rest: PadRaw | null = null;
-    let before: PadRaw | null = null;
-    let since = performance.now();
-    let found: PadInput | null = null;
-    let foundAt = 0;
+    let heard = performance.now();
+    let shown = "";
+    const l = learner.current;
+    let calm: readonly number[] = [];
     const timer = setInterval(() => {
       const now = pads.raw();
-      if (!now) return;
-      id.current = now.id;
+      setPlugged(!!now);
       const at = performance.now();
-      if (!before || !still(before, now)) since = at;
-      before = now;
-      if (!rest) {
-        // Everything released from the step before: that is what "at rest" looks like now.
-        if (at - since > REST_MS && !now.buttons.some(Boolean)) rest = now;
+      if (!now) {
+        heard = at;
         return;
       }
-      // For a stick only the axes count (pushing it may press its button too).
-      const d = detectPadInput(rest, "stick" in step ? { buttons: rest.buttons, axes: now.axes } : now);
-      if (!d) {
-        found = null;
-        return;
+      if (id.current !== now.id) {
+        // Another controller took the place of the first: what was learned belongs to the other one.
+        if (id.current) got.current = { buttons: {}, sticks: {} };
+        const changed = id.current !== null;
+        id.current = now.id;
+        l.next();
+        if (changed) setI(0);
       }
-      if (!found || !same(found, d)) {
-        found = d;
-        foundAt = at;
+      const r = l.read(now, at, "stick" in latest.current.step ? "stick" : "button");
+      if (!r.now) calm = now.axes;
+      else heard = at;
+      const key = JSON.stringify(r.now);
+      if (key !== shown) {
+        shown = key;
+        setComing(r.now);
+        if (r.now) setTwice(null);
       }
-      if (at - foundAt < SETTLE_MS) return;
-      const l = got.current;
-      if ("stick" in step) {
-        if (!("axis" in d)) return;
-        const axis: PadAxis = { axis: d.axis, sign: d.value - (rest.axes[d.axis] ?? 0) < 0 ? -1 : 1 };
-        if (Object.values(l.sticks).some((a) => a.axis === axis.axis)) return setTwice(true);
-        l.sticks[step.stick] = axis;
-      } else {
-        if (Object.values(l.buttons).some((x) => same(x, d))) return setTwice(true);
-        l.buttons[step.button] = d;
-      }
-      clearInterval(timer);
-      next();
+      setSilent(at - heard > SILENT_MS);
+      if (r.got) latest.current.take(r.got, "axis" in r.got ? (calm[r.got.axis] ?? 0) : 0);
     }, 20);
     return () => clearInterval(timer);
-  }, [step, next]);
+  }, []);
 
   const stickText = (k: keyof PadSticks) =>
     k === "lx" ? t("Push the left stick to the right") : k === "ly" ? t("Pull the left stick down") : k === "rx" ? t("Push the right stick to the right") : t("Pull the right stick down");
@@ -102,7 +127,21 @@ export function PadLearn({ onDone }: { onDone: () => void }) {
           stickText(step.stick)
         )}
       </div>
-      {twice ? <p className="gv-onstage__error">{t("You have already used this one: try another.")}</p> : null}
+      <p className={`gv-learn__says${twice || !plugged ? " gv-onstage__error" : ""}`} role="status">
+        {!plugged
+          ? t("The controller is not connected any more.")
+          : twice
+            ? twice === "stick"
+              ? t("You have already used this stick movement: try another.")
+              : t("This one is already {b}: press another, or go back.", { b: padButtonName(twice, "playstation") })
+            : coming
+              ? "button" in coming
+                ? t("Arriving: button {n}", { n: coming.button + 1 })
+                : t("Arriving: movement {n}", { n: coming.axis + 1 })
+              : silent
+                ? t("Nothing is arriving. Check that the controller is on, press another button, or close other programs that use it (Steam, for example).")
+                : t("Waiting for the button…")}
+      </p>
       <div className="gv-learn__bar">
         <span style={{ width: `${(i / STEPS.length) * 100}%` }} />
       </div>
@@ -110,7 +149,10 @@ export function PadLearn({ onDone }: { onDone: () => void }) {
         <Button variant="ghost" onClick={onDone}>
           {t("Cancel")}
         </Button>
-        <Button onClick={next}>{t("It does not have it")}</Button>
+        <Button icon="arrowLeft" disabled={i === 0} onClick={back}>
+          {t("One back")}
+        </Button>
+        <Button onClick={skip}>{t("It does not have it")}</Button>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { pads, useLang, useT, type TFunc } from "@theatre-suite/core";
 import { Button, Dialog, Icon } from "@theatre-suite/ui";
 import { fmtNum } from "../../lib/format";
 import { FINE, PAD_SPEEDS } from "../../lib/pad";
+import { appFocused } from "../../side/store";
 import { restorePoint } from "../../model/check";
 import { MIN_SAMPLES, POOR_ERROR, aimHead, guessHead, headModel, headSetup, solveCalibration, withHeadPosition, type CalibrationResult } from "../../model/heads";
 import { whiteRow } from "../../model/looks";
@@ -168,7 +169,7 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
     let sticks = { rx: 0, ry: 0 };
     let last = performance.now();
     const stop = pads.listen({
-      enabled: () => document.hasFocus(),
+      enabled: appFocused,
       onSticks: (s) => (sticks = s),
       onEvent: (e) => {
         if (e.type !== "press") return;
@@ -183,7 +184,7 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
       if (!sticks.rx && !sticks.ry) return;
       const s = useSettings.getState().settings;
       const k = (PAD_SPEEDS[s.padSpeed] / (latest.current.fine ? FINE : 1)) * dt;
-      latest.current.step((s.padInvertPan ? -1 : 1) * sticks.rx * k, (s.padInvertTilt ? 1 : -1) * sticks.ry * k);
+      latest.current.step(sticks.rx * k, -sticks.ry * k);
     }, 25);
     return () => {
       stop();

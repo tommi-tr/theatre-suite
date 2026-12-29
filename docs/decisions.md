@@ -90,3 +90,6 @@
 2026-12-27 · Granvelo · La posizione vera di una testa si ricava puntandola su tre segni del palco (il quarto è facoltativo: in simulazione migliora di pochi centimetri), non chiedendo angoli di montaggio.
 2026-12-29 · Tutte · GitHub (rami, PR, unioni, rilasci) lo gestisce Claude in ogni sessione; Tommaso installa, aggiorna e prova solo dal launcher. Claude decide volta per volta se una versione è Beta.
 2026-12-29 · Launcher · Beta = pre-rilascio con un numero normale, spente all'inizio. Quando va bene diventa stabile con gli stessi file: ciò che esce è esattamente ciò che è stato provato.
+2026-12-29 · Granvelo · □ porta sempre a zero (prima alternava valore della memoria e zero): il tasto non deve mai rialzare una luce.
+2026-12-29 · Granvelo · La leva destra sposta il punto illuminato sulla pianta del palco, non pan e tilt; tolte le inversioni: se una testa vera va dalla parte sbagliata va tarata. Solo nella taratura la leva muove ancora pan e tilt.
+2026-12-29 · Granvelo · Istruzioni e palco dal vivo sono finestre di sistema separate (nome `side-…`): non salvano nulla, ricevono tutto dalla principale; nello Show le passano i tasti, così Spazio è sempre GO. Sul Mac Cmd W chiude solo quella in primo piano.

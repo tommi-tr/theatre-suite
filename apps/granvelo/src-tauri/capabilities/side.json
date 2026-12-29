@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "side",
+  "description": "The windows next to the main one: they only listen to it, answer it and go full screen.",
+  "windows": [
+    "side-guide",
+    "side-stage"
+  ],
+  "permissions": [
+    "core:event:default",
+    "core:window:allow-set-fullscreen"
+  ]
+}
