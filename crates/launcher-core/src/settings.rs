@@ -17,11 +17,13 @@ pub struct Preferences {
     pub weekly_check: bool,
     /// The first-run notice about the weekly check has been read: before that nothing goes online.
     pub update_notice_seen: bool,
+    /// Show and propose the beta versions too.
+    pub beta_versions: bool,
 }
 
 impl Default for Preferences {
     fn default() -> Self {
-        Preferences { language: "it".into(), theme: "system".into(), weekly_check: true, update_notice_seen: false }
+        Preferences { language: "it".into(), theme: "system".into(), weekly_check: true, update_notice_seen: false, beta_versions: false }
     }
 }
 
@@ -87,11 +89,13 @@ mod tests {
             "production":["a"],"showSort":"custom","showOrder":["b","a"]}"#;
         std::fs::write(&f, old).unwrap();
         let s = Settings::load(&f);
-        assert_eq!(s.preferences, Preferences { language: "en".into(), theme: "dark".into(), weekly_check: false, update_notice_seen: true });
+        assert_eq!(s.preferences, Preferences { language: "en".into(), theme: "dark".into(), weekly_check: false, update_notice_seen: true, beta_versions: false });
         assert_eq!((s.last_check, s.held["bardo"].as_str()), (123, "0.2.0"));
         // Saving loses nothing: going back to an older launcher finds its settings again.
         s.save(&f).unwrap();
-        let (before, after): (Value, Value) = (serde_json::from_str(old).unwrap(), serde_json::from_str(&std::fs::read_to_string(&f).unwrap()).unwrap());
+        let (mut before, after): (Value, Value) = (serde_json::from_str(old).unwrap(), serde_json::from_str(&std::fs::read_to_string(&f).unwrap()).unwrap());
+        // The one choice that launcher did not have.
+        before["betaVersions"] = false.into();
         assert_eq!(before, after);
     }
 }

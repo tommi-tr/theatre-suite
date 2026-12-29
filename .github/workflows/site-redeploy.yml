@@ -16,6 +16,7 @@ on:
       - "Granvelo · installers"
       - "Video · installers"
       - "Cue · installers"
+      - "Promote a beta"
     types: [completed]
   workflow_dispatch:
 
@@ -24,12 +25,12 @@ permissions: {}
 jobs:
   hook:
     name: Ask Vercel to rebuild the site
-    # Only for a release tag (for example launcher-v0.4.5) built successfully, or by hand.
+    # After a release (asked for by hand, or with a tag such as launcher-v0.4.5) that went well, or by hand.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       contains(github.event.workflow_run.head_branch, '-v'))
+       ((github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main') ||
+        (github.event.workflow_run.event == 'push' && contains(github.event.workflow_run.head_branch, '-v'))))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

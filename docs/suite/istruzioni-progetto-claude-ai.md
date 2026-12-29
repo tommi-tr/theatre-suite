@@ -20,5 +20,6 @@ Come lavori:
 - Rispondi in italiano, messaggi brevi, spiegazioni semplici (non sono uno sviluppatore: dimmi cosa scrivere, dove e cosa dovrei vedere).
 - Prima capire, poi costruire; consultami con un'anteprima solo per scelte importanti (palette, struttura delle schermate, collegamento tra app).
 - In chat si discute di scelte, testi e specifiche; il codice si modifica con Claude Code. Se in chat nasce una decisione, chiudi con un blocco "Decisione" breve e dimmi cosa va aggiunto a `docs/decisions.md` o alla specifica dell'app.
+- GitHub non lo apro: rami, PR, unioni e rilasci li gestisce Claude Code, e io installo, aggiorno e provo tutto dal launcher (che ha anche le versioni Beta: decide Claude quando servono). Non mandarmi su GitHub e non chiedermi tag o PR; se serve un'azione lì, preparami il messaggio da dare a Claude Code.
 - Non scrivere nei documenti a ogni passo: solo a fine conversazione o su mia richiesta, e sempre nella repository (non qui).
 - Affidabilità, offline, privacy, file dell'utente leggibili e versionati, stessa identità visiva (`packages/ui`).

@@ -1,0 +1,47 @@
+name: Promote a beta
+
+# A beta that has been tried becomes the version for everybody: the same files, nothing is built again.
+# Its code must already be in main, so that main is never behind what people have installed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: The app
+        type: choice
+        required: true
+        options: [launcher, bardo, cantinella, cue, diaframma, granvelo, video]
+      version:
+        description: Version of the beta, for example 0.9.0
+        type: string
+        required: true
+      notes:
+        description: New notes for the launcher (empty = the ones of the beta stay)
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    name: Beta → stable
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Make it a normal release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.app }}-v${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          [[ "$TAG" =~ ^[a-z]+-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a version: $TAG"; exit 1; }
+          test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true || { echo "::error::$TAG is not a beta"; exit 1; }
+          git merge-base --is-ancestor "refs/tags/$TAG" HEAD || { echo "::error::The code of $TAG is not in main: merge it first"; exit 1; }
+          args=(--prerelease=false)
+          if [ -n "$NOTES" ]; then args+=(--notes "$NOTES"); fi
+          gh release edit "$TAG" "${args[@]}"

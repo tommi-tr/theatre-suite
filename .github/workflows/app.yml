@@ -1,6 +1,8 @@
 name: App build
 
-# The one recipe every app uses: checks, the Windows installer, the macOS app, and the release when a tag is pushed.
+# The one recipe every app uses: checks, the Windows installer, the macOS app, and the release when it is asked for:
+# by hand ("Run workflow" with `release`: beta or stable) or with a tag. A beta is a pre-release of GitHub with a plain
+# version number; when it has been tried, promote.yml makes it a normal release with the same files.
 # Called by <app>.yml. A release appears only when both systems are ready, so the launcher never sees half of one.
 
 on:
@@ -26,6 +28,14 @@ on:
         description: Folder of a Chrome extension to publish next to the installers
         type: string
         default: ""
+      release:
+        description: What to publish at the end (empty = nothing, beta, stable)
+        type: string
+        default: ""
+      notes:
+        description: What is new and what to try, as the launcher shows it
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -37,6 +47,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      - name: This version can be published
+        if: inputs.release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ inputs.app }}
+          CHANNEL: ${{ inputs.release }}
+        run: |
+          case "$CHANNEL" in beta|stable) ;; *) echo "::error::Unknown release: $CHANNEL"; exit 1;; esac
+          if [ "$CHANNEL" = stable ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::A stable version comes only from main: publish a beta from here"; exit 1
+          fi
+          tag="$APP-v$(jq -r .version "apps/$APP/package.json")"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "::error::$tag exists already: raise the version, or promote the beta"; exit 1
+          fi
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -133,7 +158,7 @@ jobs:
   publish:
     name: Release
     needs: [checks, windows, macos]
-    if: startsWith(github.ref, format('refs/tags/{0}-v', inputs.app))
+    if: inputs.release != '' || startsWith(github.ref, format('refs/tags/{0}-v', inputs.app))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -147,10 +172,12 @@ jobs:
           name: ${{ inputs.app }}-macos
           path: files
           merge-multiple: true
-      - name: The tag must be the version of the app
+      - name: The tag is the version of the app
+        id: tag
         run: |
-          version=$(node -p "require('./apps/${{ inputs.app }}/package.json').version")
-          test "$GITHUB_REF_NAME" = "${{ inputs.app }}-v$version" || { echo "Tag $GITHUB_REF_NAME, app $version"; exit 1; }
+          tag="${{ inputs.app }}-v$(jq -r .version "apps/${{ inputs.app }}/package.json")"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then echo "Tag $GITHUB_REF_NAME, app $tag"; exit 1; fi
+          echo "name=$tag" >> "$GITHUB_OUTPUT"
       - name: Pack the Chrome extension
         if: inputs.chrome-extension != ''
         run: cd "${{ inputs.chrome-extension }}" && zip -qr "$GITHUB_WORKSPACE/files/${{ inputs.product }}-Chrome-extension.zip" .
@@ -161,3 +188,7 @@ jobs:
           files: files/**/*
           fail_on_unmatched_files: true
           draft: false
+          tag_name: ${{ steps.tag.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ inputs.release == 'beta' }}
+          body: ${{ inputs.notes }}

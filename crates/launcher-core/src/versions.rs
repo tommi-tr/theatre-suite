@@ -31,6 +31,10 @@ pub struct Release {
     /// `None`: this version exists but cannot be installed on this computer.
     #[serde(default)]
     pub installer: Option<Installer>,
+    /// A version to try, published before the one for everybody. It has a plain number too, and becomes a normal
+    /// version (same files) when it has been tried.
+    #[serde(default)]
+    pub beta: bool,
 }
 
 /// App id → its versions, newest first.

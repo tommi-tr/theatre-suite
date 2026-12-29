@@ -72,4 +72,4 @@ No license has been chosen yet: for now the source is visible but all rights are
 
 Every pull request and every push to `main` builds each app for Windows and macOS with GitHub Actions: one small workflow per app,
 all with the same recipe (`.github/workflows/app.yml`). Open the run and download `<app>-windows` or `<app>-macos` (kept two
-days). A tag `<app>-v<version>` publishes the release, only when both systems are ready.
+days). Running the workflow of an app with `release` set to `beta` or `stable` publishes it (as does a tag `<app>-v<version>`), only when both systems are ready.

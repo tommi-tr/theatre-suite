@@ -12,12 +12,14 @@ Aggiornato il 3 dicembre 2026: **sito di download deciso (vedi 14)**. Prima: 16 
 - Email personale: compare come autore in 6 commit di `main` (e degli stessi di `granvelo-dev`). Deciso di **lasciare la storia** (riscriverla cambierebbe gli hash e i tag dei rilasci). Impostazioni GitHub per il futuro, fatte dall'utente il 16/11: "Keep my email addresses private" e "Block command line pushes that expose my email".
 - Impostazioni del repository: istruzioni passo-passo in 00 (Promemoria). Sicurezza: Secret scanning e Push protection, Private vulnerability reporting; Actions: approvazione dei workflow dei fork.
 
-## Come si rilascia (deciso il 13/11/2026: rilasci per app; aggiornato il 16/11)
-Ogni app e il launcher hanno le proprie versioni e i propri rilasci, con tag `<app>-v<versione>`: `launcher-v0.4.2`, `diaframma-v0.3.1`, `bardo-v0.2.0`, `cantinella-v0.9.0`, in futuro `granvelo-v…`. Si pubblica **spingendo il tag sul commit giusto** (dopo l'unione in `main` della PR #6): la CI di quell'app costruisce l'installer e lo pubblica come rilascio **pubblico** di questo stesso repository. Claude non può creare rilasci con l'API di GitHub e non deve aggirarlo (vedi 00). Un tag spinto prima della PR #6 userebbe i vecchi workflow (che puntano al repository ritirato): non farlo.
+## Come si rilascia (rilasci per app dal 13/11/2026; dal 29/12/2026 li fa Claude)
+Ogni app e il launcher hanno le proprie versioni e i propri rilasci, con tag `<app>-v<versione>`. Tommaso non tocca GitHub: Claude avvia il workflow dell'app chiedendo `beta` o `stable`, e la CI costruisce, crea il tag e pubblica (comandi in `CLAUDE.md`). Spingere un tag a mano funziona ancora.
+- **Beta** = pre-rilascio di GitHub con un numero normale. La vede solo chi ha acceso "Versioni Beta" nel launcher (dalla 0.6). Quando va bene, `promote.yml` la rende stabile con gli stessi file; prima controlla che il suo codice sia in `main`.
+- **Stabile** solo da `main`. Una versione già pubblicata non si ripubblica: si alza il numero.
 - Nomi dei file: `Diaframma_<v>_x64-setup.exe`, `Diaframma-Chrome-extension.zip` (solo Diaframma, nello stesso rilascio), `Bardo_<v>_x64-setup.exe`, `Cantinella_<v>_x64-setup.exe`, `Theatre.Suite_<v>_x64-setup.exe`, in futuro `Granvelo_<v>_x64-setup.exe`. Per Mac: `<Prodotto>_<v>_universal.dmg` e `<Prodotto>_<v>_universal.app.tar.gz`. Il launcher installa il file giusto per il computer (`crates/launcher-core/src/sources.rs`), lo zip dell'estensione non lo tocca.
 - Il pulsante "Estensione per Chrome" di Diaframma apre il rilascio della **versione in esecuzione** (`diaframma-v<versione>`), costruito dalla versione dell'app: non serve modificarlo a ogni rilascio, basta che la versione salga.
 - Ogni app dichiara con quali versioni del formato di progetto è compatibile, così non si è obbligati ad aggiornare tutto insieme.
-- Il launcher legge le versioni **dal sito** (`/api/releases.json`), che le prende da questi rilasci; se il sito non risponde legge direttamente GitHub finché la repository è pubblica (vedi 07). Bozze e pre-rilasci sono ignorati.
+- Il launcher legge le versioni **dal sito** (`/api/releases.json`), che le prende da questi rilasci; se il sito non risponde legge direttamente GitHub finché la repository è pubblica (vedi 07). Le bozze sono ignorate; i pre-rilasci sono le Beta.
 - Una versione di suite unica non esiste e non serve; si può riconsiderare più avanti.
 - Il link `releases/latest` di GitHub indica l'ultimo rilascio di **qualunque** app: non usarlo per puntare a un'app.
 

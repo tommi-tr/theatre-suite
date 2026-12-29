@@ -54,7 +54,7 @@ Dal 23 dicembre 2026 (richiesta dell'utente). Fa online ciò che Cantinella fa c
 **Dove sta il codice**: regole pure (date, piano, messaggi, `.ics`, lettura di `.bardo`) in `packages/rehearsals`; server in `apps/site/src/server`; pagine in `apps/site/src/prove`; stile in `src/styles/prove.css`; testi in `src/prove/strings.ts`.
 
 ## Versioni e download attraverso il sito
-- `GET /api/releases.json`: tutte le versioni pubblicate, dalla più nuova, con i file per sistema, dimensione e SHA-256 (formato in `docs/suite/12_giro_dicembre_piano.md`). Solo tag `<app conosciuta>-v<versione>`; bozze e prerelease escluse. Memoria breve (pochi minuti) per non superare i limiti di GitHub.
+- `GET /api/releases.json`: tutte le versioni pubblicate, dalla più nuova, con i file per sistema, dimensione e SHA-256 (formato in `docs/suite/12_giro_dicembre_piano.md`). Solo tag `<app conosciuta>-v<versione>`; bozze escluse; i prerelease (Beta) stanno a parte in `betas`, li legge solo il launcher e non compaiono nelle pagine. Memoria breve (pochi minuti) per non superare i limiti di GitHub.
 - `GET /api/download/<tag>/<file>`: controlla che il file sia in quel rilascio e rimanda all'indirizzo temporaneo di GitHub. L'indirizzo di GitHub e il token non compaiono mai nelle risposte.
 - Con `GITHUB_RELEASES_TOKEN` funziona anche con la **repository privata**. Se il token scade e la repository è pubblica, continua senza.
 - Un'app nuova è riconosciuta quando c'è in `src/lib/apps.ts`.

@@ -27,7 +27,7 @@ const initial = s();
 beforeEach(() => {
   vi.resetAllMocks();
   useStore.setState(initial, true);
-  api.settingsLoad.mockResolvedValue({ language: "it", theme: "dark", weeklyCheck: true, updateNoticeSeen: true });
+  api.settingsLoad.mockResolvedValue({ language: "it", theme: "dark", weeklyCheck: true, updateNoticeSeen: true, betaVersions: false });
   api.settingsSave.mockResolvedValue(undefined);
   api.appsStatus.mockResolvedValue(view(1));
   api.updatesCheckIfDue.mockResolvedValue(null);
@@ -49,6 +49,18 @@ describe("start", () => {
     await s().init();
     expect(s().toast).toBeNull();
     expect(s().apps?.error).toBe("OFFLINE");
+  });
+});
+
+describe("beta versions", () => {
+  it("turning them on shows them at once; the other settings do not look again", async () => {
+    await s().init();
+    api.appsStatus.mockClear();
+    await s().savePreferences({ theme: "light" });
+    expect(api.appsStatus).not.toHaveBeenCalled();
+    await s().savePreferences({ betaVersions: true });
+    expect(api.settingsSave).toHaveBeenLastCalledWith(expect.objectContaining({ betaVersions: true, theme: "light" }));
+    expect(api.appsStatus).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -123,6 +135,6 @@ describe("the rest", () => {
   it("preferences are saved whole", async () => {
     await s().init();
     await s().savePreferences({ theme: "light" });
-    expect(api.settingsSave).toHaveBeenCalledWith({ language: "it", theme: "light", weeklyCheck: true, updateNoticeSeen: true });
+    expect(api.settingsSave).toHaveBeenCalledWith({ language: "it", theme: "light", weeklyCheck: true, updateNoticeSeen: true, betaVersions: false });
   });
 });

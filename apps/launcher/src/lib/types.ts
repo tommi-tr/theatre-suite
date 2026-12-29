@@ -5,6 +5,8 @@ export interface Preferences {
   theme: "dark" | "light" | "system";
   weeklyCheck: boolean;
   updateNoticeSeen: boolean;
+  /** Show and propose the beta versions too. */
+  betaVersions: boolean;
 }
 
 export type UpdateStatus =
@@ -23,6 +25,8 @@ export interface VersionInfo {
   installable: boolean;
   /** Installer already on this computer. */
   kept: boolean;
+  /** A version to try, not yet for everybody. */
+  beta: boolean;
 }
 
 export interface AppStatus {

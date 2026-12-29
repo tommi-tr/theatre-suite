@@ -25,6 +25,9 @@ export function compareVersions(a: string, b: string): number {
 /** The newest version that can be installed on this computer. */
 export const newestVersion = (a: AppStatus): string | null => a.versions.find((v) => v.installable)?.version ?? null;
 
+/** Is this version of the app a beta? */
+export const isBeta = (a: AppStatus | null | undefined, version: string | null): boolean => !!a?.versions.some((v) => v.version === version && v.beta);
+
 /** The update to propose for an app, if there is one. */
 export const updateOf = (a: AppStatus): Install | null => (a.status.state === "available" ? { app: a.id, version: a.status.latest } : null);
 

@@ -42,6 +42,9 @@ export function SettingsDialog() {
       <SettingsRow label={t("Look for new versions once a week")} hint={t("It only looks: it never downloads or installs anything by itself.")}>
         <Switch checked={prefs.weeklyCheck} onChange={(weeklyCheck) => void save({ weeklyCheck, updateNoticeSeen: true })} label={t("Look for new versions once a week")} />
       </SettingsRow>
+      <SettingsRow label={t("Beta versions")} hint={t("Versions to try before they come out for everybody: something may not work.")}>
+        <Switch checked={prefs.betaVersions} onChange={(betaVersions) => void save({ betaVersions })} label={t("Beta versions")} />
+      </SettingsRow>
     </Dialog>
   );
 }

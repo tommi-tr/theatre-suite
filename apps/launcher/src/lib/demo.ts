@@ -4,7 +4,7 @@ import { compareVersions } from "./view";
 
 /**
  * Sample data for working on the interface in a normal browser (`pnpm dev`, no Tauri). Nothing here runs inside the
- * real app. In the address: `&lang=en`, `&theme=light`, `&notice` (first start) and `&state=` new (nothing installed),
+ * real app. In the address: `&lang=en`, `&theme=light`, `&notice` (first start), `&beta` (beta versions on) and `&state=` new (nothing installed),
  * ok (everything up to date), offline (the check fails), never (never checked).
  */
 const day = 86400;
@@ -17,6 +17,7 @@ let preferences: Preferences = {
   theme: query.get("theme") === "light" ? "light" : "dark",
   weeklyCheck: true,
   updateNoticeSeen: !query.has("notice"),
+  betaVersions: query.has("beta"),
 };
 
 const NOTES = [
@@ -25,19 +26,23 @@ const NOTES = [
   "",
 ];
 
+/** Shown only with the beta versions on. */
+const BETA = "0.5.0";
+
 const version = (v: string, i: number): VersionInfo => ({
   version: v,
   published: new Date((now - (i * 9 + 2) * day) * 1000).toISOString(),
   notes: NOTES[i % NOTES.length],
   installable: true,
   kept: i === 1,
+  beta: v === BETA,
 });
 
 /** Installed version of each app, by its place in the list (others: the newest one). */
 const INSTALLED: (string | null)[] = ["0.3.2", "0.4.0", null, "0.3.2"];
 const HELD = new Set(["granvelo"]);
 
-const versions = scene === "never" ? [] : ["0.4.0", "0.3.2", "0.3.0", "0.2.1"].map(version);
+const versions = scene === "never" ? [] : [BETA, "0.4.0", "0.3.2", "0.3.0", "0.2.1"].map(version);
 
 function withStatus(a: Omit<AppStatus, "status">): AppStatus {
   const latest = a.versions[0]?.version;
@@ -62,10 +67,16 @@ let apps: AppsView = {
   error: null,
 };
 
+/** What the native side would send: without the betas, unless they are on or installed. */
+function shown(): AppsView {
+  const pick = (a: AppStatus) => withStatus({ ...a, versions: a.versions.filter((v) => !v.beta || preferences.betaVersions || v.version === a.version) });
+  return { ...apps, apps: apps.apps.map(pick), launcher: pick(apps.launcher) };
+}
+
 function change(id: string, patch: Partial<AppStatus>): AppsView {
   const edit = (a: AppStatus) => (a.id === id ? withStatus({ ...a, ...patch }) : a);
   apps = { ...apps, apps: apps.apps.map(edit), launcher: edit(apps.launcher) };
-  return apps;
+  return shown();
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -76,11 +87,13 @@ export async function demo(cmd: string, args: Record<string, unknown> = {}): Pro
     case "app_info": return { version: apps.launcher.version, os: "demo" };
     case "settings_load": return preferences;
     case "settings_save": preferences = args.preferences as Preferences; return;
-    case "apps_status": return apps;
+    case "apps_status": return shown();
     case "updates_check_if_due": return null;
     case "updates_check":
       await wait(700);
-      return scene === "offline" ? { ...apps, error: "OFFLINE" } : (apps = { ...apps, checkedAt: now });
+      if (scene === "offline") return { ...shown(), error: "OFFLINE" };
+      apps = { ...apps, checkedAt: now };
+      return shown();
     case "app_install":
       await wait(2500);
       return change(id, { installed: true, version: args.version as string, held: args.keep as boolean });

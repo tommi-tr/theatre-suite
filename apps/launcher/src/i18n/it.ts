@@ -49,6 +49,7 @@ export const it: Dict = {
   "Installed": "Installata",
   "Up to date": "Aggiornata",
   "Version {v} is ready": "È uscita la {v}",
+  "Beta {v} to try": "Beta {v} da provare",
   "You chose to stay on this version. There is {v} too.": "Hai scelto di restare su questa versione. C'è anche la {v}.",
   "You stay on this one": "Resti su questa",
   "Waiting its turn": "In attesa del suo turno",
@@ -97,6 +98,8 @@ export const it: Dict = {
   "If {name} is open it will be closed: save your work first. Your files and its settings are not touched.": "Se {name} è aperta verrà chiusa: prima salva il lavoro. I tuoi file e le sue impostazioni non vengono toccati.",
   "{name} is downloaded and installed only for you on this computer.": "{name} viene scaricata e installata solo per te, su questo computer.",
   "It is an older version: files saved with a newer one may not open. Make a copy of them first.": "È una versione più vecchia: i file salvati con una più nuova potrebbero non aprirsi. Prima fanne una copia.",
+  "It is a Beta, to try before it comes out for everybody: work on a copy of your files. You can go back to the earlier version from “All versions and what's new”.":
+    "È una Beta, da provare prima che esca per tutti: lavora su una copia dei tuoi file. Puoi tornare alla versione precedente da «Tutte le versioni e le novità».",
   "Update everything?": "Aggiornare tutto?",
   "They are installed one after the other. The apps that are open will be closed: save your work first.": "Vengono installati uno dopo l'altro. Le app aperte verranno chiuse: prima salva il lavoro.",
   "Theatre Suite goes last, then opens again by itself.": "Theatre Suite va per ultima, poi si riapre da sola.",
@@ -114,6 +117,8 @@ export const it: Dict = {
   "Like the system": "Come il sistema",
   "Look for new versions once a week": "Cerca nuove versioni ogni settimana",
   "It only looks: it never downloads or installs anything by itself.": "Guarda soltanto: non scarica e non installa mai nulla da sola.",
+  "Beta versions": "Versioni Beta",
+  "Versions to try before they come out for everybody: something may not work.": "Versioni da provare prima che escano per tutti: qualcosa potrebbe non funzionare.",
 
   // feedback
   "Send feedback": "Invia un feedback",
