@@ -74,7 +74,9 @@ export const normalizePadMap = (raw: unknown): PadMap => readPadMap(raw, DEFAULT
 export const padMapOf = (map: PadMap, short: boolean): PadMap => Object.fromEntries(PAD_ACTIONS.map((a) => [a, (padPress(a) === "short") === short ? map[a] : null])) as PadMap;
 
 export type PadSpeed = "slow" | "normal" | "fast";
-/** Degrees per second of a head with the stick fully tilted. */
+/** Metres per second of the lit spot with the stick fully tilted. */
+export const SPOT_SPEEDS: Record<PadSpeed, number> = { slow: 0.8, normal: 1.8, fast: 3.6 };
+/** Degrees per second of a head turned by hand while it is calibrated (nobody knows yet where its spot is). */
 export const PAD_SPEEDS: Record<PadSpeed, number> = { slow: 25, normal: 50, fast: 95 };
 /** Fine movements: this many times slower. */
 export const FINE = 12;
@@ -147,7 +149,7 @@ export function padActionHelp(t: TFunc, a: PadAction): string {
     case "group":
       return t("While you hold it: the lights of the group of the current light, white at full.");
     case "reset":
-      return t("Hold it: the current fader goes back to the value saved in the memory; if it is already there, to zero.");
+      return t("Hold it: the current fader goes to zero (pan and tilt to the middle). On “Point” it frees the head.");
     case "save":
       return t("Hold it: saves the memory and the lights blink twice. With no memory on stage it makes a new one.");
     case "lightPrev":

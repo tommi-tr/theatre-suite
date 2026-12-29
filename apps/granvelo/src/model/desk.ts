@@ -83,6 +83,11 @@ export function shownUniverse(doc: Pick<GranveloDoc, "fixtures" | "groups">, val
   return applyMasters(doc, patchValues(doc, values), { grandMaster });
 }
 
+/** The same while a button of the controller holds a look: it goes out as it is, groups do not dim it. */
+export function heldUniverse(doc: Pick<GranveloDoc, "fixtures">, look: FixtureValues, grandMaster: number): Uint8Array {
+  return applyMasters({ fixtures: doc.fixtures, groups: [] }, patchValues(doc, look), { grandMaster });
+}
+
 /**
  * Do the faders differ from a memory? Only what a memory can hold counts: lights not used in this production are
  * ignored, and in a memory bound to addresses so are lights without an address (they send nothing, the memory cannot

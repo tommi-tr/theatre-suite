@@ -66,7 +66,7 @@ export function PadPage({ t, map, kind = "playstation", down = [] }: PadPageProp
   const accent = "var(--pg-accent)";
   const text = (s: Spot): { title: string; sub: string | null } | null => {
     if (s === "ls") return { title: t("Colour"), sub: t("left stick: point it at the colour") };
-    if (s === "rs") return { title: t("Moves the head"), sub: t("right stick: pan and tilt") };
+    if (s === "rs") return { title: t("Moves the head"), sub: t("right stick: the spot, seen from above") };
     const a = by(s);
     return a && { title: padActionLabel(t, a), sub: howTo(t, a) };
   };
@@ -157,7 +157,7 @@ export function PadPage({ t, map, kind = "playstation", down = [] }: PadPageProp
           </span>
           <span>
             <b>{t("Right stick · moves the head")}</b>
-            <span className="pg-help">{t("Pan and tilt of the current light (or of all the heads selected). A head tied to a point is untied.")}</span>
+            <span className="pg-help">{t("As if you looked at the stage from above: right is the right of the stage, down is towards the audience. It moves the current light, or all the heads selected. A head tied to a point is untied.")}</span>
           </span>
         </li>
         <li>

@@ -27,7 +27,8 @@ import { ShowMode } from "../modes/ShowMode";
 import { CheckDialog } from "../modes/check/CheckDialog";
 import { GroupsDialog } from "../modes/desk/GroupsDialog";
 import { SequenceDialog } from "../modes/show/SequenceDialog";
-import { PadGuide } from "../modes/pad/PadGuide";
+import { SideHost } from "../side/host";
+import { toggleSide, useSide } from "../side/store";
 import { usePadSetup } from "../modes/pad/usePadSetup";
 import { ShowTools } from "../modes/show/ShowBars";
 import { lockedSays, switchMode } from "../modes/show/actions";
@@ -255,7 +256,7 @@ export function Shell() {
           <PrintDialog />
         </Suspense>
       ) : null}
-      {doc ? <PadGuide /> : null}
+      <SideHost />
       <ConfirmHost />
       <AppToast />
     </div>
@@ -293,6 +294,7 @@ function TopBar({ hasDoc, mode }: { hasDoc: boolean; mode: Mode }) {
         {hasDoc && mode === "desk" ? <DeskTools /> : null}
         {hasDoc && mode === "desk" ? <BlindButton /> : null}
         {hasDoc && mode === "show" ? <ShowTools /> : null}
+        {hasDoc ? <LiveStageButton /> : null}
         <PhoneButton />
         <Button variant="ghost" iconOnly icon="undo" disabled={!canUndo} aria-label={t("Undo")} title={`${t("Undo")} · Ctrl Z`} onClick={undo} />
         <Button variant="ghost" iconOnly icon="redo" disabled={!canRedo} aria-label={t("Redo")} title={`${t("Redo")} · Ctrl Y`} onClick={redo} />
@@ -302,6 +304,25 @@ function TopBar({ hasDoc, mode }: { hasDoc: boolean; mode: Mode }) {
         </Button>
       </div>
     </div>
+  );
+}
+
+/** The live stage in its own window, for a second screen. */
+function LiveStageButton() {
+  const t = useT();
+  const open = useSide((s) => s.open.stage > 0);
+  return (
+    <Button
+      variant="ghost"
+      iconOnly
+      icon="monitor"
+      on={open}
+      aria-pressed={open}
+      aria-label={t("Live stage")}
+      title={open ? t("Close the live stage window") : t("Live stage: what happens on stage, in a window of its own that you can take to a second screen")}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={() => toggleSide(t, "stage")}
+    />
   );
 }
 

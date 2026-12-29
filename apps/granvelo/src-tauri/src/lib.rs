@@ -8,6 +8,7 @@
 
 mod dmx;
 mod remote;
+mod side;
 mod storage;
 
 use tauri::{Emitter, Manager};
@@ -56,6 +57,7 @@ pub fn run() {
             app.manage(remote::Phone::start(app.handle().clone()));
             Ok(())
         })
+        .on_window_event(side::on_window_event)
         .invoke_handler(tauri::generate_handler![
             app_info,
             launcher_available,
@@ -71,6 +73,8 @@ pub fn run() {
             storage::reveal_in_folder,
             storage::versions_list,
             storage::version_delete,
+            side::side_open,
+            side::side_close,
             dmx::dmx_list_devices,
             dmx::dmx_connect,
             dmx::dmx_disconnect,

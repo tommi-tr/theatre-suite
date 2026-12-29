@@ -4,7 +4,7 @@ import { Button, PadAssign, Segmented, SettingsRow as Row, StatusLight, Switch }
 import { DEFAULT_PAD_MAP, PAD_ACTIONS, padActionLabel, padPress, usualPad, type PadSpeed } from "../lib/pad";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
-import { useGuide } from "../modes/pad/guideStore";
+import { showSide } from "../side/store";
 import { PadLearn } from "./PadLearn";
 import "../modes/pad/pad.css";
 
@@ -46,7 +46,7 @@ export function ControllerPane() {
           icon="info"
           onClick={() => {
             useUi.getState().closeDialog();
-            useGuide.getState().show();
+            showSide(t, "guide");
           }}
         >
           {t("Instructions")}
@@ -88,12 +88,6 @@ export function ControllerPane() {
             { value: "fast", label: t("Fast") },
           ]}
         />
-      </Row>
-      <Row label={t("Swap left and right")} hint={t("If the head turns the opposite way from the stick.")}>
-        <Switch checked={s.padInvertPan} label={t("Swap left and right")} onChange={(padInvertPan) => update({ padInvertPan })} />
-      </Row>
-      <Row label={t("Swap up and down")}>
-        <Switch checked={s.padInvertTilt} label={t("Swap up and down")} onChange={(padInvertTilt) => update({ padInvertTilt })} />
       </Row>
       <Row label={t("Blink the lights when it saves")} hint={t("Two short blinks on stage say that the memory was saved with the controller.")}>
         <Switch checked={s.padFlicker} label={t("Blink the lights when it saves")} onChange={(padFlicker) => update({ padFlicker })} />
