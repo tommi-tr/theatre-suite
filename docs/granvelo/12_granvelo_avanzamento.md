@@ -1,11 +1,22 @@
-# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.8.0)
+# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.9.0)
 
 `10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.6.0**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
 
 ## Stato
-**Granvelo 0.8.0** (novità qui sotto; non ancora rilasciata; provata solo nell'anteprima del browser con un controller simulato). Prima: 0.7.0. Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 301 test dell'interfaccia verdi in locale. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
+**Granvelo 0.9.0** (novità qui sotto; non ancora rilasciata; nata dalla prova della 0.8.0 su Windows con un controller vero). Prima: 0.8.0. Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 307 test dell'interfaccia verdi in locale. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
 
-## Novità della 0.8.0 (27/12/2026; provate solo nell'anteprima del browser)
+## Novità della 0.9.0 (29/12/2026; provate nel browser con un controller simulato, le finestre anche nell'app compilata su Linux)
+- **Finestre vere, da portare su un secondo schermo**: "Istruzioni del controller" e **Palco dal vivo** (pulsante con lo schermo in alto a destra). Ricordano posto e misura; se lo schermo non c'è più tornano su quello principale; si chiudono con Granvelo. Con una di queste in primo piano il controller funziona e nello Show i tasti della tastiera (Spazio = GO) arrivano lo stesso alla finestra principale. Le finestre di dialogo (Impostazioni, taratura, Sequenza…) restano dentro l'app.
+- **Palco dal vivo**: ciò che esce davvero, dissolvenze, Blackout ed emergenza compresi; mai il Blind. Con l'uscita DMX non collegata mostra cosa farebbe il Banco e lo dice (lì le dissolvenze non si vedono). Dalla platea, dall'alto, tutte e due, 3D libero; F11 = schermo intero.
+- **○ e △**: finché si tengono, anche l'anteprima del Banco fa ciò che fa il palco.
+- **□** porta sempre a zero (pan e tilt al centro; su "Punto" sgancia la testa) e non rialza mai un cursore. Prima tornava al valore della memoria.
+- **Leva destra**: sposta il **punto illuminato** come sulla pianta, destra = destra vista dal pubblico, giù = verso il pubblico; fino a 2 m fuori dal palco. Tolte "Inverti destra e sinistra" e "Inverti su e giù". Con un cavo collegato, la prima volta che si muove una testa non tarata un avviso dice che il punto vero può andare altrove.
+- **"Riconosci i tasti"** rifatto: ogni pressione faceva ricominciare la procedura, quindi non andava mai avanti. Ora valgono anche i tocchi brevi, si vede cosa arriva dal controller, si può tornare indietro, e leve che tremano o un tasto bloccato non lo fermano. Con più controller elencati da Windows si usa quello su cui si preme.
+- **Fumo**: la macchina del fumo in funzione fa una nuvola nell'anteprima (più denso col canale Fumo, più lontano col Ventilatore, verso dove punta) e i fasci si vedono meglio.
+- Codice: `src/side/` (finestre: `link.ts` messaggi, `host.tsx` lato principale, `SideApp.tsx`), `src-tauri/src/side.rs`, `src/model/spot.ts`, `src/stage/smoke.ts`, `createPadLearner` in `packages/core/src/gamepad.ts`.
+- **Da provare**: su Windows due schermi veri; il controller con la finestra del palco in primo piano, soprattutto sul Mac; una testa vera tarata seguita con la leva.
+
+## Novità della 0.8.0 (27/12/2026; provate dall'utente su Windows, vedi 0.9.0 per ciò che è cambiato)
 - **Controller nel Banco e nello Show, stessi tasti**, senza combinazioni. Si accende in Impostazioni → Controller (spento di base: collegandone uno, un avviso lo propone). Leva destra = pan e tilt (premuta: movimenti fini); leva sinistra = ruota dei colori (premuta: bianco ottico, neutro, freddo); ↑↓ muovono il cursore corrente, ←→ lo cambiano; L1/R1 luce, L2/R2 memoria; ✕ GO; △ tenuto = solo quella luce, bianca al 100%; ○ tenuto = il suo gruppo; □ tenuto mezzo secondo = azzera il cursore; Options tenuto mezzo secondo = salva la memoria, le luci lampeggiano due volte.
 - **L2/R2**: nel Banco mettono in scena la memoria (con modifiche non salvate chiedono una seconda pressione), dopo l'ultima ne comincia una nuova con le stesse luci; nello Show scelgono la memoria pronta per il GO.
 - **Fascia del controller** sopra il banco: luce e cursore correnti, punto a cui è legata la testa, memoria. **Istruzioni** (pulsante ⓘ nella fascia, o nelle Impostazioni): riquadro che resta aperto e si sposta, stampa in un foglio A4 orizzontale, scheda "Controller" sul telefono.

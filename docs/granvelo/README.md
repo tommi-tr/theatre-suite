@@ -38,6 +38,7 @@ src/model/       pure TypeScript, no React — the foundations of the next phase
                    groups, memory save / save as new / rename / renumber
   points.ts        points of the stage, heads tied to them, recalculation (geometry: show-files heads.ts)
   looks.ts         what the controller needs: solo, group, whites, hue, the faders of one light in order
+  spot.ts          the right stick: the lit spot of a head moved on the plan of the stage
   sequence.ts      order of the show (move, leave out / put back) and transitions (times cleaned 0…600 s, 1 decimal)
   show.ts          the Show engine, pure: GO / Indietro / Pausa / parte da sola / Blackout / FTB / Emergenza (see "The Show")
   reliability.ts   the reliability test (Settings → Test): the sequence through SimCore, accelerated, + document checks
@@ -62,6 +63,8 @@ src/modes/       Allestimento (list of lights, stage or address map, properties 
                  pad/ = game controller: engine (buttons → desk/show), Hud, PadPage (instructions: screen, paper, phone);
                  show/ = Show: Nastro (the strip), ShowBars (GO bar, desk selector, bands, bottom bar, top-bar tools),
                  SequenceDialog, actions (messages, mode switch, Lock), show.css
+src/side/        the windows next to the main one (controller instructions, live stage): link.ts (messages), host.tsx (main side),
+                 SideApp.tsx (what they draw); native side in src-tauri/src/side.rs
 src/print/       electricians' prints: printData (pure), PrintSheets, PrintDialog (preview), printLayer (system print dialog)
 src/common/      dialogs (Settings, Versions, New show), File menu, FixtureSymbol, ComingSoon, OutputChip
 src-tauri/       storage commands as Cantinella + versions folder as Diaframma; suite-link; src/dmx (engine)
