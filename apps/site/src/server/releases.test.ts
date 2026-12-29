@@ -81,6 +81,9 @@ describe.each([
     expect(Object.keys(data.apps)).toEqual(["diaframma", "bardo"]);
     // Newest first by number (0.10 after 0.9), without drafts, previews, other tags and unknown files.
     expect(data.apps.diaframma.map((r: { version: string }) => r.version)).toEqual(["0.10.0", "0.9.0"]);
+    // The beta is apart, where the launchers that do not know betas never look.
+    expect(Object.keys(data.betas)).toEqual(["diaframma"]);
+    expect(data.betas.diaframma.map((r: { version: string }) => r.version)).toEqual(["0.12.0"]);
     expect(data.apps.diaframma[0].files).toEqual([
       { platform: "windows", arch: "x64", kind: "installer", name: "Diaframma_0.10.0_x64-setup.exe", size: 1234, sha256: SHA, url: `${SITE}/api/download/diaframma-v0.10.0/Diaframma_0.10.0_x64-setup.exe` },
       { platform: "macos", arch: "universal", kind: "dmg", name: "Diaframma_0.10.0_universal.dmg", size: 1234, sha256: SHA, url: `${SITE}/api/download/diaframma-v0.10.0/Diaframma_0.10.0_universal.dmg` },
@@ -113,7 +116,8 @@ describe.each([
     expect(await code("diaframma-v0.9.0", "latest.json")).toEqual([404, "unknown_file", null]);
     expect(await code("diaframma-v0.9.0", "Other.exe")).toEqual([404, "unknown_file", null]);
     expect(await code("diaframma-v0.11.0", "Diaframma_0.11.0_x64-setup.exe")).toEqual([404, "unknown_release", null]);
-    expect(await code("diaframma-v0.12.0", "Diaframma_0.12.0_x64-setup.exe")).toEqual([404, "unknown_release", null]);
+    // A beta can be downloaded: the launcher offers it to who asked for the betas.
+    expect((await r.download("diaframma-v0.12.0", "Diaframma_0.12.0_x64-setup.exe")).status).toBe(302);
     expect(await code("other-v1.0.0", "Other.exe")).toEqual([404, "unknown_app", null]);
     for (const tag of ["nightly", "../../x", "diaframma-v1", "diaframma-v0.9.0/.."]) expect((await code(tag, "Nightly.exe"))[0]).toBe(400);
     for (const file of ["../secret", "a/b.exe", "a\r\nX: 1.exe", ""]) expect((await code("diaframma-v0.9.0", file))[0]).toBe(400);

@@ -5,7 +5,7 @@ import { Menu, type MenuItem } from "../components/Menu";
 import { APPS, type AppDef, LAUNCHER_ID } from "../lib/apps";
 import { plural } from "../lib/text";
 import type { AppStatus, AppsView, InstallProgress } from "../lib/types";
-import { headline, newestVersion, updateOf, updatesOf } from "../lib/view";
+import { headline, isBeta, newestVersion, updateOf, updatesOf } from "../lib/view";
 import { isBusy, useStore } from "../state/store";
 
 /** The only page: how the suite is, one card per app, the launcher itself. */
@@ -121,13 +121,14 @@ function State({ app, checked }: { app: AppStatus; checked: boolean }) {
   return (
     <>
       <span className="ln-version">{app.version ?? t("Installed")}</span>
+      {isBeta(app, app.version) ? <span className="ln-beta">Beta</span> : null}
       {st.state === "upToDate" ? (
         <span className="ln-state ln-state--ok">
           <Icon name="check" size={12} strokeWidth={2.8} />
           {t("Up to date")}
         </span>
       ) : st.state === "available" ? (
-        <span className="ln-state ln-state--new">{t("Version {v} is ready", { v: st.latest })}</span>
+        <span className="ln-state ln-state--new">{isBeta(app, st.latest) ? t("Beta {v} to try", { v: st.latest }) : t("Version {v} is ready", { v: st.latest })}</span>
       ) : st.state === "held" ? (
         <span className="ln-state" title={t("You chose to stay on this version. There is {v} too.", { v: st.latest })}>
           <Icon name="lock" size={12} />

@@ -173,6 +173,9 @@ struct SiteList {
     format_version: u32,
     /// Versions are read one by one, so that a strange entry never hides the good ones.
     apps: HashMap<String, Vec<serde_json::Value>>,
+    /// Beta versions, apart: launchers up to 0.5 do not know them and must not offer them as normal versions.
+    #[serde(default)]
+    betas: HashMap<String, Vec<serde_json::Value>>,
 }
 
 #[derive(Deserialize)]
@@ -193,8 +196,10 @@ pub fn parse_site(json: &str, target: Target) -> Result<Releases> {
         return Err(codes::BAD_LIST.into());
     }
     let mut out = Releases::new();
-    for (app, versions) in list.apps.into_iter().filter(|(id, _)| valid_app_id(id)) {
-        let good = versions
+    // The normal versions first: if a version is in both lists, it is not a beta any more.
+    let all = list.apps.into_iter().map(|e| (e, false)).chain(list.betas.into_iter().map(|e| (e, true)));
+    for ((app, versions), beta) in all.filter(|((id, _), _)| valid_app_id(id)) {
+        let good: Vec<Release> = versions
             .into_iter()
             .filter_map(|v| serde_json::from_value::<SiteVersion>(v).ok())
             .filter(|v| is_release_version(&v.version))
@@ -205,10 +210,11 @@ pub fn parse_site(json: &str, target: Target) -> Result<Releases> {
                     version: v.version,
                     notes: shorten(v.notes.unwrap_or_default()),
                     published: v.published.unwrap_or_default(),
+                    beta,
                 }
             })
             .collect();
-        out.insert(app, good);
+        out.entry(app).or_default().extend(good);
     }
     tidy(out)
 }
@@ -269,7 +275,7 @@ fn describe(name: &str) -> (&'static str, &'static str, &'static str) {
 pub fn parse_github(json: &str, target: Target) -> Result<Releases> {
     let list: Vec<GhRelease> = serde_json::from_str(json).map_err(|_| codes::BAD_LIST.to_string())?;
     let mut out = Releases::new();
-    for r in list.into_iter().filter(|r| !r.draft && !r.prerelease) {
+    for r in list.into_iter().filter(|r| !r.draft) {
         let Some((app, version)) = r.tag_name.rsplit_once("-v") else {
             continue;
         };
@@ -297,6 +303,7 @@ pub fn parse_github(json: &str, target: Target) -> Result<Releases> {
             notes: shorten(r.body.unwrap_or_default()),
             published: r.published_at.unwrap_or_default(),
             installer: choose(Source::GitHub, app, version, &files, target),
+            beta: r.prerelease,
         });
     }
     tidy(out)
@@ -426,6 +433,22 @@ mod tests {
         for text in ["", "<html>", "[]", "{}", r#"{"format":"other","formatVersion":1,"apps":{"cue":[{"version":"1.0.0"}]}}"#, r#"{"format":"theatre.releases","formatVersion":2,"apps":{"cue":[{"version":"1.0.0"}]}}"#, r#"{"format":"theatre.releases","formatVersion":1,"apps":{}}"#] {
             assert_eq!(parse_site(text, WIN), Err(codes::BAD_LIST.into()), "{text}");
         }
+    }
+
+    #[test]
+    fn betas_are_marked_in_both_lists() {
+        let text = json!({ "format": "theatre.releases", "formatVersion": 1,
+            "apps": { "cue": [{ "version": "0.8.0" }, { "version": "0.9.0" }] },
+            "betas": { "cue": [{ "version": "0.9.0" }, { "version": "0.10.0" }], "bardo": [{ "version": "0.5.0" }] } })
+        .to_string();
+        let site = parse_site(&text, WIN).unwrap();
+        let marks = |all: &Releases, app: &str| all[app].iter().map(|r| (r.version.clone(), r.beta)).collect::<Vec<_>>();
+        // 0.9.0 was a beta and is now for everybody.
+        assert_eq!(marks(&site, "cue"), [("0.10.0".into(), true), ("0.9.0".into(), false), ("0.8.0".into(), false)]);
+        assert_eq!(marks(&site, "bardo"), [("0.5.0".into(), true)]);
+
+        let text = json!([{ "tag_name": "cue-v0.8.0" }, { "tag_name": "cue-v0.9.0", "prerelease": true }]).to_string();
+        assert_eq!(marks(&parse_github(&text, WIN).unwrap(), "cue"), [("0.9.0".into(), true), ("0.8.0".into(), false)]);
     }
 
     fn gh(tag: &str, repo: &str, name: &str, digest: Option<String>) -> Value {

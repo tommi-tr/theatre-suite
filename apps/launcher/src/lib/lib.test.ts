@@ -27,7 +27,7 @@ describe("versions", () => {
   });
 
   it("the newest is the first that can be installed here", () => {
-    const v = (version: string, installable: boolean) => ({ version, installable, published: "", notes: "", kept: false });
+    const v = (version: string, installable: boolean) => ({ version, installable, published: "", notes: "", kept: false, beta: false });
     expect(newestVersion(app("cue", { versions: [v("3.0.0", false), v("2.0.0", true), v("1.0.0", true)] }))).toBe("2.0.0");
     expect(newestVersion(app("cue"))).toBeNull();
   });

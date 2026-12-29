@@ -8,9 +8,8 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Impostazioni GitHub** (le scritture sono bloccate per Claude): Settings → Security: Secret protection (Secret scanning, Push protection) e Private vulnerability reporting; Off Agentic autofix e AI Scan. Settings → Actions → General → "Require approval for all outside collaborators". About ⚙ → Description: "Desktop apps for the theatre: sound cues, scripts, production, lighting, show control, projections. Windows and macOS."
 - **Prima installazione del launcher**: dai rilasci di `theatre-suite` (o dal sito, quando sarà aperto); **tutte le altre app si installano dal launcher**.
 - **Feedback** = issue pubbliche su `theatre-suite`. **Mai dati veri nel repository pubblico** (messaggi, rubriche, copioni, foto).
-- **Istruzioni del progetto (Progetto Claude)**: sostituirle con `docs/suite/istruzioni-progetto-claude-ai.md` (versione breve che rimanda alla repository).
+- **Istruzioni del progetto (Progetto Claude)**: incollare di nuovo `docs/suite/istruzioni-progetto-claude-ai.md` (cambiate il 29/12: GitHub lo gestisce Claude).
 - Installer non firmati: "Windows ha protetto il PC" → Ulteriori informazioni → Esegui comunque (spiegato sul sito, in guida e in una finestra sulla home).
-- **Rilasci del giro di dicembre** (codice in `main` dal 23/12/2026, commit `51ee0a5`): creare i tag uno alla volta, in quest'ordine: `video-v0.2.0`, `diaframma-v0.4.0`, `bardo-v0.4.0`, `granvelo-v0.7.0`, `cue-v0.8.0`, `launcher-v0.5.0`. Cantinella (`cantinella-v0.10.0`) è in pausa: pronta, si pubblica quando si vuole. Se la build per Mac risulta "cancelled": Actions → la build → "Re-run failed jobs".
 
 ## Problemi aperti
 - **Nessuna prova su Windows reale** di: rilevamento app del launcher, installazione silenziosa `/S`, aggiornamento del launcher, "Torna al launcher" (registro, primo piano, Ctrl+Maiusc+L), Windows "pulito" senza amministratore; Cantinella (Ctrl V fuori dai campi, stampa, trascinamento nel Piano, date, `.ics` e vCard); estensione Chrome di Diaframma; **Cue** (finestre di sistema, recupero dopo crash, rete vera con due PC).
@@ -46,3 +45,4 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Codespaces di GitHub** (23/12): cancellare i vecchi su `github.com/codespaces` e controllare in Settings → Billing and licensing → Budgets and alerts che il limite sia 0 $ con il blocco attivo. La suite non li usa.
 - **Diaframma sul Mac (23/12)**: in Prove far suonare Spotify, cambiarne il volume e poi l'uscita, rispondendo Consenti alla domanda di macOS; provare play, pausa e avanti; staccare le cuffie; chiudere Diaframma e controllare che tutto torni normale. Elenco completo in `docs/diaframma/05_diaframma.md`, "Prove su macOS".
 - **Granvelo 0.8.0 (27/12)**: provare su Windows un controller vero (anche non originale: Impostazioni → Controller → Riconosci i tasti) e una testa mobile vera: tararla, legarla a un punto, spostare il punto e controllare le memorie. Poi lo stesso sul Mac.
+- **Launcher 0.6 (29/12)**: aggiornarlo dal launcher stesso; per ricevere le Beta, Impostazioni → Versioni Beta.

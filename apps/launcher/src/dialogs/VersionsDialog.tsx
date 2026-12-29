@@ -60,6 +60,7 @@ function VersionRow({ v, current, busy, onInstall }: { v: VersionInfo; current: 
     <li className={current ? "ln-versions__row ln-versions__row--current" : "ln-versions__row"}>
       <div className="ln-versions__line">
         <strong>{v.version}</strong>
+        {v.beta ? <span className="ln-beta">Beta</span> : null}
         <span className="ln-versions__date">{v.published ? fmtDate(new Date(v.published), lang) : ""}</span>
         {current ? <span className="ln-state ln-state--ok">{t("Installed")}</span> : null}
         {v.kept && !current ? <span className="ln-state" title={t("The installer is already on this computer.")}>{t("Ready without internet")}</span> : null}

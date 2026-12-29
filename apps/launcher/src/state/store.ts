@@ -83,6 +83,8 @@ export const useStore = create<Store>((set, get) => {
       const preferences = { ...cur, ...patch };
       set({ preferences });
       await api.settingsSave(preferences).catch(fail);
+      // The native side decides which versions to show.
+      if (patch.betaVersions !== undefined) await get().refresh();
     },
 
     setDialog: (dialog) => set({ dialog }),

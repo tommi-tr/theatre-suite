@@ -5,7 +5,7 @@ use crate::install;
 use crate::platform::Installed;
 use crate::settings::Settings;
 use crate::update_check::Cache;
-use crate::versions::{Status, status};
+use crate::versions::{Release, Status, status};
 use serde::Serialize;
 use std::path::Path;
 
@@ -19,6 +19,8 @@ pub struct VersionView {
     pub installable: bool,
     /// Its installer is already on this computer (it works without internet).
     pub kept: bool,
+    /// A version to try, not yet for everybody.
+    pub beta: bool,
 }
 
 #[derive(Serialize, Debug)]
@@ -49,8 +51,10 @@ pub struct AppsView {
 
 /// `installed`: None = not installed, Some(None) = installed, version unknown.
 fn app_status(data: &Path, settings: &Settings, cache: &Cache, id: &str, name: &str, installed: Option<Option<String>>) -> AppStatus {
-    let releases = cache.releases.get(id).map(Vec::as_slice).unwrap_or_default();
     let version = installed.clone().flatten();
+    // Betas only for who asked for them; the installed one is always in the list, so its card can say what it is.
+    let shown = |r: &&Release| !r.beta || settings.preferences.beta_versions || version.as_ref() == Some(&r.version);
+    let releases: Vec<&Release> = cache.releases.get(id).into_iter().flatten().filter(shown).collect();
     // Installing another version by hand ends the choice of keeping the old one.
     let held = version.is_some() && settings.held.get(id) == version.as_ref();
     let latest = releases.iter().find(|r| r.installer.is_some()).map(|r| r.version.as_str());
@@ -68,6 +72,7 @@ fn app_status(data: &Path, settings: &Settings, cache: &Cache, id: &str, name: &
                 notes: r.notes.clone(),
                 installable: r.installer.is_some(),
                 kept: r.installer.as_ref().is_some_and(|i| install::is_kept(data, id, &r.version, i)),
+                beta: r.beta,
             })
             .collect(),
         held,
@@ -86,11 +91,31 @@ pub fn build(data: &Path, settings: &Settings, cache: &Cache, launcher_version: 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::versions::{Installer, Release};
+    use crate::versions::Installer;
 
     fn release(version: &str, installable: bool) -> Release {
         let installer = Installer { url: String::new(), name: format!("{version}.exe"), size: 3, sha256: None };
-        Release { version: version.into(), notes: String::new(), published: String::new(), installer: installable.then_some(installer) }
+        Release { version: version.into(), notes: String::new(), published: String::new(), installer: installable.then_some(installer), beta: false }
+    }
+
+    #[test]
+    fn betas_only_for_who_wants_them() {
+        let d = tempfile::tempdir().unwrap();
+        let mut cache = Cache::default();
+        cache.releases.insert("cue".into(), vec![Release { beta: true, ..release("0.9.0", true) }, release("0.8.0", true)]);
+        let mut settings = Settings::default();
+        let cue = |s: &Settings, v: &str| {
+            let find = |a: &KnownApp| (a.id == "cue").then(|| Installed { program: "x".into(), version: Some(v.into()) });
+            build(d.path(), s, &cache, "0.6.0", find).apps.into_iter().find(|a| a.id == "cue").unwrap()
+        };
+        assert_eq!(cue(&settings, "0.8.0").status, Status::UpToDate);
+        assert_eq!(cue(&settings, "0.8.0").versions.len(), 1);
+        // Already installed: it stays in the list, with its mark.
+        assert_eq!(cue(&settings, "0.9.0").status, Status::UpToDate);
+        assert!(cue(&settings, "0.9.0").versions[0].beta);
+        settings.preferences.beta_versions = true;
+        assert_eq!(cue(&settings, "0.8.0").status, Status::Available { latest: "0.9.0".into() });
+        assert_eq!(cue(&settings, "0.8.0").versions.iter().map(|v| v.beta).collect::<Vec<_>>(), [true, false]);
     }
 
     #[test]

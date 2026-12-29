@@ -24,6 +24,8 @@ export interface KnownRelease {
   published: string;
   notes: string;
   files: ReleaseFile[];
+  /** A version to try (a "pre-release" on GitHub): only for who asks for them in the launcher, never on the pages. */
+  beta: boolean;
 }
 
 /** The list written by scripts/fetch-releases.mjs when the site is built. */
@@ -101,7 +103,7 @@ export class Releases {
 
   private parse(r: RawRelease): KnownRelease | null {
     const m = typeof r.tag_name === "string" ? TAG.exec(r.tag_name) : null;
-    if (!m || r.draft !== false || r.prerelease !== false || !this.o.apps.includes(m[1])) return null;
+    if (!m || r.draft !== false || typeof r.prerelease !== "boolean" || !this.o.apps.includes(m[1])) return null;
     const files: ReleaseFile[] = [];
     for (const a of Array.isArray(r.assets) ? (r.assets as RawAsset[]) : []) {
       if (typeof a.name !== "string" || typeof a.id !== "number" || (a.state !== undefined && a.state !== "uploaded")) continue;
@@ -110,7 +112,7 @@ export class Releases {
       // Without its checksum the launcher could not install it: better not to offer it.
       if (kind && sha) files.push({ ...kind, name: a.name, size: Number(a.size) || 0, sha256: sha[1], id: a.id });
     }
-    return { tag: m[0], app: m[1], version: m[2], published: typeof r.published_at === "string" ? r.published_at : "", notes: typeof r.body === "string" ? r.body.slice(0, 10_000) : "", files };
+    return { tag: m[0], app: m[1], version: m[2], published: typeof r.published_at === "string" ? r.published_at : "", notes: typeof r.body === "string" ? r.body.slice(0, 10_000) : "", files, beta: r.prerelease };
   }
 
   private async fetchAll(): Promise<KnownRelease[]> {
@@ -152,6 +154,7 @@ export class Releases {
         version: r.version,
         published: r.publishedAt,
         notes: r.notes ?? "",
+        beta: false,
         files: r.assets.flatMap((a) => {
           const kind = kindOf(a.name);
           return kind && a.sha256 ? [{ ...kind, name: a.name, size: a.size, sha256: a.sha256, id: 0 }] : [];
@@ -180,20 +183,24 @@ export class Releases {
   async index(origin: string): Promise<Response> {
     try {
       const { list, at, source } = await this.listOrSaved();
-      const apps: Record<string, unknown[]> = {};
-      for (const app of this.o.apps) {
-        const mine = list.filter((r) => r.app === app && r.files.length > 0).sort((a, b) => compareVersions(a.version, b.version));
-        if (!mine.length) continue;
-        apps[app] = mine.map((r) => ({
-          version: r.version,
-          published: r.published,
-          notes: r.notes,
-          files: r.files.map((f) => ({ platform: f.platform, arch: f.arch, kind: f.kind, name: f.name, size: f.size, sha256: f.sha256, url: `${origin}${downloadPath(r.tag, f.name)}` })),
-        }));
-      }
+      // The betas have a list of their own: launchers up to 0.5 would offer them to everybody.
+      const pick = (beta: boolean) => {
+        const apps: Record<string, unknown[]> = {};
+        for (const app of this.o.apps) {
+          const mine = list.filter((r) => r.app === app && r.beta === beta && r.files.length > 0).sort((a, b) => compareVersions(a.version, b.version));
+          if (!mine.length) continue;
+          apps[app] = mine.map((r) => ({
+            version: r.version,
+            published: r.published,
+            notes: r.notes,
+            files: r.files.map((f) => ({ platform: f.platform, arch: f.arch, kind: f.kind, name: f.name, size: f.size, sha256: f.sha256, url: `${origin}${downloadPath(r.tag, f.name)}` })),
+          }));
+        }
+        return apps;
+      };
       // Five minutes in the cache of Vercel; then the old list is served while the new one is read.
       const cache = source === "github" ? "public, max-age=60, s-maxage=300, stale-while-revalidate=86400" : "public, max-age=30, s-maxage=60";
-      return json({ format: "theatre.releases", formatVersion: 1, generatedAt: at, apps }, 200, { "Cache-Control": cache, "Access-Control-Allow-Origin": "*" });
+      return json({ format: "theatre.releases", formatVersion: 1, generatedAt: at, apps: pick(false), betas: pick(true) }, 200, { "Cache-Control": cache, "Access-Control-Allow-Origin": "*" });
     } catch (e) {
       return this.answer(e);
     }

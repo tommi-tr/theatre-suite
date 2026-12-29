@@ -6,9 +6,20 @@ on:
     tags: ["launcher-v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Publish at the end (stable only from main)
+        type: choice
+        options: ["", beta, stable]
+        default: ""
+      notes:
+        description: What is new and what to try, as the launcher shows it
+        type: string
+        default: ""
 
 concurrency:
-  group: launcher-${{ github.ref }}
+  # A release has its own line, so that a push to the same branch never takes its place.
+  group: launcher-${{ github.ref }}-${{ inputs.release || 'build' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -22,3 +33,5 @@ jobs:
       product: Theatre Suite
       js-tests: "--filter launcher"
       rust-tests: "-p launcher-core -p suite-link"
+      release: ${{ inputs.release || '' }}
+      notes: ${{ inputs.notes || '' }}

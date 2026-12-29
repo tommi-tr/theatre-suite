@@ -3,6 +3,13 @@
 Famiglia di app desktop per il teatro (Windows 10/11 e macOS 13 o successivo), coordinate da un launcher unico. Repository pubblico
 `tommi-tr/theatre-suite`. Tommaso non è uno sviluppatore: spiega cosa eseguire, dove e cosa dovrebbe vedere.
 
+## GitHub lo gestisce Claude (deciso da Tommaso il 29/12/2026)
+Tommaso non apre GitHub: installa, aggiorna e prova tutto **solo dal launcher**. In ogni sessione rami, commit, push, PR, unione in `main`, build e rilasci sono compito di Claude, senza chiedere il permesso ogni volta e senza mandarlo su GitHub.
+- **Un lavoro è finito quando la versione si può installare dal launcher**, non quando il codice è su un ramo. Se cambia solo ciò che l'utente non vede (documenti, CI), basta l'unione in `main`.
+- **Beta o stabile lo decide Claude, volta per volta.** Stabile: modifica verificata dai test e dalla CI, a basso rischio. Beta: serve una prova che qui non si può fare (hardware, Windows o Mac veri, audio, proiettori, due PC), oppure cambia molto il modo di usare l'app o il formato dei file. Le Beta sono l'eccezione, e Tommaso non è obbligato a installarle: mai lasciare fermo un lavoro solo in attesa della sua prova senza dirglielo.
+- A Tommaso si dice solo: quale app e versione trova nel launcher, se è una Beta, e che cosa provare. Niente link a PR, rami o build, salvo se serve davvero un'azione che solo lui può fare (impostazioni del repository, pagamenti, segreti): allora un passo alla volta.
+- Si chiede prima solo per azioni che non si possono annullare: cancellare rilasci o la storia, cambiare la visibilità del repository, aprire il sito al pubblico.
+
 ## Prima di lavorare
 Leggi **`docs/00_indice_e_stato.md`** (indice: quale documento aprire, app, regole fisse). Lo stato di un'app è in cima alla sua specifica; versioni, PR e rilasci si leggono da `package.json` e da `gh`.
 Gli altri documenti si aprono solo se servono. Il codice vince sempre sui documenti: se divergono, correggi il documento.
@@ -23,7 +30,7 @@ Gli altri documenti si aprono solo se servono. Il codice vince sempre sui docume
 - **Mac**: menu, stampa, computer sveglio e file aperti dal Finder passano da `crates/suite-shell` e `packages/ui`; le differenze di testo sono chiavi `@mac` nei dizionari; dopo aver cambiato permessi, tipi di file o CSP di un'app si lancia `node tools/mac/config.mjs`.
 - Prima di scegliere versioni di librerie, controlla quelle attuali e dillo.
 - Ogni consegna cambia la versione dell'app (`package.json`, `src-tauri/Cargo.toml`, `tauri.conf.json`, riga in `Cargo.lock`) e deve avere la build verde su GitHub Actions: dopo ogni push controlla l'esito.
-- Rilasci: li crea la CI dai tag `<app>-v<versione>`, che spinge l'utente uno alla volta. Non creare tag né rilasci, non unire PR senza richiesta.
+- Rilasci: li crea la CI quando Claude lo chiede (vedi "Flusso di lavoro", 5). Mai rilasciare con la build rossa.
 - Mai dati veri (messaggi, rubriche, copioni, foto) nella repository pubblica.
 
 ## Comandi
@@ -36,8 +43,12 @@ Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev 
 1. **Ramo**: un ramo per lavoro, partendo da `main` aggiornato (`claude/<tema>` o il ramo assegnato dalla sessione). Niente rami lunghi: si lavora a pezzi che si uniscono presto.
 2. **Commit** in inglese, piccoli, con il messaggio che spiega il perché. Push a ogni fase finita (le chat lunghe non devono perdere lavoro).
 3. **Verifica prima del push**: `pnpm -r typecheck`, test dell'app toccata, anteprima `/?demo` se cambia l'interfaccia. La verifica su Windows e Mac la fa la CI (10–40 minuti; i Mac di GitHub a volte si fanno aspettare): dopo il push controlla l'esito con `gh api "repos/tommi-tr/theatre-suite/actions/runs?branch=<ramo>"`.
-4. **PR**: la apri solo se Tommaso lo chiede; non si unisce nulla senza richiesta esplicita. Descrizione breve: cosa cambia per chi usa l'app, come provarlo ("Come provare" in parole semplici), cosa non è stato provato (Windows reale, cavo DMX, due PC).
-5. **Rilascio**: lo fa Tommaso con il tag `<app>-v<versione>`, **un tag alla volta**; la CI pubblica i file per Windows e per Mac, insieme o per niente. Non creare tag né rilasci.
+4. **PR e unione**: a lavoro finito Claude apre la PR (cosa cambia, cosa non è stato provato), aspetta la build verde e la unisce con un **merge commit** (mai squash: la promozione di una Beta controlla che il suo commit sia in `main`). Se il Mac risulta "cancelled", rilanciare i lavori falliti. Una PR incerta resta aperta e da lì esce una Beta; si unisce quando la Beta va bene.
+5. **Rilascio** (dalle sessioni non si possono spingere tag: il tag lo crea la CI). Le note sono in italiano, semplici: cosa cambia e, per una Beta, cosa provare; si leggono nel launcher.
+   - Stabile, da `main`: `gh api -X POST repos/tommi-tr/theatre-suite/actions/workflows/<app>.yml/dispatches -f ref=main -f 'inputs[release]=stable' -f 'inputs[notes]=…'`
+   - Beta, da qualunque ramo: lo stesso con `ref=<ramo>` e `inputs[release]=beta`. Il numero è normale (`0.9.0`); se la Beta va corretta si alza (`0.9.1`). Un ramo che modifica `.github/workflows/` non può pubblicare: prima si uniscono i workflow.
+   - La Beta va bene: si unisce la PR, poi `…/workflows/promote.yml/dispatches -f ref=main -f 'inputs[app]=<app>' -f 'inputs[version]=<versione>'`: gli stessi file diventano la versione stabile, senza ricostruire.
+   - Dopo, controllare che il rilascio esista con i file per Windows e per Mac.
 6. **Nuova app nel launcher**: una riga in `crates/launcher-core/src/apps.rs`, una in `apps/launcher/src/lib/apps.ts` (con la frase tradotta in `i18n/it.ts`), nuova versione del launcher. **Nel sito**: una voce in `apps/site/src/lib/apps.ts` (logo e testi in italiano e inglese), una in `FIRST_RELEASE_QUOTES`, una riga in `changes.ts`.
 7. **Sito**: `pnpm --filter site build` poi `pnpm --filter site preview` (porta 1426; la ricerca funziona solo sul sito costruito; nella sandbox `NODE_USE_ENV_PROXY=1`). Ogni testo nuovo in italiano e in inglese.
 8. `cargo fmt` mai su tutto il crate, solo sui file toccati.
