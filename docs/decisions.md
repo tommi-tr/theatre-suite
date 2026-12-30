@@ -111,4 +111,5 @@
 2026-12-30 · Granvelo · Dall'emergenza si esce anche con E E, come si entra; subito dopo averla accesa E non conta, perché chi preme di fretta non la spenga.
 2026-12-30 · Granvelo · La striscia dello Show scorre solo di un posto; se il salto è diverso resta ferma, invece di incrociare le schede.
 2026-12-30 · Sito · Prove online (chiesto da Tommaso): niente nome se basta il personaggio, tabella compatta come Xoyondo, link di chi organizza da salvare prima di continuare, scene da 60 minuti. La stima dei minuti dalla lunghezza del copione è stata tolta.
+2026-12-30 · Tutte · Una Beta può diventare stabile anche solo per Windows (`promote.yml`, `mac: later`): lo decide Tommaso quando il Mac deve aspettare.
 2026-12-30 · Sito · Statistiche di visita con Vercel Web Analytics (deciso da Tommaso), mai nelle pagine delle sessioni di prove, perché il loro link è una chiave.
