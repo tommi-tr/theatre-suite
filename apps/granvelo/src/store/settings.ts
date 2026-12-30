@@ -7,7 +7,7 @@ import { DEFAULT_PAD_MAP, normalizePadLayouts, normalizePadMap, type PadMap, typ
 
 /** How intensities are written in the desk: DMX steps 0–255 or percent. */
 export type Units = "dmx" | "percent";
-/** Family of the USB-DMX cable: recognised automatically, or chosen by hand (Settings → Uscita DMX). */
+/** Family of the USB-DMX cable: recognised automatically, or chosen by hand (Connections → DMX cable). */
 export type DmxType = "auto" | "pro" | "open";
 /** Detail of the stage preview (10_granvelo.md, "Anteprima e computer vecchi"). */
 export type PreviewDetail = "essential" | "medium" | "high" | "auto";
@@ -77,6 +77,8 @@ export interface Settings {
   padVibrate: boolean;
   /** How the live stage window sees the stage. */
   stageSeen: "front" | "plan" | "both" | "free";
+  /** How the preview of the Banco is seen: the same choices as the live stage window. */
+  deskSeen: "front" | "plan" | "both" | "free";
   /** The phone remote is on (a page on the local Wi-Fi for the technicians on stage). */
   phoneEnabled: boolean;
   recentFiles: string[];
@@ -111,6 +113,7 @@ export const DEFAULT_SETTINGS: Settings = {
   padLayouts: {},
   padVibrate: false,
   stageSeen: "both",
+  deskSeen: "both",
   phoneEnabled: false,
   recentFiles: [],
 };
@@ -162,6 +165,7 @@ export function normalizeSettings(raw: unknown): Settings {
     padLayouts: normalizePadLayouts(r.padLayouts),
     padVibrate: r.padVibrate === true,
     stageSeen: pick<Settings["stageSeen"]>(r.stageSeen, ["front", "plan", "both", "free"], "both"),
+    deskSeen: pick<Settings["deskSeen"]>(r.deskSeen, ["front", "plan", "both", "free"], "both"),
     phoneEnabled: r.phoneEnabled === true,
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x): x is string => typeof x === "string").slice(0, 10) : [],
   };

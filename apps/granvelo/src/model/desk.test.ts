@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addGroup, applyColor, applySavedColour, byNumber, removeColour, saveColour, deskUniverse, emptyValues, fadingValues, hasColorPicker, intensityOf, memoryNumberFree, pickerColor, reconcileValues, removeGroup, renameMemory, setGroupLights, saveMemoryValues, saveNewMemory, setGroupLevel, setMemoryNumber, shownUniverse, valuesDiffer, matchingChannel, withChannel, withIntensity, withLinkedChannel } from "./desk";
-import { captureState } from "./memories";
+import { addGroup, applyColor, applySavedColour, byNumber, copyTargets, copyValues, trialUniverse, removeColour, saveColour, deskUniverse, emptyValues, fadingValues, hasColorPicker, intensityOf, memoryNumberFree, pickerColor, reconcileValues, removeGroup, renameMemory, setGroupLights, saveMemoryValues, saveNewMemory, setGroupLevel, setMemoryNumber, shownUniverse, valuesDiffer, matchingChannel, withChannel, withIntensity, withLinkedChannel } from "./desk";
+import { captureState, setMemoryBinding } from "./memories";
 import { docWith, light } from "./testkit";
 import type { GranveloDoc, Memory } from "./types";
 
@@ -39,7 +39,7 @@ describe("desk values", () => {
   });
 
   it("compares with a memory, ignoring unused lights and unaddressed lights (address binding)", () => {
-    const doc = base();
+    const doc = setMemoryBinding(base(), "address");
     const m = mem(doc, "m1", 1, { a1: [100], b2: [1, 2, 3], c3: [0] });
     const d = { ...doc, memories: [m] };
     const same = { a1: [100], b2: [1, 2, 3], c3: [77] };
@@ -173,5 +173,31 @@ describe("the faders during a transition", () => {
     expect(fadingValues(doc, { ...target, b: [100, 7, 50] }, target, dark).b).toEqual([0, 7, 0]);
     const off = { ...doc, groups: [{ ...doc.groups[0], level: 0 }] };
     expect(fadingValues(off, target, target, dark).a).toEqual([200]);
+  });
+});
+
+describe("copying a light", () => {
+  const doc = docWith([light("a", "parRgb", 1), light("b", "parRgb", 11), light("pc", "pc", 21), light("rev", "parRgb", 31, { channels: [{ function: "blue" }, { function: "green" }, { function: "red" }] }), light("off", "parRgb", 41, { unused: true })]);
+  const values = { a: [10, 20, 30], b: [1, 1, 1], pc: [5], rev: [0, 0, 0], off: [0, 0, 0] };
+
+  it("goes only to equal lights, function by function", () => {
+    expect([...copyTargets(doc, "a", null)]).toEqual(["b", "rev"]);
+    expect(copyValues(doc, values, "a", null, "b").b).toEqual([10, 20, 30]);
+    expect(copyValues(doc, values, "a", null, "rev").rev).toEqual([30, 20, 10]);
+    expect(copyValues(doc, values, "a", null, "pc")).toBe(values);
+  });
+
+  it("copies only the faders chosen, to the lights that have them", () => {
+    expect(copyValues(doc, values, "a", [2], "b").b).toEqual([1, 1, 30]);
+    expect([...copyTargets(doc, "a", [0, 2])]).toEqual(["b", "rev"]);
+    expect([...copyTargets(doc, "pc", [0])]).toEqual([]);
+  });
+
+  it("trying a light changes only its channels", () => {
+    const before = new Uint8Array(512).fill(7);
+    const u = trialUniverse(before, doc.fixtures[1], [255, 0, 0]);
+    expect([...u.slice(9, 15)]).toEqual([7, 255, 0, 0, 7, 7]);
+    expect(before[10]).toBe(7);
+    expect(trialUniverse(before, { ...doc.fixtures[1], address: 511 }, [1, 2, 3])).toHaveLength(512);
   });
 });

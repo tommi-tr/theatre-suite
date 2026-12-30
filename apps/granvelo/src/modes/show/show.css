@@ -443,13 +443,65 @@
   }
 }
 
-/* ---------- Sequence dialog ---------- */
+/* ---------- Sequence page ---------- */
+.gv-seqpage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 24px 0;
+}
+.gv-seqpage > * {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.gv-seqpage__head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.gv-seqpage__head h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.gv-seqpage__head p {
+  margin: 0;
+  max-width: 820px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.gv-seqpage__head .ts-btn {
+  flex: none;
+  margin-left: auto;
+}
+.gv-emptypage {
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  color: var(--text-2);
+}
+.gv-emptypage p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
 .gv-seq {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 60vh;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  padding-bottom: 18px;
 }
 .gv-seq__list {
   margin: 0;
@@ -474,7 +526,7 @@
   line-height: 1.25;
   position: sticky;
   top: 0;
-  background: var(--surface);
+  background: var(--bg);
   z-index: 1;
 }
 .gv-seq__row[data-live] {
@@ -669,7 +721,8 @@
 .gv-deskbar__masters {
   margin-left: auto;
   display: inline-flex;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
   flex: none;
 }
 

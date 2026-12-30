@@ -401,7 +401,7 @@ function moveHeads(t: TFunc, w: { doc: GranveloDoc; f: Fixture; ids: Id[] }, dt:
   const rough = heads.find((f) => !headSetup(f).calibration && !warnedHeads.has(f.id));
   if (!rough || heads.some((f) => tiesBefore[f.id])) return;
   warnedHeads.add(rough.id);
-  toast(t("Light {n} is not calibrated: on the real stage its spot may go another way. Calibrate it in Setup → Points.", { n: rough.number }));
+  toast(t("Light {n} is not calibrated: on the real stage its spot may go another way. Calibrate it in the Addresses page.", { n: rough.number }));
 }
 
 function sayUntied(t: TFunc, doc: GranveloDoc, before: Ties) {

@@ -1,44 +1,38 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { basename, useT } from "@theatre-suite/core";
-import { AppLogo, Button, ConfirmHost, Segmented, StatusBar, TitleBar, useBackToLauncher, useKeepAwake } from "@theatre-suite/ui";
+import { AppLogo, Button, ConfirmHost, Segmented, StatusBar, TitleBar, type SegmentedOption, useBackToLauncher, useKeepAwake } from "@theatre-suite/ui";
 import { api, appWindow, isTauri, onEvent } from "../lib/api";
 import { confirmDiscard, flushAutosave, newDocDialog, openDocDialog, openDocPath, restoreAutosave, saveDoc, startAutosave } from "../lib/files";
 import { APP_NAME, LOGO } from "../lib/version";
 import { addressProblems, channelsInUse } from "../model/addresses";
 import { useDoc } from "../store/doc";
 import { useOutput } from "../store/output";
-import { useUi, type Mode } from "../store/ui";
+import { MODES, useUi, type Mode } from "../store/ui";
 import { useDesk } from "../store/desk";
-import { BlindButton, DeskTools } from "../modes/desk/BlindButton";
 import { FileMenu } from "../common/FileMenu";
 import { SettingsDialog } from "../common/SettingsDialog";
-import { PhoneDialog } from "../common/PhoneDialog";
+import { ConnectionsDialog } from "../common/ConnectionsDialog";
 import { startPhone } from "../lib/phone";
 import { setGroupLevel } from "../model/desk";
 import { back, go, pause } from "../modes/show/actions";
 import { VersionsDialog } from "../common/VersionsDialog";
 import { NewShowDialog } from "../common/NewShowDialog";
 import { AppToast } from "../common/AppToast";
-import { OutputBanner, OutputChip } from "../common/OutputChip";
+import { ConnectionsButton, OutputBanner } from "../common/Connections";
 import { StartScreen } from "./StartScreen";
-import { SetupMode } from "../modes/SetupMode";
+import { PlacesMode } from "../modes/PlacesMode";
 import { DeskMode } from "../modes/DeskMode";
 import { ShowMode } from "../modes/ShowMode";
 import { CheckDialog } from "../modes/check/CheckDialog";
 import { GroupsDialog } from "../modes/desk/GroupsDialog";
-import { SequenceDialog } from "../modes/show/SequenceDialog";
+import { SequenceMode } from "../modes/SequenceMode";
 import { SideHost } from "../side/host";
-import { toggleSide, useSide } from "../side/store";
 import { usePadSetup } from "../modes/pad/usePadSetup";
-import { ShowTools } from "../modes/show/ShowBars";
 import { lockedSays, switchMode } from "../modes/show/actions";
 import { useShow } from "../store/show";
-import { useSettings } from "../store/settings";
 
 /** The print dialog (and react-dom/server) only loads when asked for. */
 const PrintDialog = lazy(() => import("../print/PrintDialog").then((m) => ({ default: m.PrintDialog })));
-
-const MODES: Mode[] = ["setup", "desk", "show"];
 
 /** In Banco, undo/redo act on the desk first (fader moves, memory loads), then on the document (see store/desk.ts). */
 const undo = () => (useUi.getState().mode === "desk" ? useDesk.getState().undo() : useDoc.getState().undo());
@@ -138,9 +132,9 @@ export function Shell() {
       const mod = e.ctrlKey || e.metaKey;
       const typing = !!(e.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable='true']");
       const hasDoc = !!useDoc.getState().doc;
-      // Lock (Show) leaves only the show commands and saving: no undo, no other file, no settings, no other mode.
+      // Lock (Show) leaves only the show commands and saving: no undo, no other file, no settings, no other page.
       const locked = useShow.getState().locked;
-      if (locked && mod && !typing && (k === "z" || k === "y" || k === "o" || k === "n" || k === "," || /^Digit[1-3]$/.test(e.code))) {
+      if (locked && mod && !typing && (k === "z" || k === "y" || k === "o" || k === "n" || k === "," || /^Digit[1-6]$/.test(e.code))) {
         e.preventDefault();
         lockedSays(t);
         return;
@@ -166,7 +160,7 @@ export function Shell() {
       } else if (mod && ((k === "y" && !typing) || (e.shiftKey && e.code === "KeyZ" && !typing))) {
         e.preventDefault();
         redo();
-      } else if (mod && !e.shiftKey && /^Digit[1-3]$/.test(e.code) && hasDoc) {
+      } else if (mod && !e.shiftKey && /^Digit[1-6]$/.test(e.code) && hasDoc) {
         e.preventDefault();
         void switchMode(t, MODES[Number(e.code.slice(5)) - 1]);
       }
@@ -240,16 +234,15 @@ export function Shell() {
       ) : null}
       <TopBar hasDoc={!!doc} mode={mode} />
       <OutputBanner />
-      <div className="gv-body">{!doc ? <StartScreen /> : mode === "setup" ? <SetupMode /> : mode === "desk" ? <DeskMode /> : <ShowMode />}</div>
+      <div className="gv-body">{!doc ? <StartScreen /> : mode === "desk" ? <DeskMode /> : mode === "sequence" ? <SequenceMode /> : mode === "show" ? <ShowMode /> : <PlacesMode key={mode} page={mode} />}</div>
       <StatusBar>
         <StatusLine />
       </StatusBar>
       {dialog === "settings" ? <SettingsDialog /> : null}
       {dialog === "versions" ? <VersionsDialog /> : null}
-      {dialog === "phone" ? <PhoneDialog /> : null}
+      {dialog === "connections" ? <ConnectionsDialog /> : null}
       {dialog === "newShow" ? <NewShowDialog /> : null}
       {dialog === "check" && doc ? <CheckDialog /> : null}
-      {dialog === "sequence" && doc ? <SequenceDialog /> : null}
       {dialog === "groups" && doc ? <GroupsDialog /> : null}
       {dialog === "print" && doc ? (
         <Suspense fallback={null}>
@@ -263,7 +256,19 @@ export function Shell() {
   );
 }
 
-/** Under the title bar: DMX output on the left, the three modes in the centre, Undo/Redo and Settings on the right. */
+const PAGE_TABS: SegmentedOption<Mode>[] = [
+  { value: "stage", label: "Stage", icon: "stage" },
+  { value: "lights", label: "Lights", icon: "bulb" },
+  { value: "addresses", label: "Addresses", icon: "grid" },
+  { value: "desk", label: "Desk", icon: "bench" },
+  { value: "sequence", label: "Sequence", icon: "listNum" },
+  { value: "show", label: "Show (mode)", icon: "curtain" },
+];
+
+/**
+ * Under the title bar, only what is always available: the connections on the left, the six pages in the centre, Undo/Redo
+ * and Settings on the right. What belongs to one page is inside that page.
+ */
 function TopBar({ hasDoc, mode }: { hasDoc: boolean; mode: Mode }) {
   const t = useT();
   const deskUndo = useDesk((s) => s.canUndo);
@@ -271,79 +276,36 @@ function TopBar({ hasDoc, mode }: { hasDoc: boolean; mode: Mode }) {
   const locked = useShow((s) => s.locked);
   const canUndo = (useDoc((s) => s.canUndo) || (mode === "desk" && deskUndo)) && !locked;
   const canRedo = (useDoc((s) => s.canRedo) || (mode === "desk" && deskRedo)) && !locked;
+  const doc = useDoc((s) => s.doc);
+  const mark = useMemo(() => {
+    if (!doc) return undefined;
+    const p = addressProblems(doc);
+    const n = new Set([...p.conflicts.keys(), ...p.outOfRange, ...doc.fixtures.filter((f) => !f.unused && f.address === null).map((f) => f.id)]).size;
+    return n ? (n === 1 ? t("1 light has no address or shares it") : t("{n} lights have no address or share it", { n })) : undefined;
+  }, [doc, t]);
   return (
     <div className="gv-topbar">
       <div className="gv-topbar__side">
-        <OutputChip />
+        <ConnectionsButton />
       </div>
       {hasDoc ? (
         <Segmented<Mode>
-          ariaLabel={t("Mode")}
+          ariaLabel={t("Page")}
           value={mode}
           onChange={(m) => void switchMode(t, m)}
-          options={[
-            { value: "setup", label: t("Setup"), icon: "stage" },
-            { value: "desk", label: t("Desk"), icon: "bench" },
-            { value: "show", label: t("Show (mode)"), icon: "curtain" },
-          ]}
+          options={PAGE_TABS.map((x) => ({ ...x, label: t(x.label), mark: x.value === "addresses" ? mark : undefined }))}
         />
       ) : (
         <span />
       )}
       <div className="gv-topbar__side gv-topbar__side--end">
-        {hasDoc && mode === "desk" ? <DeskTools /> : null}
-        {hasDoc && mode === "desk" ? <BlindButton /> : null}
-        {hasDoc && mode === "show" ? <ShowTools /> : null}
-        {hasDoc ? <LiveStageButton /> : null}
-        <PhoneButton />
         <Button variant="ghost" iconOnly icon="undo" disabled={!canUndo} aria-label={t("Undo")} title={`${t("Undo")} · Ctrl Z`} onClick={undo} />
         <Button variant="ghost" iconOnly icon="redo" disabled={!canRedo} aria-label={t("Redo")} title={`${t("Redo")} · Ctrl Y`} onClick={redo} />
-        {/* In Show the commands of the evening need the room: Settings is an icon there. */}
         <Button variant="ghost" icon="settings" disabled={locked} title={`${t("Settings")} · Ctrl ,`} aria-label={t("Settings")} onClick={() => useUi.getState().openSettings()}>
-          {mode === "show" && hasDoc ? null : <span className="gv-bl">{t("Settings")}</span>}
+          <span className="gv-bl">{t("Settings")}</span>
         </Button>
       </div>
     </div>
-  );
-}
-
-/** The live stage in its own window, for a second screen. */
-function LiveStageButton() {
-  const t = useT();
-  const open = useSide((s) => s.open.stage > 0);
-  return (
-    <Button
-      variant="ghost"
-      iconOnly
-      icon="monitor"
-      on={open}
-      aria-pressed={open}
-      aria-label={t("Live stage")}
-      title={open ? t("Close the live stage window") : t("Live stage: what happens on stage, in a window of its own that you can take to a second screen")}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={() => toggleSide(t, "stage")}
-    />
-  );
-}
-
-/** The phone remote: lit while it is on. */
-function PhoneButton() {
-  const t = useT();
-  const on = useSettings((s) => s.settings.phoneEnabled);
-  const locked = useShow((s) => s.locked);
-  if (!isTauri) return null;
-  return (
-    <Button
-      variant="ghost"
-      iconOnly
-      icon="phone"
-      disabled={locked}
-      aria-pressed={on}
-      className={on ? "gv-phone-on" : undefined}
-      aria-label={t("Phone remote")}
-      title={on ? `${t("Phone remote")} · ${t("On")}` : t("Phone remote")}
-      onClick={() => useUi.getState().openDialog("phone")}
-    />
   );
 }
 

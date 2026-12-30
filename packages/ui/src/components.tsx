@@ -70,6 +70,11 @@ export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
   icon?: IconName;
+  /** Something there needs attention: an amber dot, with this text as the tooltip. */
+  mark?: string;
+  /** It cannot be chosen now; `title` says why (or what it does). */
+  disabled?: boolean;
+  title?: string;
 }
 
 export function Segmented<T extends string>({
@@ -88,9 +93,10 @@ export function Segmented<T extends string>({
   return (
     <div className={cx("ts-seg", small && "ts-seg--sm")} role="group" aria-label={ariaLabel}>
       {options.map((o) => (
-        <button key={o.value} type="button" className="ts-seg__btn" title={o.label} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+        <button key={o.value} type="button" className="ts-seg__btn" disabled={o.disabled} title={o.title ?? (o.mark ? `${o.label} · ${o.mark}` : o.label)} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.icon ? <Icon name={o.icon} size={15} /> : null}
           <span className="ts-seg__label">{o.label}</span>
+          {o.mark ? <span className="ts-dot ts-dot--sb ts-seg__mark" aria-hidden /> : null}
         </button>
       ))}
     </div>

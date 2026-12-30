@@ -77,6 +77,8 @@ const MEMORIES: [number, string, Record<number, number>, Transition, string?][] 
 export function demoGranveloDoc(): GranveloDoc {
   const doc = newDocument({ title: "La locandiera — luci" });
   doc.id = GRANVELO_DOC_ID;
+  // The memories below are written by address, as in the files of Granvelo before 0.10.
+  doc.settings.memoryBinding = "address";
   doc.trusses = [
     { id: "tr1", name: null, y: 1, z: 5 },
     { id: "tr2", name: null, y: 4, z: 5 },

@@ -1,20 +1,24 @@
 import { useMemo } from "react";
+import { Button } from "@theatre-suite/ui";
 import { useT } from "@theatre-suite/core";
 import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
 import { useOutput } from "../../store/output";
 import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
-import { fadingValues, setGroupLevel } from "../../model/desk";
+import { copyTargets, fadingValues, setGroupLevel } from "../../model/desk";
 import { Masters, LightCards, type Density, type SelectMode } from "./Faders";
 import { createGroupFromSelection, deleteGroupAsk, renameGroupTo } from "./actions";
 import { usePadActive } from "../pad/Hud";
 import { stopFor, tiePoint, usePad } from "../pad/engine";
+import { copyOn, pickFader, useCopy } from "./copy";
 import { scrollCardIntoView } from "./parts";
+import { switchMode } from "../show/actions";
 
 /** Selects a light of the desk (click: only it, or nothing if it was the only one; Shift/Ctrl: add or remove). Shared by the cards and the stage. */
 export function selectLight(id: string, mode: SelectMode) {
   const ui = useUi.getState();
+  useCopy.setState({ picked: null });
   if (mode === "add") ui.setSelection(ui.selection.includes(id) ? ui.selection.filter((x) => x !== id) : [...ui.selection, id]);
   else ui.selectFixture(ui.selection.length === 1 && ui.selection[0] === id ? null : id);
 }
@@ -53,11 +57,30 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
   const cursor = useUi((s) => s.fixtureId);
   const light = padActive ? doc.fixtures.find((f) => f.id === cursor && !f.unused) : undefined;
   const stop = light && stopFor(light, chosen, !!doc.points?.length);
+  const picked = useCopy((s) => s.picked);
+  const run = useCopy((s) => s.run);
+  const copy = useMemo(
+    () => (editable && run ? { from: run.from, targets: copyTargets(doc, run.from, run.indexes), done: new Set(run.done), onCopy: (id: string) => copyOn(t, id) } : null),
+    [editable, run, doc, t],
+  );
   return (
     <div className={`gv-faders gv-faders--${density}`}>
       {density !== "mini" ? (
-        <div className="gv-faders__cards" onClick={(e) => !(e.target as Element).closest(".gv-lcard") && useUi.getState().setSelection([])}>
-          {doc.fixtures.length === 0 ? <p className="gv-empty">{t("There are no lights yet: add them in Setup.")}</p> : null}
+        <div className="gv-faders__cards" onClick={(e) => {
+          if ((e.target as Element).closest(".gv-lcard") || run) return;
+          useCopy.setState({ picked: null });
+          useUi.getState().setSelection([]);
+        }}>
+          {doc.fixtures.length === 0 ? (
+            <div className="gv-emptypage">
+              <p>{t("There are no lights yet. Add them in the Lights page: their faders appear here.")}</p>
+              {disabled ? null : (
+                <Button variant="primary" icon="bulb" onClick={() => void switchMode(t, "lights")}>
+                  {t("Go to Lights")}
+                </Button>
+              )}
+            </div>
+          ) : null}
           <LightCards
             fixtures={doc.fixtures}
             values={values}
@@ -70,6 +93,9 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
             loose={loose}
             onTie={(id, point) => tiePoint(t, [id, ...linkedTo(id)], point)}
             current={light && stop ? { id: light.id, stop } : null}
+            picked={editable ? picked : null}
+            onPick={editable ? pickFader : undefined}
+            copy={copy}
             onSelect={selectLight}
             onChannel={(id, i, v) => useDesk.getState().setChannel(id, i, v, linkedTo(id))}
             onIntensity={(id, v) => useDesk.getState().setIntensity(id, v, linkedTo(id))}

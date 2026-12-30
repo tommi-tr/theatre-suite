@@ -1,13 +1,16 @@
 import { create } from "zustand";
 import type { Id } from "../model/types";
 
-/** The three ways of working (selector at the top centre). */
-export type Mode = "setup" | "desk" | "show";
+/** The six pages, in the order of the work (selector at the top centre). None has to be finished before the next. */
+export type Mode = "stage" | "lights" | "addresses" | "desk" | "sequence" | "show";
+export const MODES: readonly Mode[] = ["stage", "lights", "addresses", "desk", "sequence", "show"];
 
-export type DialogKind = "settings" | "versions" | "newShow" | "check" | "sequence" | "print" | "phone" | "groups";
+export type DialogKind = "settings" | "connections" | "versions" | "newShow" | "check" | "print" | "groups";
 
 /** Categories of the Settings window (10_granvelo.md, "Impostazioni"). */
-export type SettingsTab = "general" | "dmx" | "preview" | "memories" | "controller" | "test" | "about";
+export type SettingsTab = "general" | "preview" | "memories" | "test" | "about";
+/** What can be connected to Granvelo. */
+export type ConnectionTab = "dmx" | "phone" | "controller";
 
 export interface Toast {
   message: string;
@@ -20,21 +23,23 @@ interface UiStore {
   mode: Mode;
   dialog: DialogKind | null;
   settingsTab: SettingsTab;
+  connectionTab: ConnectionTab;
   toast: Toast | null;
   banner: { kind: BannerKind; data?: string } | null;
-  /** Light with the cursor in the list of Allestimento (the one the properties name first). */
+  /** Light with the cursor in the list of lights (the one the properties name first). */
   fixtureId: Id | null;
-  /** All lights selected in Allestimento (several with Ctrl/Shift click); `fixtureId` is one of them. */
+  /** All lights selected, on every page (several with Ctrl/Shift click); `fixtureId` is one of them. */
   selection: Id[];
   /** Where a Shift range starts. */
   anchorId: Id | null;
-  /** Memory to bring into view when the sequence dialog opens. */
+  /** Memory to bring into view when the Sequence page opens. */
   sequenceFocusId: Id | null;
+  /** Changes the page at once: the interface goes through `switchMode` (Lock, Blind). */
   setMode: (m: Mode) => void;
   openDialog: (kind: DialogKind) => void;
   openSettings: (tab?: SettingsTab) => void;
-  /** Sequence and transitions (Show), optionally on one memory. */
-  openSequence: (focusId?: Id | null) => void;
+  openConnections: (tab?: ConnectionTab) => void;
+  setSequenceFocus: (id: Id | null) => void;
   setSettingsTab: (tab: SettingsTab) => void;
   closeDialog: () => void;
   showToast: (message: string, kind?: "info" | "error") => void;
@@ -46,9 +51,10 @@ interface UiStore {
 }
 
 export const useUi = create<UiStore>((set) => ({
-  mode: "setup",
+  mode: "stage",
   dialog: null,
   settingsTab: "general",
+  connectionTab: "dmx",
   toast: null,
   banner: null,
   fixtureId: null,
@@ -58,7 +64,8 @@ export const useUi = create<UiStore>((set) => ({
   setMode: (mode) => set({ mode }),
   openDialog: (dialog) => set({ dialog }),
   openSettings: (tab) => set((s) => ({ dialog: "settings", settingsTab: tab ?? s.settingsTab })),
-  openSequence: (focusId) => set({ dialog: "sequence", sequenceFocusId: focusId ?? null }),
+  openConnections: (tab) => set((s) => ({ dialog: "connections", connectionTab: tab ?? s.connectionTab })),
+  setSequenceFocus: (sequenceFocusId) => set({ sequenceFocusId }),
   setSettingsTab: (settingsTab) => set({ settingsTab }),
   closeDialog: () => set({ dialog: null }),
   showToast: (message, kind = "info") => set({ toast: { message, kind } }),

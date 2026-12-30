@@ -28,7 +28,8 @@ import { useDoc } from "../../store/doc";
 import { useUi } from "../../store/ui";
 import { deleteLights, duplicateLights, warnNewProblems } from "./actions";
 import { isHead } from "../../model/heads";
-import { HeadLine } from "./PointsPanel";
+import { HeadLine, HeadsSection } from "./PointsPanel";
+import { LightTest } from "./LightTest";
 import { ChannelsEditor } from "./ChannelsEditor";
 import { FieldNumber, Section, channelRange, common, conflictSentences, lightName, symbolRotation, trussName, useSelectedIds } from "./common";
 
@@ -43,11 +44,13 @@ function useEdit() {
   };
 }
 
-type PropsTab = "light" | "place" | "channels" | "groups";
+type PropsTab = "light" | "place" | "groups";
+type Page = "lights" | "addresses";
 
-export function Properties() {
+/** Right column of Luci (what the light is, where it is, its groups) and of Indirizzi (address, test, channels, calibration). */
+export function Properties({ page }: { page: Page }) {
   const t = useT();
-  // The tab stays the same when the selection changes: going light by light through the channels is easy.
+  // The tab stays the same when the selection changes.
   const [tab, setTab] = useState<PropsTab>("light");
   const doc = useDoc((s) => s.doc)!;
   const ids = useSelectedIds();
@@ -60,20 +63,35 @@ export function Properties() {
   const fixtures = useMemo(() => ids.map((id) => doc.fixtures.find((f) => f.id === id)).filter((f): f is Fixture => !!f), [doc, ids]);
   return (
     <aside ref={scroller} className="gv-props gv-su-props" aria-label={t("Properties of the light")}>
-      {fixtures.length === 0 ? <NoSelection count={doc.fixtures.length} /> : <Body key={fixtures.length === 1 ? fixtures[0].id : "many"} fixtures={fixtures} doc={doc} tab={tab} onTab={setTab} />}
+      {fixtures.length === 0 ? <NoSelection count={doc.fixtures.length} page={page} /> : <Body key={fixtures.length === 1 ? fixtures[0].id : "many"} page={page} fixtures={fixtures} doc={doc} tab={tab} onTab={setTab} />}
     </aside>
   );
 }
 
-function NoSelection({ count }: { count: number }) {
+function NoSelection({ count, page }: { count: number; page: Page }) {
   const t = useT();
+  if (page === "addresses")
+    return (
+      <>
+        <div className="gv-su-none">
+          <span className="gv-su-none__icon" aria-hidden="true">
+            <Icon name="grid" size={22} />
+          </span>
+          <h3 className="gv-su-none__title">{count === 0 ? t("Nothing to edit yet") : t("Select a light")}</h3>
+          {count > 0 ? <p className="gv-su-none__text">{t("Click a light in the list or on the map: here you give it its address, try it and set its channels.")}</p> : null}
+        </div>
+        <div className="gv-propsbox gv-su-box">
+          <HeadsSection />
+        </div>
+      </>
+    );
   return (
     <div className="gv-su-none">
       <span className="gv-su-none__icon" aria-hidden="true">
         <Icon name="sliders" size={22} />
       </span>
       <h3 className="gv-su-none__title">{count === 0 ? t("Nothing to edit yet") : t("Select a light")}</h3>
-      <p className="gv-su-none__text">{count === 0 ? t("When you add lights, their type, address, position and channels appear here.") : t("Click a light in the list to edit its type, address, position and channels. Select several (Ctrl or Shift click) to change them together.")}</p>
+      <p className="gv-su-none__text">{count === 0 ? t("When you add lights, their type, position and groups appear here.") : t("Click a light in the list or on the stage to edit its type, position and groups. Select several (Ctrl or Shift click) to change them together.")}</p>
       {count > 0 ? (
         <ul className="gv-su-keys">
           <li>
@@ -94,7 +112,7 @@ function NoSelection({ count }: { count: number }) {
   );
 }
 
-function Body({ fixtures, doc, tab, onTab }: { fixtures: Fixture[]; doc: GranveloDoc; tab: PropsTab; onTab: (tab: PropsTab) => void }) {
+function Body({ page, fixtures, doc, tab, onTab }: { page: Page; fixtures: Fixture[]; doc: GranveloDoc; tab: PropsTab; onTab: (tab: PropsTab) => void }) {
   const t = useT();
   const edit = useEdit();
   const ids = fixtures.map((f) => f.id);
@@ -145,6 +163,10 @@ function Body({ fixtures, doc, tab, onTab }: { fixtures: Fixture[]; doc: Granvel
         </div>
       ) : null}
 
+      {page === "addresses" ? (
+        <AddressBody fixtures={fixtures} doc={doc} edit={edit} problemCount={fixtures.filter((f) => problems.conflicts.has(f.id) || problems.outOfRange.has(f.id)).length} />
+      ) : (
+      <>
       <div className="gv-su-tabs">
         <Segmented<PropsTab>
           small
@@ -154,7 +176,6 @@ function Body({ fixtures, doc, tab, onTab }: { fixtures: Fixture[]; doc: Granvel
           options={[
             { value: "light", label: t("The light") },
             { value: "place", label: t("Position") },
-            { value: "channels", label: t("Channels") },
             { value: "groups", label: t("Groups") },
           ]}
         />
@@ -203,10 +224,6 @@ function Body({ fixtures, doc, tab, onTab }: { fixtures: Fixture[]; doc: Granvel
         </label>
       </Section>
 
-      <Section title={t("DMX address")} hint={t("The DMX address is the number you set on the keypad behind the light.")}>
-        {one ? <AddressOne f={one} doc={doc} edit={edit} /> : <AddressMany fixtures={fixtures} doc={doc} edit={edit} problemCount={fixtures.filter((f) => problems.conflicts.has(f.id) || problems.outOfRange.has(f.id)).length} />}
-      </Section>
-
       <Section title={t("In this production")}>
         <div className="gv-su-switch">
           <Switch checked={unusedAll} label={t("Not used in this production")} onChange={(v) => edit((d) => setUnused(d, ids, v))} />
@@ -250,22 +267,7 @@ function Body({ fixtures, doc, tab, onTab }: { fixtures: Fixture[]; doc: Granvel
         </div>
       </Section>
 
-      {fixtures.some(isHead) ? (
-        <Section title={t("Moving head")}>
-          {byNumber(fixtures.filter(isHead)).map((f) => (
-            <HeadLine key={f.id} f={f} />
-          ))}
-          <p className="gv-su-hint">{t("Calibrated, a head really looks at the points of the stage (Points tool).")}</p>
-        </Section>
-      ) : null}
-
       </>
-      ) : null}
-
-      {tab === "channels" ? (
-      <Section title={t("Channels")}>
-        {one ? <ChannelsEditor f={one} /> : <p className="gv-su-hint">{t("Select a single light to see and change the order and function of its channels.")}</p>}
-      </Section>
       ) : null}
 
       {tab === "groups" ? <GroupsSection fixtures={fixtures} doc={doc} edit={edit} /> : null}
@@ -278,7 +280,35 @@ function Body({ fixtures, doc, tab, onTab }: { fixtures: Fixture[]; doc: Granvel
           {t("Delete")}
         </Button>
       </div>
+      </>
+      )}
     </div>
+  );
+}
+
+/** Indirizzi: the address, trying the light, its channels and, for a moving head, its calibration. */
+function AddressBody({ fixtures, doc, edit, problemCount }: { fixtures: Fixture[]; doc: GranveloDoc; edit: Edit; problemCount: number }) {
+  const t = useT();
+  const one = fixtures.length === 1 ? fixtures[0] : null;
+  const heads = byNumber(fixtures.filter(isHead));
+  return (
+    <>
+      <Section title={t("DMX address")} hint={t("The DMX address is the number you set on the keypad behind the light.")}>
+        {one ? <AddressOne f={one} doc={doc} edit={edit} /> : <AddressMany fixtures={fixtures} doc={doc} edit={edit} problemCount={problemCount} />}
+      </Section>
+      {one ? <LightTest key={one.id} f={one} /> : null}
+      <Section title={t("Channels")}>
+        {one ? <ChannelsEditor f={one} /> : <p className="gv-su-hint">{t("Select a single light to try it and to change the order and function of its channels.")}</p>}
+      </Section>
+      {heads.length ? (
+        <Section title={t("Moving head")}>
+          {heads.map((f) => (
+            <HeadLine key={f.id} f={f} />
+          ))}
+          <p className="gv-su-hint">{t("Calibrated, a head really looks at the points of the stage.")}</p>
+        </Section>
+      ) : null}
+    </>
   );
 }
 
@@ -507,7 +537,7 @@ function PositionFields({ fixtures, doc, edit }: { fixtures: Fixture[]; doc: Gra
                 max={1000}
                 unit="m"
                 disabled={locked}
-                title={locked ? t("It follows the truss: change it in the list of lights") : undefined}
+                title={locked ? t("It follows the truss: change it in the Stage page") : undefined}
                 label={`${label} ${w}`}
                 onCommit={(v) => edit((d) => setPosition(d, ids, { [axis]: v }), `pos:${ids.join(",")}:${axis}`)}
               />
@@ -516,7 +546,7 @@ function PositionFields({ fixtures, doc, edit }: { fixtures: Fixture[]; doc: Gra
           );
         })}
       </div>
-      {onTruss ? <p className="gv-su-hint">{t("On a truss, depth and height are those of the truss: change them in the list of lights (pencil next to the truss name).")}</p> : null}
+      {onTruss ? <p className="gv-su-hint">{t("On a truss, depth and height are those of the truss: change them in the Stage page.")}</p> : null}
     </>
   );
 }

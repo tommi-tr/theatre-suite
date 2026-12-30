@@ -1,4 +1,4 @@
-import type { GranveloDoc, Id, Mount, Scenery, Stage, Truss, Vec3 } from "../model/types";
+import type { GranveloDoc, Id, Mount, Scenery, Truss, Vec3 } from "../model/types";
 import { defaultAim, highZone, lightPosition } from "@theatre-suite/show-files/granvelo/stage";
 
 /**
@@ -119,17 +119,15 @@ export function poolOutline(p: Pick<Pool, "cx" | "cy" | "rx" | "ry" | "angle">, 
  * - dropped lower than `FLOOR_ZONE` (0,5 m) → **on the floor**, height 0;
  * - a light already on the floor stays on the floor while it is lower than the "high" zone (a stand, a ladder);
  * - dropped in the high zone (`highZone`: from 60 % of the stage height, at least 2 m) → the nearest **truss** within
- *   `TRUSS_MAGNET_Y` (0,6 m) in depth and `TRUSS_MAGNET_Z` (1 m) in height takes it (magnet); with no truss nearby, over
- *   the stage (0 ≤ Y ≤ depth, at most `WING_ROOM` beyond the sides) **a new truss is created** at that depth and height;
- * - anything else → **floating** (in the house, in the wings, under the trusses).
+ *   `TRUSS_MAGNET_Y` (0,6 m) in depth and `TRUSS_MAGNET_Z` (1 m) in height takes it (magnet);
+ * - anything else → **floating** (in the house, in the wings, far from the trusses). Trusses are made in Palco.
  */
 export const FLOOR_ZONE = 0.5;
 export const TRUSS_MAGNET_Y = 0.6;
 export const TRUSS_MAGNET_Z = 1;
-export const WING_ROOM = 1;
 export { highZone };
 
-export type DropMount = { kind: "truss"; trussId: Id } | { kind: "newTruss"; y: number; z: number } | { kind: "floating" } | { kind: "floor" };
+export type DropMount = { kind: "truss"; trussId: Id } | { kind: "floating" } | { kind: "floor" };
 
 export interface Drop {
   mount: DropMount;
@@ -146,9 +144,6 @@ export function trussMagnet(trusses: Truss[], y: number, z: number): Truss | nul
   return best;
 }
 
-/** Is (x, y) over the stage, where a new truss may be born? */
-export const overStage = (stage: Stage, x: number, y: number) => y >= 0 && y <= stage.depth && Math.abs(x) <= stage.width / 2 + WING_ROOM;
-
 /** Where a light dropped at `to` ends up (see the thresholds above). `current` is how it is mounted now. */
 export function resolveDrop(doc: Pick<GranveloDoc, "stage" | "trusses">, current: Mount, to: Vec3): Drop {
   const x = round2(to.x);
@@ -160,7 +155,6 @@ export function resolveDrop(doc: Pick<GranveloDoc, "stage" | "trusses">, current
   if (z >= high) {
     const t = trussMagnet(doc.trusses, y, z);
     if (t) return { mount: { kind: "truss", trussId: t.id }, position: { x, y: t.y, z: t.z } };
-    if (overStage(doc.stage, x, y)) return { mount: { kind: "newTruss", y, z }, position: { x, y, z } };
   }
   return { mount: { kind: "floating" }, position: { x, y, z } };
 }

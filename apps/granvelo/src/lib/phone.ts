@@ -16,7 +16,7 @@ import { api, isTauri, onEvent, type PhoneInfo } from "./api";
 import type { PadMap } from "./pad";
 
 /**
- * The phone remote (Settings → Phone): what the technicians' phones see — the lights with their faders, groups and Grand
+ * The phone remote (Connections → Phone): what the technicians' phones see — the lights with their faders, groups and Grand
  * Master, GO / Back / Pause, the DMX addresses, the light plot — and what their commands do. The page itself is in
  * `src-tauri/src/remote/phone.html`; the native side only serves it. Every command goes through the same stores as the
  * screen: Lock, Blind and the emergency are respected, and the faders move only in Banco and Show (where the desk owns

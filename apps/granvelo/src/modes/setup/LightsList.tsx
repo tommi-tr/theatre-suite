@@ -4,12 +4,13 @@ import { Button, Icon } from "@theatre-suite/ui";
 import { FixtureSymbol, type SymbolState } from "../../common/FixtureSymbol";
 import { addressProblems, type AddressProblems } from "../../model/addresses";
 import { fixtureType } from "../../model/fixtureTypes";
-import { listGroups, listOrder, lightsOnTruss, moveTruss, renameTruss, type PlaceGroup } from "../../model/ops";
+import { listGroups, listOrder, type PlaceGroup } from "../../model/ops";
 import type { Fixture, GranveloDoc, Id } from "../../model/types";
 import { fmtAddress, fmtNum } from "../../lib/format";
 import { useDoc } from "../../store/doc";
 import { useUi } from "../../store/ui";
-import { deleteLights, deleteTruss, duplicateLights } from "./actions";
+import { switchMode } from "../show/actions";
+import { deleteLights, duplicateLights } from "./actions";
 import { FieldNumber, conflictSentences, lightName, placeTitle, symbolRotation, useSelectedIds } from "./common";
 import { clickLight, startNumbering } from "./numbering";
 import { beginNumbering, commitNumbering, useSetup } from "./store";
@@ -21,8 +22,11 @@ export function symbolStateOf(f: Fixture, problems: AddressProblems, selected: b
   return "normal";
 }
 
-/** The list of lights, by position, with multi-selection, keyboard, inline rename, trusses and the numbering tool. */
-export function LightsList() {
+/**
+ * The list of lights, by position, with multi-selection, keyboard and inline rename. In Luci lights are added, copied and
+ * deleted here; in Indirizzi they are numbered and checked.
+ */
+export function LightsList({ page }: { page: "lights" | "addresses" }) {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
   const selection = useSelectedIds();
@@ -93,9 +97,11 @@ export function LightsList() {
       ui.setSelection(order, ui.fixtureId ?? order[order.length - 1] ?? null, order[0] ?? null);
     } else if (mod && k.toLowerCase() === "d") {
       e.preventDefault();
+      if (page !== "lights") return;
       duplicateLights(t, selection);
     } else if (k === "Delete") {
       e.preventDefault();
+      if (page !== "lights") return;
       void deleteLights(t, selection);
     } else if (k === "F2") {
       e.preventDefault();
@@ -113,10 +119,10 @@ export function LightsList() {
         <span className="gv-count">{doc.fixtures.length}</span>
       </div>
       {doc.fixtures.length === 0 ? (
-        <EmptyList />
+        <EmptyList page={page} />
       ) : (
         <>
-          <ListToolbar selection={selection} />
+          {page === "lights" ? <LightsToolbar selection={selection} /> : <AddressToolbar />}
           <div
             ref={listRef}
             className="gv-lights__scroll gv-su-scroll"
@@ -162,62 +168,53 @@ export function numberClick(t: ReturnType<typeof useT>, id: Id) {
   useUi.getState().setSelection([id], id, id);
 }
 
-function EmptyList() {
+function EmptyList({ page }: { page: "lights" | "addresses" }) {
   const t = useT();
+  const here = page === "lights";
   return (
     <div className="gv-su-empty">
       <span className="gv-su-empty__icon" aria-hidden="true">
         <Icon name="bulb" size={26} />
       </span>
       <h3 className="gv-su-empty__title">{t("No lights yet")}</h3>
-      <p className="gv-su-empty__text">{t("Add the lights of your show here: type, how many and where they hang. Granvelo gives them numbers and DMX addresses.")}</p>
-      <Button variant="primary" icon="plus" onClick={() => useSetup.getState().setAddOpen(true)}>
-        {t("Add the first light")}
+      <p className="gv-su-empty__text">{here ? t("Add the lights of your show here: type, how many and where they hang. Granvelo gives them numbers and DMX addresses.") : t("Here you check the DMX address of every light. Add the lights first.")}</p>
+      <Button variant="primary" icon={here ? "plus" : "bulb"} onClick={() => (here ? useSetup.getState().setAddOpen(true) : void switchMode(t, "lights"))}>
+        {here ? t("Add the first light") : t("Go to Lights")}
       </Button>
     </div>
   );
 }
 
-function ListToolbar({ selection }: { selection: Id[] }) {
+function LightsToolbar({ selection }: { selection: Id[] }) {
+  const t = useT();
+  const none = selection.length === 0;
+  return (
+    <div className="gv-su-tools gv-su-tools--line">
+      <Button variant="primary" icon="plus" className="gv-su-addbtn" onClick={() => useSetup.getState().setAddOpen(true)}>
+        {t("Add light")}
+      </Button>
+      <Button variant="ghost" iconOnly icon="duplicate" disabled={none} aria-label={t("Duplicate")} title={`${t("Duplicate")} · Ctrl D`} onClick={() => duplicateLights(t, selection)} />
+      <Button variant="ghost" iconOnly icon="trash" disabled={none} aria-label={t("Delete")} title={`${t("Delete")} · Del`} onClick={() => void deleteLights(t, selection)} />
+    </div>
+  );
+}
+
+function AddressToolbar() {
   const t = useT();
   const numbering = useSetup((s) => s.numbering);
   const ask = useSetup((s) => s.numberingAsk);
   const [start, setStart] = useState(1);
-  const none = selection.length === 0;
-  const openAsk = () => {
+  const toggle = () => {
+    const s = useSetup.getState();
+    if (numbering) return s.setNumbering(null);
     setStart(1);
-    useSetup.getState().setNumberingAsk(true);
+    s.setNumberingAsk(!ask);
   };
   return (
     <div className="gv-su-tools">
-      <Button variant="primary" icon="plus" className="gv-su-addbtn" onClick={() => useSetup.getState().setAddOpen(true)}>
-        {t("Add light")}
+      <Button icon="listNum" className="gv-su-addbtn" on={!!numbering || ask} title={t("Click the lights in order to give them consecutive addresses")} onClick={toggle}>
+        {t("Number by clicking")}
       </Button>
-      <div className="gv-su-tools__row">
-        <Button
-          variant="sm"
-          icon="listNum"
-          on={!!numbering || ask}
-          title={t("Click the lights in order to give them consecutive addresses")}
-          onClick={() => (numbering ? useSetup.getState().setNumbering(null) : ask ? useSetup.getState().setNumberingAsk(false) : openAsk())}
-        >
-          <span className="gv-su-tools__label">{t("Number by clicking")}</span>
-        </Button>
-        <Button
-          variant="sm"
-          icon="bulb"
-          className="gv-su-checkbtn"
-          disabled={!!numbering}
-          aria-label={t("Light check")}
-          title={t("Light check: turn on the lights one at a time and note the ones that do not work")}
-          onClick={() => useUi.getState().openDialog("check")}
-        >
-          <span className="gv-su-tools__label">{t("Light check")}</span>
-        </Button>
-        <span className="ts-spacer" />
-        <Button variant="ghost" iconOnly icon="duplicate" disabled={none} aria-label={t("Duplicate")} title={`${t("Duplicate")} · Ctrl D`} onClick={() => duplicateLights(t, selection)} />
-        <Button variant="ghost" iconOnly icon="trash" disabled={none} aria-label={t("Delete")} title={`${t("Delete")} · Del`} onClick={() => void deleteLights(t, selection)} />
-      </div>
       {ask && !numbering ? (
         <form
           className="gv-su-ask"
@@ -231,7 +228,7 @@ function ListToolbar({ selection }: { selection: Id[] }) {
           <Button variant="sm" type="submit" className="gv-su-ask__go">
             {t("Start")}
           </Button>
-          <p className="gv-su-ask__help">{t("Then click the lights, in the list or on the stage, one after the other: each gets the next address.")}</p>
+          <p className="gv-su-ask__help">{t("Then click the lights, in the list or on the plot, one after the other: each gets the next address.")}</p>
         </form>
       ) : null}
     </div>
@@ -255,21 +252,19 @@ function PlaceSection({
 }) {
   const t = useT();
   const key = group.key;
-  const trussId = key.kind === "truss" ? key.trussId : null;
-  const editing = useSetup((s) => s.editingTrussId) === trussId && trussId !== null;
-  const ref = useRef<HTMLElement>(null);
-  // A truss clicked on the stage opens its editor here: bring it into view.
-  useEffect(() => {
-    if (editing) ref.current?.scrollIntoView({ block: "nearest" });
-  }, [editing]);
+  const lang = useLang();
+  const truss = key.kind === "truss" ? doc.trusses.find((x) => x.id === key.trussId) : undefined;
   return (
-    <section ref={ref} className="gv-place gv-su-place">
+    <section className="gv-place gv-su-place">
       <h3 className="gv-place__title gv-su-place__title">
         <span className="ts-ellipsis">{placeTitle(t, doc, key)}</span>
         <span className="gv-count">{group.fixtures.length}</span>
-        {trussId ? <TrussSummary doc={doc} trussId={trussId} editing={editing} /> : null}
+        {truss ? (
+          <span className="gv-su-place__pos ts-ellipsis" title={t("Depth from the proscenium and height above the stage")}>
+            Y {fmtNum(truss.y, lang)} · Z {fmtNum(truss.z, lang)} m
+          </span>
+        ) : null}
       </h3>
-      {trussId && editing ? <TrussEditor doc={doc} trussId={trussId} /> : null}
       {group.fixtures.length === 0 ? (
         <p className="gv-su-place__none">{t("No lights on this truss yet.")}</p>
       ) : (
@@ -280,84 +275,6 @@ function PlaceSection({
         </ul>
       )}
     </section>
-  );
-}
-
-function TrussSummary({ doc, trussId, editing }: { doc: GranveloDoc; trussId: Id; editing: boolean }) {
-  const t = useT();
-  const lang = useLang();
-  const tr = doc.trusses.find((x) => x.id === trussId)!;
-  return (
-    <>
-      <span className="gv-su-place__pos ts-ellipsis" title={t("Depth from the proscenium and height above the stage")}>
-        Y {fmtNum(tr.y, lang)} · Z {fmtNum(tr.z, lang)} m
-      </span>
-      <Button
-        variant="ghost"
-        iconOnly
-        icon="pencil"
-        on={editing}
-        aria-label={t("Edit the truss")}
-        title={t("Edit the truss")}
-        className="gv-su-place__edit"
-        onClick={() => useSetup.getState().setEditingTruss(editing ? null : trussId)}
-      />
-    </>
-  );
-}
-
-function TrussEditor({ doc, trussId }: { doc: GranveloDoc; trussId: Id }) {
-  const t = useT();
-  const tr = doc.trusses.find((x) => x.id === trussId)!;
-  const [name, setName] = useState(tr.name ?? "");
-  useEffect(() => setName(tr.name ?? ""), [tr.name]);
-  const count = lightsOnTruss(doc, trussId).length;
-  const commitName = () => {
-    if (name.trim() !== (tr.name ?? "")) useDoc.getState().change((d) => renameTruss(d, trussId, name));
-  };
-  return (
-    <div className="gv-su-truss">
-      <label className="gv-su-truss__f gv-su-truss__f--name">
-        <span className="ts-label">{t("Name")}</span>
-        <input
-          className="ts-input"
-          value={name}
-          placeholder={t("Automatic name")}
-          aria-label={t("Name of the truss")}
-          onChange={(e) => setName(e.currentTarget.value)}
-          onBlur={commitName}
-          onKeyDown={(e) => {
-            e.stopPropagation();
-            if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur();
-            else if (e.key === "Escape") {
-              setName(tr.name ?? "");
-              (e.currentTarget as HTMLInputElement).blur();
-            }
-          }}
-        />
-      </label>
-      <label className="gv-su-truss__f">
-        <span className="ts-label">{t("Depth Y")}</span>
-        <FieldNumber value={tr.y} min={-50} max={200} unit="m" label={t("Depth of the truss")} onCommit={(y) => useDoc.getState().change((d) => moveTruss(d, trussId, { y }), `truss:${trussId}`)} />
-      </label>
-      <label className="gv-su-truss__f">
-        <span className="ts-label">{t("Height Z")}</span>
-        <FieldNumber value={tr.z} min={0} max={100} unit="m" label={t("Height of the truss")} onCommit={(z) => useDoc.getState().change((d) => moveTruss(d, trussId, { z }), `truss:${trussId}`)} />
-      </label>
-      <div className="gv-su-truss__foot">
-        <span className="ts-muted">{count === 0 ? t("No lights hang here.") : count === 1 ? t("1 light hangs here.") : t("{n} lights hang here.", { n: count })}</span>
-        <span className="ts-spacer" />
-        <Button
-          variant="sm"
-          icon="trash"
-          onClick={async () => {
-            if (await deleteTruss(t, trussId)) useSetup.getState().setEditingTruss(null);
-          }}
-        >
-          {t("Delete the truss")}
-        </Button>
-      </div>
-    </div>
   );
 }
 

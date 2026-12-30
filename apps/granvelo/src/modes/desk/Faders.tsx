@@ -42,12 +42,17 @@ export interface LightCardsProps {
   current?: { id: Id; stop: FaderStop } | null;
   /** Every fader still (Show: Lock, emergency). */
   disabled?: boolean;
+  /** The faders chosen to be copied (Banco). */
+  picked?: { id: Id; indexes: readonly number[] } | null;
+  onPick?: (id: Id, index: number, add: boolean) => void;
+  /** Copying: the light copied, the ones that can take it, the ones that already have; a click on a card copies there. */
+  copy?: { from: Id; targets: ReadonlySet<Id>; done: ReadonlySet<Id>; onCopy: (id: Id) => void } | null;
 }
 
 /** What the single fader of the compact density moves: the intensity, or the first channel of a light that has none (smoke). */
 export const compactTarget = (f: Pick<Fixture, "channels">): "intensity" | "first" => (intensityIndexes(f).length ? "intensity" : "first");
 
-export function LightCards({ fixtures, values, selection, density, units, onSelect, onChannel, onIntensity, points = [], ties = {}, loose = {}, onTie, current = null, disabled = false }: LightCardsProps) {
+export function LightCards({ fixtures, values, selection, density, units, onSelect, onChannel, onIntensity, points = [], ties = {}, loose = {}, onTie, current = null, disabled = false, picked = null, onPick, copy = null }: LightCardsProps) {
   const t = useT();
   if (density === "mini") return null;
   const sel = new Set(selection);
@@ -77,8 +82,17 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
             className="gv-lcard"
             data-selected={sel.has(f.id) ? "" : undefined}
             data-unused={off ? "" : undefined}
+            data-copy={!copy ? undefined : copy.from === f.id ? "from" : copy.targets.has(f.id) ? "to" : "no"}
             aria-label={`${f.number} ${name}`}
           >
+            {copy && copy.targets.has(f.id) ? (
+              <button type="button" className="gv-lcard__copy" aria-label={t("Copy on light {n}", { n: f.number })} onClick={() => copy.onCopy(f.id)}>
+                <span>
+                  <Icon name={copy.done.has(f.id) ? "check" : "copy"} size={14} />
+                  {copy.done.has(f.id) ? t("Copied") : t("Copy here")}
+                </span>
+              </button>
+            ) : null}
             <button
               type="button"
               className="gv-lcard__head"
@@ -100,7 +114,7 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
                 data-state={tied ? "tied" : was ? "loose" : "free"}
                 data-current={stop?.kind === "point" ? "" : undefined}
                 aria-label={t("Point of the stage for light {n}", { n: f.number })}
-                title={tied ? t("This head follows the point “{point}”. Moving it by hand unties it.", { point: tied.name }) : was ? t("Moved by hand: it no longer follows “{point}”. Choose the point again to tie it.", { point: was.name }) : t("Choose a point: the head turns there and follows it if it is moved in Setup.")}
+                title={tied ? t("This head follows the point “{point}”. Moving it by hand unties it.", { point: tied.name }) : was ? t("Moved by hand: it no longer follows “{point}”. Choose the point again to tie it.", { point: was.name }) : t("Choose a point: the head turns there and follows it if it is moved in the Stage page.")}
                 value={tied ? tied.id : was ? "loose" : ""}
                 disabled={disabled}
                 onChange={(e) => onTie?.(f.id, e.currentTarget.value || null)}
@@ -141,6 +155,8 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
                         tight={density === "narrow"}
                         onOff={isOnOff(f) && ch.function === "dimmer"}
                         current={isCurrent(i)}
+                        picked={picked?.id === f.id && picked.indexes.includes(i)}
+                        onPick={onPick && !still ? (add) => onPick(f.id, i, add) : undefined}
                       />
                     );
                   })

@@ -40,8 +40,6 @@ export const itCheck: Dict = {
   "The check turns on one light at a time and turns the others off.": "Il controllo accende una luce alla volta e spegne le altre.",
   "The lights on stage will change. When you finish, they go back exactly as they were.":
     "Le luci sul palco cambieranno. Quando finisci, tornano esattamente com’erano.",
-  "The lights that do not work stay marked in the list of Setup. To remove the mark, open the light’s properties.":
-    "Le luci che non vanno restano segnate nell’elenco di Allestimento. Per togliere il segno, apri le proprietà della luce.",
   "There is no light to check.": "Non c’è nessuna luce da controllare.",
   "This one makes no light: the check leaves it off. Go on with Next.": "Questa non fa luce: il controllo la lascia spenta. Vai avanti con Avanti.",
   "Works": "Funziona",

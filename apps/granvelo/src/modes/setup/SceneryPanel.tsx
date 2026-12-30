@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useT, type TFunc } from "@theatre-suite/core";
-import { Button, Icon, confirmYesNo } from "@theatre-suite/ui";
-import { addScenery, removeScenery, sceneryName, updateScenery } from "../../model/ops";
+import { Button, Icon } from "@theatre-suite/ui";
+import { addScenery, sceneryName, updateScenery } from "../../model/ops";
 import { copySceneryFrom, moveSceneryInMemory, placementIn, previousInSequence, sceneryChanges, setSceneryOnStage, type SceneryChange } from "../../model/sceneryMemory";
 import type { GranveloDoc, Id, Scenery, SceneryShape, Vec3 } from "../../model/types";
 import { useDoc } from "../../store/doc";
 import { useUi } from "../../store/ui";
+import { deletePiece } from "./actions";
 import { FieldNumber, Section } from "./common";
 import { useSetup } from "./store";
 
@@ -46,8 +47,8 @@ function ShapeIcon({ shape, size = 16 }: { shape: SceneryShape; size?: number })
 const change = (recipe: (d: GranveloDoc) => GranveloDoc, key?: string) => useDoc.getState().change(recipe, key);
 
 /**
- * The right panel with the "Scenografia" tool: add pieces (box, panel, cylinder, cone, sphere), choose one (here or on
- * the stage) and change its name, place, turn, size and colour.
+ * Palco, the scenery: add pieces (box, panel, cylinder, cone, sphere), choose one (here or on the stage) and change its
+ * name, place, turn, size and colour; or choose a memory and say which pieces are on stage in it.
  */
 export function SceneryPanel() {
   const t = useT();
@@ -80,43 +81,8 @@ export function SceneryPanel() {
   const memoryLabel = (m: { number: number; label: string }) => (m.label ? `${m.number} · ${m.label}` : t("Memory {n}", { n: m.number }));
 
   return (
-    <aside className="gv-props gv-su-props" aria-label={t("Scenery")}>
-      <div className="gv-propsbox gv-su-box">
-        {doc.memories.length > 0 ? (
-          <Section title={t("Scenery of a memory")}>
-            <select className="ts-select" value={memoryId ?? ""} aria-label={t("Scenery of a memory")} onChange={(e) => useSetup.getState().setSceneryMemoryId(e.currentTarget.value || null)}>
-              <option value="">{t("As built (every piece)")}</option>
-              {byNumber.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {memoryLabel(m)}
-                </option>
-              ))}
-            </select>
-            <p className="gv-su-hint">
-              {memory
-                ? t("Each memory remembers which pieces are on stage and where they stand. Tick the pieces that are on stage in this memory and move them: the other memories do not change. Name, shape, size and colour are the same everywhere.")
-                : t("Choose a memory to make pieces enter, leave or move in it.")}
-            </p>
-            {memory ? (
-              <Button
-                variant="sm"
-                icon="copy"
-                disabled={!previous}
-                title={previous ? undefined : t("This memory has no memory before it in the show.")}
-                onClick={() => {
-                  if (!previous) return;
-                  change((d) => copySceneryFrom(d, memory.id, previous));
-                  const p = doc.memories.find((m) => m.id === previous);
-                  useUi.getState().showToast(t("Scenery copied from memory {n}. Undo brings it back.", { n: p?.number ?? 0 }));
-                }}
-              >
-                {t("Copy from the memory before")}
-              </Button>
-            ) : null}
-          </Section>
-        ) : null}
-
-        <Section title={t("Add a piece")}>
+    <>
+        <Section title={t("Scenery")}>
           <div className="gv-su-shapes">
             {SHAPES.map((s) => (
               <button key={s} type="button" className="gv-su-shape" onClick={() => add(s)} title={t("Add: {what}", { what: shapeName(t, s) })}>
@@ -161,8 +127,41 @@ export function SceneryPanel() {
         </Section>
 
         {piece ? <PieceEditor key={piece.id} piece={piece} doc={doc} memoryId={memory ? memory.id : null} /> : doc.scenery.length ? <p className="gv-su-hint gv-su-hint--pad">{t("Click a piece, here or on the stage, to change it.")}</p> : null}
-      </div>
-    </aside>
+
+        {doc.memories.length > 0 && doc.scenery.length > 0 ? (
+          <Section title={t("Scenery of a memory")}>
+            <select className="ts-select" value={memoryId ?? ""} aria-label={t("Scenery of a memory")} onChange={(e) => useSetup.getState().setSceneryMemoryId(e.currentTarget.value || null)}>
+              <option value="">{t("As built (every piece)")}</option>
+              {byNumber.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {memoryLabel(m)}
+                </option>
+              ))}
+            </select>
+            <p className="gv-su-hint">
+              {memory
+                ? t("Each memory remembers which pieces are on stage and where they stand. Tick the pieces that are on stage in this memory and move them: the other memories do not change. Name, shape, size and colour are the same everywhere.")
+                : t("Choose a memory to make pieces enter, leave or move in it.")}
+            </p>
+            {memory ? (
+              <Button
+                variant="sm"
+                icon="copy"
+                disabled={!previous}
+                title={previous ? undefined : t("This memory has no memory before it in the show.")}
+                onClick={() => {
+                  if (!previous) return;
+                  change((d) => copySceneryFrom(d, memory.id, previous));
+                  const p = doc.memories.find((m) => m.id === previous);
+                  useUi.getState().showToast(t("Scenery copied from memory {n}. Undo brings it back.", { n: p?.number ?? 0 }));
+                }}
+              >
+                {t("Copy from the memory before")}
+              </Button>
+            ) : null}
+          </Section>
+        ) : null}
+    </>
   );
 }
 
@@ -204,24 +203,6 @@ function PieceEditor({ piece, doc, memoryId }: { piece: Scenery; doc: GranveloDo
               { axis: "y", label: t("Depth") },
               { axis: "z", label: t("Height") },
             ];
-
-  const del = async () => {
-    const used = doc.memories.filter((m) => m.scenery.some((p) => p.sceneryId === id)).length;
-    if (used > 0) {
-      const ok = await confirmYesNo({
-        title: t("Delete this piece?"),
-        message: used === 1 ? t("1 memory has it on stage: it will no longer be there.") : t("{n} memories have it on stage: it will no longer be there.", { n: used }),
-        confirm: t("Delete"),
-        cancel: t("Cancel"),
-        close: t("Close"),
-        danger: true,
-      });
-      if (!ok) return;
-    }
-    change((d) => removeScenery(d, id));
-    useSetup.getState().setSceneryId(null);
-    useUi.getState().showToast(t("Piece deleted. Undo brings it back."));
-  };
 
   return (
     <>
@@ -321,12 +302,12 @@ function PieceEditor({ piece, doc, memoryId }: { piece: Scenery; doc: GranveloDo
       </Section>
 
       <div className="gv-su-foot">
-        <Button variant="sm" icon="trash" onClick={() => void del()}>
+        <Button variant="sm" icon="trash" onClick={() => void deletePiece(t, id)}>
           {t("Delete the piece")}
         </Button>
       </div>
       <p className="gv-su-hint gv-su-hint--pad">
-        <Icon name="info" size={12} /> {memoryId ? t("Size, shape, colour and name are the same in every memory.") : t("Choose a memory above to say which pieces are on stage in it and where.")}
+        <Icon name="info" size={12} /> {memoryId ? t("Size, shape, colour and name are the same in every memory.") : t("Choose a memory below to say which pieces are on stage in it and where.")}
       </p>
     </>
   );

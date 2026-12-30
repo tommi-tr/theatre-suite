@@ -189,7 +189,7 @@
   line-height: 1.5;
 }
 
-/* Settings → Controller. */
+/* Connections → Controller. */
 .gv-padset__tools {
   margin: 8px 0 14px;
   display: flex;
@@ -243,7 +243,7 @@
   font-size: 12px;
 }
 
-/* Settings → Controller: how to pair it without a cable. */
+/* Connections → Controller: how to pair it without a cable. */
 .gv-padset__wireless {
   display: grid;
   gap: 8px;

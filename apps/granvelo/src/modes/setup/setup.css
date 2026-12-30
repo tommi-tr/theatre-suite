@@ -1,4 +1,4 @@
-/* Allestimento (phase 1): list of lights, address map, properties. Classes prefixed gv-; colours and spacing come
+/* Palco, Luci, Indirizzi: column of the stage, list of lights, address map, properties. Classes prefixed gv-; colours and spacing come
    from the shared theme (packages/ui). Light colours are never used here: tints are made from the accent. */
 
 .gv-su {
@@ -10,6 +10,34 @@
   .gv-su {
     grid-template-columns: 300px minmax(0, 1fr) 310px;
   }
+}
+
+/* Palco: one column with everything the stage is made of, then the stage. */
+.gv-su.gv-su--stage {
+  grid-template-columns: 350px minmax(0, 1fr);
+}
+.gv-su-column {
+  border-left: 0;
+  border-right: 1px solid var(--border);
+}
+.gv-su-stagebar__what {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+/* Indirizzi: the faders of the light being tried. */
+.gv-lighttest {
+  display: flex;
+  gap: 2px;
+  height: 210px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.gv-lighttest__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
 }
 
 /* ---------------- Left: list ---------------- */
@@ -24,25 +52,18 @@
   padding: 0 12px 10px;
   border-bottom: 1px solid var(--border);
 }
+.gv-su-tools--line {
+  flex-direction: row;
+  align-items: center;
+}
+.gv-su-tools--line .gv-su-addbtn {
+  flex: 1;
+}
 .gv-su-addbtn {
   width: 100%;
   justify-content: center;
   height: 36px;
   font-size: 13.5px;
-}
-.gv-su-tools__row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-/* Labels of the two tools give way to icons (with tooltips) when the list is narrow. */
-@media (max-width: 1240px) {
-  .gv-su-tools__label {
-    display: none;
-  }
-  .gv-su-tools__row .ts-btn--sm {
-    padding: 0 7px;
-  }
 }
 .gv-su-box .gv-note--stop {
   flex-wrap: wrap;
@@ -119,10 +140,6 @@
   font-weight: 400;
   color: var(--text-3);
   white-space: nowrap;
-}
-.gv-su-place__edit {
-  width: 26px;
-  height: 26px;
 }
 .gv-su-place__none {
   margin: 0 8px 4px;
@@ -250,23 +267,7 @@
   gap: 10px;
   min-height: 34px;
 }
-.gv-su-stage__size {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.gv-su-stage__count {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 12.5px;
-  white-space: nowrap;
-}
 @media (max-width: 1100px) {
-  .gv-su-stage__size {
-    display: none;
-  }
   .gv-su-stage__row {
     gap: 2px;
   }
@@ -282,15 +283,6 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-}
-.gv-su-stage__edit {
-  padding: 4px 6px 12px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.gv-su-stage__edit p {
-  margin: 0;
 }
 
 /* ---------------- Address map ---------------- */
@@ -1281,4 +1273,8 @@
 .gv-cal__rules ul {
   margin: 4px 0 0;
   padding-left: 18px;
+}
+.gv-su-column .gv-su-box > .gv-sec:first-child {
+  border-top: 0;
+  margin-top: 0;
 }

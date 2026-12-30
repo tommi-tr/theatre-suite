@@ -37,13 +37,16 @@ export interface FaderProps {
   onOff?: boolean;
   /** The fader the controller moves. */
   current?: boolean;
+  /** Click on the label or the number under the fader: chooses it, to copy it on another light (`add`: with the others). */
+  onPick?: (add: boolean) => void;
+  picked?: boolean;
 }
 
 const MAX = 255;
 const WHEEL_STEP = 5;
 const clamp = (v: number) => Math.min(MAX, Math.max(0, Math.round(v)));
 
-export function Fader({ value, onChange: change, label, color, swatch, sub, units, disabled, narrow, shortLabel, resetTo = 0, tight, onOff, current }: FaderProps) {
+export function Fader({ value, onChange: change, label, color, swatch, sub, units, disabled, narrow, shortLabel, resetTo = 0, tight, onOff, current, onPick, picked }: FaderProps) {
   const t = useT();
   // On/off: any move up switches it on, any move down switches it off (wheel, arrows, drag, a typed value).
   const onChange = onOff ? (v: number) => change(v > value ? MAX : v < value ? 0 : value) : change;
@@ -89,8 +92,17 @@ export function Fader({ value, onChange: change, label, color, swatch, sub, unit
     const n = parseNumberText(s);
     return n === null ? null : units === "percent" ? Math.round((n * MAX) / 100) : Math.round(n);
   };
+  const foot = (
+    <>
+      <span className="gv-fader__label" title={onPick ? undefined : label}>
+        {swatch ? <span className="gv-swatch gv-fader__sw" style={{ background: color }} aria-hidden /> : null}
+        <span className="ts-ellipsis">{shortLabel ?? label}</span>
+      </span>
+      <span className="gv-fader__sub">{sub ?? " "}</span>
+    </>
+  );
   return (
-    <div className={`gv-fader${narrow ? " gv-fader--narrow" : ""}${tight ? " gv-fader--tight" : ""}`} data-disabled={disabled ? "" : undefined} data-onoff={onOff ? "" : undefined} data-current={current ? "" : undefined}>
+    <div className={`gv-fader${narrow ? " gv-fader--narrow" : ""}${tight ? " gv-fader--tight" : ""}`} data-disabled={disabled ? "" : undefined} data-onoff={onOff ? "" : undefined} data-current={current ? "" : undefined} data-picked={picked ? "" : undefined}>
       <NumberField
         value={value}
         text={text}
@@ -134,11 +146,20 @@ export function Fader({ value, onChange: change, label, color, swatch, sub, unit
         <div className="gv-fader__fill" style={{ height: `${pct}%`, background: color }} />
         <div className="gv-fader__thumb" style={{ bottom: `${pct}%` }} />
       </div>
-      <div className="gv-fader__label" title={label}>
-        {swatch ? <span className="gv-swatch gv-fader__sw" style={{ background: color }} aria-hidden /> : null}
-        <span className="ts-ellipsis">{shortLabel ?? label}</span>
-      </div>
-      <div className="gv-fader__sub">{sub ?? " "}</div>
+      {onPick ? (
+        <button
+          type="button"
+          className="gv-fader__pick"
+          aria-pressed={!!picked}
+          aria-label={t("Choose the fader {name} to copy it", { name: label })}
+          title={`${label} · ${t("Click: choose this fader to copy it on another light (Ctrl: more than one)")}`}
+          onClick={(e) => onPick(e.ctrlKey || e.metaKey || e.shiftKey)}
+        >
+          {foot}
+        </button>
+      ) : (
+        foot
+      )}
     </div>
   );
 }

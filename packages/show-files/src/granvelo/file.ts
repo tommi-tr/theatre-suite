@@ -402,7 +402,8 @@ function readMemory(v: unknown, path: string, settings: DocSettings, fixtures: F
 
 function readSettings(v: unknown): DocSettings {
   const o = v === undefined ? {} : obj(v, "settings");
-  const binding = o.memoryBinding ?? DEFAULT_DOC_SETTINGS.memoryBinding;
+  // A file that does not say it was made when the memories remembered the addresses.
+  const binding = o.memoryBinding ?? "address";
   if (binding !== "address" && binding !== "fixture") fail("settings.memoryBinding", 'expected "address" or "fixture"');
   return {
     memoryBinding: binding,

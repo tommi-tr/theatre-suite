@@ -369,7 +369,7 @@ export default function StageView3D(props: StageView3DProps) {
     rebuild(ctx);
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.doc, props.values, props.selected, props.scenery, props.selectedScenery, props.detail, props.showAims, props.compact, props.pick, props.hotPoints, props.drawnAim, t]);
+  }, [props.doc, props.values, props.selected, props.scenery, props.selectedScenery, props.selectedTruss, props.fadedLights, props.detail, props.showAims, props.compact, props.pick, props.hotPoints, props.drawnAim, t]);
 
   function invalidate() {
     const ctx = ctxRef.current;
@@ -495,11 +495,12 @@ export default function StageView3D(props: StageView3DProps) {
 
     // Trusses: two parallel lines across the width (+ an invisible bar to click).
     const trussMat = track(ctx, new THREE.LineBasicMaterial({ color: pal.edge }));
+    const trussOn = track(ctx, new THREE.LineBasicMaterial({ color: pal.accent }));
     const hidden = track(ctx, new THREE.MeshBasicMaterial({ visible: false }));
     for (const tr of doc.trusses) {
       const pts: THREE.Vector3[] = [];
       for (const dy of [-0.05, 0.05]) pts.push(W({ x: -width / 2 - 0.3, y: tr.y + dy, z: tr.z }), W({ x: width / 2 + 0.3, y: tr.y + dy, z: tr.z }));
-      G.add(new THREE.LineSegments(track(ctx, new THREE.BufferGeometry().setFromPoints(pts)), trussMat));
+      G.add(new THREE.LineSegments(track(ctx, new THREE.BufferGeometry().setFromPoints(pts)), tr.id === p.selectedTruss ? trussOn : trussMat));
       if (pick.trusses) {
         const bar = new THREE.Mesh(track(ctx, new THREE.BoxGeometry(width + 0.6, 0.25, 0.3)), hidden);
         bar.position.copy(W({ x: 0, y: tr.y, z: tr.z }));
@@ -557,7 +558,7 @@ export default function StageView3D(props: StageView3DProps) {
     }
 
     // Lights, their light, their labels.
-    const lights = stageLights(doc, p.values, p.selected ?? [], !p.compact, high, p.drawnAim);
+    const lights = stageLights(doc, p.values, p.selected ?? [], !p.compact && !p.fadedLights, high, p.drawnAim);
     // Smoke in the air shows the beams better.
     const haze = 1 + 1.4 * lights.reduce((m, l) => Math.max(m, l.smoke?.level ?? 0), 0);
     const spotSpecs: SpotSpec[] = [];
@@ -627,7 +628,7 @@ export default function StageView3D(props: StageView3DProps) {
         frame.renderOrder = 9;
         G.add(frame);
       }
-      const sprite = new THREE.Sprite(track(ctx, new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })));
+      const sprite = new THREE.Sprite(track(ctx, new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, opacity: p.fadedLights ? 0.35 : 1 })));
       sprite.scale.set(size, size, 1);
       sprite.position.copy(pos);
       sprite.renderOrder = 10;

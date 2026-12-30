@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useT, type TFunc } from "@theatre-suite/core";
-import { Button, Icon, confirmYesNo } from "@theatre-suite/ui";
+import { Button, Icon } from "@theatre-suite/ui";
 import { byNumber } from "../../model/desk";
 import { headSetup, isHead, POOR_ERROR, type RecalcReport } from "../../model/heads";
-import { addPoint, headsTiedTo, memoriesTiedTo, movePoint, removePoint, renamePoint } from "../../model/points";
+import { addPoint, headsTiedTo, memoriesTiedTo, movePoint, renamePoint } from "../../model/points";
 import type { Fixture, GranveloDoc, Id, StagePoint, Vec3 } from "../../model/types";
 import { useDoc } from "../../store/doc";
 import { useUi } from "../../store/ui";
+import { deletePoint } from "./actions";
 import { FieldNumber, Section, lightName } from "./common";
 import { useSetup } from "./store";
 
@@ -43,7 +44,7 @@ export function applyReport(t: TFunc, run: (d: GranveloDoc) => RecalcReport, key
 
 export const commitPoint = (t: TFunc, id: Id, to: Vec3, key?: string) => applyReport(t, (d) => movePoint(d, id, to), key);
 
-/** The right panel with the "Punti" tool: the places of the stage the moving heads follow, and the calibration of the heads. */
+/** Palco, the points: the places of the stage the moving heads follow (heads are calibrated in Indirizzi). */
 export function PointsPanel() {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
@@ -52,8 +53,6 @@ export function PointsPanel() {
   const news = useSetup((s) => (s.pointNews?.doc === doc ? s.pointNews : null));
   const points = doc.points ?? [];
   const point = points.find((p) => p.id === pointId) ?? null;
-  const heads = byNumber(doc.fixtures.filter(isHead));
-  const ready = heads.filter((f) => !f.unused && f.address !== null).map((f) => f.id);
   const add = () => {
     let id = "";
     change((d) => {
@@ -65,10 +64,9 @@ export function PointsPanel() {
     useSetup.getState().setPointId(id);
   };
   return (
-    <aside className="gv-props gv-su-props" aria-label={t("Points of the stage")}>
-      <div className="gv-propsbox gv-su-box">
+    <>
         <Section title={t("Points of the stage")}>
-          <p className="gv-su-hint">{t("Give a name to the places where the heads look: Centre, Lectern, Desk. In the Desk you tie a head to a point; if you move the point here, the heads tied to it are recalculated in every memory.")}</p>
+          <p className="gv-su-hint">{t("Give a name to the places where the heads look: Centre, Lectern, Desk. In the Desk you send a head to a point; if you move the point here, the heads tied to it are recalculated in every memory.")}</p>
           {points.length ? (
             <ul className="gv-su-pieces">
               {points.map((p) => {
@@ -95,29 +93,7 @@ export function PointsPanel() {
           </div>
         ) : null}
         {point ? <PointEditor key={point.id} doc={doc} point={point} /> : null}
-        <Section title={t("Moving heads")}>
-          {heads.length ? (
-            <>
-              <p className="gv-su-hint">{t("To hit the points for real, each head must be calibrated once in every theatre: you aim it at three marks on the floor, and from those Granvelo works out how it is mounted. Then it finds every point by itself.")}</p>
-              {ready.length > 1 ? (
-                <Button variant="sm" icon="pin" onClick={() => useSetup.getState().openHead(ready[0], ready.slice(1))}>
-                  {t("Calibrate them all, one after the other")}
-                </Button>
-              ) : null}
-              <ul className="gv-su-pieces">
-                {heads.map((f) => (
-                  <li key={f.id} className="gv-su-pieceRow">
-                    <HeadLine f={f} />
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p className="gv-su-hint">{t("There are no moving heads in this show.")}</p>
-          )}
-        </Section>
-      </div>
-    </aside>
+    </>
   );
 }
 
@@ -148,21 +124,6 @@ function PointEditor({ doc, point }: { doc: GranveloDoc; point: StagePoint }) {
   useEffect(() => setName(point.name), [point.name]);
   const memories = memoriesTiedTo(doc, point.id);
   const lights = headsTiedTo(doc, point.id);
-  const del = async () => {
-    if (memories.length) {
-      const ok = await confirmYesNo({
-        title: t("Delete this point?"),
-        message: t("The heads tied to it stay where they are now, but no longer follow it (memories {memories}).", { memories: memories.map((m) => m.number).join(", ") }),
-        confirm: t("Delete"),
-        cancel: t("Cancel"),
-        close: t("Close"),
-        danger: true,
-      });
-      if (!ok) return;
-    }
-    change((d) => removePoint(d, point.id));
-    useSetup.getState().setPointId(null);
-  };
   return (
     <Section title={t("This point")}>
       <label className="gv-su-f">
@@ -189,10 +150,36 @@ function PointEditor({ doc, point }: { doc: GranveloDoc; point: StagePoint }) {
         ))}
       </div>
       <p className="gv-su-hint">{t("X from left to right seen from the audience, Y depth from the front edge, Z the height the beam aims at (1.3 m is the chest of a person standing).")}</p>
-      <p className="gv-su-hint">{memories.length ? t("Tied to it: lights {lights}, in memories {memories}.", { lights: lightNumbers(doc, lights), memories: memories.map((m) => m.number).join(", ") }) : t("No head is tied to it yet: do it in the Desk, on the card of the head.")}</p>
-      <Button variant="sm" icon="trash" onClick={() => void del()}>
+      <p className="gv-su-hint">{memories.length ? t("Tied to it: lights {lights}, in memories {memories}.", { lights: lightNumbers(doc, lights), memories: memories.map((m) => m.number).join(", ") }) : t("No head is tied to it yet. In the Desk, select the head and click the point on the right.")}</p>
+      <Button variant="sm" icon="trash" onClick={() => void deletePoint(t, point.id)}>
         {t("Delete the point")}
       </Button>
+    </Section>
+  );
+}
+
+/** Indirizzi: every moving head of the show and its calibration (it needs the real light, so an address). */
+export function HeadsSection() {
+  const t = useT();
+  const doc = useDoc((s) => s.doc)!;
+  const heads = byNumber(doc.fixtures.filter(isHead));
+  const ready = heads.filter((f) => !f.unused && f.address !== null).map((f) => f.id);
+  if (!heads.length) return null;
+  return (
+    <Section title={t("Moving heads")}>
+      <p className="gv-su-hint">{t("To hit the points for real, each head must be calibrated once in every theatre: you aim it at three marks on the floor, and from those Granvelo works out how it is mounted. Then it finds every point by itself.")}</p>
+      {ready.length > 1 ? (
+        <Button variant="sm" icon="pin" onClick={() => useSetup.getState().openHead(ready[0], ready.slice(1))}>
+          {t("Calibrate them all, one after the other")}
+        </Button>
+      ) : null}
+      <ul className="gv-su-pieces">
+        {heads.map((f) => (
+          <li key={f.id} className="gv-su-pieceRow">
+            <HeadLine f={f} />
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

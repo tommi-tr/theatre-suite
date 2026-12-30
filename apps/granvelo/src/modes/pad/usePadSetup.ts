@@ -9,14 +9,14 @@ export function usePadSetup() {
   const layouts = useSettings((s) => s.settings.padLayouts);
   const on = useSettings((s) => s.settings.gamepad);
   const loaded = useSettings((s) => s.loaded);
-  const name = usePadState().pad?.name ?? null;
+  const plugged = usePadState().pad !== null;
   const look = useSettings((s) => s.settings.padLook);
   useEffect(() => pads.setLayouts(layouts), [layouts]);
   useEffect(() => pads.setKind(look === "auto" ? null : look), [look]);
   const told = useRef(false);
   useEffect(() => {
-    if (!name || on || !loaded || told.current) return;
+    if (!plugged || on || !loaded || told.current) return;
     told.current = true;
-    useUi.getState().showToast(t("{name} connected: turn it on in Settings → Controller to use it.", { name }));
-  }, [name, on, loaded, t]);
+    useUi.getState().showToast(t("Controller connected: turn it on in Connections to use it."));
+  }, [plugged, on, loaded, t]);
 }

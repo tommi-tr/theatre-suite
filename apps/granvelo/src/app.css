@@ -71,12 +71,13 @@
     display: none;
   }
 }
+/* Small window: the names of the pages stay, their icons go. */
 @media (max-width: 1100px) {
-  .gv-topbar .ts-seg__label {
+  .gv-topbar .ts-seg__btn svg {
     display: none;
   }
   .gv-topbar .ts-seg__btn {
-    padding: 0 14px;
+    padding: 0 11px;
   }
 }
 

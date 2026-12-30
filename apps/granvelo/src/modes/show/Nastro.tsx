@@ -9,9 +9,8 @@ import type { GranveloDoc, Memory } from "../../model/types";
 import { useDoc } from "../../store/doc";
 import { useOutput } from "../../store/output";
 import { useShow } from "../../store/show";
-import { useUi } from "../../store/ui";
 import { transitionParts } from "../transitionText";
-import { lockedSays, showAction } from "./actions";
+import { lockedSays, openSequence, showAction } from "./actions";
 
 /**
  * "Nastro": the strip of the Show. From the left: the memory on air (green), the transition box (fills while the
@@ -136,7 +135,7 @@ export function Nastro() {
   };
   const edit = (m: Memory | undefined) => {
     if (lockedSays(t)) return;
-    useUi.getState().openSequence(m?.id ?? null);
+    openSequence(t, m?.id ?? null);
   };
 
   const card = (m: Memory, rank: number) => {

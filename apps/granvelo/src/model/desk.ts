@@ -3,7 +3,7 @@ import { COLOR_FUNCTIONS } from "./fixtureTypes";
 import { captureState, stateValues } from "./memories";
 import { addMemory } from "./ops";
 import { applyMasters, fixtureFactors, readValues, intensityIndexes, patchValues, parseHex, rgbToHex, setColor, valuesOf, visibleLight, type Rgb } from "./universe";
-import { DMX_MAX, type Fixture, type FixtureValues, type GranveloDoc, type Group, type Id, type Memory, type MemoryBinding, type ColourLevels, type SavedColour } from "./types";
+import { DMX_MAX, UNIVERSE_SIZE, type Fixture, type FixtureValues, type GranveloDoc, type Group, type Id, type Memory, type MemoryBinding, type ColourLevels, type SavedColour } from "./types";
 
 /**
  * The pure part of the virtual desk (Banco, and Show in the next phase): the values "on the faders", what they make
@@ -73,6 +73,35 @@ export function withLinkedChannel(values: FixtureValues, f: Pick<Fixture, "id" |
     const j = matchingChannel(f, index, o);
     if (j >= 0) out = withChannel(out, o, j, value);
   }
+  return out;
+}
+
+/**
+ * Copy: the lights that can take the values of `from`. All of it (`indexes` null) goes only to an equal light: same type
+ * and the same channels, in whatever order. Single faders go to any light that has them all.
+ */
+export function copyTargets(doc: Pick<GranveloDoc, "fixtures">, from: Id, indexes: readonly number[] | null): Set<Id> {
+  const src = doc.fixtures.find((f) => f.id === from);
+  if (!src) return new Set();
+  const want = indexes ?? src.channels.map((_, i) => i);
+  if (!want.length) return new Set();
+  const takes = (f: Fixture) => (indexes !== null || (f.typeId === src.typeId && f.channels.length === src.channels.length)) && want.every((i) => matchingChannel(src, i, f) >= 0);
+  return new Set(doc.fixtures.filter((f) => f.id !== from && !f.unused && takes(f)).map((f) => f.id));
+}
+
+/** The values with those channels of `from` (null = all) copied on `to`, function by function; unchanged if `to` cannot take them. */
+export function copyValues(doc: Pick<GranveloDoc, "fixtures">, values: FixtureValues, from: Id, indexes: readonly number[] | null, to: Id): FixtureValues {
+  if (!copyTargets(doc, from, indexes).has(to)) return values;
+  const src = doc.fixtures.find((f) => f.id === from)!;
+  const dst = doc.fixtures.find((f) => f.id === to)!;
+  const row = valuesOf(src, values);
+  return (indexes ?? row.map((_, i) => i)).reduce((out, i) => withChannel(out, dst, matchingChannel(src, i, dst), row[i]), values);
+}
+
+/** What goes out while one light is tried from Addresses: everything as it was, except the channels of that light. */
+export function trialUniverse(before: ArrayLike<number>, f: Pick<Fixture, "address" | "channels">, row: readonly number[]): Uint8Array {
+  const out = Uint8Array.from({ length: UNIVERSE_SIZE }, (_, i) => clamp(before[i] ?? 0));
+  if (f.address !== null) f.channels.forEach((_, i) => f.address! + i <= UNIVERSE_SIZE && (out[f.address! + i - 1] = clamp(row[i] ?? 0)));
   return out;
 }
 

@@ -4,8 +4,10 @@ import { DEFAULT_SETTINGS, useSettings } from "../store/settings";
 import { useT } from "@theatre-suite/core";
 import { useDesk } from "../store/desk";
 import { useUi } from "../store/ui";
-import { BlindBand } from "./desk/BlindButton";
-import { ColorPicker } from "./desk/ColorPicker";
+import { BlindBand, DeskStrip } from "./desk/BlindButton";
+import { Palette } from "./desk/ColorPicker";
+import { CopyBar } from "./desk/CopyBar";
+import { endCopy } from "./desk/copy";
 import { DeskFaders } from "./desk/DeskFaders";
 import { DeskStage } from "./desk/DeskStage";
 import { MemoryList, OnStageBox } from "./desk/MemoryPanel";
@@ -17,8 +19,8 @@ import "./desk/desk.css";
 import "./show/show.css";
 
 /**
- * Banco, the virtual desk: the stage from the front (top), a card per light with a fader per channel, groups and
- * Grand Master (bottom), and on the right the memory on stage, the colour picker and the memory list.
+ * Banco, the virtual desk: the preview of the stage with its strip (top), a card per light with a fader per channel, groups and
+ * Grand Master (bottom), and on the right the memory on stage, the palette (colours, points) and the memory list.
  * The state lives in `store/desk.ts`; the output is sent from there. Blind: Ctrl B; Esc leaves it.
  */
 export function DeskMode() {
@@ -38,6 +40,8 @@ export function DeskMode() {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "b") {
         e.preventDefault();
         void toggleBlind(t);
+      } else if (e.key === "Escape" && !isTyping(e.target) && !useUi.getState().dialog && endCopy()) {
+        e.preventDefault();
       } else if (e.key === "Escape" && !isTyping(e.target) && useDesk.getState().blind) {
         e.preventDefault();
         void exitBlindAsk(t);
@@ -54,16 +58,18 @@ export function DeskMode() {
       <main className="gv-desk__main" ref={mainRef}>
         <BlindBand />
         <ShowBands where="desk" />
+        <DeskStrip />
         <DeskStage />
         <Splitter container={mainRef} value={split} reset={DEFAULT_SETTINGS.deskSplit} onChange={(deskSplit) => useSettings.getState().update({ deskSplit })} />
         <PadHud />
         <div className="gv-desk__faders" style={{ flexBasis: `${split * 100}%` }}>
+          <CopyBar />
           <DeskFaders density="extended" editable />
         </div>
       </main>
       <aside className="gv-desk__side" aria-label={t("Memories")}>
         <OnStageBox />
-        <ColorPicker />
+        <Palette />
         <MemoryList />
       </aside>
       <PadHold />

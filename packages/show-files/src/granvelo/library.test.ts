@@ -3,6 +3,7 @@ import { GranveloFileError, parse, serialize } from "./file";
 import { listMemories, memoryById, memoryGoArgs, memoryThumbnail, readShow } from "./library";
 import { memoryFadePayload } from "./enginePayload";
 import { docWith, light } from "./testkit";
+import { DEFAULT_DOC_SETTINGS } from "./types";
 import type { GranveloDoc, Memory } from "./types";
 
 const APP = { name: "Granvelo", version: "0.0.0-test" };
@@ -33,6 +34,7 @@ function show(): GranveloDoc {
       memory("m-c", 5, { 10: 200 }),
     ],
     sequence: ["m-b", "m-a"],
+    settings: { ...DEFAULT_DOC_SETTINGS, memoryBinding: "address" },
   });
 }
 
