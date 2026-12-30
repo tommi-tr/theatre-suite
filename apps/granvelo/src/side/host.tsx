@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { pads, useLang, useT } from "@theatre-suite/core";
 import { appWindow, isTauri } from "../lib/api";
-import { heldUniverse, shownUniverse } from "../model/desk";
 import { PadSheet } from "../modes/pad/PadPage";
 import { memoryTitle } from "../modes/pad/engine";
 import { questionOpen } from "../modes/desk/parts";
@@ -22,17 +21,11 @@ import type { StageDoc } from "../stage/scene";
  * The main window's half of the side windows: tells each one what to show, whenever it changes, and does what they ask.
  */
 
-/** What is on stage: what goes out when something does, otherwise what the desk would send (Blind never counts). */
-export function liveValues(): number[] {
-  const out = useOutput.getState();
-  if (isSending(out.status)) return Array.from(out.output);
-  const doc = useDoc.getState().doc;
-  if (!doc) return [];
-  const { values, override, grandMaster } = useDesk.getState();
-  const { blackout, ftbLevel } = out.live.master;
-  const gm = blackout ? 0 : Math.round(grandMaster * ftbLevel);
-  return Array.from(override ? heldUniverse(doc, override(doc, values), gm) : shownUniverse(doc, values, gm));
-}
+/**
+ * What is on stage: fades, Blackout and emergency included; never Blind. The engine works it out also when no cable is
+ * connected, so the fades are seen at home too.
+ */
+export const liveValues = (): number[] => Array.from(useOutput.getState().output);
 
 /** Runs `fn` now or, when it was run a moment ago, at the end of the pause: the last state always gets there. */
 function paced(ms: number, fn: () => void) {

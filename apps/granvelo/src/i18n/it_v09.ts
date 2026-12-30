@@ -13,7 +13,6 @@ export const itV09: Dict = {
   "This controller cannot vibrate here.": "Questo controller qui non può vibrare.",
   "A short vibration in the hand confirms the command.": "Una breve vibrazione in mano conferma il comando.",
   "Usual buttons": "Tasti predefiniti",
-  "{name}: the controller is no longer connected. Use the keyboard or the buttons on the screen.": "{name}: il controller non è più collegato. Usa la tastiera o i pulsanti sullo schermo.",
   "Controller not connected": "Controller non collegato",
   "The controller is connected. Click to see what each button does.": "Il controller è collegato. Clicca per vedere che cosa fa ogni tasto.",
   "Keep holding: {action}": "Tieni premuto: {action}",

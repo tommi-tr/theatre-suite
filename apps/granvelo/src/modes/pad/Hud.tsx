@@ -27,7 +27,7 @@ export function usePadKeys() {
   const before = useRef<string | null>(null);
   useEffect(() => {
     if (on && before.current && !name) {
-      useUi.getState().showToast(t("{name}: the controller is no longer connected. Use the keyboard or the buttons on the screen.", { name: before.current }), "error");
+      useUi.getState().showToast(t("{name}: the controller is no longer connected. If it has no cable, press its central button to wake it up. Meanwhile use the keyboard or the buttons on the screen.", { name: before.current }), "error");
     }
     before.current = name;
   }, [on, name, t]);

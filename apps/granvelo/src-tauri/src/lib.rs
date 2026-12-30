@@ -34,6 +34,26 @@ fn open_launcher(show_dir: String) -> Result<(), String> {
     suite_link::open_launcher(&show_dir)
 }
 
+/// Opens the Bluetooth page of the system settings (to pair a controller).
+#[tauri::command(async)]
+fn open_bluetooth() -> Result<(), String> {
+    let (program, page) = if cfg!(windows) {
+        ("explorer", "ms-settings:bluetooth")
+    } else if cfg!(target_os = "macos") {
+        (
+            "open",
+            "x-apple.systempreferences:com.apple.BluetoothSettings",
+        )
+    } else {
+        return Err("Not available on this system".into());
+    };
+    std::process::Command::new(program)
+        .arg(page)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
@@ -62,6 +82,7 @@ pub fn run() {
             app_info,
             launcher_available,
             open_launcher,
+            open_bluetooth,
             storage::settings_load,
             storage::settings_save,
             storage::session_start,

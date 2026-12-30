@@ -98,3 +98,5 @@
 2026-12-29 · Granvelo · I colori salvati stanno nel file dello spettacolo, con i livelli esatti dei canali, non nelle impostazioni del computer: seguono lo spettacolo.
 2026-12-29 · Granvelo · Il Mac si riprende dopo questo giro di modifiche: la CI costruisce il file, ma non si dedica lavoro né prove.
 - **30/12 (sito)**: creato su Vercel un progetto di prova senza dominio (`theatre-suite.vercel.app`, Root Directory `apps/site`), con `HIDDEN = true` e `DOWNLOADS_ENABLED = false`; nome e dominio definitivi si aggiungono più avanti allo stesso progetto. Prima di rendere privata la repository servono dominio vero, `GITHUB_RELEASES_TOKEN`, limite di spesa a 0 $ per Actions e la modifica dei link a GitHub nel sito (`ISSUES_URL`, `REPO_URL`). Se il nome cambia: `SITE_URL` in `apps/site/src/config.ts` e in `crates/launcher-core/src/sources.rs`, poi nuovo launcher.
+2026-12-30 · Granvelo · Durante una dissolvenza i cursori del Banco e dello Show si muovono con le luci, invece di saltare al valore finale.
+2026-12-30 · Granvelo · Le luci del Banco sono per numero anche in Stretto (prima per indirizzo DMX): un solo ordine dappertutto.

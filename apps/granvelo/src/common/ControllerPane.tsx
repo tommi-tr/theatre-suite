@@ -5,6 +5,7 @@ import { DEFAULT_PAD_MAP, PAD_ACTIONS, padActionLabel, padPress, usualPad, type 
 import { useSettings, type Settings } from "../store/settings";
 import { useUi } from "../store/ui";
 import { showSide } from "../side/store";
+import { api } from "../lib/api";
 import { PadLearn } from "./PadLearn";
 import "../modes/pad/pad.css";
 
@@ -15,6 +16,7 @@ export function ControllerPane() {
   const update = useSettings((x) => x.update);
   const { pad, last } = usePadState();
   const [learning, setLearning] = useState(false);
+  const [wireless, setWireless] = useState(false);
   const kind = pad?.kind ?? "playstation";
   if (learning) return <PadLearn onDone={() => setLearning(false)} />;
   const forget = () => {
@@ -42,6 +44,32 @@ export function ControllerPane() {
                 : t("Press a button: it lights up here.")}
         </span>
       </div>
+      <Row label={t("Without a cable")} hint={t("By Bluetooth, or with the small USB receiver some controllers come with: plug it in and nothing else is needed.")}>
+        <Button variant="sm" aria-expanded={wireless} onClick={() => setWireless(!wireless)}>
+          {t("How to connect it")}
+        </Button>
+      </Row>
+      {wireless ? (
+        <div className="gv-padset__wireless">
+          <ol>
+            <li>
+              {t("Unplug the cable and make the controller visible, until its light blinks fast:")}
+              <ul>
+                <li>{t("PlayStation: hold Share (or Create) and PS together.")}</li>
+                <li>{t("Xbox: switch it on, then hold the small button on the top edge. The older ones have no Bluetooth and need Microsoft's receiver.")}</li>
+                <li>{t("Nintendo: hold the small button on the top edge.")}</li>
+                <li>{t("Other brands: see their sheet. If there is a switch, choose Bluetooth, or X for the computer.")}</li>
+              </ul>
+            </li>
+            <li>{t("Open the Bluetooth settings, add a device and choose the controller (the PlayStation one is called “Wireless Controller”).")}</li>
+            <li>{t("Come back here and press a button: it lights up in the drawing. From then on it is enough to switch the controller on.")}</li>
+          </ol>
+          <Button variant="sm" onClick={() => void api.openBluetooth().catch((e) => useUi.getState().showToast(String(e), "error"))}>
+            {t("Open the Bluetooth settings")}
+          </Button>
+          <p className="ts-field__hint">{t("Without a cable it switches itself off after some minutes of rest. For the show charge it, or keep the cable: it is the safest way.")}</p>
+        </div>
+      ) : null}
       <Row label={t("Type of controller")} hint={t("Names and drawing of the buttons. Automatic recognises it by itself; other brands are nearly always seen as Xbox. The commands stay in the same places.")}>
         <Segmented<Settings["padLook"]>
           small

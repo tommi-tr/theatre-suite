@@ -2,7 +2,7 @@ import { uid } from "@theatre-suite/core";
 import { COLOR_FUNCTIONS } from "./fixtureTypes";
 import { captureState, stateValues } from "./memories";
 import { addMemory } from "./ops";
-import { applyMasters, intensityIndexes, patchValues, parseHex, rgbToHex, setColor, valuesOf, visibleLight, type Rgb } from "./universe";
+import { applyMasters, fixtureFactors, readValues, intensityIndexes, patchValues, parseHex, rgbToHex, setColor, valuesOf, visibleLight, type Rgb } from "./universe";
 import { DMX_MAX, type Fixture, type FixtureValues, type GranveloDoc, type Group, type Id, type Memory, type MemoryBinding, type ColourLevels, type SavedColour } from "./types";
 
 /**
@@ -84,6 +84,30 @@ export function deskUniverse(doc: Pick<GranveloDoc, "fixtures" | "groups">, valu
 /** What the lights really make, to draw on the screen: like `deskUniverse` with the Grand Master (0–255) applied. */
 export function shownUniverse(doc: Pick<GranveloDoc, "fixtures" | "groups">, values: FixtureValues, grandMaster: number): Uint8Array {
   return applyMasters(doc, patchValues(doc, values), { grandMaster });
+}
+
+/**
+ * Where the faders are during a transition: what the engine is sending (`under`, 512 values before the output master)
+ * read back on each light. `target` = the values the transition is going to: a fader moved meanwhile (`values` differs
+ * from it) stays where the hand put it, and so does a light that sends nothing or that a group keeps dark.
+ */
+export function fadingValues(doc: Pick<GranveloDoc, "fixtures" | "groups">, values: FixtureValues, target: FixtureValues, under: ArrayLike<number>): FixtureValues {
+  const now = readValues(doc, under);
+  const factors = fixtureFactors(doc);
+  const out: FixtureValues = { ...values };
+  for (const f of doc.fixtures) {
+    if (f.unused || f.address === null) continue;
+    const row = valuesOf(f, values);
+    const to = valuesOf(f, target);
+    const k = factors.get(f.id) ?? 1;
+    const dims = new Set(intensityIndexes(f));
+    out[f.id] = row.map((v, i) => {
+      if (v !== to[i] || f.address! + i > 512) return v;
+      if (!dims.has(i)) return now[f.id][i];
+      return k > 0 ? clamp(now[f.id][i] / k) : v;
+    });
+  }
+  return out;
 }
 
 /** The same while a button of the controller holds a look: it goes out as it is, groups do not dim it. */

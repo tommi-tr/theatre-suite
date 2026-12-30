@@ -7,6 +7,7 @@ import { sequenceMemories } from "../../model/sequence";
 import { fadeElapsed, fadeProgress, type ShowFade } from "../../model/show";
 import type { GranveloDoc, Memory } from "../../model/types";
 import { useDoc } from "../../store/doc";
+import { useOutput } from "../../store/output";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
 import { transitionParts } from "../transitionText";
@@ -59,8 +60,11 @@ export function useNow(ms: number, on = true): number {
 
 const fadeElapsedNow = (f: ShowFade) => fadeElapsed(f, Date.now());
 
-const Thumb = memo(function Thumb({ doc, m }: { doc: GranveloDoc; m: Memory }) {
-  const values = useMemo(() => stateUniverse(doc, m.state), [doc.fixtures, m.state]);
+/** `live`: the memory on air, which during a transition shows the lights as they change. */
+const Thumb = memo(function Thumb({ doc, m, live = false }: { doc: GranveloDoc; m: Memory; live?: boolean }) {
+  const saved = useMemo(() => stateUniverse(doc, m.state), [doc.fixtures, m.state]);
+  const fading = useOutput((s) => (live && s.live.fade.active ? s.under : null));
+  const values = fading ?? saved;
   const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery]);
   return (
     <span className="gv-stagebox gv-nastro__thumb" aria-hidden>
@@ -169,7 +173,7 @@ export function Nastro() {
             <span className="gv-nastro__since">{t("at the next GO")}</span>
           </span>
         )}
-        <Thumb doc={doc} m={m} />
+        <Thumb doc={doc} m={m} live={role === "live"} />
         <span className="gv-nastro__name ts-ellipsis" title={title(t, m)}>
           <b>{m.number}</b> {title(t, m)}
         </span>

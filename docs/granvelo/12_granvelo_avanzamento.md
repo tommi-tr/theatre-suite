@@ -1,9 +1,16 @@
-# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.9.1)
+# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.9.2)
 
-`10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.9.1**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
+`10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.9.2**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
 
 ## Stato
-**Granvelo 0.9.1** (novità qui sotto; Beta; nata dalla prova della 0.9.0 su Windows con un controller vero). Prima: 0.9.0, Beta. Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 314 test dell'interfaccia verdi in locale. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
+**Granvelo 0.9.2** (novità qui sotto; Beta). Prima: 0.9.1 e 0.9.0, Beta. Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 319 test dell'interfaccia verdi in locale. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
+
+## Novità della 0.9.2 (30/12/2026; provate nel browser, con l'uscita simulata e scollegata)
+- **La dissolvenza si vede dappertutto**: nel Palco dal vivo anche senza cavo DMX (il motore la calcola comunque), nei cursori del Banco e dello Show, nell'anteprima del Banco e nella memoria "In onda" della striscia. Prima saltavano subito al valore finale. Un cursore mosso a mano durante la dissolvenza resta dove lo si mette.
+- **Ordine delle luci**: per numero in tutte le densità, anche Stretto (prima per indirizzo DMX); un test con i numeri della prova di Tommaso lo controlla in ogni densità. Per posizione, apposta, restano l'elenco dell'Allestimento e lo schema luci.
+- **Controller senza cavo**: Impostazioni → Controller → "Senza cavo": passi per PlayStation, Xbox, Nintendo e altre marche, e pulsante che apre le impostazioni Bluetooth del computer. Se si spegne durante la serata, l'avviso dice come risvegliarlo.
+- Codice: `fadingValues` in `src/model/desk.ts`, `sendFade` in `src/store/output.ts`, comando `open_bluetooth`.
+- **Da provare**: un controller vero via Bluetooth su Windows.
 
 ## Novità della 0.9.1 (29/12/2026; provate nel browser con controller simulati)
 - **GO nello Show da qualsiasi tasto**: dopo "Riconosci i tasti" quelli non chiesti (touchpad, Share, PS) restavano muti. Ora valgono dove li mette il sistema, anche per i riconoscimenti già salvati, e la procedura chiede anche Share e touchpad. Nella barra dello Show il controller dice se aspetta perché davanti c'è un altro programma.
@@ -17,7 +24,7 @@
 
 ## Novità della 0.9.0 (29/12/2026; provate nel browser con un controller simulato, le finestre anche nell'app compilata su Linux)
 - **Finestre vere, da portare su un secondo schermo**: "Istruzioni del controller" e **Palco dal vivo** (pulsante con lo schermo in alto a destra). Ricordano posto e misura; se lo schermo non c'è più tornano su quello principale; si chiudono con Granvelo. Con una di queste in primo piano il controller funziona e nello Show i tasti della tastiera (Spazio = GO) arrivano lo stesso alla finestra principale. Le finestre di dialogo (Impostazioni, taratura, Sequenza…) restano dentro l'app.
-- **Palco dal vivo**: ciò che esce davvero, dissolvenze, Blackout ed emergenza compresi; mai il Blind. Con l'uscita DMX non collegata mostra cosa farebbe il Banco e lo dice (lì le dissolvenze non si vedono). Dalla platea, dall'alto, tutte e due, 3D libero; F11 = schermo intero.
+- **Palco dal vivo**: ciò che esce davvero, dissolvenze, Blackout ed emergenza compresi; mai il Blind. Con l'uscita DMX non collegata mostra cosa farebbe il Banco e lo dice. Dalla platea, dall'alto, tutte e due, 3D libero; F11 = schermo intero.
 - **○ e △**: finché si tengono, anche l'anteprima del Banco fa ciò che fa il palco.
 - **□** porta sempre a zero (pan e tilt al centro; su "Punto" sgancia la testa) e non rialza mai un cursore. Prima tornava al valore della memoria.
 - **Levetta destra**: sposta il **punto illuminato** come sulla pianta, destra = destra vista dal pubblico, giù = verso il pubblico; fino a 2 m fuori dal palco. Tolte "Inverti destra e sinistra" e "Inverti su e giù". Con un cavo collegato, la prima volta che si muove una testa non tarata un avviso dice che il punto vero può andare altrove.
@@ -64,7 +71,7 @@
 - **Schema luci**: prima versione, sostituita nella 0.7.0 (vedi sopra).
 - **Telefono** (pulsante col telefono in alto, come in Diaframma): pagina sul Wi-Fi locale (porta 47813, QR e codice di accesso) con Banco (cursori di ogni luce, gruppi, Grand Master, GO / Indietro / Pausa), mappa DMX e schema luci. I cursori muovono le luci solo con Banco o Show aperti, mai con Lock o emergenza. Codice: `src/lib/phone.ts`, `src-tauri/src/remote/`.
 - **Banco**: altezza del banco regolabile (barra trascinabile, anche nello Show), pianta accanto alla vista frontale, pulsante Sequenza, "Gruppi e Main" mostra/nascondi; con più luci selezionate, cambiare un canale in una lo cambia nelle altre (stesso canale per funzione).
-- **Show**: banchi No · Gruppi · Compatto (senza numero sotto il cursore) · Stretto (tutti i canali per indirizzo, spazio minimo) · Esteso; pulsante **Dall'inizio** accanto a GO, Indietro, Pausa.
+- **Show**: banchi No · Gruppi · Compatto (senza numero sotto il cursore) · Stretto (tutti i canali, spazio minimo) · Esteso; pulsante **Dall'inizio** accanto a GO, Indietro, Pausa.
 - **Sequenza e transizioni**: si riordina trascinando il numero a sinistra; il testo spiega che salita = discesa è un crossfade.
 - **Emergenza**: "Tutte le luci rosse o bianche al massimo" (chi può fare il rosso va rosso, le altre bianco).
 - **Tipi nuovi**: Lampadina dimmerabile (1 canale, sorgente puntiforme in scena) e Lampadina on/off (il cursore va solo a 0 o al massimo).

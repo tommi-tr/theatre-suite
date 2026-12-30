@@ -242,3 +242,21 @@
   padding-left: 7px;
   font-size: 12px;
 }
+
+/* Settings → Controller: how to pair it without a cable. */
+.gv-padset__wireless {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.gv-padset__wireless ol,
+.gv-padset__wireless ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.gv-padset__wireless li {
+  margin: 3px 0;
+}

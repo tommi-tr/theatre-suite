@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addGroup, applyColor, applySavedColour, byNumber, removeColour, saveColour, deskUniverse, emptyValues, hasColorPicker, intensityOf, memoryNumberFree, pickerColor, reconcileValues, removeGroup, renameMemory, setGroupLights, saveMemoryValues, saveNewMemory, setGroupLevel, setMemoryNumber, shownUniverse, valuesDiffer, matchingChannel, withChannel, withIntensity, withLinkedChannel } from "./desk";
+import { addGroup, applyColor, applySavedColour, byNumber, removeColour, saveColour, deskUniverse, emptyValues, fadingValues, hasColorPicker, intensityOf, memoryNumberFree, pickerColor, reconcileValues, removeGroup, renameMemory, setGroupLights, saveMemoryValues, saveNewMemory, setGroupLevel, setMemoryNumber, shownUniverse, valuesDiffer, matchingChannel, withChannel, withIntensity, withLinkedChannel } from "./desk";
 import { captureState } from "./memories";
 import { docWith, light } from "./testkit";
 import type { GranveloDoc, Memory } from "./types";
@@ -153,5 +153,25 @@ describe("my colours", () => {
   it("lights are shown by number", () => {
     const f = doc.fixtures.map((x, i) => ({ ...x, number: 3 - i }));
     expect(byNumber(f).map((x) => x.number)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("the faders during a transition", () => {
+  const base = docWith([light("a", "pc", 1), light("b", "parRgb", 5), { ...light("c", "pc", 20), address: null }]);
+  const doc: GranveloDoc = { ...base, groups: [{ id: "g", name: "G", fixtureIds: ["a"], level: 128 }] };
+  const target = { a: [200], b: [100, 0, 50], c: [80] };
+  it("are where the lights are, with the groups taken away", () => {
+    const half = deskUniverse(doc, { a: [100], b: [50, 0, 25], c: [0] });
+    const now = fadingValues(doc, target, target, half);
+    expect(Math.abs(now.a[0] - 100)).toBeLessThanOrEqual(1);
+    expect(now.b).toEqual([50, 0, 25]);
+    // Without an address it sends nothing: it shows its own value.
+    expect(now.c).toEqual([80]);
+  });
+  it("leave alone the one moved by hand, and a group at zero", () => {
+    const dark = new Uint8Array(512);
+    expect(fadingValues(doc, { ...target, b: [100, 7, 50] }, target, dark).b).toEqual([0, 7, 0]);
+    const off = { ...doc, groups: [{ ...doc.groups[0], level: 0 }] };
+    expect(fadingValues(off, target, target, dark).a).toEqual([200]);
   });
 });

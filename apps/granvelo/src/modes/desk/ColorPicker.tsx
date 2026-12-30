@@ -1,6 +1,6 @@
 import { useT } from "@theatre-suite/core";
 import { Icon } from "@theatre-suite/ui";
-import { applySavedColour, colourLevels, hasColorPicker, pickerColor, removeColour, sameLevels, saveColour } from "../../model/desk";
+import { applySavedColour, byNumber, colourLevels, hasColorPicker, pickerColor, removeColour, sameLevels, saveColour } from "../../model/desk";
 import { valuesOf } from "../../model/universe";
 import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
@@ -30,7 +30,7 @@ export function ColorPicker() {
     { name: t("Warm white"), hex: "#FFC98A" },
     { name: t("White"), hex: "#FFFFFF" },
   ];
-  const lights = doc.fixtures.filter((f) => selection.includes(f.id) && hasColorPicker(f));
+  const lights = byNumber(doc.fixtures.filter((f) => selection.includes(f.id) && hasColorPicker(f)));
   if (!lights.length) return null;
   const first = lights[0];
   const current = pickerColor(first, valuesOf(first, values));

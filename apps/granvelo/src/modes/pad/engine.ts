@@ -148,7 +148,7 @@ export function tiePoint(t: TFunc, ids: readonly Id[], pointId: Id | null) {
   const doc = theDoc();
   const p = doc && pointOf(doc, pointId ?? undefined);
   if (!p || !missed.length) return;
-  const lights = doc.fixtures.filter((f) => missed.includes(f.id)).map((f) => f.number);
+  const lights = byNumber(doc.fixtures.filter((f) => missed.includes(f.id))).map((f) => f.number);
   toast(t("Out of reach: light {lights} cannot turn as far as “{point}”. It is as near as it can get.", { lights: lights.join(", "), point: p.name }), "error");
 }
 

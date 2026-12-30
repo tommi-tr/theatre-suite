@@ -2,9 +2,10 @@ import { useMemo } from "react";
 import { useT } from "@theatre-suite/core";
 import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
+import { useOutput } from "../../store/output";
 import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
-import { byNumber, setGroupLevel } from "../../model/desk";
+import { fadingValues, setGroupLevel } from "../../model/desk";
 import { Masters, LightCards, type Density, type SelectMode } from "./Faders";
 import { createGroupFromSelection, deleteGroupAsk, renameGroupTo } from "./actions";
 import { usePadActive } from "../pad/Hud";
@@ -38,9 +39,13 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
   const showGroups = useSettings((s) => s.settings.deskGroups) || density === "mini";
   const showMain = useSettings((s) => s.settings.deskMain) || density === "mini";
   const selection = useUi((s) => s.selection);
-  const values = useDesk((s) => (s.blind ? s.blind.values : s.values));
+  const set = useDesk((s) => (s.blind ? s.blind.values : s.values));
   const gm = useDesk((s) => s.grandMaster);
   const blind = useDesk((s) => !!s.blind);
+  // During a transition the faders go with the lights, instead of jumping to the end of it.
+  const target = useDesk((s) => (s.blind ? null : s.fadeTarget));
+  const under = useOutput((s) => (target && density !== "mini" && s.live.fade.active ? s.under : null));
+  const values = useMemo(() => (target && under ? fadingValues(doc, set, target, under) : set), [doc.fixtures, doc.groups, set, target, under]);
   const ties = useDesk((s) => (s.blind ? s.blind.ties : s.ties));
   const loose = useDesk((s) => (s.blind ? s.blind.loose : s.loose));
   const padActive = usePadActive();
@@ -48,14 +53,13 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
   const cursor = useUi((s) => s.fixtureId);
   const light = padActive ? doc.fixtures.find((f) => f.id === cursor && !f.unused) : undefined;
   const stop = light && stopFor(light, chosen, !!doc.points?.length);
-  const fixtures = useMemo(() => byNumber(doc.fixtures), [doc.fixtures]);
   return (
     <div className={`gv-faders gv-faders--${density}`}>
       {density !== "mini" ? (
         <div className="gv-faders__cards">
-          {fixtures.length === 0 ? <p className="gv-empty">{t("There are no lights yet: add them in Setup.")}</p> : null}
+          {doc.fixtures.length === 0 ? <p className="gv-empty">{t("There are no lights yet: add them in Setup.")}</p> : null}
           <LightCards
-            fixtures={fixtures}
+            fixtures={doc.fixtures}
             values={values}
             selection={selection}
             density={density}

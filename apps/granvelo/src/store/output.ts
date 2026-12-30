@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { transitionDuration } from "../model/crossfade";
 import { dmxApi, isDemo, type ConnectRequest, type DmxApi, type DmxDevice, type DmxLive, type DmxStatus, type FadePayload } from "../lib/dmx";
 import { useSettings, type Settings } from "./settings";
 
@@ -148,6 +149,29 @@ export const useOutput = create<OutputStore>((set, get) => ({
   startTest: async (channels) => (await api()).testOutput(true, channels, TEST_LEVEL),
   stopTest: async () => (await api()).testOutput(false),
 }));
+
+/**
+ * Sends a transition and says at once that it is running: the engine reports it only at its next progress (≤ 10 a
+ * second), and until then a fader moved on the desk would otherwise cut it (`store/desk.ts`, `push`)
+ * and the previews would show the end of it for a moment.
+ */
+export function sendFade(payload: FadePayload): void {
+  const out = useOutput.getState();
+  const p = out.fadeTo(payload);
+  const total = transitionDuration(payload.transition);
+  if (total <= 0) {
+    void p?.catch?.(report);
+    return;
+  }
+  const fade = { ...out.live.fade, active: true, paused: false, progress: 0, elapsed: 0, total };
+  useOutput.setState({ live: { ...useOutput.getState().live, fade } });
+  void p?.catch?.((err: unknown) => {
+    report(err);
+    // Never sent: do not leave the desk believing a transition is running.
+    const live = useOutput.getState().live;
+    if (live.fade === fade) useOutput.setState({ live: { ...live, fade: { ...fade, active: false } } });
+  });
+}
 
 /** Is something actually going out (a cable, or the simulated output)? */
 export const isSending = (s: DmxStatus) => s.link.state === "connected" || s.link.state === "simulated";

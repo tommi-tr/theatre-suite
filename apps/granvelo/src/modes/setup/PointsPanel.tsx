@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useT, type TFunc } from "@theatre-suite/core";
 import { Button, Icon, confirmYesNo } from "@theatre-suite/ui";
+import { byNumber } from "../../model/desk";
 import { headSetup, isHead, POOR_ERROR, type RecalcReport } from "../../model/heads";
 import { addPoint, headsTiedTo, memoriesTiedTo, movePoint, removePoint, renamePoint } from "../../model/points";
 import type { Fixture, GranveloDoc, Id, StagePoint, Vec3 } from "../../model/types";
@@ -51,7 +52,7 @@ export function PointsPanel() {
   const news = useSetup((s) => (s.pointNews?.doc === doc ? s.pointNews : null));
   const points = doc.points ?? [];
   const point = points.find((p) => p.id === pointId) ?? null;
-  const heads = doc.fixtures.filter(isHead);
+  const heads = byNumber(doc.fixtures.filter(isHead));
   const ready = heads.filter((f) => !f.unused && f.address !== null).map((f) => f.id);
   const add = () => {
     let id = "";
