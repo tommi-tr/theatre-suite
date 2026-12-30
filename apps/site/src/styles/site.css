@@ -1523,3 +1523,8 @@ a.row:hover .row__name {
 .install ol {
   margin-top: 20px;
 }
+
+/* Questions of very different length: the short ones in one column, the long ones in the other. */
+.faq--split {
+  align-items: start;
+}
