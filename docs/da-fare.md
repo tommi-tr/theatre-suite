@@ -48,3 +48,4 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Launcher 0.6 (29/12)**: aggiornarlo dal launcher stesso; per ricevere le Beta, Impostazioni → Versioni Beta.
 - **Granvelo 0.9.0 (29/12)**: su Windows portare "Palco dal vivo" e "Istruzioni" sul secondo schermo, chiudere e riaprire; rifare "Riconosci i tasti"; seguire con la leva destra una testa vera tarata. Sul Mac controllare che il controller funzioni anche con la finestra del palco in primo piano. È una Beta: si installa dal launcher (Impostazioni → Versioni Beta).
 - **Granvelo 0.9.1 (29/12, Beta, sostituisce la 0.9.0)**: nello Show dare il GO anche dal pulsante centrale; provare un controller Xbox o di un'altra marca; tarare una testa vera sugli angoli del palco.
+- **Sito**: scegliere il nome della suite e comprare il dominio; poi `SITE_URL` nel sito e nel launcher, record DNS (Aruba) e dominio nel progetto Vercel. Dettaglio in `docs/site/14_sito.md`.
