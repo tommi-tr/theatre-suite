@@ -119,3 +119,5 @@
 2026-12-30 · Launcher · File recenti a dettagli (come Esplora risorse), sito sopra i recenti con l'indirizzo scritto, niente "Mostra nella cartella" per i programmi (chiesto da Tommaso).
 - 30/12/2026 · Sito · Installazione tutta in `/scarica/` (tolte le tre pagine guida, con rimando dai vecchi indirizzi); tema chiaro/scuro che segue il computer.
 - 30/12/2026 · Tutte · Sito e app avanzano separati (chiesto da Tommaso): le modifiche al solo sito o ai documenti non avviano le build delle app. Stessa repository, niente ramo permanente per il sito.
+- 30/12/2026 · Granvelo · Sei pagine (Palco, Luci, Indirizzi, Banco, Sequenza, Show) e un solo pulsante Connessioni al posto di Allestimento · Banco · Show (chiesto da Tommaso). Le memorie seguono sempre le luci quando cambia un indirizzo, anche nei file già fatti; una sola sequenza per file; "controller" senza marche.
+- 30/12/2026 · Granvelo · Le americane si creano e si tolgono solo nella pagina Palco, non più trascinando una luce; luci aggiunte ed eliminate solo nella pagina Luci.

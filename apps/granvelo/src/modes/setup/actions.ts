@@ -1,11 +1,13 @@
 import type { TFunc } from "@theatre-suite/core";
 import { confirmYesNo } from "@theatre-suite/ui";
 import { addressProblems, conflictDetails, newProblems, problemIds } from "../../model/addresses";
-import { duplicateFixtures, listOrder, memoriesUsing, removeFixtures, removeTruss, lightsOnTruss } from "../../model/ops";
+import { duplicateFixtures, lightsOnTruss, listOrder, memoriesUsing, removeFixtures, removeScenery, removeTruss } from "../../model/ops";
+import { memoriesTiedTo, removePoint } from "../../model/points";
 import type { GranveloDoc, Id } from "../../model/types";
 import { useDoc } from "../../store/doc";
 import { useUi } from "../../store/ui";
 import { lightRef, lightTag, trussName } from "./common";
+import { useSetup } from "./store";
 
 /** Document and ui, read fresh (these actions run from events). */
 const doc = () => useDoc.getState().doc!;
@@ -95,6 +97,43 @@ export async function deleteTruss(t: TFunc, trussId: Id): Promise<boolean> {
   }
   useDoc.getState().change((x) => removeTruss(x, trussId));
   return true;
+}
+
+/** Deletes a piece of scenery; asks first when some memory has it on stage. */
+export async function deletePiece(t: TFunc, id: Id): Promise<void> {
+  const used = doc().memories.filter((m) => m.scenery.some((p) => p.sceneryId === id)).length;
+  if (used > 0) {
+    const ok = await confirmYesNo({
+      title: t("Delete this piece?"),
+      message: used === 1 ? t("1 memory has it on stage: it will no longer be there.") : t("{n} memories have it on stage: it will no longer be there.", { n: used }),
+      confirm: t("Delete"),
+      cancel: t("Cancel"),
+      close: t("Close"),
+      danger: true,
+    });
+    if (!ok) return;
+  }
+  useDoc.getState().change((d) => removeScenery(d, id));
+  useSetup.getState().setSceneryId(null);
+  useUi.getState().showToast(t("Piece deleted. Undo brings it back."));
+}
+
+/** Deletes a point of the stage; asks first when heads are tied to it. */
+export async function deletePoint(t: TFunc, id: Id): Promise<void> {
+  const memories = memoriesTiedTo(doc(), id);
+  if (memories.length) {
+    const ok = await confirmYesNo({
+      title: t("Delete this point?"),
+      message: t("The heads tied to it stay where they are now, but no longer follow it (memories {memories}).", { memories: memories.map((m) => m.number).join(", ") }),
+      confirm: t("Delete"),
+      cancel: t("Cancel"),
+      close: t("Close"),
+      danger: true,
+    });
+    if (!ok) return;
+  }
+  useDoc.getState().change((d) => removePoint(d, id));
+  useSetup.getState().setPointId(null);
 }
 
 /** How many lights have an address problem right now. */

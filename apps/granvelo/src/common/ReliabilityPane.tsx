@@ -14,7 +14,7 @@ function findingText(t: TFunc, lang: Lang, f: ReliabilityFinding): string {
   const s = (v: number) => fmtNum(v, lang, 1);
   switch (f.kind) {
     case "emptySequence":
-      return t("The sequence is empty: there is nothing to play. Add memories with the Sequence button of the Show.");
+      return t("The sequence is empty: there is nothing to play. Add memories in the Sequence page.");
     case "badValues":
       return t("Memory {n} has {c} values outside 0–255: save it again from the Banco.", { n: f.number, c: f.count });
     case "timing":
@@ -24,7 +24,7 @@ function findingText(t: TFunc, lang: Lang, f: ReliabilityFinding): string {
     case "wrongEnd":
       return t("After the transition to memory {n}, {c} channels did not reach their value.", { n: f.number, c: f.channels });
     case "conflicts":
-      return f.lights === 1 ? t("1 light shares its channels with another one (address conflict): see the address map in Setup.") : t("{n} lights share channels with other lights (address conflict): see the address map in Setup.", { n: f.lights });
+      return f.lights === 1 ? t("1 light shares its channels with another one (address conflict): see the map in the Addresses page.") : t("{n} lights share channels with other lights (address conflict): see the map in the Addresses page.", { n: f.lights });
     case "outOfRange":
       return t("{n} lights do not fit in the 512 channels: their last channels are not sent.", { n: f.lights });
     case "noAddress":

@@ -5,6 +5,7 @@ import { GranveloFileError, newDocument, parse, serialize } from "../model/file"
 import type { GranveloDoc, Stage } from "../model/types";
 import { api, isTauri, type VersionEntry } from "./api";
 import { APP_VERSION } from "./version";
+import { setMemoryBinding } from "../model/memories";
 import { useDoc } from "../store/doc";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
@@ -29,6 +30,12 @@ export function fileErrorText(t: TFunc, e: unknown): string {
   }
   return e instanceof Error ? e.message : String(e);
 }
+
+/**
+ * A show from the text of its file. The memories always remember the lights, so they follow an address that changes: the
+ * ones of older files, which remembered the addresses, are converted with the addresses the lights have in that file.
+ */
+export const docFromText = (text: string): GranveloDoc => setMemoryBinding(parse(text), "fixture");
 
 /** Suggested name: "<show> - luci.granvelo", or the title of the document. */
 export function suggestedName(t: TFunc): string {
@@ -92,12 +99,12 @@ export async function confirmDiscard(t: TFunc): Promise<boolean> {
 function afterLoad() {
   const ui = useUi.getState();
   ui.selectFixture(null);
-  ui.setMode("setup");
+  ui.setMode("stage");
 }
 
 export async function openDocPath(t: TFunc, path: string): Promise<boolean> {
   try {
-    const doc = parse(await api.readText(path));
+    const doc = docFromText(await api.readText(path));
     useDoc.getState().load(doc, { filePath: path, dirty: false });
     useSettings.getState().addRecent(path);
     afterLoad();
@@ -252,7 +259,7 @@ export async function restoreVersion(t: TFunc, v: VersionEntry): Promise<boolean
     const raw = JSON.parse(await api.readText(v.path)) as Record<string, unknown>;
     delete raw.versionKind;
     delete raw.versionNote;
-    const parsed = parse(JSON.stringify(raw));
+    const parsed = docFromText(JSON.stringify(raw));
     await writeVersion(st.filePath, serialize(st.doc, APP), "auto", t("Before going back to another version"));
     useDoc.getState().load(parsed, { filePath: st.filePath, dirty: true });
     afterLoad();
@@ -316,7 +323,7 @@ export function flushAutosave() {
 export function restoreAutosave(text: string): boolean {
   try {
     const a = JSON.parse(text) as AutosaveData;
-    useDoc.getState().load(parse(a.file), { filePath: a.filePath, dirty: a.dirty });
+    useDoc.getState().load(docFromText(a.file), { filePath: a.filePath, dirty: a.dirty });
     afterLoad();
     void detectShow(a.filePath);
     return true;

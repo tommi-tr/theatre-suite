@@ -4,33 +4,33 @@ import { useDoc } from "../../store/doc";
 import type { NumberingState } from "./numbering";
 import type { StageCamera } from "../../stage/types";
 
-/** What the centre of Allestimento shows: the stage, or the map of the 512 DMX addresses. */
-export type SetupCentre = "stage" | "map" | "plot";
-/** The tools above the stage ("Numera a clic" is a run of its own: `numbering`). */
-export type StageTool = "move" | "aim" | "scenery" | "points";
+/** What the centre of Indirizzi shows: the map of the 512 DMX addresses, or the light plot. */
+export type AddressCentre = "map" | "plot";
+/** The tools above the stage in Luci. */
+export type StageTool = "move" | "aim";
 
-/** State of the Allestimento screen that is not part of the document (and not shared with other modes). */
+/** State of Palco, Luci and Indirizzi that is not part of the document (and not shared with other modes). */
 interface SetupStore {
   /** The "add lights" dialog is open. */
   addOpen: boolean;
   /** Light being renamed in the list. */
   renamingId: Id | null;
-  /** Truss whose editor is open in the list. */
+  /** Truss selected in Palco (its editor is open in the column). Truss, piece and point: one at a time. */
   editingTrussId: Id | null;
   /** "Numera a clic" is running (null = not). */
   numbering: NumberingState | null;
   /** Where the next "Numera a clic" starts, before it is started: asked in a small popover. */
   numberingAsk: boolean;
-  centre: SetupCentre;
+  centre: AddressCentre;
   /** The address map was opened from a light on the light plot: it offers the way back. */
   fromPlot: boolean;
   tool: StageTool;
   camera: StageCamera;
-  /** Scenery piece selected with the "Scenografia" tool. */
+  /** Scenery piece selected in Palco. */
   sceneryId: Id | null;
-  /** Memory whose scenery is shown and edited with the "Scenografia" tool; null = every piece where it was built. */
+  /** Memory whose scenery is shown and edited in Palco; null = every piece where it was built. */
   sceneryMemoryId: Id | null;
-  /** Point of the stage selected with the "Punti" tool. */
+  /** Point of the stage selected in Palco. */
   pointId: Id | null;
   /** What the last move of a point (or a calibration) recalculated. */
   pointNews: { text: string; warn: boolean; doc: GranveloDoc } | null;
@@ -41,7 +41,7 @@ interface SetupStore {
   setPointNews: (n: { text: string; warn: boolean; doc: GranveloDoc } | null) => void;
   openHead: (id: Id | null, then?: Id[]) => void;
   setAddOpen: (v: boolean) => void;
-  setCentre: (c: SetupCentre, fromPlot?: boolean) => void;
+  setCentre: (c: AddressCentre, fromPlot?: boolean) => void;
   setTool: (t: StageTool) => void;
   setCamera: (c: StageCamera) => void;
   setSceneryId: (id: Id | null) => void;
@@ -58,7 +58,7 @@ export const useSetup = create<SetupStore>((set) => ({
   editingTrussId: null,
   numbering: null,
   numberingAsk: false,
-  centre: "stage",
+  centre: "map",
   fromPlot: false,
   tool: "move",
   camera: "perspective",
@@ -68,17 +68,17 @@ export const useSetup = create<SetupStore>((set) => ({
   pointNews: null,
   headId: null,
   headQueue: [],
-  setPointId: (pointId) => set({ pointId }),
+  setPointId: (pointId) => set(pointId ? { pointId, sceneryId: null, editingTrussId: null } : { pointId }),
   setPointNews: (pointNews) => set({ pointNews }),
   openHead: (headId, headQueue = []) => set({ headId, headQueue }),
   setAddOpen: (addOpen) => set({ addOpen }),
   setCentre: (centre, fromPlot = false) => set({ centre, fromPlot }),
   setTool: (tool) => set({ tool }),
   setCamera: (camera) => set({ camera }),
-  setSceneryId: (sceneryId) => set({ sceneryId }),
+  setSceneryId: (sceneryId) => set(sceneryId ? { sceneryId, pointId: null, editingTrussId: null } : { sceneryId }),
   setSceneryMemoryId: (sceneryMemoryId) => set({ sceneryMemoryId }),
   setRenaming: (renamingId) => set({ renamingId }),
-  setEditingTruss: (editingTrussId) => set({ editingTrussId }),
+  setEditingTruss: (editingTrussId) => set(editingTrussId ? { editingTrussId, sceneryId: null, pointId: null } : { editingTrussId }),
   setNumbering: (numbering) => set({ numbering }),
   setNumberingAsk: (numberingAsk) => set({ numberingAsk }),
 }));

@@ -2,7 +2,6 @@ import { useLang, useT } from "@theatre-suite/core";
 import { Button, HoldButton, Icon, Kbd, KeyCommand, KeyCommandBar, Segmented } from "@theatre-suite/ui";
 import { fmtNum } from "../../lib/format";
 import { sequenceMemories } from "../../model/sequence";
-import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
 import { isSending, useOutput } from "../../store/output";
 import { useSettings, type ShowDesk } from "../../store/settings";
@@ -10,13 +9,13 @@ import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
 import { clock, useNow } from "./Nastro";
 import { PadChip } from "../pad/Hud";
-import { MastersToggles } from "../desk/BlindButton";
-import { back, blackout, emergency, fadeToBlack, fromTheTop, go, leaveEmergency, lockedSays, pause, showBlind, toggleLock } from "./actions";
+import { BlindAndLive, MastersToggles } from "../desk/BlindButton";
+import { back, blackout, emergency, fadeToBlack, fromTheTop, go, leaveEmergency, pause, showBlind, toggleLock } from "./actions";
 
 /** A button of the Show that never keeps the keyboard focus (Space is GO, it must not "click" it again). */
 const noFocus = (e: React.MouseEvent) => e.preventDefault();
 
-/** GO, Indietro, Pausa and the key reminder; on the right, what the output is doing. */
+/** GO, Indietro, Pausa and the key reminder; on the right, what the output is doing, the light check and Lock. */
 export function GoBar() {
   const t = useT();
   const st = useShow((s) => s.show);
@@ -57,7 +56,7 @@ export function GoBar() {
       {!sending ? (
         <span className="gv-gobar__out gv-gobar__out--warn" role="status">
           <Icon name="alert" size={14} />
-          {lost ? t("The cable is unplugged: the lights do not change. Granvelo keeps trying to reconnect.") : t("The output is not connected: GO works, but the lights do not change. Press “Connect” at the top left.")}
+          {lost ? t("The cable is unplugged: the lights do not change. Granvelo keeps trying to reconnect.") : t("The output is not connected: GO works, but the lights do not change. Open Connections at the top left.")}
         </span>
       ) : status.link.state === "simulated" ? (
         <span className="gv-gobar__out" role="status">
@@ -65,14 +64,16 @@ export function GoBar() {
           {browser ? t("Simulated output: nothing goes to real lights.") : t("Simulated output: no cable is used.")}
         </span>
       ) : null}
+      <ShowTools />
     </div>
   );
 }
 
-/** The selector of the desk under the Show, on its own row (it never covers the faders). */
+/** On its own row: which faders are shown under the Show, groups and Main, Blind and the window of the live stage. */
 export function DeskBar() {
   const t = useT();
   const value = useSettings((s) => s.settings.showDesk);
+  const locked = useShow((s) => s.locked);
   const hint: Record<ShowDesk, string> = {
     none: t("The desk is hidden."),
     mini: t("Groups and Grand Master only."),
@@ -96,11 +97,10 @@ export function DeskBar() {
         ]}
       />
       <span className="gv-deskbar__hint ts-ellipsis">{hint[value]}</span>
-      {value !== "none" && value !== "mini" ? (
-        <span className="gv-deskbar__masters">
-          <MastersToggles small />
-        </span>
-      ) : null}
+      <span className="gv-deskbar__masters">
+        {value !== "none" && value !== "mini" ? <MastersToggles small /> : null}
+        <BlindAndLive disabled={locked} onBlind={() => void showBlind(t)} />
+      </span>
     </div>
   );
 }
@@ -195,40 +195,22 @@ export function ShowFooter() {
   );
 }
 
-/** The commands of the Show in the top bar: sequence, light check, Blind, Lock (Lock last). */
-export function ShowTools() {
+/** At the right of the GO row: light check and Lock (Lock last). */
+function ShowTools() {
   const t = useT();
   const locked = useShow((s) => s.locked);
-  const blind = useDesk((s) => !!s.blind);
-  const empty = useDoc((s) => !s.doc?.memories.length);
   return (
-    <>
-      {/* Locked, the hold-to-unlock button needs the room: the blocked commands become icons. */}
-      <Button variant="ghost" icon="listNum" disabled={locked} aria-label={t("Sequence")} title={t("Order of the memories and their transitions")} onClick={() => !lockedSays(t) && useUi.getState().openSequence()}>
-        {locked ? null : <span className="gv-bl">{t("Sequence")}</span>}
-      </Button>
+    <span className="gv-gobar__side">
       <Button
-        variant="ghost"
         icon="bulb"
         disabled={locked}
         aria-label={t("Light check")}
         title={t("Light check: turn on the lights one at a time and note the ones that do not work")}
-        onClick={() => !lockedSays(t) && useUi.getState().openDialog("check")}
+        onMouseDown={noFocus}
+        onClick={() => useUi.getState().openDialog("check")}
       >
+        {/* Locked, the hold-to-unlock button needs the room. */}
         {locked ? null : <span className="gv-bl">{t("Light check")}</span>}
-      </Button>
-      <Button
-        variant="ghost"
-        icon="eyeOff"
-        on={blind}
-        className="gv-blindbtn"
-        aria-pressed={blind}
-        disabled={locked || (empty && !blind)}
-        title={`${t("Blind: change a memory without touching the stage")} · Ctrl B`}
-        aria-label={t("Blind")}
-        onClick={() => void showBlind(t)}
-      >
-        {locked ? null : <span className="gv-bl">{t("Blind")}</span>}
       </Button>
       {locked ? (
         <HoldButton className="ts-btn ts-btn--primary gv-lockbtn" onHold={toggleLock} ariaLabel={t("Hold to unlock")}>
@@ -241,6 +223,6 @@ export function ShowTools() {
           {t("Lock")}
         </Button>
       )}
-    </>
+    </span>
   );
 }

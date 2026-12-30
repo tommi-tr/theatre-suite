@@ -18,7 +18,6 @@ export const itPrint: Dict = {
   "This computer cannot draw the stage in 3D: the flat views from above and from the front are used, which are light.":
     "Questo computer non riesce a disegnare il palco in 3D: si usano le viste piane dall'alto e di fronte, che sono leggere.",
   "As built (every piece)": "Come costruita (tutti gli elementi)",
-  "Choose a memory above to say which pieces are on stage in it and where.": "Scegli sopra una memoria per dire quali elementi ci sono in scena e dove.",
   "Choose a memory to make pieces enter, leave or move in it.": "Scegli una memoria per far entrare, uscire o spostare degli elementi in quella memoria.",
   "Copy from the memory before": "Copia dalla memoria precedente",
   "Each memory remembers which pieces are on stage and where they stand. Tick the pieces that are on stage in this memory and move them: the other memories do not change. Name, shape, size and colour are the same everywhere.":
@@ -36,7 +35,6 @@ export const itPrint: Dict = {
   "This memory has no memory before it in the show.": "Questa memoria non ha una memoria prima di sé nello spettacolo.",
   "This piece is not on stage in this memory. Tick it in the list above to bring it in.": "Questo elemento non è in scena in questa memoria. Spuntalo nell'elenco qui sopra per farlo entrare.",
   "Turn in this memory": "Rotazione in questa memoria",
-  "Drag a piece to move it in this memory only. Pieces that are not on stage in this memory are added from the list on the right.": "Trascina un elemento per spostarlo solo in questa memoria. Gli elementi che in questa memoria non sono in scena si aggiungono dall'elenco a destra.",
   "{name} is on stage in this memory": "{name} è in scena in questa memoria",
   "Put on stage": "Metti in scena",
   "Put the memory on stage?": "Mettere la memoria in scena?",

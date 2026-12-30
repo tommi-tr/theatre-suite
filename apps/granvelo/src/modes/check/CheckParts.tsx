@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useT, type TFunc } from "@theatre-suite/core";
 import { Button, Icon, Segmented } from "@theatre-suite/ui";
 import { FixtureSymbol } from "../../common/FixtureSymbol";
-import { linkLabel, problemText } from "../../common/OutputChip";
+import { linkLabel, problemText } from "../../common/Connections";
 import { fmtAddress, fmtLevel } from "../../lib/format";
 import { CHECK_COLORS, canMixColors, checkValues, makesLight, sharedWith, type CheckColor, type CheckPlan, type CheckRun, type RunAction, type RunSummary, type SkipReason, type Verdict } from "../../model/check";
 import { occupiedChannels } from "../../model/addresses";
@@ -350,7 +350,7 @@ export function Summary({ plan, summary, onGo, onRestart, onExit }: { plan: Chec
               {col(summary.ok, "ok", nOk === 1 ? t("1 works") : t("{n} work", { n: nOk }), "check", t("None yet."), nOk > 0 && nBroken === 0 && nUnchecked === 0)}
               {col(summary.unchecked, "unchecked", nUnchecked === 1 ? t("1 not checked") : t("{n} not checked", { n: nUnchecked }), "alert", t("None: you checked them all."), nUnchecked > 0)}
             </div>
-            {summary.broken.length > 0 ? <p className="gv-chk-hint">{t("The lights that do not work stay marked in the list of Setup. To remove the mark, open the light’s properties.")}</p> : null}
+            {summary.broken.length > 0 ? <p className="gv-chk-hint">{t("The lights that do not work stay marked in the list of lights. To remove the mark, select the light in the Lights page.")}</p> : null}
           </>
         )}
         <Skipped plan={plan} doc={doc} />

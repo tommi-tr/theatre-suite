@@ -51,15 +51,16 @@ src/store/       zustand: doc (undo/redo via packages/core History), settings (t
 src/lib/         Tauri calls, files (save/open/versions/autosave), version, formatting;
                  dmx.ts (typed DMX engine API) + dmxSim.ts (the same engine in the browser)
 src/shell/       title bar + top bar + status bar, start screen
-src/stage/       the stage, reusable (Allestimento now, Banco and Show next): no stores, only props
+src/stage/       the stage, reusable (Palco, Luci, Banco, Show, live stage window): no stores, only props
   geometry.ts      pure + tested: light position, beam pool, default aim, drop rules (trusses), projections
   scene.ts         what the views draw (lights with look/colour/pool, scenery of a memory)
   StageView2D.tsx  SVG plan / front (also thumbnails, `compact`; the fallback without WebGL)
   StageView3D.tsx  three.js, lazy chunk; StageView.tsx = host (3D if possible, else 2D + note)
-src/modes/       Allestimento (list of lights, stage or address map, properties / scenery), Banco, Show (phase 0);
+src/modes/       the six pages: PlacesMode (Palco, Luci, Indirizzi: `page` prop, parts in setup/), DeskMode, SequenceMode,
+                 ShowMode; common/Connections + ConnectionsDialog = DMX cable, phone, controller;
                  check/ = Controllo luci dialog (opened with ui.openDialog("check"), also for Show);
                  desk/ = Banco: Fader, Faders (LightCards, Masters: props only), DeskFaders (store-connected), DeskStage,
-                 MemoryPanel (on stage box + list), ColorPicker, BlindButton/BlindBand, actions (questions), desk.css;
+                 MemoryPanel (on stage box + list), ColorPicker (Palette: colours, points), copy + CopyBar, BlindButton (DeskStrip, BlindAndLive, BlindBand), actions (questions), desk.css;
                  pad/ = game controller: engine (buttons → desk/show), Hud, PadPage (instructions: screen, paper, phone);
                  show/ = Show: Nastro (the strip), ShowBars (GO bar, desk selector, bands, bottom bar, top-bar tools),
                  SequenceDialog, actions (messages, mode switch, Lock), show.css
@@ -82,9 +83,10 @@ src-tauri/       storage commands as Cantinella + versions folder as Diaframma; 
 - **Channels** are per light (`channels: [{ function, label? }]`), initialised from the type. Functions are a
   closed list; an unknown function read from a file becomes `other` with its name as label.
 - **Memories** store the full state in one of two bindings (document setting `memoryBinding`):
-  `address` (default) = the 512 DMX values (`dmx`, index = channel − 1); `fixture` = values per light id and
-  channel position. Switching converts all memories with the current patch (address → fixture drops values
-  on channels of no light; fixture → address drops lights without an address). Read memories only through
+  `fixture` (default, the only one the app uses) = values per light id and channel position, so memories follow
+  a light when its address changes; `address` (older files; also what a missing setting means) = the 512 DMX
+  values. `docFromText` (`src/lib/files.ts`) converts address → fixture on opening, with the patch of the file:
+  values on channels of no light are dropped. Read memories only through
   `stateValues` / `stateUniverse`, write with `captureState`.
 - **Groups and Grand Master are masters**, applied on output, not recorded in memories. Intensity channels =
   `dimmer`, or the colour channels for a light without a `dimmer`. Factor = product of group levels × GM.
@@ -232,7 +234,7 @@ and Grand Master only): `<DeskFaders density editable?>` (connected to the store
 units disabled onGroupLevel onGrandMaster …>`; `<Fader>` (drag, wheel on hover, Shift = steps of 1, arrows, click on the value
 to type, 0–255 or % from the settings, `role="slider"`; mirrors `VFader` of `packages/ui`, which has no fill colour nor typing);
 `<DeskStage>` (front view fed with the desk, Blind frame + green inset); `selectLight(id, "one" | "add")`.
-Selection is `useUi.selection`, shared with Allestimento.
+Selection is `useUi.selection`, shared with Luci and Indirizzi.
 
 **Banco.** Right column: on-stage box (amber "changed, not saved"; Salva / Salva come nuova / Ripristina), colour picker (sets
 R, G, B and W/A through `setColor`), memory list (click = on stage at once, asking Salva / Non salvare / Annulla when the memory
@@ -281,7 +283,7 @@ back, "Dall'inizio"), Controllo luci (icon), Blind (on the ready memory), Lock (
 focus. Banco's memory list is now in show order with "earlier / later in the show" tools and "fuori sequenza".
 
 **Lock** (`useShow.locked`, reset when a show is loaded): blocks mode switching, Blind, Controllo luci, the sequence (dialog,
-choosing the ready card, editing), the faders, Settings, Undo/Redo, the File menu, Ctrl O / Ctrl N / Ctrl , / Ctrl 1–3 and
+choosing the ready card, editing), the faders, Settings, Undo/Redo, the File menu, Ctrl O / Ctrl N / Ctrl , / Ctrl 1–6 and
 "Disconnetti"; GO, Indietro, Pausa, Blackout, FTB, Emergenza (and leaving it), Connetti and Ctrl S still work. Unlock:
 hold the button (800 ms) or Ctrl L. **Mode switch** (`switchMode`): refused with Lock or emergency on; Blind is left first
 (asking to save), so the output is never left frozen.
@@ -304,16 +306,16 @@ File format unchanged (format 1 already had `sequence` and the five transition f
 | `F` | Show | Fade to black (again = back), time from the Settings | refused in emergency |
 | `E` `E` | Show | Emergenza: first press arms (3 s), second fires; the same again leaves it | also "Torna allo spettacolo"; ignored for 1.5 s after the last press that fired it |
 | `Ctrl B` | Banco, Show | Blind | blocked by Lock |
-| `Esc` | Banco, Show | leave Blind (asks to save); otherwise no light selected | dialogs and menus close first |
+| `Esc` | Banco, Show | ends copying (Banco); then leave Blind (asks to save); otherwise no light selected | dialogs and menus close first |
 | `Ctrl L` | Show | Lock / unlock | exactly Ctrl L: `Ctrl Shift L` is "back to the launcher" (packages/ui) and never toggles Lock |
 | `Ctrl Shift L` | everywhere | back to the Theatre Suite launcher (when the file belongs to a show) | |
 | `Ctrl Z` / `Ctrl Y` (`Ctrl Shift Z`) | everywhere | Undo / Redo (Banco: the desk first) | not while typing; blocked by Lock |
 | `Ctrl S` / `Ctrl Shift S` | everywhere | Save / Save as | also with Lock |
 | `Ctrl O` / `Ctrl N` / `Ctrl ,` | everywhere | Open / New / Settings | blocked by Lock |
-| `Ctrl 1` `2` `3` | everywhere | Allestimento / Banco / Show | blocked by Lock and emergency; leaves Blind first |
+| `Ctrl 1` … `6` | everywhere | Palco / Luci / Indirizzi / Banco / Sequenza / Show | blocked by Lock and emergency; leaves Blind first |
 
 Single-letter keys exist only in Show; none fires while typing in a field, with a dialog or a question open, or when held
-down (repeat). Banco and Allestimento use only arrows, Home/End, Delete, F2 and Esc inside their lists.
+down (repeat). The other pages use only arrows, Home/End, Delete, F2 and Esc inside their lists.
 
 ## Prints, preview detail and scenery per memory (Granvelo 0.6)
 
@@ -322,7 +324,7 @@ props only, `LightPlot.tsx` is the view on screen, `view.ts` its zoom. Colours a
 `print.css` (paper) and `phone.html` (phone, through `plotMarkup` in `lib/phone.ts`).
 
 **Prints** (`src/print/`): `printData.ts` (pure, tested: `listData`, `sheetDate`, `addressRange`) builds the list; `PrintSheets.tsx` draws the
-sheets (props only, ink on white); `PrintDialog.tsx` is the preview (Tutti / Schema / Elenco, A4 / A3; lazy chunk) opened from Allestimento
+sheets (props only, ink on white); `PrintDialog.tsx` is the preview (Tutti / Schema / Elenco, A4 / A3; lazy chunk) opened from Indirizzi
 ("Stampa") or File → Stampa…; `printLayer.tsx` renders the sheets with `react-dom/server` into `#gv-print` and calls `window.print()`
 (on Windows "Microsoft Print to PDF" makes the PDF; no PDF library). `print.css` has named pages (`gv-plot-a4`, `gv-plot-a3`, `gv-list`).
 To look at the paper without a printer: in Playwright stub `window.print`, press "Stampa…" and call `page.pdf({preferCSSPageSize: true})`.
@@ -342,7 +344,7 @@ step, a click without moving still opens the editor; `dropEmptiedTrusses` remove
 drag in 3D (a plain drag turns or moves the view); `onBox(ids, info)` of the stage API; Shift/Ctrl adds to the selection.
 
 **Scenery per memory** (`model/sceneryMemory.ts`, tested): format 1 already stored it (`memory.scenery` = pieces on stage in that memory
-with position and rotation; the others are off stage), so the format did not change. In Allestimento → Scenografia the right panel has
+with position and rotation; the others are off stage), so the format did not change. In Palco → Scenografia the left column has
 "Scenografia di una memoria": choose a memory, tick the pieces that are on stage in it, move them (drag or numbers) — the other memories
 and the piece itself (name, shape, size, colour) are untouched; badges Entra / Esce / Si sposta compare with the memory before in the show;
 "Copia dalla memoria precedente". Banco and the Show thumbnails already draw the scenery of the memory they show; Salva keeps the placements.

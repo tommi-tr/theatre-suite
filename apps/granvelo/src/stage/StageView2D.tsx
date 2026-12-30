@@ -19,7 +19,7 @@ const NONE: readonly string[] = [];
  * Units of the drawing = metres.
  */
 export function StageView2D(props: StageViewProps & { view: View2D }) {
-  const { doc, view, values, selected = NONE, scenery = "all", selectedScenery = null, detail = "medium", showAims, drawnAim = false, hotPoints = NONE, pick = {}, onPress, onBox, margin, compact, className, label } = props;
+  const { doc, view, values, selected = NONE, scenery = "all", selectedScenery = null, selectedTruss = null, fadedLights = false, detail = "medium", showAims, drawnAim = false, hotPoints = NONE, pick = {}, onPress, onBox, margin, compact, className, label } = props;
   const t = useT();
   const uid = useId().replace(/:/g, "");
   const svgRef = useRef<SVGSVGElement>(null);
@@ -28,7 +28,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
   const boxing = useRef<{ from: { x: number; y: number }; info: PressInfo; pointer: number; moved: boolean } | null>(null);
   const [box, setBox] = useState<Box2 | null>(null);
 
-  const lights = useMemo(() => stageLights(doc, values, selected, !compact, detail === "high", drawnAim), [doc, values, selected, compact, detail, drawnAim]);
+  const lights = useMemo(() => stageLights(doc, values, selected, !compact && !fadedLights, detail === "high", drawnAim), [doc, values, selected, compact, detail, drawnAim, fadedLights]);
   const pieces = useMemo(() => sceneryOnStage(doc, scenery), [doc, scenery]);
   const live = useMemo(() => viewBounds(doc, view, margin), [doc, view, margin]);
   // While dragging, the drawing does not re-frame itself under the mouse.
@@ -337,7 +337,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
           const x2 = width / 2 + 0.3;
           const gap = Math.min(0.08, s * 0.12);
           return (
-            <g key={tr.id} className="gv-stage2d__truss" data-hit={pickTrusses ? `truss:${tr.id}` : undefined}>
+            <g key={tr.id} className={`gv-stage2d__truss${tr.id === selectedTruss ? " is-selected" : ""}`} data-hit={pickTrusses ? `truss:${tr.id}` : undefined}>
               <line x1={x1} y1={y} x2={x2} y2={y} className="gv-stage2d__trusshit" strokeWidth={s * 0.5} />
               <line x1={x1} y1={y - gap} x2={x2} y2={y - gap} strokeWidth={stroke * 1.4} />
               <line x1={x1} y1={y + gap} x2={x2} y2={y + gap} strokeWidth={stroke * 1.4} />
@@ -347,7 +347,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
       </g>
 
       {/* The lights. */}
-      <g>
+      <g opacity={fadedLights ? 0.35 : undefined}>
         {ordered.map((l) => {
           const p = P(l.pos);
           const fallback = view === "plan" ? 0 : 180;

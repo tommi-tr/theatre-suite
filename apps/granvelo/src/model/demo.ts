@@ -285,7 +285,7 @@ export function demoDoc(): GranveloDoc {
       number: m.n,
       label: m.label,
       note: m.note ?? "",
-      state: captureState(base, values, "address"),
+      state: captureState(base, values, DEFAULT_DOC_SETTINGS.memoryBinding),
       scenery: m.scenery.map(placement),
       transition: { fadeIn: 3, fadeOut: 3, delay: 0, autoFollow: false, moveInDark: false, ...m.transition },
       ...(m.points ? { points: Object.fromEntries(Object.entries(m.points).map(([n, p]) => [fxId(Number(n)), p])) } : {}),

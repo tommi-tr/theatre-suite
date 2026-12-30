@@ -2,8 +2,6 @@ import type { Dict } from "@theatre-suite/core";
 
 /** Italian: Show (Granvelo 0.5) — the strip, GO, Blackout, Fade to black, Emergenza, Lock, sequence, reliability test. */
 export const itShow: Dict = {
-  "1 light shares its channels with another one (address conflict): see the address map in Setup.":
-    "1 luce usa gli stessi canali di un'altra (conflitto di indirizzo): guarda la mappa degli indirizzi in Allestimento.",
   "After the transition to memory {n}, {c} channels did not reach their value.": "Dopo la transizione verso la memoria {n}, {c} canali non hanno raggiunto il loro valore.",
   "Back to the memory before": "Torna alla memoria precedente",
   "Back to the show": "Torna allo spettacolo",
@@ -59,7 +57,6 @@ export const itShow: Dict = {
   "ON AIR": "IN ONDA",
   "One fader per light (its intensity).": "Un cursore per luce (la sua intensità).",
   "Open a show to test it.": "Apri uno spettacolo per provarlo.",
-  "Order of the memories and their transitions": "Ordine delle memorie e loro transizioni",
   "PAUSED · P to go on": "IN PAUSA · P per riprendere",
   Pause: "Pausa",
   "Press E again": "Premi ancora E",
@@ -67,7 +64,6 @@ export const itShow: Dict = {
   "Press twice: all the lights white at full (or the memory chosen in the Settings)": "Premi due volte: tutte le luci bianche al massimo (o la memoria scelta nelle Impostazioni)",
   "Put back at the end": "Rimetti in fondo",
   READY: "PRONTA",
-  "Sequence and transitions": "Sequenza e transizioni",
   "Simulated output: no cable is used.": "Uscita simulata: nessun cavo è usato.",
   "Simulated output: nothing goes to real lights.": "Uscita simulata: alle luci vere non arriva nulla.",
   "Something does not work": "Qualcosa non funziona",
@@ -83,12 +79,7 @@ export const itShow: Dict = {
   "The evening starts at the first GO": "La serata parte al primo GO",
   "The first memory becomes ready again and the clock of the evening starts again at the next GO. The stage does not change.":
     "La prima memoria torna pronta e l'orologio della serata riparte al prossimo GO. Il palco non cambia.",
-  "The output is not connected: GO works, but the lights do not change. Press “Connect” at the top left.":
-    "L'uscita non è collegata: il GO funziona, ma le luci non cambiano. Premi “Connetti” in alto a sinistra.",
   "The sequence is empty.": "La sequenza è vuota.",
-  "The sequence is empty: add memories with the Sequence button.": "La sequenza è vuota: aggiungi memorie con il pulsante Sequenza.",
-  "The sequence is empty: there is nothing to play. Add memories with the Sequence button of the Show.":
-    "La sequenza è vuota: non c'è niente da provare. Aggiungi memorie con il pulsante Sequenza dello Show.",
   "The stage goes dark in {s} s. Press F to bring the lights back.": "Il palco va al buio in {s} s. Premi F per riaccendere.",
   "The stage is dark because of the Show: the faders change the lights underneath, but nothing is seen.":
     "Il palco è al buio per un comando dello Show: i cursori cambiano le luci sotto, ma non si vede nulla.",
@@ -118,6 +109,4 @@ export const itShow: Dict = {
   "{m} memories in the sequence": "{m} memorie nella sequenza",
   "{n} lights do not fit in the 512 channels: their last channels are not sent.": "{n} luci non stanno nei 512 canali: i loro ultimi canali non vengono mandati.",
   "{n} lights have no DMX address: they never light up.": "{n} luci non hanno un indirizzo DMX: non si accendono mai.",
-  "{n} lights share channels with other lights (address conflict): see the address map in Setup.":
-    "{n} luci usano gli stessi canali di altre (conflitto di indirizzo): guarda la mappa degli indirizzi in Allestimento.",
 };

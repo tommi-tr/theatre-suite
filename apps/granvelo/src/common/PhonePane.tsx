@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
 import { isMac, useT } from "@theatre-suite/core";
-import { Button, Dialog, Icon, Switch } from "@theatre-suite/ui";
+import { Button, Icon, Switch } from "@theatre-suite/ui";
 import { api, isTauri, type PhoneInfo } from "../lib/api";
 import { useSettings } from "../store/settings";
-import { useUi } from "../store/ui";
 
-/** Settings of the phone remote: on/off, QR code, address and access code (as in Diaframma). */
-export function PhoneDialog() {
+/** Connections → Phone: on/off, QR code, address and access code (as in Diaframma). */
+export function PhonePane() {
   const t = useT();
   const enabled = useSettings((s) => s.settings.phoneEnabled);
   const [info, setInfo] = useState<PhoneInfo | null>(null);
-  const close = () => useUi.getState().closeDialog();
   useEffect(() => {
     if (!isTauri) return;
     const load = () => api.phoneInfo().then(setInfo).catch(() => {});
@@ -23,25 +21,9 @@ export function PhoneDialog() {
     if (isTauri) setInfo(await api.phoneEnable(on).catch(() => null));
   };
   return (
-    <Dialog
-      title={t("Phone remote")}
-      icon="phone"
-      onClose={close}
-      width={620}
-      description={t("The technicians on stage move the lights, read the DMX addresses and see the light plot from their phone. The phone must be on the same Wi-Fi as this computer.")}
-      footer={
-        <>
-          <span className="ts-muted" style={{ fontSize: 11.5 }}>
-            {t("Nothing leaves your local network.")}
-          </span>
-          <span className="ts-spacer" />
-          <Button variant="primary" icon="check" onClick={close}>
-            {t("Done")}
-          </Button>
-        </>
-      }
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 12, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
+    <>
+      <p className="ts-muted gv-set-foot gv-set-foot--top">{t("The technicians on stage move the lights, read the DMX addresses and see the light plot from their phone. The phone must be on the same Wi-Fi as this computer.")}</p>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 600 }}>{t("Phone remote")}</div>
           <div className="ts-field__hint">
@@ -97,6 +79,7 @@ export function PhoneDialog() {
           {t("The phone remote is off. Turn it on to show the QR code.")}
         </p>
       )}
-    </Dialog>
+      <p className="ts-muted gv-set-foot">{t("Nothing leaves your local network.")}</p>
+    </>
   );
 }

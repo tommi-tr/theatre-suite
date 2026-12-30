@@ -1,23 +1,23 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useLang, useT } from "@theatre-suite/core";
-import { Button, Dialog, Icon, Switch } from "@theatre-suite/ui";
-import { DecimalInput } from "../../common/DecimalInput";
-import { fmtNum } from "../../lib/format";
-import { MAX_TRANSITION, moveInSequence, sequencePositions, setInSequence, setTransition } from "../../model/sequence";
-import { isMover } from "../../model/universe";
-import type { Fixture, Memory, Transition } from "../../model/types";
-import { useDoc } from "../../store/doc";
-import { useShow } from "../../store/show";
-import { useUi } from "../../store/ui";
-import { fromTheTop } from "./actions";
-import "./show.css";
+import { Button, Icon, Switch } from "@theatre-suite/ui";
+import { DecimalInput } from "../common/DecimalInput";
+import { fmtNum } from "../lib/format";
+import { MAX_TRANSITION, moveInSequence, sequencePositions, setInSequence, setTransition } from "../model/sequence";
+import { isMover } from "../model/universe";
+import type { Fixture, Memory, Transition } from "../model/types";
+import { useDoc } from "../store/doc";
+import { useShow } from "../store/show";
+import { useUi } from "../store/ui";
+import { fromTheTop, switchMode } from "./show/actions";
+import "./show/show.css";
 
 /**
- * Sequence and transitions: the order of the memories in the show and, for each one, how the stage goes to it.
+ * Sequenza, the page of the order of the show: the order of the memories in the show and, for each one, how the stage goes to it.
  * Everything is typed (seconds with one decimal); every change is one step of Undo. Memories left out of the sequence
  * stay in the show (Banco, Blind) and can be put back.
  */
-export function SequenceDialog() {
+export function SequenceMode() {
   const t = useT();
   const lang = useLang();
   const doc = useDoc((s) => s.doc)!;
@@ -30,7 +30,6 @@ export function SequenceDialog() {
   const positions = useMemo(() => sequencePositions(doc), [doc]);
   const movers = useMemo(() => doc.fixtures.filter((f) => !f.unused && isMover(f)).sort((a, b) => a.number - b.number), [doc]);
   const out = useMemo(() => doc.memories.filter((m) => !doc.sequence.includes(m.id)).sort((a, b) => a.number - b.number), [doc]);
-  const close = () => useUi.getState().closeDialog();
   const change = (recipe: Parameters<ReturnType<typeof useDoc.getState>["change"]>[0], key?: string) => useDoc.getState().change(recipe, key);
 
   useEffect(() => {
@@ -39,6 +38,8 @@ export function SequenceDialog() {
     el?.scrollIntoView({ block: "center" });
     el?.querySelector<HTMLInputElement>("input")?.focus();
   }, [focusId]);
+  // Opened from the selector: nothing in particular to show.
+  useEffect(() => () => useUi.getState().setSequenceFocus(null), []);
 
   // Drag a memory by its number on the left to another place in the order.
   const listRef = useRef<HTMLOListElement>(null);
@@ -77,39 +78,30 @@ export function SequenceDialog() {
   const name = (m: Memory) => m.label || t("Memory {n}", { n: m.number });
 
   return (
-    <Dialog
-      title={t("Sequence and transitions")}
-      icon="listNum"
-      width={900}
-      onClose={close}
-      closeLabel={t("Close")}
-      description={t("The order of the show and how the stage goes to each memory. Up: time of the lights that come on or grow; Down: time of those that go off or dim; Delay: wait before starting. When Up and Down are the same it is a crossfade. Drag a memory by its number on the left to change the order.")}
-      footer={
-        <>
-          <Button
-            icon="reset"
-            title={t("The first memory becomes ready again and the clock of the evening starts again at the next GO. The stage does not change.")}
-            onClick={() => fromTheTop(t)}
-          >
-            {t("From the top")}
-          </Button>
-          {skip.size ? (
-            <label className="gv-seq__count">
-              <Switch
-                checked={!!doc.settings.countSkipped}
-                label={t("Count the skipped memories in the numbering")}
-                onChange={(v) => change((d) => ({ ...d, settings: { ...d.settings, countSkipped: v || undefined } }))}
-              />
-              <span>{t("Count the skipped memories in the numbering")}</span>
-            </label>
-          ) : null}
-          <span className="ts-spacer" />
-          <Button variant="primary" onClick={close}>
-            {t("Done")}
-          </Button>
-        </>
-      }
-    >
+    <main className="gv-seqpage">
+      <header className="gv-seqpage__head">
+        <div>
+          <h2>{t("Sequence")}</h2>
+          <p>{t("The order of the show and how the stage goes to each memory. Up: time of the lights that come on or grow; Down: time of those that go off or dim; Delay: wait before starting. When Up and Down are the same it is a crossfade. Drag a memory by its number on the left to change the order.")}</p>
+        </div>
+        <Button
+          icon="reset"
+          title={t("The first memory becomes ready again and the clock of the evening starts again at the next GO. The stage does not change.")}
+          onClick={() => fromTheTop(t)}
+        >
+          {t("From the top")}
+        </Button>
+      </header>
+      {skip.size ? (
+        <label className="gv-seq__count">
+          <Switch
+            checked={!!doc.settings.countSkipped}
+            label={t("Count the skipped memories in the numbering")}
+            onChange={(v) => change((d) => ({ ...d, settings: { ...d.settings, countSkipped: v || undefined } }))}
+          />
+          <span>{t("Count the skipped memories in the numbering")}</span>
+        </label>
+      ) : null}
       <div className="gv-seq">
         <div className="gv-seq__row gv-seq__row--head" aria-hidden>
           <span />
@@ -121,7 +113,16 @@ export function SequenceDialog() {
           <span>{t("Moving heads in the dark")}</span>
           <span />
         </div>
-        {seq.length === 0 ? <p className="gv-empty">{t("No memories in the sequence yet.")}</p> : null}
+        {seq.length === 0 ? (
+          <div className="gv-emptypage">
+            <p>{doc.memories.length ? t("No memories in the sequence yet.") : t("The sequence is made of memories, and there are none yet: make the first one in the Desk. Each new memory comes here by itself.")}</p>
+            {doc.memories.length ? null : (
+              <Button variant="primary" icon="bench" onClick={() => void switchMode(t, "desk")}>
+                {t("Go to the Desk")}
+              </Button>
+            )}
+          </div>
+        ) : null}
         <ol className="gv-seq__list" ref={listRef} data-dragging={drag ? "" : undefined}>
           {seq.map((m, i) => (
             <li
@@ -199,7 +200,7 @@ export function SequenceDialog() {
           <Icon name="info" size={13} /> {t("New memories take the default crossfade of the Settings ({s} s).", { s: fmtNum(doc.settings.defaultCrossfade, lang, 1) })}
         </p>
       </div>
-    </Dialog>
+    </main>
   );
 }
 

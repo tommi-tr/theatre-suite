@@ -73,7 +73,7 @@ pub fn run() {
         .setup(|app| {
             // Started idle: no port is opened until dmx_connect.
             app.manage(dmx::start(app.handle().clone()));
-            // Off until the user turns it on (Settings → Phone).
+            // Off until the user turns it on (Connections → Phone).
             app.manage(remote::Phone::start(app.handle().clone()));
             Ok(())
         })

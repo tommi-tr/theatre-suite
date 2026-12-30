@@ -9,7 +9,7 @@ import { api } from "../lib/api";
 import { PadLearn } from "./PadLearn";
 import "../modes/pad/pad.css";
 
-/** Settings → Controller: on/off, what is connected, which button does what (on the drawing), how it feels in the hand. */
+/** Connections → Controller: on/off, what is connected, which button does what (on the drawing), how it feels in the hand. */
 export function ControllerPane() {
   const t = useT();
   const s = useSettings((x) => x.settings);
@@ -33,7 +33,7 @@ export function ControllerPane() {
         <Switch checked={s.gamepad} label={t("Use a controller")} onChange={(gamepad) => update({ gamepad })} />
       </Row>
       <div className="gv-pad__state" role="status">
-        <StatusLight state={pad ? "ok" : "warn"} label={pad ? t("{name} connected", { name: pad.name }) : t("No controller seen")} strong />
+        <StatusLight state={pad ? "ok" : "warn"} label={pad ? t("Controller connected") : t("No controller seen")} strong />
         <span className="ts-field__hint">
           {!pad
             ? t("Connect it by USB or Bluetooth and press any button on it.")

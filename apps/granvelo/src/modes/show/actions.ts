@@ -1,5 +1,6 @@
 import type { TFunc } from "@theatre-suite/core";
 import type { ShowAction, ShowNotice } from "../../model/show";
+import type { Id } from "../../model/types";
 import { useDesk } from "../../store/desk";
 import { useSettings } from "../../store/settings";
 import { useShow } from "../../store/show";
@@ -11,7 +12,7 @@ import { exitBlindAsk, toggleBlind } from "../desk/actions";
 export function noticeText(t: TFunc, n: ShowNotice): string {
   switch (n) {
     case "emptySequence":
-      return t("The sequence is empty: add memories with the Sequence button.");
+      return t("The sequence is empty: add memories in the Sequence page.");
     case "endOfSequence":
       return t("This is the last memory of the sequence: there is nothing after it.");
     case "firstMemory":
@@ -74,7 +75,7 @@ export async function showBlind(t: TFunc): Promise<void> {
 }
 
 /**
- * Changes the mode of work (selector at the top, Ctrl 1–3). Refused while Lock or the emergency is on; Blind is left
+ * Changes the page (selector at the top, Ctrl 1–6). Refused while Lock or the emergency is on; Blind is left
  * first (asking to save), so the output is never left frozen and the faders always say what the lights do.
  */
 export async function switchMode(t: TFunc, m: Mode): Promise<void> {
@@ -90,4 +91,10 @@ export async function switchMode(t: TFunc, m: Mode): Promise<void> {
     if (useDesk.getState().blind) return;
   }
   useUi.getState().setMode(m);
+}
+
+/** The Sequence page, with the memory `id` in view. */
+export function openSequence(t: TFunc, id: Id | null = null): void {
+  useUi.getState().setSequenceFocus(id);
+  void switchMode(t, "sequence");
 }

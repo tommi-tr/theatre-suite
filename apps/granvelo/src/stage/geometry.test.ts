@@ -138,11 +138,10 @@ describe("resolveDrop (the Sposta tool)", () => {
     expect(r).toEqual({ mount: { kind: "truss", trussId: "t2" }, position: { x: 2, y: 4, z: 4.5 } });
     expect(trussMagnet(trusses, 1.5 + 0.7, 4.5)).toBeNull();
   });
-  it("high over the stage with no truss nearby: a new truss there", () => {
-    const r = resolveDrop(doc, { kind: "floating" }, { x: 0, y: 2.8, z: highZone(stage) + 0.1 });
-    expect(r.mount).toEqual({ kind: "newTruss", y: 2.8, z: 2.8 });
+  it("high over the stage with no truss nearby: floating", () => {
+    expect(resolveDrop(doc, { kind: "floating" }, { x: 0, y: 2.8, z: highZone(stage) + 0.1 }).mount).toEqual({ kind: "floating" });
   });
-  it("high in the house: floating (no trusses are invented there)", () => {
+  it("high in the house: floating", () => {
     expect(resolveDrop(doc, { kind: "floating" }, { x: 0, y: -4, z: 5 }).mount).toEqual({ kind: "floating" });
   });
 });

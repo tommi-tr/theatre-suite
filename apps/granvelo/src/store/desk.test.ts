@@ -67,7 +67,7 @@ describe("desk store", () => {
     desk().setChannel("a1", 0, 150);
     expect(desk().save()).toBe(true);
     expect(desk().modified).toBe(false);
-    expect(doc().memories[0].state).toMatchObject({ binding: "address" });
+    expect(doc().memories[0].state).toMatchObject({ binding: "fixture" });
     desk().loadMemory("m2");
     desk().loadMemory("m1");
     expect(lastUniverse()[0]).toBe(150);
@@ -108,7 +108,7 @@ describe("desk store", () => {
     expect(desk().values.a1).toEqual([100]);
     expect(desk().blind!.modified).toBe(true);
     expect(desk().save()).toBe(true);
-    expect(doc().memories[1].state).toMatchObject({ binding: "address" });
+    expect(doc().memories[1].state).toMatchObject({ binding: "fixture" });
     expect(desk().blind!.modified).toBe(false);
     expect(desk().modified).toBe(false);
     desk().exitBlind();

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useT } from "@theatre-suite/core";
 import { heldUniverse, shownUniverse } from "../../model/desk";
 import { applyMasters } from "../../model/universe";
@@ -6,14 +6,17 @@ import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
 import { useOutput } from "../../store/output";
 import { useStageDetail } from "../../store/previewDetail";
+import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
-import { StageView, StageView2D, type OnStagePress } from "../../stage";
+import { StageView, StageView2D, type OnStagePress, type StageCamera } from "../../stage";
 import { selectLight } from "./DeskFaders";
 import { scrollCardIntoView } from "./parts";
 
+const PICK = { lights: true };
+
 /**
- * The stage seen from the audience, fed with the desk (pools and lens colours follow the faders, groups and Grand Master).
- * Next to it, the same stage seen from above (plan).
+ * The preview of the Banco: the stage fed with the desk (pools and lens colours follow the faders, groups and Grand Master),
+ * seen from the audience, from above, both or in 3D (chosen in the strip above it).
  * In Blind it shows the memory being edited with a blue border ("only you see it") and, in a small green inset, what is
  * really on stage. A click on a light selects it and brings its card into view (Shift adds).
  */
@@ -26,7 +29,8 @@ export function DeskStage() {
   const override = useDesk((s) => s.override);
   const selection = useUi((s) => s.selection);
   const detail = useStageDetail();
-  const [, setNo3D] = useState(false);
+  const seen = useSettings((s) => s.settings.deskSeen);
+  const views: readonly StageCamera[] = seen === "both" ? ["front", "plan"] : seen === "free" ? ["perspective"] : [seen];
   // During a transition: what is going out, step by step. While ○ or △ is held the picture does what the stage does.
   const under = useOutput((s) => (s.live.fade.active ? s.under : null));
   const fading = useMemo(() => under && applyMasters({ fixtures: doc.fixtures, groups: [] }, under, { grandMaster: gm }), [doc.fixtures, under, gm]);
@@ -52,35 +56,23 @@ export function DeskStage() {
   const scenery = (blindMemory ?? liveMemory)?.scenery ?? "all";
   return (
     <div className="gv-dstage" data-blind={blind ? "" : undefined}>
-      <StageView
-        doc={stageDoc}
-        camera="front"
-        margin={0.3}
-        values={shown}
-        selected={selection}
-        scenery={scenery}
-        detail={detail}
-        hotPoints={hotPoints}
-        pick={{ lights: true }}
-        onPress={onPress}
-        onNo3D={() => setNo3D(true)}
-        className="gv-dstage__view"
-        label={t("Stage seen from the audience")}
-      />
-      <StageView
-        doc={stageDoc}
-        camera="plan"
-        margin={0.3}
-        values={shown}
-        selected={selection}
-        scenery={scenery}
-        detail={detail}
-        hotPoints={hotPoints}
-        pick={{ lights: true }}
-        onPress={onPress}
-        className="gv-dstage__view gv-dstage__view--plan"
-        label={t("Stage seen from above")}
-      />
+      {views.map((camera) => (
+        <StageView
+          key={camera}
+          doc={stageDoc}
+          camera={camera}
+          margin={0.3}
+          values={shown}
+          selected={selection}
+          scenery={scenery}
+          detail={detail}
+          hotPoints={hotPoints}
+          pick={PICK}
+          onPress={onPress}
+          className="gv-dstage__view"
+          label={camera === "plan" ? t("Stage seen from above") : camera === "front" ? t("Stage seen from the audience") : t("Stage in 3D")}
+        />
+      ))}
       {blind && real ? (
         <>
           <span className="gv-dstage__badge">{t("BLIND · only you can see this")}</span>
