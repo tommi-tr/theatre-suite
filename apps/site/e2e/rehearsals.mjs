@@ -84,25 +84,47 @@ async function scenario(lang) {
   await shot(o, "home-desktop", true);
   await o.getByRole("button", { name: t.cGo }).click();
   await o.waitForURL(/organizza\/#o/);
-  await o.getByRole("heading", { name: "La locandiera" }).waitFor();
+  // Nothing can be used until the link is somewhere safe; reloading does not skip it.
+  await o.getByRole("heading", { name: t.keepTitle }).waitFor();
+  await count(o.getByRole("tab"), 0);
+  assert.ok(await o.getByRole("button", { name: t.keepDone }).isDisabled());
+  o.once("dialog", (d) => d.accept());
+  await o.reload();
+  await o.getByRole("heading", { name: t.keepTitle }).waitFor();
   await shot(o, "organiser-new");
+  const [kfile] = await Promise.all([o.waitForEvent("download"), o.getByRole("button", { name: t.keepFile }).click()]);
+  assert.ok((await readFile(await kfile.path(), "utf8")).includes(o.url()));
+  await o.getByRole("button", { name: t.copyLink }).click();
+  await o.getByText(t.keepAfterCopy).waitFor();
+  assert.equal(await o.evaluate(() => navigator.clipboard.readText()), o.url());
   await o.getByRole("button", { name: t.keepDone }).click();
+  await o.getByRole("heading", { name: "La locandiera" }).waitFor();
   await count(o.getByText(t.keepTitle), 0);
 
   // --- Dates: a series, then a single one.
-  await o.getByText(t.dMany, { exact: true }).click();
-  const week = lang === "it" ? ["Mar", "Gio"] : ["Tue", "Thu"];
-  for (const d of week) await o.getByText(new RegExp(`^${d}$`, "i")).click();
-  await o.getByLabel(t.dFrom, { exact: true }).fill(day(3));
-  await o.getByLabel(t.dUntil, { exact: true }).fill(day(23));
+  const tap = async (d) => {
+    const cell = o.locator(`[data-day="${d}"]`);
+    const first = await o.locator("[data-day]").first().getAttribute("data-day");
+    if (!(await cell.count())) await o.getByRole("button", { name: d < first ? t.dPrev : t.dNext }).click();
+    await cell.click();
+  };
+  const evenings = Array.from({ length: 21 }, (_, i) => day(i + 3)).filter((d) => [2, 4].includes(new Date(`${d}T12:00:00Z`).getUTCDay()));
+  for (const d of evenings) await tap(d);
   await o.getByLabel(t.dPlace).fill(lang === "it" ? "Sala prove" : "Rehearsal room");
   await o.getByRole("button", { name: t.dAddMany(6) }).click();
-  await o.getByText(t.dOne, { exact: true }).click();
-  await o.getByLabel(t.dDay, { exact: true }).fill(day(26));
+  // The name of a weekday takes all of them, and a second tap leaves them.
+  const tuesdays = o.locator(".pv-cal th button").nth(1);
+  await o.getByRole("button", { name: t.dNext }).click();
+  await tuesdays.click();
+  assert.ok((await o.locator('.pv-cal [aria-pressed="true"]').count()) >= 4);
+  await tuesdays.click();
+  await count(o.locator('.pv-cal [aria-pressed="true"]'), 0);
+  await o.getByRole("button", { name: t.dPrev }).click();
+  await tap(day(26));
   await o.getByLabel(t.dStart, { exact: true }).fill("15:00");
   await o.getByLabel(t.dEnd, { exact: true }).fill("19:00");
   await o.getByLabel(t.dNote).fill(lang === "it" ? "Prova generale" : "Dress rehearsal");
-  await o.getByRole("button", { name: t.dAddOne }).click();
+  await o.getByRole("button", { name: t.dAddMany(1) }).click();
   await count(o.locator(".pv-date"), 7);
   await saved(o);
   await shot(o, "dates-desktop", true);
@@ -139,21 +161,25 @@ async function scenario(lang) {
     const page = await context.newPage();
     watch(page, `${lang} ${name}`);
     await page.goto(link);
-    await page.getByLabel(t.tWho).fill(name);
-    if (name === "Anna") await shot(page, "actor-name-phone");
-    await page.getByRole("button", { name: t.tContinue }).click();
-    for (const r of roles) await page.getByText(r, { exact: true }).click();
-    if (name === "Anna") await shot(page, "actor-roles-phone", true);
+    await page.getByText(t.tRoles).first().waitFor();
+    if (name === "Anna") await shot(page, "actor-first-phone", true);
+    for (const r of roles) await page.locator(".pv-pick label", { hasText: r }).click();
     const asks = page.locator(".pv-ask");
-    for (const [i, a] of answers.entries()) await asks.nth(i).getByText(t[a], { exact: true }).click();
+    for (const [i, a] of answers.entries()) await asks.nth(i).locator(`.pv-reply .is-${a}`).click();
     if (note) {
-      await asks.nth(1).getByRole("button", { name: t.tAddNote }).click();
+      await asks.nth(1).getByRole("button", { name: new RegExp(`^${t.tAddNote}`) }).click();
       await asks.nth(1).locator(".pv-ask__note").fill(note);
       await asks.nth(1).locator(".pv-ask__note").press("Enter");
     }
     await page.getByText(t.tAllDone).waitFor();
     await saved(page);
     await wide(page, name);
+    // Nobody was asked for a name: the character is the name, until one prefers another.
+    await page.locator(".pv-about b", { hasText: roles[0] }).waitFor();
+    await page.getByRole("button", { name: t.tRename }).click();
+    await page.locator("dialog").getByLabel(t.tNick).fill(name);
+    await page.locator("dialog").getByRole("button", { name: t.save }).click();
+    await page.locator(".pv-about b", { hasText: name }).waitFor();
     return page;
   };
   const [anna, bruno] = await Promise.all([
@@ -164,11 +190,30 @@ async function scenario(lang) {
   // One actor does not see the others.
   await count(bruno.getByText("Anna"), 0);
 
+  // Dates first, then a character somebody already has: a nickname is needed, on the same page.
+  const nina = await (await browser.newContext(phone)).newPage();
+  watch(nina, `${lang} Nina`);
+  await nina.goto(link);
+  await nina.locator(".pv-ask").nth(0).locator(".pv-reply .is-yes").click();
+  await nina.getByText(t.tNeedWho).waitFor();
+  await nina.locator(".pv-pick label", { hasText: "Mirandolina" }).click();
+  await nina.getByText(t.tNickTaken).waitFor();
+  await shot(nina, "actor-nick-phone", true);
+  await nina.getByLabel(t.tNick).fill("anna");
+  await nina.getByRole("button", { name: t.tContinue }).click();
+  await nina.getByText(t.tNickUsed).waitFor();
+  await nina.getByLabel(t.tNick).fill("Nina");
+  await nina.getByRole("button", { name: t.tContinue }).click();
+  await nina.locator(".pv-about b", { hasText: "Nina" }).waitFor();
+  await saved(nina);
+  await wide(nina, "Nina");
+
   // The page opened again on the same phone knows who it is.
   await anna.goto("about:blank");
   await anna.goto(link);
   await anna.getByText(t.tAllDone).waitFor();
-  await count(anna.getByLabel(t.tWho), 0);
+  await count(anna.locator(".pv-nick"), 0);
+  await anna.locator(".pv-about b", { hasText: "Anna" }).waitFor();
 
   // The rest of the company answers through the same door the pages use.
   const call = async (method, token, body, what = "people") => {
@@ -202,7 +247,7 @@ async function scenario(lang) {
   await saved(o);
   await shot(o, "scenes-desktop", true);
   await o.getByRole("tab", { name: t.tabAnswers }).click();
-  await count(o.locator(".pv-grid__p"), 7);
+  await count(o.locator(".pv-grid__p"), 8);
   await count(o.locator(".pv-cell__note"), 1);
   await o.locator(".pv-more").first().click();
   await shot(o, "answers-desktop", true);
@@ -265,7 +310,7 @@ async function scenario(lang) {
   await shot(anna, "actor-plan-phone-top");
   const [mine] = await Promise.all([anna.waitForEvent("download"), anna.getByRole("button", { name: t.tAllCalendar }).click()]);
   assert.match(await readFile(await mine.path(), "utf8"), /BEGIN:VEVENT/);
-  await anna.locator(".pv-ask").first().getByText(t.no, { exact: true }).click();
+  await anna.locator(".pv-ask").first().locator(".pv-reply .is-no").click();
   await saved(anna);
   await o.getByRole("tab", { name: t.tabAnswers }).click();
   await o.reload();
@@ -300,6 +345,41 @@ async function scenario(lang) {
   await anna.reload();
   await anna.getByText(t.goneTitle).waitFor();
   await shot(anna, "gone-phone");
+
+  // --- The example: ten people, and not a single request to the server.
+  const asked = [];
+  const x = await (await browser.newContext({ viewport: { width: 1360, height: 900 }, locale: phone.locale })).newPage();
+  watch(x, `${lang} example`);
+  x.on("request", (r) => r.url().includes("/api/") && asked.push(r.url()));
+  await x.goto(`${base}${root}/prove/esempio/`);
+  await count(x.locator(".pv-grid__p"), 10);
+  await shot(x, "example-answers", true);
+  await x.locator(".pv-more").first().click();
+  await x.locator(".pv-dayscenes").waitFor();
+  await x.getByRole("tab", { name: t.tabPlan }).click();
+  await x.getByRole("button", { name: t.pPropose }).click();
+  await x.locator(".pv-placed li").nth(4).waitFor();
+  await shot(x, "example-plan", true);
+  await x.getByText(t.xActor, { exact: true }).click();
+  await x.locator(".pv-pick label", { hasText: t.tNoRole }).click();
+  await x.getByLabel(t.tNick).fill("Zoe");
+  await x.locator(".pv-ask").first().locator(".pv-reply .is-yes").click();
+  await x.locator(".pv-about b", { hasText: "Zoe" }).waitFor();
+  await shot(x, "example-actor", true);
+  await x.getByText(t.xOrganiser, { exact: true }).click();
+  await count(x.locator(".pv-grid__p"), 11);
+  assert.deepEqual(asked, []);
+  const xp = await (await browser.newContext(phone)).newPage();
+  await xp.goto(`${base}${root}/prove/esempio/`);
+  await xp.locator(".pv-grid").waitFor();
+  await wide(xp, "example on the phone");
+  await shot(xp, "example-answers-phone", true);
+  await xp.getByRole("tab", { name: t.tabDates }).click();
+  await shot(xp, "example-dates-phone", true);
+  await xp.getByText(t.xActor, { exact: true }).click();
+  await xp.locator(".pv-ask").first().waitFor();
+  await wide(xp, "example actor on the phone");
+  await shot(xp, "example-actor-phone", true);
   for (const c of browser.contexts()) await c.close();
   console.log(`${lang}: ok`);
 }

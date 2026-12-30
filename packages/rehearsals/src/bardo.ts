@@ -8,7 +8,6 @@ export interface BardoScene {
   name: string;
   act: string;
   characterIds: string[];
-  words: number;
 }
 
 export interface BardoScript {
@@ -41,13 +40,6 @@ function roman(n: number): string {
     n -= v;
   }
   return out;
-}
-
-function textOf(node: unknown): string {
-  if (!node || typeof node !== "object") return "";
-  const n = node as { text?: unknown; content?: unknown };
-  if (typeof n.text === "string") return n.text;
-  return Array.isArray(n.content) ? n.content.map(textOf).join(" ") : "";
 }
 
 /** A scene's cast is whoever speaks in it plus the silent characters on stage. */
@@ -96,23 +88,19 @@ export function readBardo(text: string, lang: Lang): BardoScript {
     } else if (n.type === "scene") {
       const num = scenes.length + 1;
       const title = str(attrs.title, 80);
-      cur = { bardoId: str(attrs.id, 100) || `scene-${num}`, name: `${sceneWord} ${num}${title ? ` · ${title}` : ""}`, act, characterIds: [], words: 0 };
+      cur = { bardoId: str(attrs.id, 100) || `scene-${num}`, name: `${sceneWord} ${num}${title ? ` · ${title}` : ""}`, act, characterIds: [] };
       scenes.push(cur);
       for (const id of Array.isArray(attrs.silent) ? attrs.silent : []) add(id);
     } else if (cur) {
       if (n.type === "speech") add(attrs.speaker);
-      const t = textOf(node).trim();
-      if (t) cur.words += t.split(/\s+/).length;
     }
   }
   if (scenes.length === 0 && characters.length === 0) throw new BardoReadError("empty");
   return { title: str(meta.title), characters, scenes };
 }
 
-/** Rehearsal time from the length of the text: about three times the reading time, 15 to 180 minutes. */
-export function rehearsalMinutes(words: number): number {
-  return Math.max(15, Math.min(180, Math.round(((words / 140) * 3) / 5) * 5));
-}
+/** Rehearsal time of a new scene, until the organiser changes it. */
+export const SCENE_MINUTES = 60;
 
 export interface ScenesAndCharacters {
   characters: Character[];
@@ -165,7 +153,7 @@ export function mergeBardo(now: ScenesAndCharacters, script: BardoScript, newId:
     const cast = bs.characterIds.map((id) => byBardo.get(id)).filter((x): x is string => !!x);
     const i = scenes.findIndex((s) => s.bardoId === bs.bardoId);
     if (i < 0) {
-      scenes.push({ id: newId(), name: bs.name, act: bs.act, needed: cast, welcome: [], minutes: rehearsalMinutes(bs.words), times: 1, bardoId: bs.bardoId });
+      scenes.push({ id: newId(), name: bs.name, act: bs.act, needed: cast, welcome: [], minutes: SCENE_MINUTES, times: 1, bardoId: bs.bardoId });
       added.scenes += 1;
       continue;
     }

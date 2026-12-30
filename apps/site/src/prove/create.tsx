@@ -32,7 +32,7 @@ function Create({ lang }: { lang: Lang }) {
     setError("");
     try {
       const r = await api<{ token: string }>("sessions", "POST", "", { doc: { ...emptyDoc(lang), title, organiser, note } });
-      remember({ sid: sidOf(r.token), role: "organiser", token: r.token, title: title.trim(), name: "", expires: "" });
+      remember({ sid: sidOf(r.token), role: "organiser", token: r.token, title: title.trim(), name: "", expires: "", kept: false });
       location.href = pageUrl("organizza", r.token, lang);
     } catch (e) {
       setError((e as ApiProblem).code === "inactive" ? "" : errorText(t, (e as ApiProblem).code));
@@ -53,7 +53,7 @@ function Create({ lang }: { lang: Lang }) {
           <Field label={t.cTitle}>{(id) => <input id={id} class="pv-input" required maxLength={LIMITS.title} value={title} placeholder={t.cTitlePh} autocomplete="off" onInput={(e) => setTitle(e.currentTarget.value)} />}</Field>
           <Field label={t.cYou}>{(id) => <input id={id} class="pv-input" required maxLength={LIMITS.organiser} value={organiser} placeholder={t.cYouPh} autocomplete="given-name" onInput={(e) => setOrganiser(e.currentTarget.value)} />}</Field>
           <Field label={`${t.cNote} (${t.optional})`}>{(id) => <textarea id={id} class="pv-input" rows={2} maxLength={LIMITS.note} value={note} placeholder={t.cNotePh} onInput={(e) => setNote(e.currentTarget.value)} />}</Field>
-          <Care t={t} lang={lang} />
+          <Care t={t} />
           {error && (
             <p class="pv-error" role="alert">
               {error}

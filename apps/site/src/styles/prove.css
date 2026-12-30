@@ -464,6 +464,12 @@ textarea.pv-input {
   transform: rotate(42deg);
 }
 
+.pv-pick .is-taken > span {
+  color: var(--text-3);
+  background: none;
+  border-color: var(--border);
+}
+
 .pv-pick small {
   font-size: 12px;
   font-weight: 400;
@@ -471,10 +477,10 @@ textarea.pv-input {
 }
 
 .pv-pick--big label > span {
-  min-height: 46px;
-  border-radius: 23px;
-  padding: 4px 18px;
-  font-size: 16px;
+  min-height: 42px;
+  border-radius: 21px;
+  padding: 4px 15px;
+  font-size: 15px;
 }
 
 .pv-link {
@@ -730,15 +736,18 @@ textarea.pv-input {
   font-weight: 500;
 }
 
+/* The gate after creating a session: the link first. */
 .pv-keep {
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 4px 18px;
-  align-items: start;
-  margin-top: 28px;
-  padding: 22px 24px;
-  background: var(--sb-bg);
-  border-radius: var(--r-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  max-width: 560px;
+  margin: 24px auto 0;
+  padding: 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
 }
 
 .pv-keep > svg {
@@ -746,30 +755,25 @@ textarea.pv-input {
 }
 
 .pv-keep h2 {
-  font-size: 17px;
+  font-size: 26px;
   font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
-.pv-keep__text p {
-  font-size: 15px;
+.pv-keep > p {
   color: var(--text-2);
-  padding-top: 4px;
 }
 
-.pv-keep__do {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding-left: 14px;
+.pv-keep__ways {
+  display: grid;
+  gap: 8px;
 }
 
-.pv-keep__do .pv-link {
-  width: 100%;
-}
-
-.pv-keep .pv-input {
-  background: var(--surface);
+.pv-keep .pv-keep__next {
+  min-height: 3em;
+  font-size: 15px;
+  color: var(--sb);
 }
 
 .pv-tabs {
@@ -928,8 +932,9 @@ textarea.pv-input {
 .pv-date {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 12px 12px 12px 16px;
+  gap: 8px;
+  min-height: 46px;
+  padding: 3px 6px 3px 14px;
 }
 
 .pv-date + .pv-date {
@@ -939,6 +944,12 @@ textarea.pv-input {
 .pv-date__main {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  font-size: 15px;
+  line-height: 1.3;
 }
 
 .pv-date__when {
@@ -960,7 +971,7 @@ textarea.pv-input {
 }
 
 .pv-date.is-cancelled .pv-date__when .mono,
-.pv-date.is-cancelled .pv-day__n {
+.pv-date.is-cancelled .pv-ask__day b {
   text-decoration: line-through;
   color: var(--text-3);
 }
@@ -1352,77 +1363,149 @@ textarea.pv-input {
   font-weight: 600;
 }
 
-.pv-grid tbody .pv-stick {
-  min-width: 158px;
-  padding: 0 14px 0 16px;
-  white-space: nowrap;
+/* People on the rows, dates on the columns. */
+.pv-scroll--grid {
+  width: fit-content;
+  max-width: 100%;
 }
 
-.pv-grid__d {
-  display: inline-block;
-  min-width: 92px;
-  font-weight: 600;
-  font-size: 15px;
+.pv-grid thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 
-.pv-grid__h {
-  font-size: 13px;
-  color: var(--text-3);
-}
-
-.pv-scroll .pv-grid__p {
+.pv-grid thead th,
+.pv-grid thead td {
+  position: static;
+  padding: 0;
+  background: var(--surface);
+  border-bottom: 0;
   text-align: center;
 }
 
-.pv-grid__p button {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-width: 66px;
-  max-width: 112px;
-  height: 52px;
-  margin: 0 auto;
-  padding: 0 6px;
+.pv-grid thead .pv-stick {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.pv-grid thead tr:last-child > * {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.pv-grid tbody td,
+.pv-grid tbody th {
+  border-bottom: 0;
+}
+
+.pv-grid .pv-stick {
+  min-width: 128px;
+  max-width: 190px;
+  padding: 0 12px 0 16px;
   font-size: 14px;
-  line-height: 1.2;
+  text-align: left;
 }
 
-.pv-grid__p button:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.pv-grid .is-month {
+  border-left: 1px solid var(--border-strong);
 }
 
-.pv-grid__p span {
-  max-width: 100%;
+.pv-grid .pv-grid__months th {
+  height: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.pv-grid__months span {
+  position: sticky;
+  left: 200px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.pv-grid__days th {
+  position: relative;
+}
+
+.pv-grid__days th > span:not(.pv-sr) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 0 5px;
+  line-height: 1.15;
+}
+
+.pv-grid__days b {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.pv-grid__days small {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.pv-grid__days .is-cancelled b {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+
+.pv-grid__days .pv-dot {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  margin: 0;
+}
+
+.pv-grid__sum > * {
+  height: 28px;
+  vertical-align: middle;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.pv-grid__sum th {
+  color: var(--text-2);
+}
+
+.pv-grid__sum b {
+  font-weight: 600;
+}
+
+.pv-grid__sum small {
+  font-size: 11.5px;
+  color: var(--sb);
+}
+
+.pv-grid thead .is-best {
+  background: var(--go-bg);
+}
+
+.pv-grid .pv-grid__sum .is-best b {
+  color: var(--go);
+}
+
+.pv-grid__p {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.pv-grid__t,
-.pv-grid__s {
-  font-size: 13px;
-  color: var(--text-3);
+.pv-grid__p button {
+  max-width: 100%;
+  height: 32px;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
 }
 
-.pv-grid thead .pv-grid__t,
-.pv-grid thead .pv-grid__s {
-  padding: 0 16px 16px;
-}
-
-.pv-grid tbody .pv-grid__t {
-  padding: 0 16px;
-  border-left: 1px solid var(--border);
-}
-
-.pv-grid {
-  width: 100%;
-}
-
-.pv-grid .is-cancelled .pv-grid__d,
-.pv-grid .is-cancelled .pv-grid__h {
-  text-decoration: line-through;
-  color: var(--text-3);
+.pv-grid__p button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .pv-dot {
@@ -1445,11 +1528,10 @@ textarea.pv-input {
   position: relative;
   display: grid;
   place-items: center;
-  width: calc(100% - 6px);
-  min-width: 60px;
-  height: 42px;
-  margin: 3px;
-  border-radius: 8px;
+  width: 44px;
+  height: 30px;
+  margin: 1px;
+  border-radius: 5px;
 }
 
 .pv-cell--yes {
@@ -1480,82 +1562,36 @@ textarea.pv-input {
   position: absolute;
   top: 0;
   right: 0;
-  border: 7px solid;
+  border: 5px solid;
   border-color: currentColor currentColor transparent transparent;
-  border-top-right-radius: 8px;
-}
-
-.pv-att {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--text);
-  font-size: 13px;
-}
-
-.pv-att__bar {
-  display: flex;
-  gap: 2px;
-  width: 78px;
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--surface-3);
-}
-
-.pv-att__bar .is-yes {
-  background: var(--go-fill);
-}
-
-.pv-att__bar .is-maybe {
-  background: var(--sb-fill);
-}
-
-.pv-att__bar .is-no {
-  background: var(--stop);
+  border-top-right-radius: 5px;
 }
 
 .pv-more {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   width: 100%;
-  height: 48px;
-  padding: 0 14px 0 16px;
-  font-size: 14px;
-  color: var(--text);
-  white-space: nowrap;
+  height: 28px;
+  padding: 0;
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
 }
 
-.pv-more:hover {
-  background: var(--surface-2);
+.pv-more:hover,
+.pv-more[aria-expanded="true"] {
+  background: var(--text);
+  color: var(--surface);
+  text-decoration: none;
 }
 
-.pv-more b {
-  font-weight: 600;
-}
-
-.pv-more__m {
-  color: var(--sb);
-}
-
-.pv-more svg {
-  margin-left: auto;
-  color: var(--text-3);
-}
-
-.pv-grid__open td {
-  background: var(--bar);
+.pv-dayscenes {
+  margin-top: 14px;
 }
 
 .pv-possibles {
-  position: sticky;
-  left: 0;
-  max-width: min(1230px, calc(100vw - 50px));
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 20px 28px;
-  padding: 18px;
 }
 
 .pv-possible h2 {
@@ -2221,35 +2257,31 @@ textarea.pv-input {
   overflow-wrap: anywhere;
 }
 
-.pv-who {
-  margin-top: 26px;
-  padding: 24px;
-  gap: 22px;
+.pv-nick {
+  max-width: 460px;
+  margin-top: 16px;
 }
 
-.pv-who form {
+.pv-nick__row {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  gap: 8px;
 }
 
-.pv-who .pv-field .pv-label {
-  font-size: 20px;
-  letter-spacing: -0.01em;
+.pv-nick__row .pv-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pv-nick .pv-field {
+  gap: 7px;
 }
 
 .pv-names {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-}
-
-.pv-names > div {
-  display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+  margin-top: 14px;
 }
 
 .pv-asec {
@@ -2295,53 +2327,108 @@ textarea.pv-input {
   font-weight: 600;
 }
 
-.pv-asks + .pv-month,
-.pv-asec > div + div > .pv-month {
-  padding-top: 22px;
+.pv-askm + .pv-askm {
+  margin-top: 16px;
+}
+
+.pv-askm__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-right: 7px;
+}
+
+.pv-askm__head .pv-month {
+  padding-bottom: 6px;
+}
+
+.pv-askm__head > span {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 4px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.pv-askm__head i {
+  font-style: normal;
+}
+
+.pv-actor .pv-asks {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
 }
 
 .pv-ask {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-}
-
-.pv-ask__top {
-  display: flex;
-  gap: 14px;
-}
-
-.pv-ask__when {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.3;
+  gap: 0 8px;
+  min-height: 52px;
+  padding: 5px 6px 5px 14px;
 }
 
-.pv-ask__top p + p {
-  font-size: 15px;
+.pv-ask + .pv-ask {
+  border-top: 1px solid var(--border);
+}
+
+.pv-ask__day {
+  flex: none;
+  width: 58px;
+  font-size: 14px;
   color: var(--text-2);
+  white-space: nowrap;
+}
+
+.pv-ask__day b {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.pv-ask__info {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-.pv-ask .pv-textbtn {
-  align-self: flex-start;
-  margin: -6px 0 -4px;
+.pv-ask__info .mono,
+.pv-date__when .mono {
+  white-space: nowrap;
 }
 
-.pv-ask__others {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  font-size: 14px;
-  color: var(--text-2);
+.pv-ask__info .pv-hint {
+  font-size: 13px;
+}
+
+.pv-ask .pv-icon {
+  width: 34px;
+  height: 40px;
+}
+
+.pv-ask .pv-ask__note {
+  flex: 1 0 100%;
+  height: 38px;
+  margin: 5px 8px 5px 0;
+  font-size: 15px;
+}
+
+.pv-reply--mini {
+  grid-template-columns: repeat(3, 44px);
+  gap: 4px;
+}
+
+.pv-reply--mini label > span {
+  height: 40px;
+  border-width: 1px;
+  border-color: var(--border);
+  border-radius: 9px;
 }
 
 .pv-foot {
@@ -2387,6 +2474,15 @@ textarea.pv-input {
 
 .pv-foot__t b {
   font-weight: 600;
+}
+
+.pv-foot.is-unnamed {
+  background: var(--sb-bg);
+  border-color: var(--sb);
+}
+
+.pv-foot.is-unnamed .pv-foot__bar i {
+  background: var(--sb);
 }
 
 .pv-foot .pv-save {
@@ -2500,14 +2596,6 @@ textarea.pv-input {
     padding-top: 40px;
   }
 
-  .pv-keep {
-    grid-template-columns: 26px minmax(0, 1fr);
-  }
-
-  .pv-keep__do {
-    grid-column: 1 / -1;
-    padding: 12px 0 0;
-  }
 }
 
 /* Dragging needs a mouse: on a touch screen the menu of every date does the same. */
@@ -2575,41 +2663,67 @@ textarea.pv-input {
     flex-direction: column;
   }
 
-  .pv-date {
-    flex-wrap: wrap;
-    gap: 8px 12px;
+  .pv-date__main {
+    gap: 0;
   }
 
-  .pv-date__main {
-    flex: 1 1 0;
+  .pv-ask,
+  .pv-date {
+    gap: 0 6px;
+    padding-left: 12px;
+  }
+
+  .pv-ask__day {
+    width: 52px;
+  }
+
+  .pv-ask__info .mono,
+  .pv-date__when .mono {
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+
+  .pv-ask .pv-icon,
+  .pv-date__do .pv-icon {
+    width: 30px;
+  }
+
+  .pv-foot {
+    padding: 10px 14px;
+  }
+
+  .pv-foot__t {
+    font-size: 14px;
+    padding-top: 7px;
+  }
+
+  .pv-example {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .pv-date__when,
+  .pv-date__where {
+    width: 100%;
   }
 
   .pv-tally {
-    order: 4;
-    width: 100%;
-    padding-left: 62px;
+    gap: 8px;
   }
 
-  .pv-grid tbody .pv-stick {
-    min-width: 0;
-    padding: 0 22px 0 12px;
+  .pv-grid .pv-stick {
+    min-width: 96px;
+    max-width: 116px;
+    padding: 0 8px 0 12px;
   }
 
-  .pv-grid__d,
-  .pv-grid__h {
-    display: block;
-    min-width: 0;
-    font-size: 14px;
+  .pv-grid__months span {
+    left: 116px;
   }
 
-  .pv-grid__h {
-    font-size: 12px;
-  }
-
-  .pv-dot {
-    position: absolute;
-    top: 10px;
-    right: 6px;
+  .pv-keep {
+    margin-top: 0;
+    padding: 22px 18px;
   }
 
   .pv-matrix tbody .pv-stick {
@@ -2665,10 +2779,6 @@ textarea.pv-input {
 
   .pv-three > :first-child {
     grid-column: 1 / -1;
-  }
-
-  .pv-who {
-    padding: 20px 18px;
   }
 }
 
@@ -2739,20 +2849,112 @@ textarea.pv-input {
   }
 }
 
-/* The reminder not to write personal data: always there, never in the way. */
+/* The reminder not to write personal data: once, where people write. */
 .pv-care {
-  margin: 0 0 20px;
-  padding: 14px 18px;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
 }
 
-@media print {
-  .pv-care {
-    display: none;
-  }
+.pv-care b {
+  font-weight: 600;
+  color: var(--text-2);
 }
 
-.pv-page > .pv-care,
-.pv-actor > .pv-care {
-  margin-top: 20px;
+.pv-asec .pv-care {
+  margin-top: 14px;
+}
+
+/* A month to tap. */
+.pv-cal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+}
+
+.pv-cal__head b {
+  font-weight: 600;
+}
+
+.pv-cal table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.pv-cal th,
+.pv-cal td {
+  padding: 1px;
+}
+
+.pv-cal td button,
+.pv-cal th button {
+  position: relative;
+  width: 100%;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 15px;
+}
+
+.pv-cal th button {
+  height: 30px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.pv-cal button:not(:disabled):hover {
+  background: var(--surface-3);
+}
+
+.pv-cal button:disabled {
+  opacity: 0.35;
+}
+
+.pv-cal [aria-current] {
+  font-weight: 700;
+}
+
+.pv-cal td button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+/* There is already a rehearsal on this day. */
+.pv-cal td i {
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--go);
+}
+
+/* The bar over the example. */
+.pv-example {
+  max-width: 1280px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-top: 18px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.pv-example .pv-seg {
+  flex: none;
+  width: auto;
+  white-space: nowrap;
+}
+
+.pv-example + .pv-page {
+  padding-top: 26px;
 }

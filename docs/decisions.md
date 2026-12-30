@@ -99,3 +99,4 @@
 2026-12-30 · Tutte · Le Beta escono solo per Windows, dove Tommaso le prova; l'app per Mac si costruisce quando la Beta diventa stabile (`promote.yml`).
 2026-12-30 · Sito · Più essenziale (chiesto da Tommaso): Novità solo nel piè di pagina e nella mappa, un solo "Scarica" nella home, niente "La compagnia" nel menu.
 2026-12-30 · Sito · Prove online: l'archivio passa da Redis a Neon (deciso da Tommaso). Le sessioni scadute le cancella il sito ogni notte. Una riga per sessione e ogni scrittura in un solo comando, così due risposte insieme non si perdono.
+2026-12-30 · Sito · Prove online (chiesto da Tommaso): niente nome se basta il personaggio, tabella compatta come Xoyondo, link di chi organizza da salvare prima di continuare, scene da 60 minuti. La stima dei minuti dalla lunghezza del copione è stata tolta.

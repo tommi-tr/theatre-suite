@@ -189,7 +189,7 @@ describe("names", () => {
     expect(added.body).toMatchObject({ person: expect.any(String), view: { role: "organiser", people: [{ name: "Marta", claimed: false }] } });
     const person = added.body.person;
     await call(editPerson, "PATCH", token, { person, roles: ["char01"], answers: { date01: { state: "maybe", note: "" } } });
-    expect((await actor(actorsToken)).names).toEqual([{ id: person, name: "Marta" }]);
+    expect((await actor(actorsToken)).names).toEqual([{ id: person, name: "Marta", roles: ["char01"] }]);
     // Writing it by hand tells to pick it from the list.
     expect((await call(addPerson, "POST", actorsToken, { name: "marta" })).body).toEqual({ error: "name_taken", claimed: false });
     const claimed = await call(addPerson, "POST", actorsToken, { person });

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from "preact/ho
 import { dayLabel, dayShort, inviteMessage, planDates, todayKey, type Board, type Lang } from "@theatre-suite/rehearsals";
 import { LIMITS, type OrganiserView } from "../lib/prove/model";
 import { pageUrl, tokenHere } from "./client";
+import { Keep } from "./keep";
 import { forget, recall, remember, sidOf } from "./memory";
 import { OrganiserStore } from "./organiser-store";
 import { strings, type Strings } from "./strings";
@@ -10,7 +11,7 @@ import { Answers } from "./tab-answers";
 import { Dates } from "./tab-dates";
 import { Plan } from "./tab-plan";
 import { Scenes } from "./tab-scenes";
-import { Ask, Button, Care, Dialog, errorText, Field, Icon, LinkBox, Notice, Switch, TextBox, Toast, useRefresh, type ToastData } from "./ui";
+import { Ask, Button, Dialog, errorText, Field, Icon, LinkBox, Notice, Switch, TextBox, Toast, useRefresh, type ToastData } from "./ui";
 
 /** What every tab of the organiser receives. */
 export interface TabProps {
@@ -29,7 +30,7 @@ export interface TabProps {
 export type Tab = "dates" | "scenes" | "answers" | "plan";
 const TABS: Tab[] = ["dates", "scenes", "answers", "plan"];
 
-function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
+export function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
   const t = strings(lang);
   const today = todayKey();
   const [, redraw] = useReducer((n: number) => n + 1, 0);
@@ -38,7 +39,7 @@ function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
   const [toast, setToast] = useState<(ToastData & { at: number }) | null>(null);
   const [gone, setGone] = useState(false);
   const sid = sidOf(store.token);
-  const [kept, setKept] = useState(() => !!recall(sid, "organiser")?.kept);
+  const [kept, setKept] = useState(() => recall(sid, "organiser")?.kept !== false);
   const view = store.view;
 
   useEffect(() => store.subscribe(() => redraw(0)), [store]);
@@ -99,6 +100,22 @@ function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
     document.getElementById(`tab-${next}`)?.focus();
   };
 
+  if (!kept)
+    return (
+      <div class="wrap pv-page">
+        <Keep
+          t={t}
+          lang={lang}
+          token={store.token}
+          title={doc.title}
+          onDone={() => {
+            remember({ sid, role: "organiser", token: store.token, title: doc.title, name: "", expires: view.expires, kept: true });
+            setKept(true);
+          }}
+        />
+      </div>
+    );
+
   return (
     <div class="wrap pv-page">
       <header class="pv-top">
@@ -127,30 +144,6 @@ function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
         <p class="callout callout--warn" role="alert">
           {errorText(t, store.problem)}
         </p>
-      )}
-
-      <Care t={t} lang={lang} />
-
-      {!kept && (
-        <section class="pv-keep" aria-labelledby="keep">
-          <Icon name="key" size={26} />
-          <div class="pv-keep__text">
-            <h2 id="keep">{t.keepTitle}</h2>
-            <p>{t.keepText}</p>
-          </div>
-          <div class="pv-keep__do">
-            <LinkBox t={t} url={pageUrl("organizza", store.token, lang)} label={t.yourLink} />
-            <Button
-              small
-              onClick={() => {
-                remember({ sid, role: "organiser", token: store.token, title: doc.title, name: "", expires: view.expires, kept: true });
-                setKept(true);
-              }}
-            >
-              {t.keepDone}
-            </Button>
-          </div>
-        </section>
       )}
 
       <div class="pv-tabs" role="tablist" aria-label={t.tabs} onKeyDown={move}>
