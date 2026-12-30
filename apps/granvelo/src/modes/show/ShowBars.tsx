@@ -77,7 +77,7 @@ export function DeskBar() {
     none: t("The desk is hidden."),
     mini: t("Groups and Grand Master only."),
     compact: t("One fader per light (its intensity)."),
-    narrow: t("Every DMX channel, in address order, close together: many channels at a glance."),
+    narrow: t("Every DMX channel, light after light, close together: many channels at a glance."),
     extended: t("Every channel of every light."),
   };
   return (
@@ -124,7 +124,7 @@ export function ShowBands({ where = "show" }: { where?: "show" | "desk" }) {
         </div>
         <button type="button" className="gv-showband__answer" onMouseDown={noFocus} onClick={() => leaveEmergency(t)}>
           <Icon name="reset" size={20} />
-          {t("Back to the show")}
+          {t("Back to the show")} · E E
         </button>
       </div>
     );
@@ -186,9 +186,9 @@ export function ShowFooter() {
           armed={armed}
           onMouseDown={noFocus}
           onClick={() => (st.emergency ? leaveEmergency(t) : emergency(t))}
-          title={st.emergency ? t("Back to the show") : t("Press twice: all the lights white at full (or the memory chosen in the Settings)")}
+          title={st.emergency ? `${t("Back to the show")} · E E` : t("Press twice: all the lights white at full (or the memory chosen in the Settings)")}
         >
-          {st.emergency ? t("Emergency on") : armed ? t("Press E again") : t("Emergency")}
+          {armed ? t("Press E again") : st.emergency ? t("Emergency on") : t("Emergency")}
         </KeyCommand>
       </KeyCommandBar>
     </div>

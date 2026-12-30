@@ -145,7 +145,11 @@ const REACH = 9;
 export function headLooksAt(f: Fixture, doc: HeadDoc, row: readonly number[]): Vec3 | null {
   const p = readHeadPosition(f, row);
   if (!p) return null;
-  const m = headModel(f, doc);
+  return modelLooksAt(headModel(f, doc), p);
+}
+
+/** The same for a head known only by its model (while it is calibrated). */
+export function modelLooksAt(m: HeadModel, p: { pan: number; tilt: number }): Vec3 {
   const d = headDirection(m, p);
   const o = m.position;
   let k = REACH;

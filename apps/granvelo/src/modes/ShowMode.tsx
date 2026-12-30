@@ -119,7 +119,7 @@ function useShowKeys() {
       if (e.key === "Escape" && useDesk.getState().blind) {
         e.preventDefault();
         void exitBlindAsk(t);
-      }
+      } else if (e.key === "Escape") useUi.getState().setSelection([]);
     };
     // A focused button must not be "clicked" by the Space bar (that would be a second GO).
     const onKeyUp = (e: KeyboardEvent) => {

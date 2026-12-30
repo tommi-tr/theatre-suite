@@ -8,6 +8,7 @@
 
 mod dmx;
 mod remote;
+mod side;
 mod storage;
 
 use tauri::{Emitter, Manager};
@@ -33,6 +34,26 @@ fn open_launcher(show_dir: String) -> Result<(), String> {
     suite_link::open_launcher(&show_dir)
 }
 
+/// Opens the Bluetooth page of the system settings (to pair a controller).
+#[tauri::command(async)]
+fn open_bluetooth() -> Result<(), String> {
+    let (program, page) = if cfg!(windows) {
+        ("explorer", "ms-settings:bluetooth")
+    } else if cfg!(target_os = "macos") {
+        (
+            "open",
+            "x-apple.systempreferences:com.apple.BluetoothSettings",
+        )
+    } else {
+        return Err("Not available on this system".into());
+    };
+    std::process::Command::new(program)
+        .arg(page)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
@@ -56,10 +77,12 @@ pub fn run() {
             app.manage(remote::Phone::start(app.handle().clone()));
             Ok(())
         })
+        .on_window_event(side::on_window_event)
         .invoke_handler(tauri::generate_handler![
             app_info,
             launcher_available,
             open_launcher,
+            open_bluetooth,
             storage::settings_load,
             storage::settings_save,
             storage::session_start,
@@ -71,6 +94,8 @@ pub fn run() {
             storage::reveal_in_folder,
             storage::versions_list,
             storage::version_delete,
+            side::side_open,
+            side::side_close,
             dmx::dmx_list_devices,
             dmx::dmx_connect,
             dmx::dmx_disconnect,

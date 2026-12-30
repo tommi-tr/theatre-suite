@@ -318,12 +318,41 @@
   color: #111;
 }
 .gv-sheet--pad .pg-svg {
-  width: 200mm;
-  margin: 0 auto;
+  width: 164mm;
+  margin: 0 0 0 16mm;
 }
 .gv-sheet--pad .pg h3 {
   margin: 2mm 0 1mm;
   font-size: 11.5px;
+}
+/* On paper the wheel stands beside the drawing, so that everything stays on one sheet. */
+.gv-sheet--pad .pg {
+  position: relative;
+}
+.gv-sheet--pad .pg-how {
+  display: block;
+}
+.gv-sheet--pad .pg-how > div {
+  columns: 2;
+  column-gap: 8mm;
+}
+.gv-sheet--pad .pg-how ol {
+  break-inside: avoid;
+}
+.gv-sheet--pad .pg-how h3 {
+  break-after: avoid;
+}
+.gv-sheet--pad .pg-wheel {
+  position: absolute;
+  top: 4mm;
+  right: 0;
+  width: 62mm;
+  font-size: 9.5px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.gv-sheet--pad .pg-wheel figcaption {
+  color: #444;
 }
 .gv-sheet--pad .pg ol {
   font-size: 10.5px;

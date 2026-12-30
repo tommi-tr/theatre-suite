@@ -90,7 +90,16 @@
 2026-12-27 · Granvelo · La posizione vera di una testa si ricava puntandola su tre segni del palco (il quarto è facoltativo: in simulazione migliora di pochi centimetri), non chiedendo angoli di montaggio.
 2026-12-29 · Tutte · GitHub (rami, PR, unioni, rilasci) lo gestisce Claude in ogni sessione; Tommaso installa, aggiorna e prova solo dal launcher. Claude decide volta per volta se una versione è Beta.
 2026-12-29 · Launcher · Beta = pre-rilascio con un numero normale, spente all'inizio. Quando va bene diventa stabile con gli stessi file: ciò che esce è esattamente ciò che è stato provato.
+2026-12-29 · Granvelo · □ porta sempre a zero (prima alternava valore della memoria e zero): il tasto non deve mai rialzare una luce.
+2026-12-29 · Granvelo · La leva destra sposta il punto illuminato sulla pianta del palco, non pan e tilt; tolte le inversioni: se una testa vera va dalla parte sbagliata va tarata. Solo nella taratura la leva muove ancora pan e tilt.
+2026-12-29 · Granvelo · Istruzioni e palco dal vivo sono finestre di sistema separate (nome `side-…`): non salvano nulla, ricevono tutto dalla principale; nello Show le passano i tasti, così Spazio è sempre GO. Sul Mac Cmd W chiude solo quella in primo piano.
+2026-12-29 · Granvelo · □ tenuto alterna minimo e massimo (chiesto da Tommaso; sostituisce "porta sempre a zero"); da metà va al minimo. ○ tenuto spegne tutto ciò che non è nel gruppo.
+2026-12-29 · Granvelo · Taratura delle teste sugli angoli del palco, senza segni a terra: contano le misure del palco nel disegno.
+2026-12-29 · Granvelo · I colori salvati stanno nel file dello spettacolo, con i livelli esatti dei canali, non nelle impostazioni del computer: seguono lo spettacolo.
+2026-12-29 · Granvelo · Il Mac si riprende dopo questo giro di modifiche: la CI costruisce il file, ma non si dedica lavoro né prove.
 - **30/12 (sito)**: creato su Vercel un progetto di prova senza dominio (`theatre-suite.vercel.app`, Root Directory `apps/site`), con `HIDDEN = true` e `DOWNLOADS_ENABLED = false`; nome e dominio definitivi si aggiungono più avanti allo stesso progetto. Prima di rendere privata la repository servono dominio vero, `GITHUB_RELEASES_TOKEN`, limite di spesa a 0 $ per Actions e la modifica dei link a GitHub nel sito (`ISSUES_URL`, `REPO_URL`). Se il nome cambia: `SITE_URL` in `apps/site/src/config.ts` e in `crates/launcher-core/src/sources.rs`, poi nuovo launcher.
+2026-12-30 · Granvelo · Durante una dissolvenza i cursori del Banco e dello Show si muovono con le luci, invece di saltare al valore finale.
+2026-12-30 · Granvelo · Le luci del Banco sono per numero anche in Stretto (prima per indirizzo DMX): un solo ordine dappertutto.
 2026-12-30 · Sito · Dal sito si scarica solo il launcher; Novità mostra sempre tutte le versioni stabili, anche con i download spenti; le Beta restano visibili solo nel launcher.
 2026-12-30 · Sito · Tolta la guida "Il tuo primo spettacolo": nata quando il launcher gestiva gli spettacoli, oggi ripeteva le pagine delle app; il percorso completo andrà nelle istruzioni di Cue.
 2026-12-30 · Sito · "Organizza le prove" è un pulsante a parte nel menu, perché è uno strumento e non una pagina da leggere.
@@ -99,5 +108,7 @@
 2026-12-30 · Tutte · Le Beta escono solo per Windows, dove Tommaso le prova; l'app per Mac si costruisce quando la Beta diventa stabile (`promote.yml`).
 2026-12-30 · Sito · Più essenziale (chiesto da Tommaso): Novità solo nel piè di pagina e nella mappa, un solo "Scarica" nella home, niente "La compagnia" nel menu.
 2026-12-30 · Sito · Prove online: l'archivio passa da Redis a Neon (deciso da Tommaso). Le sessioni scadute le cancella il sito ogni notte. Una riga per sessione e ogni scrittura in un solo comando, così due risposte insieme non si perdono.
+2026-12-30 · Granvelo · Dall'emergenza si esce anche con E E, come si entra; subito dopo averla accesa E non conta, perché chi preme di fretta non la spenga.
+2026-12-30 · Granvelo · La striscia dello Show scorre solo di un posto; se il salto è diverso resta ferma, invece di incrociare le schede.
 2026-12-30 · Sito · Prove online (chiesto da Tommaso): niente nome se basta il personaggio, tabella compatta come Xoyondo, link di chi organizza da salvare prima di continuare, scene da 60 minuti. La stima dei minuti dalla lunghezza del copione è stata tolta.
 2026-12-30 · Sito · Statistiche di visita con Vercel Web Analytics (deciso da Tommaso), mai nelle pagine delle sessioni di prove, perché il loro link è una chiave.

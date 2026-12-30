@@ -3,6 +3,7 @@ import { Splitter } from "../common/Splitter";
 import { DEFAULT_SETTINGS, useSettings } from "../store/settings";
 import { useT } from "@theatre-suite/core";
 import { useDesk } from "../store/desk";
+import { useUi } from "../store/ui";
 import { BlindBand } from "./desk/BlindButton";
 import { ColorPicker } from "./desk/ColorPicker";
 import { DeskFaders } from "./desk/DeskFaders";
@@ -40,7 +41,7 @@ export function DeskMode() {
       } else if (e.key === "Escape" && !isTyping(e.target) && useDesk.getState().blind) {
         e.preventDefault();
         void exitBlindAsk(t);
-      }
+      } else if (e.key === "Escape" && !isTyping(e.target) && !e.defaultPrevented && !useUi.getState().dialog) useUi.getState().setSelection([]);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

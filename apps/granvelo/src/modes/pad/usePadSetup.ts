@@ -10,7 +10,9 @@ export function usePadSetup() {
   const on = useSettings((s) => s.settings.gamepad);
   const loaded = useSettings((s) => s.loaded);
   const name = usePadState().pad?.name ?? null;
+  const look = useSettings((s) => s.settings.padLook);
   useEffect(() => pads.setLayouts(layouts), [layouts]);
+  useEffect(() => pads.setKind(look === "auto" ? null : look), [look]);
   const told = useRef(false);
   useEffect(() => {
     if (!name || on || !loaded || told.current) return;

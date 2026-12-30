@@ -22,6 +22,8 @@ export function noticeText(t: TFunc, n: ShowNotice): string {
       return t("Emergency is on: press “Back to the show” first.");
     case "emergencyArmed":
       return t("Press E again within 3 seconds to turn on the emergency lights.");
+    case "leaveArmed":
+      return t("Press E again within 3 seconds to go back to the show.");
     case "notInSequence":
       return t("That memory is not in the sequence.");
   }
@@ -46,8 +48,8 @@ export const blackout = (t: TFunc) => showAction(t, { type: "blackout" });
 export const fadeToBlack = (t: TFunc) => showAction(t, { type: "ftb", seconds: useSettings.getState().settings.ftbSeconds });
 export function emergency(t: TFunc) {
   showAction(t, { type: "emergency" });
-  // Fired: the "press E again" message has done its job.
-  if (useShow.getState().show.emergency) useUi.getState().clearToast();
+  // Done: the "press E again" message has done its job.
+  if (useShow.getState().show.armedAt === null) useUi.getState().clearToast();
 }
 export const leaveEmergency = (t: TFunc) => showAction(t, { type: "leaveEmergency" });
 

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { assignPad, padButtonName, pads, usePadState, useT } from "@theatre-suite/core";
+import { PAD_ORDERS, assignPad, padButtonName, usePadState, useT } from "@theatre-suite/core";
 import { Button, PadAssign, Segmented, SettingsRow as Row, StatusLight, Switch } from "@theatre-suite/ui";
 import { DEFAULT_PAD_MAP, PAD_ACTIONS, padActionLabel, padPress, usualPad, type PadSpeed } from "../lib/pad";
-import { useSettings } from "../store/settings";
+import { useSettings, type Settings } from "../store/settings";
 import { useUi } from "../store/ui";
-import { useGuide } from "../modes/pad/guideStore";
+import { showSide } from "../side/store";
+import { api } from "../lib/api";
 import { PadLearn } from "./PadLearn";
 import "../modes/pad/pad.css";
 
@@ -15,17 +16,20 @@ export function ControllerPane() {
   const update = useSettings((x) => x.update);
   const { pad, last } = usePadState();
   const [learning, setLearning] = useState(false);
+  const [wireless, setWireless] = useState(false);
   const kind = pad?.kind ?? "playstation";
   if (learning) return <PadLearn onDone={() => setLearning(false)} />;
   const forget = () => {
-    const id = pads.raw()?.id;
-    if (!id) return;
-    const { [id]: _gone, ...padLayouts } = s.padLayouts;
+    if (!pad) return;
+    const { [pad.id]: _gone, ...padLayouts } = s.padLayouts;
     update({ padLayouts });
   };
+  const learned = pad ? s.padLayouts[pad.id] : undefined;
+  const isOrder = (o: keyof typeof PAD_ORDERS) => JSON.stringify(learned) === JSON.stringify(PAD_ORDERS[o]);
+  const order = !learned || isOrder("direct") ? "direct" : isOrder("adapter") ? "adapter" : "own";
   return (
     <>
-      <Row label={t("Use a controller")} hint={t("A PlayStation controller, or another one, moves the lights and gives GO in Desk and Show. It waits while a window is open; with Lock on only the commands of the evening work.")}>
+      <Row label={t("Use a controller")} hint={t("Moves the lights and gives GO in Desk and Show. It waits while a window is open; with Lock on only the commands of the evening work.")}>
         <Switch checked={s.gamepad} label={t("Use a controller")} onChange={(gamepad) => update({ gamepad })} />
       </Row>
       <div className="gv-pad__state" role="status">
@@ -34,19 +38,70 @@ export function ControllerPane() {
           {!pad
             ? t("Connect it by USB or Bluetooth and press any button on it.")
             : !pad.standard
-              ? t("Its buttons may be in another order: press “Recognise the buttons”.")
+              ? t("Windows does not know its buttons: press them, and if the wrong one lights up try the other order below.")
               : last
                 ? t("Last button: {b}", { b: padButtonName(last, kind) })
                 : t("Press a button: it lights up here.")}
         </span>
       </div>
+      <Row label={t("Without a cable")} hint={t("By Bluetooth, or with the small USB receiver some controllers come with: plug it in and nothing else is needed.")}>
+        <Button variant="sm" aria-expanded={wireless} onClick={() => setWireless(!wireless)}>
+          {t("How to connect it")}
+        </Button>
+      </Row>
+      {wireless ? (
+        <div className="gv-padset__wireless">
+          <ol>
+            <li>
+              {t("Unplug the cable and make the controller visible, until its light blinks fast:")}
+              <ul>
+                <li>{t("PlayStation: hold Share (or Create) and PS together.")}</li>
+                <li>{t("Xbox: switch it on, then hold the small button on the top edge. The older ones have no Bluetooth and need Microsoft's receiver.")}</li>
+                <li>{t("Nintendo: hold the small button on the top edge.")}</li>
+                <li>{t("Other brands: see their sheet. If there is a switch, choose Bluetooth, or X for the computer.")}</li>
+              </ul>
+            </li>
+            <li>{t("Open the Bluetooth settings, add a device and choose the controller (the PlayStation one is called “Wireless Controller”).")}</li>
+            <li>{t("Come back here and press a button: it lights up in the drawing. From then on it is enough to switch the controller on.")}</li>
+          </ol>
+          <Button variant="sm" onClick={() => void api.openBluetooth().catch((e) => useUi.getState().showToast(String(e), "error"))}>
+            {t("Open the Bluetooth settings")}
+          </Button>
+          <p className="ts-field__hint">{t("Without a cable it switches itself off after some minutes of rest. For the show charge it, or keep the cable: it is the safest way.")}</p>
+        </div>
+      ) : null}
+      <Row label={t("Type of controller")} hint={t("Names and drawing of the buttons. Automatic recognises it by itself; other brands are nearly always seen as Xbox. The commands stay in the same places.")}>
+        <Segmented<Settings["padLook"]>
+          small
+          ariaLabel={t("Type of controller")}
+          value={s.padLook}
+          onChange={(padLook) => update({ padLook })}
+          options={[
+            { value: "auto", label: t("Automatic kind") },
+            { value: "playstation", label: "PlayStation" },
+            { value: "xbox", label: "Xbox" },
+            { value: "nintendo", label: "Nintendo" },
+          ]}
+        />
+      </Row>
+      {pad && !pad.known ? (
+        <Row label={t("Order of the buttons")} hint={t("Windows does not know this controller. Try A, then B; if neither is right, press “Recognise the buttons”.")}>
+          <Segmented<"direct" | "adapter" | "own">
+            small
+            ariaLabel={t("Order of the buttons")}
+            value={order}
+            onChange={(o) => o !== "own" && update({ padLayouts: { ...s.padLayouts, [pad.id]: PAD_ORDERS[o] } })}
+            options={[{ value: "direct", label: "A" }, { value: "adapter", label: "B" }, ...(order === "own" ? [{ value: "own" as const, label: t("Recognised") }] : [])]}
+          />
+        </Row>
+      ) : null}
       <div className="gv-padset__tools">
         <Button
           variant="sm"
           icon="info"
           onClick={() => {
             useUi.getState().closeDialog();
-            useGuide.getState().show();
+            showSide(t, "guide");
           }}
         >
           {t("Instructions")}
@@ -88,12 +143,6 @@ export function ControllerPane() {
             { value: "fast", label: t("Fast") },
           ]}
         />
-      </Row>
-      <Row label={t("Swap left and right")} hint={t("If the head turns the opposite way from the stick.")}>
-        <Switch checked={s.padInvertPan} label={t("Swap left and right")} onChange={(padInvertPan) => update({ padInvertPan })} />
-      </Row>
-      <Row label={t("Swap up and down")}>
-        <Switch checked={s.padInvertTilt} label={t("Swap up and down")} onChange={(padInvertTilt) => update({ padInvertTilt })} />
       </Row>
       <Row label={t("Blink the lights when it saves")} hint={t("Two short blinks on stage say that the memory was saved with the controller.")}>
         <Switch checked={s.padFlicker} label={t("Blink the lights when it saves")} onChange={(padFlicker) => update({ padFlicker })} />

@@ -25,7 +25,7 @@ import {
   type SceneryPlacement,
   type SceneryShape,
   type Stage,
-  type StagePoint,
+  DMX_MAX, type SavedColour, type StagePoint,
   type Transition,
   type Truss,
   type Vec3,
@@ -66,7 +66,7 @@ export class GranveloFileError extends Error {
 }
 
 const HEADER_KEYS = ["app", "format", "savedWith", "savedAt"];
-const DOC_KEYS = ["id", "title", "stage", "trusses", "fixtures", "scenery", "groups", "memories", "sequence", "skip", "points", "headMarks", "settings"];
+const DOC_KEYS = ["id", "title", "stage", "trusses", "fixtures", "scenery", "groups", "memories", "sequence", "skip", "points", "headMarks", "colours", "settings"];
 const KNOWN_KEYS = new Set([...HEADER_KEYS, ...DOC_KEYS]);
 
 /** A new, empty show. */
@@ -113,6 +113,7 @@ export function serialize(doc: GranveloDoc, app: { name: string; version: string
     ...(doc.skip?.length ? { skip: doc.skip } : {}),
     ...(doc.points?.length ? { points: doc.points } : {}),
     ...(doc.headMarks?.length ? { headMarks: doc.headMarks } : {}),
+    ...(doc.colours?.length ? { colours: doc.colours } : {}),
     settings: doc.settings,
     ...doc.extra,
   };
@@ -294,6 +295,17 @@ function readPoint(v: unknown, path: string): StagePoint {
   return { id: id(o.id, `${path}.id`), name: str(o.name, `${path}.name`, "", 200), position: vec3(o.position, `${path}.position`) };
 }
 
+const COLOUR_CHANNELS = ["red", "green", "blue", "white", "amber", "uv"] as const;
+function readColour(v: unknown, path: string): SavedColour {
+  const o = obj(v, path);
+  const hex = str(o.hex, `${path}.hex`, "", 7);
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new GranveloFileError("damaged", `${path}.hex: expected #rrggbb`);
+  const l = obj(o.levels ?? {}, `${path}.levels`);
+  const levels: SavedColour["levels"] = {};
+  for (const c of COLOUR_CHANNELS) if (l[c] !== undefined) levels[c] = Math.round(num(l[c], `${path}.levels.${c}`, { min: 0, max: DMX_MAX, def: 0 }));
+  return { id: id(o.id, `${path}.id`), hex, levels };
+}
+
 /** Ties to points or lights that are not there are dropped: the head keeps its pan and tilt. */
 function readTies(v: unknown, path: string, fixtures: Fixture[], pointIds: Set<Id>): Record<Id, Id> | undefined {
   if (v === undefined) return undefined;
@@ -433,6 +445,8 @@ export function parse(text: string): GranveloDoc {
   const points = arr(v.points, "points").map((x, i) => readPoint(x, `points[${i}]`));
   unique(points, (p) => p.id, "points", "points with id");
   const headMarks = arr(v.headMarks, "headMarks").map((x, i) => vec3(x, `headMarks[${i}]`));
+  const colours = arr(v.colours, "colours").map((x, i) => readColour(x, `colours[${i}]`));
+  unique(colours, (c) => c.id, "colours", "colours with id");
   const pointIds = new Set(points.map((p) => p.id));
   const memories = arr(v.memories, "memories").map((x, i) => readMemory(x, `memories[${i}]`, settings, fixtures, sceneryIds, pointIds));
   unique(memories, (m) => m.id, "memories", "memories with id");
@@ -457,6 +471,7 @@ export function parse(text: string): GranveloDoc {
     ...(skip.length ? { skip } : {}),
     ...(points.length ? { points } : {}),
     ...(headMarks.length ? { headMarks } : {}),
+    ...(colours.length ? { colours } : {}),
     settings,
     extra,
   };

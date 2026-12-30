@@ -21,7 +21,7 @@ import {
   trussesInOrder,
   updateFixtures,
 } from "../../model/ops";
-import { addGroup, setGroupLights } from "../../model/desk";
+import { addGroup, byNumber, setGroupLights } from "../../model/desk";
 import type { Fixture, FixtureTypeId, GranveloDoc, Id } from "../../model/types";
 import { fmtAddress } from "../../lib/format";
 import { useDoc } from "../../store/doc";
@@ -252,7 +252,7 @@ function Body({ fixtures, doc, tab, onTab }: { fixtures: Fixture[]; doc: Granvel
 
       {fixtures.some(isHead) ? (
         <Section title={t("Moving head")}>
-          {fixtures.filter(isHead).map((f) => (
+          {byNumber(fixtures.filter(isHead)).map((f) => (
             <HeadLine key={f.id} f={f} />
           ))}
           <p className="gv-su-hint">{t("Calibrated, a head really looks at the points of the stage (Points tool).")}</p>

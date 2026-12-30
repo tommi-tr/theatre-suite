@@ -38,6 +38,7 @@ src/model/       pure TypeScript, no React — the foundations of the next phase
                    groups, memory save / save as new / rename / renumber
   points.ts        points of the stage, heads tied to them, recalculation (geometry: show-files heads.ts)
   looks.ts         what the controller needs: solo, group, whites, hue, the faders of one light in order
+  spot.ts          the right stick: the lit spot of a head moved on the plan of the stage
   sequence.ts      order of the show (move, leave out / put back) and transitions (times cleaned 0…600 s, 1 decimal)
   show.ts          the Show engine, pure: GO / Indietro / Pausa / parte da sola / Blackout / FTB / Emergenza (see "The Show")
   reliability.ts   the reliability test (Settings → Test): the sequence through SimCore, accelerated, + document checks
@@ -62,6 +63,8 @@ src/modes/       Allestimento (list of lights, stage or address map, properties 
                  pad/ = game controller: engine (buttons → desk/show), Hud, PadPage (instructions: screen, paper, phone);
                  show/ = Show: Nastro (the strip), ShowBars (GO bar, desk selector, bands, bottom bar, top-bar tools),
                  SequenceDialog, actions (messages, mode switch, Lock), show.css
+src/side/        the windows next to the main one (controller instructions, live stage): link.ts (messages), host.tsx (main side),
+                 SideApp.tsx (what they draw); native side in src-tauri/src/side.rs
 src/print/       electricians' prints: printData (pure), PrintSheets, PrintDialog (preview), printLayer (system print dialog)
 src/common/      dialogs (Settings, Versions, New show), File menu, FixtureSymbol, ComingSoon, OutputChip
 src-tauri/       storage commands as Cantinella + versions folder as Diaframma; suite-link; src/dmx (engine)
@@ -267,7 +270,7 @@ touch patch or groups (editing a transition must not cut a fade), and `activate`
 engine has a fade running. Faders moved in Show act live (they end a running fade, as `setUniverse` does).
 
 **Screen** (`modes/ShowMode.tsx`, `modes/show/`): Blind band, red emergency band / amber Blackout-FTB band (also in Banco,
-with "Riaccendi le luci"), the **Nastro** (cards placed in slots and each animated from its old slot to the new one in the
+with "Riaccendi le luci"), the **Nastro** (cards placed in slots, all moving by one place in the same direction, or not at all: `stripStep`, in the
 transition time, paused with Pausa; the running transition box travels with the memory it brings and the next one opens
 between on air and ready, so nothing is ever covered), GO bar (GO, Indietro, Pausa/Riprendi, keys, output state), desk
 selector **No · Mini · Compatto · Esteso** on its own row (computer setting `showDesk`, default Compatto), the desk
@@ -299,9 +302,9 @@ File format unchanged (format 1 already had `sequence` and the five transition f
 | `P` | Show | Pausa / Riprendi | |
 | `B` | Show | Blackout (again = back) | refused in emergency |
 | `F` | Show | Fade to black (again = back), time from the Settings | refused in emergency |
-| `E` `E` | Show | Emergenza: first press arms (3 s), second fires | leave it with "Torna allo spettacolo" |
+| `E` `E` | Show | Emergenza: first press arms (3 s), second fires; the same again leaves it | also "Torna allo spettacolo"; ignored for 1.5 s after the last press that fired it |
 | `Ctrl B` | Banco, Show | Blind | blocked by Lock |
-| `Esc` | Banco, Show | leave Blind (asks to save) | dialogs and menus close first |
+| `Esc` | Banco, Show | leave Blind (asks to save); otherwise no light selected | dialogs and menus close first |
 | `Ctrl L` | Show | Lock / unlock | exactly Ctrl L: `Ctrl Shift L` is "back to the launcher" (packages/ui) and never toggles Lock |
 | `Ctrl Shift L` | everywhere | back to the Theatre Suite launcher (when the file belongs to a show) | |
 | `Ctrl Z` / `Ctrl Y` (`Ctrl Shift Z`) | everywhere | Undo / Redo (Banco: the desk first) | not while typing; blocked by Lock |

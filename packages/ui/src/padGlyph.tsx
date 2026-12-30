@@ -27,8 +27,13 @@ const FACE: Partial<Record<PadGlyphButton, string>> = {
   square: "M8.2 8.2h7.6v7.6H8.2z",
   triangle: "M12 7.2l4.7 8.1H7.3z",
 };
-const XBOX_FACE: Partial<Record<PadGlyphButton, string>> = { cross: "A", circle: "B", square: "X", triangle: "Y", ps: "X" };
-const XBOX_TEXT: Partial<Record<PadGlyphButton, string>> = { l1: "LB", r1: "RB", l2: "LT", r2: "RT", l3: "LS", r3: "RS" };
+/** Whose names and shapes the buttons have. */
+export type PadLook = "playstation" | "xbox" | "nintendo";
+/** What is written on the buttons of the controllers that have letters, by position. */
+export const PAD_LETTERS: Record<Exclude<PadLook, "playstation">, Partial<Record<PadGlyphButton, string>>> = {
+  xbox: { cross: "A", circle: "B", square: "X", triangle: "Y", ps: "X", l1: "LB", r1: "RB", l2: "LT", r2: "RT", l3: "LS", r3: "RS" },
+  nintendo: { cross: "B", circle: "A", square: "Y", triangle: "X", ps: "H", l1: "L", r1: "R", l2: "ZL", r2: "ZR", l3: "LS", r3: "RS", share: "−", options: "+" },
+};
 const TURN: Partial<Record<PadGlyphButton, number>> = { up: 0, right: 90, down: 180, left: 270 };
 
 const word = (s: string, size = 9) => (
@@ -39,16 +44,16 @@ const word = (s: string, size = 9) => (
 
 /**
  * One button of a game controller, drawn as on the pad (✕ ○ □ △, L1, the arrows, Options…) in the line of the suite's
- * icons and in the colour of the text. `layout="xbox"` writes A B X Y, LB, RT.
+ * icons and in the colour of the text. `layout` "xbox" writes A B X Y, LB, RT; "nintendo" B A Y X, L, ZR.
  */
-export function PadGlyph({ button, layout = "playstation", size = 22, title, className, style }: { button: PadGlyphButton; layout?: "playstation" | "xbox"; size?: number; title?: string; className?: string; style?: CSSProperties }) {
-  const xbox = layout === "xbox";
+export function PadGlyph({ button, layout = "playstation", size = 22, title, className, style }: { button: PadGlyphButton; layout?: PadLook; size?: number; title?: string; className?: string; style?: CSSProperties }) {
+  const letters = layout === "playstation" ? null : PAD_LETTERS[layout];
   let body: ReactNode;
   if (FACE[button])
     body = (
       <>
         <circle cx={12} cy={12} r={10} />
-        {xbox ? word(XBOX_FACE[button]!, 11) : <path d={FACE[button]} strokeWidth={1.8} />}
+        {letters ? word(letters[button]!, 11) : <path d={FACE[button]} strokeWidth={1.8} />}
       </>
     );
   else if (TURN[button] !== undefined)
@@ -62,16 +67,24 @@ export function PadGlyph({ button, layout = "playstation", size = 22, title, cla
     body = (
       <>
         <circle cx={12} cy={12} r={10} />
-        {word(xbox ? XBOX_TEXT[button]! : button.toUpperCase(), 8.5)}
+        {word(letters?.[button] ?? button.toUpperCase(), 8.5)}
       </>
     );
   else if (button === "ps")
     body = (
       <>
         <circle cx={12} cy={12} r={10} />
-        {word(xbox ? "X" : "PS", 8.5)}
+        {word(letters?.ps ?? "PS", 8.5)}
       </>
     );
+  else if ((button === "options" || button === "share") && layout === "nintendo")
+    body = (
+      <>
+        <circle cx={12} cy={12} r={8} />
+        <path d={button === "options" ? "M8.5 12h7M12 8.5v7" : "M8.5 12h7"} />
+      </>
+    );
+  else if (button === "share" && layout === "xbox") body = <path d="M4 5h11v8H4zM9 13v5h11v-8h-5" />;
   else if (button === "options" || button === "share")
     body = (
       <>
@@ -79,13 +92,14 @@ export function PadGlyph({ button, layout = "playstation", size = 22, title, cla
         <path d={button === "options" ? "M9.7 9h4.6M9.7 12h4.6M9.7 15h4.6" : "M12 8.6v5.2M9.7 10.6L12 8.3l2.3 2.3M9.7 16h4.6"} />
       </>
     );
+  else if (button === "touchpad" && letters) body = <rect x={5} y={7} width={14} height={10} rx={5} />;
   else if (button === "touchpad") body = <path d="M4.5 5h15a2 2 0 0 1 2 2.3l-1.4 9.4a2.4 2.4 0 0 1-2.4 2.1H6.3a2.4 2.4 0 0 1-2.4-2.1L2.5 7.3A2 2 0 0 1 4.5 5z" />;
   else {
     const trigger = button === "l2" || button === "r2";
     body = (
       <>
         <path d={trigger ? "M7 3.5h10a4.5 4.5 0 0 1 4.5 4.5v9.5a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3V8A4.5 4.5 0 0 1 7 3.5z" : "M6 6.5h12a3.5 3.5 0 0 1 3.5 3.5v4.5a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3V10A3.5 3.5 0 0 1 6 6.5z"} />
-        {word(xbox ? XBOX_TEXT[button]! : button.toUpperCase())}
+        {word(letters?.[button] ?? button.toUpperCase())}
       </>
     );
   }

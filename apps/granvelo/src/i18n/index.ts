@@ -12,9 +12,12 @@ import { itV07 } from "./it_v07";
 import { itV08 } from "./it_v08";
 import { itV09 } from "./it_v09";
 import { itV10 } from "./it_v10";
+import { itV11 } from "./it_v11";
+import { itV12 } from "./it_v12";
+import { itV13 } from "./it_v13";
 
 /** The Italian dictionaries, one per group of parts. A text must mean the same everywhere it is used. */
-export const IT_PARTS: Dict[] = [it, itSetup, itDmx, itCheck, itStage, itDesk, itShow, itPrint, itV07, itV08, itV09, itV10];
+export const IT_PARTS: Dict[] = [it, itSetup, itDmx, itCheck, itStage, itDesk, itShow, itPrint, itV07, itV08, itV09, itV10, itV11, itV12, itV13];
 
 /** Keys are the English texts: English needs only the few keys with a context (see en.ts). */
 export const DICTS: Record<Lang, Dict> = { en, it: Object.assign({}, ...IT_PARTS) };
