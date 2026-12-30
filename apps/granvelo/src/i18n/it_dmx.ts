@@ -35,7 +35,7 @@ export const itDmx: Dict = {
     "Collega il cavo a una presa USB del computer e premi di nuovo Connetti. macOS ha già il driver dei cavi più comuni (FTDI).",
   "No serial port found. Plug in the cable: its driver comes from Windows Update, then press “Refresh list”.":
     "Nessuna porta seriale trovata. Collega il cavo: il driver arriva da Windows Update; poi premi «Aggiorna elenco».",
-  "Not connected": "Non connessa",
+  "Not connected": "Non collegato",
   "Not connected now": "Non collegato ora",
   "Open DMX (simple FTDI cable)": "Open DMX (cavo semplice con chip FTDI)",
   "Open DMX · connected": "Open DMX · connesso",
