@@ -12,7 +12,6 @@ pub struct KnownApp {
 pub const KNOWN_APPS: &[KnownApp] = &[
     KnownApp { id: "diaframma", name: "Diaframma" },
     KnownApp { id: "bardo", name: "Bardo" },
-    KnownApp { id: "cantinella", name: "Cantinella" },
     KnownApp { id: "granvelo", name: "Granvelo" },
     KnownApp { id: "video", name: "Video" },
     KnownApp { id: "cue", name: "Cue" },

@@ -1,6 +1,6 @@
 import type { ComponentChildren, JSX, TargetedFocusEvent, TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
-import type { Answer } from "@theatre-suite/rehearsals";
+import type { Answer, Lang } from "@theatre-suite/rehearsals";
 import type { Strings } from "./strings";
 
 /* Small pieces shared by the pages of the rehearsals, in the look of the site. */
@@ -294,6 +294,18 @@ export function Empty({ title, text, children }: { title: string; text: string; 
 }
 
 /** The whole page instead of the content: link not valid, service not active. */
+/** Always in sight where people write: the pages keep names, so as little as possible must end up in them. */
+export function Care({ t, lang }: { t: Strings; lang: Lang }) {
+  return (
+    <aside class="callout callout--warn pv-care">
+      <p class="callout__t">{t.careTitle}</p>
+      <p>
+        {t.careText} <a href={`${lang === "en" ? "/en" : ""}/privacy/#prove`}>{t.tPrivacy}</a>
+      </p>
+    </aside>
+  );
+}
+
 export function Notice({ title, text, href, link }: { title: string; text: string; href?: string; link?: string }) {
   return (
     <div class="wrap wrap--narrow pv-notice" role="status">
