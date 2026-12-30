@@ -26,6 +26,10 @@ export const HIDDEN = true;
  */
 export const DOWNLOADS_ENABLED = false;
 
+/** The manual of the dynamic memories of Granvelo, and the same text for the artificial intelligences. */
+export const LIGHTS_PATH = "/app/granvelo/memorie-dinamiche/";
+export const LIGHTS_TEXT_PATH = "/app/granvelo/memorie-dinamiche.txt";
+
 export const REPO = "tommi-tr/theatre-suite";
 export const REPO_URL = `https://github.com/${REPO}`;
 export const ISSUES_URL = `${REPO_URL}/issues/new`;

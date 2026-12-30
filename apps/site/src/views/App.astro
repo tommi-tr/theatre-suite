@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
 import { appText, type AppInfo, inkStyle } from "../lib/apps";
 import { formatDate, installerOf, latestFor, macOf } from "../lib/releases";
+import { LIGHTS_PATH } from "../config";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang, app } = Astro.props as { lang: Lang; app: AppInfo };
@@ -19,6 +20,9 @@ const s = pick(
     manualTag: "Istruzioni",
     manualTitle: `Come si usa ${app.name}`,
     manualText: "La guida completa, funzione per funzione.",
+    lightsTag: "Memorie dinamiche",
+    lightsTitle: "Luci che si muovono da sole",
+    lightsText: "Fuoco, fulmini, televisore, musica: esempi da provare nella pagina.",
     howTag: "Installazione",
     how: "Si installa dal launcher",
     howText: `Apri Theatre Suite, scegli ${app.name} e premi Installa.`,
@@ -33,6 +37,9 @@ const s = pick(
     manualTag: "Instructions",
     manualTitle: `How to use ${app.name}`,
     manualText: "The complete guide, feature by feature.",
+    lightsTag: "Dynamic memories",
+    lightsTitle: "Lights that move by themselves",
+    lightsText: "Fire, lightning, television, music: examples to try on the page.",
     howTag: "Installing",
     how: "Installed from the launcher",
     howText: `Open Theatre Suite, choose ${app.name} and press Install.`,
@@ -88,6 +95,15 @@ const s = pick(
         <span class="card__title">{s.manualTitle}</span>
         <span class="card__text">{s.manualText}</span>
       </a>
+      {
+        app.slug === "granvelo" && (
+          <a class="card" href={lp(lang, LIGHTS_PATH)}>
+            <span class="card__tag">{s.lightsTag}</span>
+            <span class="card__title">{s.lightsTitle}</span>
+            <span class="card__text">{s.lightsText}</span>
+          </a>
+        )
+      }
     </div>
 
     <p class="plain" style="margin-top: 32px"><a href={lp(lang, "/#compagnia")} style="font-weight: 600; text-decoration: none">{s.all}</a></p>

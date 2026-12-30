@@ -1,0 +1,242 @@
+---
+import { FUNCTIONS_TITLE, GROUPS, LIBRARY, MANUAL, gives, highlight, paramLines, type GroupId } from "@theatre-suite/light-code";
+import Base from "../layouts/Base.astro";
+import { LIGHTS_TEXT_PATH } from "../config";
+import { FLASHES, LAMPS } from "../lib/lamps";
+import { lp, pick, type Lang } from "../i18n";
+import "../styles/lights.css";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = pick(
+  lang,
+  {
+    title: "Memorie dinamiche",
+    desc: "Il linguaggio delle luci di Granvelo: fuoco, fulmini, televisore, traffico, luci di Natale, discoteca e funzioni tue, con esempi da provare.",
+    crumb: "Memorie dinamiche",
+    h1: "Luci che si muovono da sole.",
+    lead: "Un fuoco, una tempesta, un televisore acceso in salotto: in Granvelo si scrivono in una riga. Clicca un esempio e guardalo muoversi, poi incollalo nel programma.",
+    when: "Arriva con la prossima versione di Granvelo. Qui puoi già provare tutto.",
+    aiTitle: "Falla scrivere a un'intelligenza artificiale",
+    aiSteps: ["Copia le istruzioni e incollale in Claude, ChatGPT, Gemini o un altro.", "Racconta che cosa vuoi, con parole tue: “un temporale sulle luci 1–4, una candela sulla 5”.", "Incolla la risposta in Granvelo, o qui accanto per provarla."],
+    aiCopy: "Copia le istruzioni per l'AI",
+    aiDone: "Copiate",
+    aiLink: "Il testo delle istruzioni",
+    aiNote: "Da Granvelo, il pulsante “Fallo scrivere a un'AI” copia anche l'elenco delle tue luci.",
+    handTitle: "Oppure scrivila tu",
+    handText: "Basta la prima parte, “In un minuto”. Il resto serve solo se vuoi di più.",
+    tryTitle: "Prova qui",
+    tryLabel: "Codice da provare",
+    again: "Dall'inizio",
+    stop: "Ferma",
+    copy: "Copia il codice",
+    copied: "Copiato",
+    music: "Qui la musica è finta; in Granvelo le luci seguono quella vera.",
+    line: "Riga",
+    ok: "Va bene così.",
+    use: "Prova",
+    index: "In questa pagina",
+    lamps: "Accendi o ferma le lampade di",
+    flash: "Lampeggia: clicca per vederla",
+    also: "Anche",
+    alone: "si scrive da sola",
+    care: "Lampi e strobo veloci possono far male a chi soffre di epilessia fotosensibile: se li usi in uno spettacolo, avvisa il pubblico.",
+  },
+  {
+    title: "Dynamic memories",
+    desc: "The lighting language of Granvelo: fire, lightning, television, traffic, Christmas lights, disco and functions of your own, with examples to try.",
+    crumb: "Dynamic memories",
+    h1: "Lights that move by themselves.",
+    lead: "A fire, a storm, a television on in the living room: in Granvelo each is one line. Click an example and watch it move, then paste it into the program.",
+    when: "It comes with the next version of Granvelo. Here you can already try everything.",
+    aiTitle: "Have an artificial intelligence write it",
+    aiSteps: ["Copy the instructions and paste them into Claude, ChatGPT, Gemini or another one.", "Say what you want in your own words: “a storm on lights 1–4, a candle on light 5”.", "Paste the answer into Granvelo, or in the box here to try it."],
+    aiCopy: "Copy the instructions for the AI",
+    aiDone: "Copied",
+    aiLink: "The text of the instructions",
+    aiNote: "In Granvelo, the button “Have an AI write it” also copies the list of your lights.",
+    handTitle: "Or write it yourself",
+    handText: "The first part, “In one minute”, is enough. The rest is only for when you want more.",
+    tryTitle: "Try it here",
+    tryLabel: "Code to try",
+    again: "From the start",
+    stop: "Stop",
+    copy: "Copy the code",
+    copied: "Copied",
+    music: "Here the music is pretended; in Granvelo the lights follow the real one.",
+    line: "Line",
+    ok: "This is right.",
+    use: "Try it",
+    index: "On this page",
+    lamps: "Start or stop the lamps of",
+    flash: "It flashes: click to see it",
+    also: "Also",
+    alone: "written alone",
+    care: "Fast flashes and strobes can harm people with photosensitive epilepsy: if you use them in a show, warn the audience.",
+  },
+);
+const text = lp(lang, LIGHTS_TEXT_PATH);
+const first = "light(1-8) = fire()\nlight(9-16) = #0a1a40 * 0.5";
+/** The few signs of the texts of the manual: `code` and **strong**. */
+const rich = (x: string) =>
+  x
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+const ink = (code: string) =>
+  highlight(code)
+    .map((p) => `<span data-ink="${p.ink}"${p.sample ? ` style="text-decoration-color:${p.sample}"` : ""}>${p.text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>`)
+    .join("");
+const groups = (Object.keys(GROUPS) as GroupId[]).map((id) => ({ id, title: GROUPS[id][lang], list: LIBRARY.filter((f) => f.group === id) }));
+---
+
+<Base lang={lang} title={s.title} description={s.desc} current="guide">
+  <div class="wrap lights" data-lang={lang}>
+    <div class="pagehead">
+      <div class="eyebrow"><a href={lp(lang, "/app/granvelo/")}>Granvelo</a> / {s.crumb}</div>
+      <h1 class="title">{s.h1}</h1>
+      <p class="lead">{s.lead}</p>
+      <p class="lights__when">{s.when}</p>
+    </div>
+
+    <div class="lights__cols">
+      <aside class="try" id="prova" aria-label={s.tryTitle} data-words={JSON.stringify({ line: s.line, ok: s.ok })} data-pagefind-ignore>
+        <h2>{s.tryTitle}</h2>
+        <div class="lamps lamps--stage" aria-hidden="true">
+          {Array.from({ length: LAMPS }, (_, k) => <i>{k + 1}</i>)}
+        </div>
+        <div class="try__field">
+          <pre aria-hidden="true" set:html={`${ink(first)}\n`} />
+          <textarea aria-label={s.tryLabel} spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">{first}</textarea>
+        </div>
+        <ul class="try__says" role="status"></ul>
+        <div class="try__bar">
+          <button type="button" class="btn btn--line btn--sm" data-again disabled>{s.again}</button>
+          <button type="button" class="btn btn--line btn--sm" data-stop disabled>{s.stop}</button>
+          <button type="button" class="btn btn--line btn--sm" data-copy="code" data-done={s.copied} disabled>{s.copy}</button>
+        </div>
+        <p class="try__note">{s.music}</p>
+      </aside>
+
+      <div class="lights__text">
+        <section class="lights__ai">
+          <h2>{s.aiTitle}</h2>
+          <ol>{s.aiSteps.map((x) => <li>{x}</li>)}</ol>
+          <p class="lights__aibar">
+            <button type="button" class="btn btn--dark btn--sm" data-copy={text} data-done={s.aiDone} disabled>{s.aiCopy}</button>
+            <a href={text}>{s.aiLink}</a>
+          </p>
+          <p class="lights__small">{s.aiNote}</p>
+        </section>
+        <section class="lights__hand">
+          <h2>{s.handTitle}</h2>
+          <p>{s.handText}</p>
+          <nav aria-label={s.index}>
+            {MANUAL.map((x) => <a href={`#${x.id}`}>{x.title[lang]}</a>)}
+            {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+          </nav>
+        </section>
+
+        {
+          MANUAL.map((x) => (
+            <section id={x.id}>
+              <h2>{x.title[lang]}</h2>
+              {x.blocks.map((b) =>
+                b.k === "p" ? (
+                  <p set:html={rich(b.text[lang])} />
+                ) : b.k === "code" ? (
+                  <figure class="ex">
+                    <button type="button" data-try={b.code} disabled title={s.use}>
+                      <code set:html={ink(b.code)} />
+                      <span class="ex__try">{s.use}</span>
+                    </button>
+                    {b.see && <figcaption>{b.see[lang]}</figcaption>}
+                  </figure>
+                ) : (
+                  <div class="lights__table">
+                    <table>
+                      <thead>
+                        <tr>
+                          {b.head.map((h) => (
+                            <th scope="col">{h[lang]}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {b.rows.map((r) => (
+                          <tr>
+                            {r.map((c) => (
+                              <td set:html={rich(typeof c === "string" ? c : c[lang])} />
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ),
+              )}
+            </section>
+          ))
+        }
+
+        <section id="functions">
+          <h2>{FUNCTIONS_TITLE[lang]}</h2>
+          <p class="lights__small">{s.care}</p>
+          {
+            groups.map((g) => (
+              <section id={g.id}>
+                <h3>{g.title}</h3>
+                {g.list.map((f) => (
+                  <article class="fn" id={`f-${f.name}`}>
+                    <div class="fn__head">
+                      <h4>
+                        <code>{f.name}()</code>
+                      </h4>
+                      {f.group !== "math" && (
+                        <button type="button" class="lamps" data-code={f.examples[0]} data-wait={FLASHES.has(f.name) ? "" : undefined} aria-label={`${s.lamps} ${f.name}`} title={FLASHES.has(f.name) ? s.flash : undefined} disabled>
+                          {Array.from({ length: 8 }, () => (
+                            <i />
+                          ))}
+                        </button>
+                      )}
+                    </div>
+                    <p>
+                      <Fragment set:html={rich(f[lang])} />{" "}
+                      <span class="fn__gives">
+                        ({gives(f, lang)}
+                        {f.aliases && `; ${s.also.toLowerCase()} ${f.aliases.join(", ")}`})
+                      </span>
+                    </p>
+                    {f.params.length > 0 && (
+                      <dl>
+                        {paramLines(f, lang).map((p) => (
+                          <div>
+                            <dt>
+                              <code>{p.name}</code>
+                              <span>{p.flag ? s.alone : p.def ? `= ${p.def}` : ""}</span>
+                            </dt>
+                            <dd set:html={rich(p.text)} />
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    {f.examples.map((code) => (
+                      <figure class="ex">
+                        <button type="button" data-try={code} disabled title={s.use}>
+                          <code set:html={ink(code)} />
+                          <span class="ex__try">{s.use}</span>
+                        </button>
+                      </figure>
+                    ))}
+                  </article>
+                ))}
+              </section>
+            ))
+          }
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script src="../scripts/lights.ts"></script>
