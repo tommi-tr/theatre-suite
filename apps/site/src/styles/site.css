@@ -1439,17 +1439,34 @@ a.row:hover .row__name {
   color: var(--ink-dark);
 }
 
-/* Download: one column, read from top to bottom. */
-.dl__get {
-  padding-top: 32px;
-}
-
-.dl .ticket {
-  max-width: 100%;
+/* Download: as wide as the other pages, still read from top to bottom. */
+.dl .downloads-notice {
+  margin-top: 0;
 }
 
 .install {
-  padding-top: 8px;
+  padding-top: 40px;
+}
+
+/* On a wide screen: number and title on the left, what to do on the right. */
+@media (min-width: 900px) {
+  .install ol > li {
+    grid-template-columns: 40px 340px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .install ol > li > * {
+    grid-column: 3;
+  }
+
+  .install ol > li > p:first-child {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .install ol > li > p:nth-child(2) {
+    margin-top: 0;
+  }
 }
 
 .install__more {

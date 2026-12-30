@@ -26,14 +26,16 @@ const s = pick(
 ---
 
 <Base lang={lang} title={s.title} description={s.desc} current="scarica">
-  <div class="wrap wrap--narrow dl">
-    <div class="pagehead">
-      <h1 class="title">{s.h1}</h1>
-      <p class="lead">{s.lead}</p>
-    </div>
-    <div class="dl__get">
-      <DownloadTicket lang={lang} />
-      <DownloadsNotice lang={lang} />
+  <div class="wrap dl">
+    <div class="hero">
+      <div class="hero__text">
+        <h1 class="title">{s.h1}</h1>
+        <p class="lead">{s.lead}</p>
+        <DownloadsNotice lang={lang} />
+      </div>
+      <div class="hero__ticket">
+        <DownloadTicket lang={lang} />
+      </div>
     </div>
     <InstallSteps lang={lang} />
     <a class="more" href={lp(lang, "/domande/")}>{s.faq}</a>
