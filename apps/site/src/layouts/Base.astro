@@ -51,5 +51,6 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-
       <slot />
     </main>
     <Footer lang={lang} />
+    {!tool && <script src="../scripts/visits.ts"></script>}
   </body>
 </html>

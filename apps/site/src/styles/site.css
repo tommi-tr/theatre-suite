@@ -1446,30 +1446,37 @@ a.row:hover .row__name {
 }
 
 /* The steps of the rehearsals on the home page: rows like the apps, but not links. */
-.row--step {
-  padding: 18px 16px;
-}
-
-.row__n {
-  width: 24px;
-  font-size: 14px;
-  color: var(--text-3);
-}
-
-.row--step .row__name {
-  min-width: 190px;
-}
-
-.row--step .row__text {
-  flex: 1 1 240px;
-}
-
-/* Beside the steps: who can come, and when. */
+/* Beside the few words: who can come, and when. */
 .plan {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 32px 56px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 64px;
   align-items: center;
+}
+
+.plan__text h2 {
+  font-size: 36px;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.plan__text p {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.plan__text ol {
+  margin: 16px 0 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.plan__text li::marker {
+  color: var(--text-3);
 }
 
 .answers {
@@ -1477,6 +1484,10 @@ a.row:hover .row__name {
   grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
   gap: 6px;
   align-items: center;
+  padding: 20px 24px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
   font-size: 14px;
 }
 
@@ -1513,5 +1524,9 @@ a.row:hover .row__name {
 @media (max-width: 760px) {
   .plan {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .answers {
+    padding: 16px;
   }
 }
