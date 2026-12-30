@@ -3,16 +3,16 @@ import AppLogo from "./AppLogo.astro";
 import { APPS, LAUNCHER } from "../lib/apps";
 import { formatSize, installerOf, latestFor, macOf } from "../lib/releases";
 import { DOWNLOADS_ENABLED } from "../config";
-import { UI, type Lang } from "../i18n";
+import { UI, lp, type Lang } from "../i18n";
 
 interface Props {
-  /** Opens the explanation about the warning of the system after the click (home page only). */
-  popup?: boolean;
+  /** On the home page: a single button to the download page, where the systems are chosen. */
+  home?: boolean;
   lang?: Lang;
 }
 
 /** The ticket of the launcher: the only thing the site offers to download. */
-const { popup = false, lang = "it" } = Astro.props;
+const { home = false, lang = "it" } = Astro.props;
 const ui = UI[lang];
 const release = latestFor(LAUNCHER.tag);
 const installer = installerOf(release);
@@ -31,7 +31,11 @@ const mac = macOf(release);
       </div>
     </div>
     {
-      !DOWNLOADS_ENABLED ? (
+      home ? (
+        <a class="btn btn--dark" href={lp(lang, "/scarica/")}>
+          {ui.goDownload}
+        </a>
+      ) : !DOWNLOADS_ENABLED ? (
         <div class="ticket__do">
           <button type="button" class="btn btn--dark btn--inert" aria-disabled="true">
             {ui.download}
@@ -43,12 +47,12 @@ const mac = macOf(release);
       ) : installer || mac ? (
         <div class="ticket__do">
           {installer && (
-            <a class="btn btn--dark" href={installer.url} data-popup={popup ? "win-hint" : undefined}>
+            <a class="btn btn--dark" href={installer.url}>
               {ui.download}
             </a>
           )}
           {mac && (
-            <a class="btn btn--dark" href={mac.url} data-popup={popup ? "mac-hint" : undefined}>
+            <a class="btn btn--dark" href={mac.url}>
               {ui.downloadMac}
             </a>
           )}
@@ -58,9 +62,9 @@ const mac = macOf(release);
       )
     }
     <div class="ticket__meta mono">
-      {!DOWNLOADS_ENABLED ? ui.pausedMeta : !installer && !mac && ui.notPublished}
-      {DOWNLOADS_ENABLED && installer && <div>{`${ui.metaWin} ${release?.version} · ${formatSize(installer.size, lang)}`}</div>}
-      {DOWNLOADS_ENABLED && mac && <div>{`${ui.metaMac} ${release?.version} · ${formatSize(mac.size, lang)}`}</div>}
+      {home ? ui.homeMeta : !DOWNLOADS_ENABLED ? ui.pausedMeta : !installer && !mac && ui.notPublished}
+      {!home && DOWNLOADS_ENABLED && installer && <div>{`${ui.metaWin} ${release?.version} · ${formatSize(installer.size, lang)}`}</div>}
+      {!home && DOWNLOADS_ENABLED && mac && <div>{`${ui.metaMac} ${release?.version} · ${formatSize(mac.size, lang)}`}</div>}
     </div>
   </div>
   <div class="ticket__stub" aria-hidden="true">

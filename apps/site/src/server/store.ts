@@ -1,13 +1,14 @@
 /**
  * Where the online rehearsals are kept: a small interface with three homes.
  *
- * A key holds a group of fields (a Redis hash). Every field has a revision number, and a write says
+ * A key holds a group of fields. Every field has a revision number, and a write says
  * which revisions it was based on: if one of them has moved, nothing is written and the caller
  * starts again from the fresh data. That is how two people answering in the same moment never erase
  * each other.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 
 export interface Field {
   rev: number;
@@ -33,6 +34,8 @@ export interface Store {
   remove(key: string): Promise<void>;
   /** Counts an event; the count starts again after `seconds`. */
   hit(key: string, seconds: number): Promise<number>;
+  /** Erases for good what has expired, and says how many keys. (Expired things are already invisible before.) */
+  clean(): Promise<number>;
 }
 
 export class StoreError extends Error {}
@@ -101,6 +104,15 @@ export class MemoryStore implements Store {
     h.n += 1;
     return h.n;
   }
+
+  async clean(): Promise<number> {
+    this.load();
+    const before = this.data.size;
+    for (const key of [...this.data.keys()]) this.entry(key);
+    for (const [key, h] of this.hits) if (h.until <= this.now()) this.hits.delete(key);
+    this.save();
+    return before - this.data.size;
+  }
 }
 
 /** Everything in one readable file: only for working on the site on one's own computer. */
@@ -123,91 +135,104 @@ export class FileStore extends MemoryStore {
   }
 }
 
-/* ---------------- Redis over HTTPS (Upstash, from the Vercel dashboard) ---------------- */
+/* ---------------- Postgres over HTTPS (Neon, from the Vercel dashboard) ---------------- */
 
-/** One script = one atomic step on the server. A field is stored as `<revision>|<value>`. */
-const WRITE = `
-local op = cjson.decode(ARGV[1])
-local exists = redis.call('EXISTS', KEYS[1]) == 1
-if op.create then
-  if exists then return 'conflict' end
-elseif not exists then
-  return 'missing'
-end
-local function rev(f)
-  local v = redis.call('HGET', KEYS[1], f)
-  if not v then return 0 end
-  return tonumber(string.match(v, '^(%d+)|')) or 0
-end
-for f, r in pairs(op.check) do
-  if rev(f) ~= r then return 'conflict' end
-end
-for f, v in pairs(op.set) do
-  redis.call('HSET', KEYS[1], f, string.format('%d', rev(f) + 1) .. '|' .. v)
-end
-for _, f in ipairs(op.del) do
-  redis.call('HDEL', KEYS[1], f)
-end
-if op.expireAt > 0 then redis.call('EXPIREAT', KEYS[1], string.format('%d', op.expireAt)) end
-return 'ok'`;
+/**
+ * One row for a key: its fields together, as `{ name: { r: revision, v: value } }`. Every operation
+ * is a single statement, so it happens completely or not at all; two writers of the same row wait
+ * for each other, and the second one checks the revisions on what the first has left. (The check in UPDATE must stay a count:
+ * written as NOT EXISTS, Postgres makes a join of it and does not check again after the wait.)
+ */
+const TABLES = [
+  "CREATE TABLE IF NOT EXISTS prove_data (key text PRIMARY KEY, fields jsonb NOT NULL, expires_at timestamptz NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS prove_hits (key text PRIMARY KEY, n integer NOT NULL, expires_at timestamptz NOT NULL)",
+];
+
+const READ = "SELECT fields FROM prove_data WHERE key = $1 AND expires_at > now()";
+
+const CREATE = `
+INSERT INTO prove_data AS d (key, fields, expires_at)
+VALUES ($1, (SELECT coalesce(jsonb_object_agg(s.k, jsonb_build_object('r', 1, 'v', s.v)), '{}') FROM jsonb_each_text($2::jsonb) AS s(k, v)), coalesce(to_timestamp($3::float8), 'infinity'))
+ON CONFLICT (key) DO UPDATE SET fields = excluded.fields, expires_at = excluded.expires_at WHERE d.expires_at <= now()
+RETURNING key`;
+
+const UPDATE = `
+UPDATE prove_data AS d
+SET fields = (d.fields || (SELECT coalesce(jsonb_object_agg(s.k, jsonb_build_object('r', coalesce((d.fields -> s.k ->> 'r')::int, 0) + 1, 'v', s.v)), '{}') FROM jsonb_each_text($2::jsonb) AS s(k, v)))
+      - ARRAY(SELECT jsonb_array_elements_text($4::jsonb)),
+    expires_at = coalesce(to_timestamp($3::float8), d.expires_at)
+WHERE d.key = $1 AND d.expires_at > now()
+  AND (SELECT count(*) FROM jsonb_each_text($5::jsonb) AS c(k, r) WHERE coalesce((d.fields -> c.k ->> 'r')::int, 0) <> c.r::int) = 0
+RETURNING key`;
 
 const HIT = `
-local n = redis.call('INCR', KEYS[1])
-if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
-return n`;
+INSERT INTO prove_hits AS h (key, n, expires_at) VALUES ($1, 1, now() + make_interval(secs => $2::float8))
+ON CONFLICT (key) DO UPDATE SET
+  n = CASE WHEN h.expires_at <= now() THEN 1 ELSE h.n + 1 END,
+  expires_at = CASE WHEN h.expires_at <= now() THEN excluded.expires_at ELSE h.expires_at END
+RETURNING n`;
 
-export class RedisStore implements Store {
-  private url: string;
-  private token: string;
-  private fetcher: typeof fetch;
+const codeOf = (e: unknown): string => String((e as { code?: unknown } | null)?.code ?? "");
 
-  constructor(url: string, token: string, fetcher: typeof fetch = fetch) {
-    this.url = url;
-    this.token = token;
-    this.fetcher = fetcher;
+export class NeonStore implements Store {
+  private sql: NeonQueryFunction<false, false>;
+
+  constructor(url: string) {
+    this.sql = neon(url);
   }
 
-  private async command(cmd: Array<string | number>): Promise<unknown> {
-    let res: Response;
+  private async ask(query: string, params: unknown[] = []): Promise<Array<Record<string, unknown>>> {
+    // The free database sleeps when nobody uses it: the first answer may take a moment.
+    return await this.sql.query(query, params, { fetchOptions: { signal: AbortSignal.timeout(10_000) } });
+  }
+
+  private async run(query: string, params: unknown[] = []): Promise<Array<Record<string, unknown>>> {
     try {
-      res = await this.fetcher(this.url, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json" },
-        body: JSON.stringify(cmd),
-        signal: AbortSignal.timeout(6000),
-      });
-    } catch {
-      throw new StoreError("storage unreachable");
+      try {
+        return await this.ask(query, params);
+      } catch (e) {
+        if (codeOf(e) !== "42P01") throw e;
+      }
+      // The tables are not there yet: the very first time, the site makes them by itself.
+      for (const table of TABLES) {
+        await this.ask(table).catch((e: unknown) => {
+          // Someone else is making the same table in this very moment.
+          if (!["23505", "42P07"].includes(codeOf(e))) throw e;
+        });
+      }
+      return await this.ask(query, params);
+    } catch (e) {
+      // The message of the server may repeat the data, so only its code is kept.
+      const code = codeOf(e);
+      throw new StoreError(/^[0-9A-Z]{5}$/.test(code) ? `storage answered ${code}` : "storage unreachable");
     }
-    const body = (await res.json().catch(() => null)) as { result?: unknown; error?: string } | null;
-    // The message of the server may repeat the command, so only its first word is kept.
-    if (!res.ok || !body || body.error) throw new StoreError(`storage answered ${res.status} ${String(body?.error ?? "").split(" ")[0]}`);
-    return body.result;
   }
 
   async read(key: string): Promise<Map<string, Field> | null> {
-    const flat = await this.command(["HGETALL", key]);
-    if (!Array.isArray(flat) || flat.length === 0) return null;
-    const out = new Map<string, Field>();
-    for (let i = 0; i + 1 < flat.length; i += 2) {
-      const raw = String(flat[i + 1]);
-      const cut = raw.indexOf("|");
-      out.set(String(flat[i]), { rev: Number(raw.slice(0, cut)), value: raw.slice(cut + 1) });
-    }
-    return out;
+    const [row] = await this.run(READ, [key]);
+    if (!row) return null;
+    return new Map(Object.entries(row.fields as Record<string, { r: number; v: string }>).map(([k, f]) => [k, { rev: f.r, value: f.v }]));
   }
 
   async write(key: string, w: Write): Promise<WriteResult> {
-    const op = { create: !!w.create, check: w.check, set: w.set, del: w.del ?? [], expireAt: w.expireAt ?? 0 };
-    return (await this.command(["EVAL", WRITE, 1, key, JSON.stringify(op)])) as WriteResult;
+    const until = w.expireAt ?? null;
+    if (w.create) return (await this.run(CREATE, [key, JSON.stringify(w.set), until])).length ? "ok" : "conflict";
+    const done = await this.run(UPDATE, [key, JSON.stringify(w.set), until, JSON.stringify(w.del ?? []), JSON.stringify(w.check)]);
+    if (done.length) return "ok";
+    return (await this.run("SELECT 1 AS yes FROM prove_data WHERE key = $1 AND expires_at > now()", [key])).length ? "conflict" : "missing";
   }
 
   async remove(key: string): Promise<void> {
-    await this.command(["DEL", key]);
+    await this.run("DELETE FROM prove_data WHERE key = $1", [key]);
   }
 
   async hit(key: string, seconds: number): Promise<number> {
-    return Number(await this.command(["EVAL", HIT, 1, key, seconds]));
+    return Number((await this.run(HIT, [key, seconds]))[0].n);
+  }
+
+  async clean(): Promise<number> {
+    await this.run("DELETE FROM prove_hits WHERE expires_at <= now()");
+    return (await this.run("DELETE FROM prove_data WHERE expires_at <= now() RETURNING key")).length;
   }
 }
 
@@ -218,9 +243,7 @@ let chosen: Store | null | undefined;
 /** The storage of this site, or `null` when none is set up (the page then says so, calmly). */
 export function siteStore(env: NodeJS.ProcessEnv = process.env, dev = false): Store | null {
   if (chosen !== undefined) return chosen;
-  const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
-  const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
-  if (url && token) chosen = new RedisStore(url, token);
+  if (env.DATABASE_URL) chosen = new NeonStore(env.DATABASE_URL);
   // On Vercel files and memory do not last: never pretend that they do.
   else if (!env.VERCEL && (dev || env.REHEARSALS_FILE)) chosen = new FileStore(env.REHEARSALS_FILE || ".data/rehearsals.json");
   else chosen = null;

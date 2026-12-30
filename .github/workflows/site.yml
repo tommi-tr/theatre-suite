@@ -36,14 +36,16 @@ jobs:
     name: Build website
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # The online rehearsals live in Redis on Vercel: here a real one checks the same commands.
+    # The online rehearsals live in Postgres (Neon) on Vercel: here a real one runs the same statements.
     services:
-      redis:
-        image: redis:7-alpine
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: test
         ports:
-          - 6379:6379
+          - 5432:5432
         options: >-
-          --health-cmd "redis-cli ping"
+          --health-cmd "pg_isready -U postgres"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
@@ -66,7 +68,7 @@ jobs:
       - name: Tests (rules of the plan, addresses under /api/, storage)
         run: pnpm --filter site --filter @theatre-suite/rehearsals test
         env:
-          REDIS_TEST_PORT: "6379"
+          POSTGRES_TEST_URL: postgres://postgres:test@localhost:5432/postgres
 
       - name: Build (reads the releases, builds the pages, indexes the search)
         run: pnpm --filter site build

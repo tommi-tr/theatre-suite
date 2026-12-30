@@ -5,7 +5,7 @@
   "buildCommand": "pnpm build",
   "trailingSlash": true,
   "regions": ["fra1"],
-  "crons": [{ "path": "/api/prove/alive/", "schedule": "17 4 * * *" }],
+  "crons": [{ "path": "/api/prove/clean/", "schedule": "17 4 * * *" }],
   "headers": [
     {
       "source": "/(.*)",

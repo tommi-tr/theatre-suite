@@ -97,3 +97,5 @@
 2026-12-30 · Tutte · Cantinella messa da parte (deciso da Tommaso): via da launcher e sito, codice conservato in `apps/cantinella`, niente rilasci; la sua build parte solo a mano.
 2026-12-30 · Sito · Prove online: si chiedono solo nomi o soprannomi, con un avviso sempre visibile contro cognomi e dati personali. L'archivio resta Redis: dati piccoli che scadono da soli, e il codice è già fatto e provato.
 2026-12-30 · Tutte · Le Beta escono solo per Windows, dove Tommaso le prova; l'app per Mac si costruisce quando la Beta diventa stabile (`promote.yml`).
+2026-12-30 · Sito · Più essenziale (chiesto da Tommaso): Novità solo nel piè di pagina e nella mappa, un solo "Scarica" nella home, niente "La compagnia" nel menu.
+2026-12-30 · Sito · Prove online: l'archivio passa da Redis a Neon (deciso da Tommaso). Le sessioni scadute le cancella il sito ogni notte. Una riga per sessione e ogni scrittura in un solo comando, così due risposte insieme non si perdono.

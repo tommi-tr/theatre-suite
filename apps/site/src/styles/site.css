@@ -1006,35 +1006,6 @@ a.row:hover .row__name {
   font-weight: 600;
 }
 
-.hint {
-  margin: auto;
-  max-width: 460px;
-  width: calc(100% - 32px);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 32px;
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 24px 64px rgba(20, 21, 26, 0.25);
-}
-
-.hint::backdrop {
-  background: rgba(20, 21, 26, 0.45);
-}
-
-.hint__t {
-  font-size: 26px;
-  letter-spacing: -0.03em;
-  font-weight: 600;
-}
-
-.hint__p {
-  margin: 12px 0 24px;
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--text-2);
-}
-
 .map--page {
   padding-top: 40px;
   border: 0;
@@ -1049,12 +1020,6 @@ a.row:hover .row__name {
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.06em;
-}
-
-.hint__p--2 {
-  margin-top: -4px;
-  color: var(--text);
-  font-weight: 500;
 }
 
 .foot__small {
@@ -1236,94 +1201,6 @@ a.row:hover .row__name {
   margin-bottom: 0;
 }
 
-/* ---------- Added in site 0.6: the rehearsals on the home page ---------- */
-
-.callsheet {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 32px 56px;
-  align-items: center;
-  padding: 36px 40px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-}
-
-.callsheet:hover {
-  border-color: var(--border-strong);
-}
-
-.callsheet__text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.callsheet__t {
-  font-size: 32px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-.callsheet__p {
-  color: var(--text-2);
-}
-
-.callsheet:hover .btn--line {
-  background: var(--bar);
-}
-
-.callsheet__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  align-items: center;
-  font-size: 14px;
-}
-
-.callsheet__grid b {
-  padding-bottom: 2px;
-  font-size: 12px;
-  font-weight: 400;
-  text-align: center;
-  color: var(--text-3);
-}
-
-.callsheet__grid i[class] {
-  display: grid;
-  place-items: center;
-  height: 42px;
-  border-radius: 8px;
-}
-
-.callsheet__grid .is-y {
-  background: var(--go-bg);
-  color: var(--go);
-}
-
-.callsheet__grid .is-m {
-  background: var(--sb-bg);
-  color: var(--sb);
-}
-
-.callsheet__grid .is-n {
-  background: var(--stop-bg);
-  color: var(--stop);
-}
-
-@media (max-width: 760px) {
-  .callsheet {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 26px 22px;
-  }
-
-  .callsheet__t {
-    font-size: 27px;
-  }
-}
-
 /* ---------- Added in site 0.7 ---------- */
 
 /* Header: pages to read on the left, things to use on the right. */
@@ -1337,26 +1214,29 @@ a.row:hover .row__name {
 .top__prove {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 16px 0 14px;
+  gap: 9px;
+  height: 34px;
+  padding: 0 12px;
   border: 1px solid var(--border-strong);
-  border-radius: 99px;
-  background: var(--surface);
+  border-radius: 8px;
   font-size: 14px;
-  font-weight: 600;
+  color: var(--text-2);
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(20, 21, 26, 0.06);
+}
+
+.top__prove svg {
+  width: 20px;
 }
 
 .top__prove:hover {
-  border-color: var(--text);
+  color: var(--text);
+  border-color: var(--text-3);
 }
 
 .top__prove[aria-current="page"] {
-  background: var(--text);
+  color: var(--text);
   border-color: var(--text);
-  color: var(--surface);
+  font-weight: 600;
 }
 
 .top__short,
@@ -1423,7 +1303,6 @@ a.row:hover .row__name {
 
   .top__prove {
     gap: 6px;
-    height: 38px;
     padding: 0 10px;
   }
 
@@ -1467,32 +1346,6 @@ a.row:hover .row__name {
 
 .opening__says {
   font-weight: 600;
-}
-
-/* App page: where it is installed from. */
-.from {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px 20px;
-  margin-top: 40px;
-  padding: 24px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-}
-
-.from__text {
-  flex: 1 1 260px;
-  font-size: 15px;
-  color: var(--text-2);
-}
-
-.from__t {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text);
 }
 
 /* News: the story of the apps, day by day. */
@@ -1590,4 +1443,23 @@ a.row:hover .row__name {
   .day {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* The steps of the rehearsals on the home page: rows like the apps, but not links. */
+.row--step {
+  padding: 18px 16px;
+}
+
+.row__n {
+  width: 24px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.row--step .row__name {
+  min-width: 190px;
+}
+
+.row--step .row__text {
+  flex: 1 1 240px;
 }
