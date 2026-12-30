@@ -15,11 +15,9 @@ interface Props {
 const { current = "", lang = "it", tool = false } = Astro.props;
 const ui = UI[lang];
 const nav = [
-  { key: "compagnia", href: lp(lang, "/#compagnia"), label: ui.nav.compagnia },
   { key: "scarica", href: lp(lang, "/scarica/"), label: ui.nav.scarica },
   { key: "guide", href: lp(lang, "/guide/"), label: ui.nav.guide },
   { key: "domande", href: lp(lang, "/domande/"), label: ui.nav.domande },
-  { key: "novita", href: lp(lang, "/novita/"), label: ui.nav.novita },
 ];
 const switchHref = otherPath(lang, Astro.url.pathname);
 ---
@@ -47,7 +45,7 @@ const switchHref = otherPath(lang, Astro.url.pathname);
       {
         !tool && (
           <>
-            {/* The rehearsals are a tool to use, not a page to read: a button apart from the menu, with the
+            {/* The rehearsals are a tool to use, not a page to read: they stand apart from the menu, with the
                 yes / maybe / no of their calendar. */}
             <a class="top__prove" href={lp(lang, "/prove/")} aria-current={current === "prove" ? "page" : undefined} aria-label={ui.proveGo}>
               <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true">
