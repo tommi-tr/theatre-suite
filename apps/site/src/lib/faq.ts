@@ -29,7 +29,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: "Are the apps free?",
-            a: `Yes, they are free. They come from amateur theatre and for amateur theatre, for people who do theatre out of passion in their free time. If you would like to support the work, you can <a href="${DONATE_URL}">buy me a coffee with PayPal</a>.`,
+            a: `Yes, they are free. They come from amateur theatre and for amateur theatre, for people who do theatre out of passion in their free time. If you would like to support the work, you can <a href="${DONATE_URL}">make an offering with PayPal</a>.`,
           },
           {
             q: "Are my files really mine?",
@@ -100,7 +100,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: "Le app sono gratuite?",
-          a: `Sì, sono gratuite. Nascono dal teatro amatoriale e per il teatro amatoriale, per chi fa teatro per passione nel proprio tempo libero. Se ti va di sostenere il lavoro, puoi <a href="${DONATE_URL}">offrirmi un caffè con PayPal</a>.`,
+          a: `Sì, sono gratuite. Nascono dal teatro amatoriale e per il teatro amatoriale, per chi fa teatro per passione nel proprio tempo libero. Se ti va di sostenere il lavoro, puoi <a href="${DONATE_URL}">fare un'offerta con PayPal</a>.`,
         },
         {
           q: "I miei file sono davvero miei?",

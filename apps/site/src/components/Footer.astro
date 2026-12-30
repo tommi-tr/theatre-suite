@@ -1,5 +1,5 @@
 ---
-import { DONATE_URL, ISSUES_URL } from "../config";
+import { ISSUES_URL } from "../config";
 import { UI, lp, type Lang } from "../i18n";
 
 interface Props {
@@ -12,15 +12,6 @@ const ui = UI[lang];
 
 <footer class="foot">
   <div class="wrap foot__in">
-    <p>
-      <a class="coffee" href={DONATE_URL} target="_blank" rel="noopener">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
-          <path d="M17 10h1.500a2.500 2.500 0 0 1 0 5H17M8 3v2.500M12.500 3v2.500" />
-        </svg>
-        {ui.footCoffee}
-      </a>
-    </p>
     <p class="foot__links">
       <a href={lp(lang, "/mappa/")}>{ui.footMap}</a>
       <a href={lp(lang, "/novita/")}>{ui.footNews}</a>

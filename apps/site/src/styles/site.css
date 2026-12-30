@@ -1578,22 +1578,3 @@ a.row:hover .row__name {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
-/* "Buy me a coffee", above the links of the footer. */
-.coffee {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  height: 40px;
-  padding: 0 18px;
-  margin-bottom: 16px;
-  border: 1px solid var(--sb-line);
-  border-radius: 99px;
-  background: var(--sb-bg);
-  color: var(--text);
-  font-weight: 600;
-}
-
-.coffee:hover {
-  border-color: var(--sb);
-}
