@@ -1,8 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
-import { APPS, appText } from "../lib/apps";
-import { guidesFor } from "../lib/guides";
+import { APPS, appText, inkStyle } from "../lib/apps";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
@@ -10,22 +9,18 @@ const s = pick(
   lang,
   {
     title: "Guide",
-    desc: "Guide e consigli per installare e usare Theatre Suite.",
+    desc: "Le istruzioni delle app di Theatre Suite: suono, copioni, luci, regia dal vivo e proiezioni.",
     eyebrow: "Dietro le quinte",
-    h1: "Guide e consigli.",
-    lead: "Poche pagine, scritte per chi fa teatro. Si leggono in pochi minuti.",
-    manuals: "Istruzioni delle app",
-    manualsSub: "Una guida dettagliata per ogni app.",
+    h1: "Istruzioni delle app.",
+    lead: "Una guida per ogni app. Per installare la suite c'è la pagina Scarica.",
     faq: "Domande frequenti →",
   },
   {
     title: "Guides",
-    desc: "Guides and tips to install and use Theatre Suite.",
+    desc: "Instructions for the Theatre Suite apps: sound, scripts, lighting, live show control and projections.",
     eyebrow: "Behind the scenes",
-    h1: "Guides and tips.",
-    lead: "A few pages, written for people who do theatre. They take a few minutes to read.",
-    manuals: "App instructions",
-    manualsSub: "A detailed guide for every app.",
+    h1: "App instructions.",
+    lead: "One guide for every app. To install the suite, see the Download page.",
     faq: "Frequently asked questions →",
   },
 );
@@ -39,21 +34,6 @@ const s = pick(
       <p class="lead">{s.lead}</p>
     </div>
     <div class="section" style="padding-top: 40px">
-      <div class="cards">
-        {
-          guidesFor(lang).map((guide) => (
-            <a class="card" href={lp(lang, `/guide/${guide.slug}/`)}>
-              <span class="card__tag">{guide.section}</span>
-              <span class="card__title">{guide.title}</span>
-              <span class="card__text">{guide.description}</span>
-            </a>
-          ))
-        }
-      </div>
-      <div class="section__head" style="margin-top: 56px">
-        <h2>{s.manuals}</h2>
-        <p>{s.manualsSub}</p>
-      </div>
       <ul class="rows">
         {
           APPS.map((app) => (
@@ -61,7 +41,7 @@ const s = pick(
               <a class="row row--slim" href={lp(lang, `/app/${app.slug}/istruzioni/`)}>
                 <AppLogo app={app} size={36} />
                 <span class="row__name row__name--sm">{app.name}</span>
-                <span class="row__role" style={`color: ${app.accent}`}>{appText(app, lang).role}</span>
+                <span class="row__role app-ink" style={inkStyle(app)}>{appText(app, lang).role}</span>
               </a>
             </li>
           ))

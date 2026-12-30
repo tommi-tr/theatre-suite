@@ -23,7 +23,8 @@ Pagine statiche (Astro 7) più una funzione per gli indirizzi sotto `/api/`. Spe
 - `src/prove/`: le pagine delle prove online (Preact). Testi in `strings.ts`, stile in `src/styles/prove.css`.
 - `src/server/`: tutto ciò che risponde sotto `/api/`: archivio (`store.ts`: memoria, file, Postgres di Neon), chiavi, controlli, rilasci. Gli indirizzi sono in `src/pages/api/`.
 - `packages/rehearsals`: le regole delle prove (piano, messaggi, `.ics`, lettura di `.bardo`), senza browser né server.
-- `src/content/guide/*.md`: le guide. Il nome del file è l'indirizzo. Intestazione: `title`, `description`, `section`, `order`, `next` (facoltativo).
+- `src/components/InstallSteps.astro`: i passi per installare, nella pagina Scarica, nelle due lingue.
+- `public/theme.js`: tema chiaro e scuro.
 - `src/lib/faq.ts`: le domande frequenti.
 - `src/styles/site.css`: tutti gli stili del sito. Colori e caratteri vengono da `packages/ui/src/tokens.css`, gli stessi delle app.
 

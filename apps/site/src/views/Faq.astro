@@ -6,12 +6,28 @@ import { pick, type Lang } from "../i18n";
 const { lang } = Astro.props as { lang: Lang };
 const s = pick(
   lang,
-  { eyebrow: "Domande dal pubblico", h1: "Domande frequenti.", title: "Domande frequenti", desc: "Le risposte alle domande più comuni su Theatre Suite." },
-  { eyebrow: "Questions from the audience", h1: "Frequently asked questions.", title: "FAQ", desc: "Answers to the most common questions about Theatre Suite." },
+  { eyebrow: "Domande dal pubblico", h1: "Domande frequenti.", title: "Domande frequenti", desc: "Theatre Suite è gratis? I file restano tuoi? Serve internet? Le risposte alle domande più comuni sulle app per il teatro." },
+  { eyebrow: "Questions from the audience", h1: "Frequently asked questions.", title: "FAQ", desc: "Is Theatre Suite free? Do your files stay yours? Do you need internet? Answers to the most common questions about the theatre apps." },
 );
 ---
 
-<Base lang={lang} title={s.title} description={s.desc} current="domande">
+<Base
+  lang={lang}
+  title={s.title}
+  description={s.desc}
+  current="domande"
+  data={{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqGroups(lang).flatMap((group) =>
+      group.items.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a.replace(/<[^>]+>/g, "") },
+      })),
+    ),
+  }}
+>
   <div class="wrap">
     <div class="pagehead">
       <div class="eyebrow">{s.eyebrow}</div>

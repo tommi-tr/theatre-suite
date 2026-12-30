@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
-import { appText, type AppInfo } from "../lib/apps";
+import { appText, type AppInfo, inkStyle } from "../lib/apps";
 import { formatDate, installerOf, latestFor, macOf } from "../lib/releases";
 import { lp, pick, type Lang } from "../i18n";
 
@@ -23,6 +23,7 @@ const s = pick(
     how: "Si installa dal launcher",
     howText: `Apri Theatre Suite, scegli ${app.name} e premi Installa.`,
     all: "← Tutte le app",
+    seo: "App gratuita di Theatre Suite per il teatro amatoriale.",
   },
   {
     eyebrow: "The app",
@@ -36,11 +37,16 @@ const s = pick(
     how: "Installed from the launcher",
     howText: `Open Theatre Suite, choose ${app.name} and press Install.`,
     all: "← All apps",
+    seo: "A free Theatre Suite app for amateur theatre.",
   },
 );
 ---
 
-<Base lang={lang} title={app.name} description={`${app.name}: ${text.summary}`}>
+<Base
+  lang={lang}
+  title={`${app.name}: ${text.role.toLowerCase()}`}
+  description={`${app.name}: ${text.summary} ${s.seo}`}
+>
   <div class="wrap wrap--narrow">
     <div class="pagehead">
       <div class="eyebrow">{s.eyebrow} · {text.role}</div>
@@ -48,7 +54,7 @@ const s = pick(
         <AppLogo app={app} size={72} />
         <h1 class="title">{app.name}</h1>
       </div>
-      <p class="lead" style={`color: ${app.accent}; font-weight: 500`}>{text.summary}</p>
+      <p class="lead app-ink" style={`${inkStyle(app)}; font-weight: 500`}>{text.summary}</p>
       <div class="chips">
         {
           release && systems.length > 0 ? (

@@ -116,3 +116,4 @@
 2026-12-30 · Launcher · File recenti (chiesto da Tommaso): si leggono gli elenchi che le app hanno già, senza cambiarle; non avendo l'ora di apertura, prima l'ultimo file di ogni app. La scheda del launcher si chiama "Launcher" perché "Theatre Suite" è il titolo della pagina.
 2026-12-30 · Launcher · Con le versioni Beta accese il controllo delle novità è a ogni apertura (chiesto da Tommaso): una Beta appena uscita non si vedeva fino al controllo settimanale. Il controllo settimanale spento vale anche qui.
 2026-12-30 · Tutte · Il Mac si costruisce solo per le versioni stabili, dopo le prove su Windows (chiesto da Tommaso: i Mac costano di più): niente build Mac su push e PR.
+- 30/12/2026 · Sito · Installazione tutta in `/scarica/` (tolte le tre pagine guida, con rimando dai vecchi indirizzi); tema chiaro/scuro che segue il computer.

@@ -15,8 +15,8 @@ export interface FaqGroup {
 }
 
 export function faqGroups(lang: Lang): FaqGroup[] {
-  const win = lp(lang, "/guide/windows-ha-protetto-il-pc/");
-  const mac = lp(lang, "/guide/primo-avvio-su-mac/");
+  const win = lp(lang, "/scarica/#windows");
+  const mac = lp(lang, "/scarica/#mac");
   const priv = lp(lang, "/privacy/");
   const prove = lp(lang, "/prove/");
   if (lang === "en") {
