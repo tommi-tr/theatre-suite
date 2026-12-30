@@ -22,7 +22,7 @@ const s = pick(
 ---
 
 <Base lang={lang} title={s.title} description={s.desc}>
-  <div class="wrap wrap--narrow">
+  <div class="wrap">
     <div class="pagehead">
       <div class="eyebrow">{s.title}</div>
       <h1 class="title">{s.h1}</h1>
@@ -31,7 +31,7 @@ const s = pick(
 
     {
       lang === "it" ? (
-        <div class="plain" style="padding-top: 8px">
+        <div class="plain legal">
           <h2>Le app</h2>
           <p>
             Le app funzionano sul tuo computer, anche senza internet. Non mandano i tuoi file, i tuoi spettacoli o i tuoi dati a
@@ -128,7 +128,7 @@ const s = pick(
           </p>
         </div>
       ) : (
-        <div class="plain" style="padding-top: 8px">
+        <div class="plain legal">
           <h2>The apps</h2>
           <p>
             The apps work on your computer, even without internet. They do not send your files, your shows or your data to anyone,

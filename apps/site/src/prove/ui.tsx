@@ -308,7 +308,7 @@ export function Care({ t }: { t: Strings }) {
 /** The whole page instead of the content: link not valid, service not active. */
 export function Notice({ title, text, href, link }: { title: string; text: string; href?: string; link?: string }) {
   return (
-    <div class="wrap wrap--narrow pv-notice" role="status">
+    <div class="wrap pv-notice" role="status">
       <h1 class="title">{title}</h1>
       <p class="lead">{text}</p>
       {href && (
