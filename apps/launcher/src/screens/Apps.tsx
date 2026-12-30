@@ -2,13 +2,16 @@ import { useLang, useT } from "@theatre-suite/core";
 import { Button, Icon } from "@theatre-suite/ui";
 import { AppIcon, LauncherMark } from "../components/AppLogos";
 import { Menu, type MenuItem } from "../components/Menu";
-import { APPS, type AppDef, LAUNCHER_ID } from "../lib/apps";
+import { APPS, type AppDef, appName, LAUNCHER_ID } from "../lib/apps";
+import { openLink } from "../lib/api";
+import { fmtDate } from "../lib/format";
+import { SITE_URL } from "../lib/site";
 import { plural } from "../lib/text";
 import type { AppStatus, AppsView, InstallProgress } from "../lib/types";
 import { headline, isBeta, newestVersion, updateOf, updatesOf } from "../lib/view";
 import { isBusy, useStore } from "../state/store";
 
-/** The only page: how the suite is, one card per app, the launcher itself. */
+/** The only page: the launcher and how the suite is, one card per app, the files opened lately, the site. */
 export function AppsScreen() {
   const t = useT();
   const apps = useStore((s) => s.apps);
@@ -17,13 +20,20 @@ export function AppsScreen() {
     <div className="ln-page">
       <Header apps={apps} />
       <div className="ln-grid">
+        <LauncherCard app={apps.launcher} />
         {APPS.map((def) => {
           const app = apps.apps.find((a) => a.id === def.id);
           return app ? <AppCard key={def.id} def={def} app={app} checked={apps.checkedAt > 0} /> : null;
         })}
       </div>
-      <LauncherRow app={apps.launcher} />
+      <Recent />
       <footer className="ln-foot">
+        <p className="ln-foot__site">
+          {t("On the website: guides, frequently asked questions and rehearsal planning.")}{" "}
+          <button type="button" className="ln-textlink" onClick={() => void openSite()}>
+            {t("Go to the website")}
+          </button>
+        </p>
         <p>
           <Icon name="lock" size={12} />
           {t("Works without internet. Your files stay on your computer and do not train AI.")}
@@ -39,6 +49,7 @@ export function AppsScreen() {
   );
 }
 
+/** The name of the program, and on the other side how the suite is, next to what can be done about it. */
 function Header({ apps }: { apps: AppsView }) {
   const t = useT();
   const lang = useLang();
@@ -50,26 +61,93 @@ function Header({ apps }: { apps: AppsView }) {
   const updates = updatesOf(apps);
   return (
     <header className="ln-head">
-      <span className={`ln-head__sign ln-head__sign--${h.tone}`}>
-        <Icon name={h.tone === "ok" ? "check" : h.tone === "new" ? "download" : h.tone === "off" ? "wifi" : "grid"} size={18} strokeWidth={2.2} />
-      </span>
-      <div className="ln-head__text" role="status">
-        <h1>{h.title}</h1>
-        <p>{h.detail}</p>
+      <div className="ln-brand">
+        <LauncherMark size={48} />
+        <div>
+          <h1>Theatre Suite</h1>
+          <p>{t("The apps for your theatre")}</p>
+        </div>
       </div>
-      <Button icon="sync" disabled={busy} onClick={() => void checkUpdates()}>
-        {t("Check now")}
-      </Button>
-      {waiting > 0 ? (
-        <Button variant="primary" icon="download" disabled>
-          {plural(t, waiting, "1 more update waiting", "{n} more updates waiting")}
+      <div className="ln-check-now">
+        <div className={`ln-status ln-status--${h.tone}`} role="status">
+          <span className="ln-status__sign">
+            <Icon name={h.tone === "ok" ? "check" : h.tone === "new" ? "download" : h.tone === "off" ? "wifi" : "grid"} size={14} strokeWidth={2.4} />
+          </span>
+          <div>
+            <strong>{h.title}</strong>
+            <span>{h.detail}</span>
+          </div>
+        </div>
+        <Button icon="sync" disabled={busy} onClick={() => void checkUpdates()}>
+          {t("Check now")}
         </Button>
-      ) : updates.length > 1 && h.tone !== "off" ? (
-        <Button variant="primary" icon="download" disabled={busy} onClick={() => setDialog({ kind: "installAll", items: updates })}>
-          {t("Update everything ({n})", { n: updates.length })}
-        </Button>
-      ) : null}
+        {waiting > 0 ? (
+          <Button variant="primary" icon="download" disabled>
+            {plural(t, waiting, "1 more update waiting", "{n} more updates waiting")}
+          </Button>
+        ) : updates.length > 1 && h.tone !== "off" ? (
+          <Button variant="primary" icon="download" disabled={busy} onClick={() => setDialog({ kind: "installAll", items: updates })}>
+            {t("Update everything ({n})", { n: updates.length })}
+          </Button>
+        ) : null}
+      </div>
     </header>
+  );
+}
+
+/** The launcher itself: the first card, with the same information as an app. */
+function LauncherCard({ app }: { app: AppStatus }) {
+  const t = useT();
+  return (
+    <article className="ln-card ln-card--self">
+      <div className="ln-card__top">
+        <LauncherMark size={44} />
+        <div className="ln-card__titles">
+          <h2>Launcher</h2>
+          <p>{t("Installs and updates the apps")}</p>
+        </div>
+        <AppMenu app={app} />
+      </div>
+      <div className="ln-card__state">
+        <State app={app} checked />
+      </div>
+      <div className="ln-card__actions">
+        <Actions app={app} />
+      </div>
+    </article>
+  );
+}
+
+/** The files opened lately in the apps: one click opens them again. */
+function Recent() {
+  const t = useT();
+  const lang = useLang();
+  const recent = useStore((s) => s.recent);
+  const open = useStore((s) => s.openRecent);
+  return (
+    <section className="ln-recent" aria-labelledby="ln-recent-title">
+      <h2 id="ln-recent-title">{t("Recent files")}</h2>
+      {recent.length === 0 ? (
+        <p>{t("The files you open in the apps will appear here.")}</p>
+      ) : (
+        <ul>
+          {recent.map((f) => {
+            const detail = [appName(f.app), f.folder, f.modified ? t("changed {date}", { date: fmtDate(new Date(f.modified * 1000), lang) }) : ""].filter(Boolean).join(" · ");
+            return (
+              <li key={`${f.app}:${f.path}`}>
+                <button type="button" title={f.path} onClick={() => void open(f)}>
+                  <AppIcon id={f.app} size={30} />
+                  <span>
+                    <strong>{f.name}</strong>
+                    <small>{detail}</small>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -95,23 +173,7 @@ function AppCard({ def, app, checked }: { def: AppDef; app: AppStatus; checked: 
   );
 }
 
-/** Theatre Suite itself: the same information in one line, below the apps. */
-function LauncherRow({ app }: { app: AppStatus }) {
-  const t = useT();
-  return (
-    <section className="ln-self" aria-label="Theatre Suite">
-      <LauncherMark size={30} />
-      <div className="ln-self__text">
-        <strong>Theatre Suite</strong>
-        <span>{t("This program")}</span>
-      </div>
-      <State app={app} checked />
-      <span className="ln-grow" />
-      <Actions app={app} />
-      <AppMenu app={app} />
-    </section>
-  );
-}
+const openSite = () => openLink(SITE_URL);
 
 /** Installed version and state, always in words. */
 function State({ app, checked }: { app: AppStatus; checked: boolean }) {
@@ -163,6 +225,10 @@ function Actions({ app }: { app: AppStatus }) {
       {app.id !== LAUNCHER_ID ? (
         <Button icon="playF" onClick={() => void open(app.id)}>
           {t("Open")}
+        </Button>
+      ) : !update && app.versions.length > 0 ? (
+        <Button icon="history" onClick={() => setDialog({ kind: "versions", app: app.id })}>
+          {t("What's new")}
         </Button>
       ) : null}
       {update ? (

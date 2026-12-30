@@ -3,7 +3,7 @@ import { api, onEvent } from "../lib/api";
 import { appName } from "../lib/apps";
 import { tr } from "../i18n";
 import { explain } from "../lib/text";
-import type { AppsView, InstallProgress, Preferences } from "../lib/types";
+import type { AppsView, InstallProgress, Preferences, RecentFile } from "../lib/types";
 import type { Install } from "../lib/view";
 
 export type DialogState =
@@ -18,6 +18,8 @@ export type DialogState =
 interface Store {
   preferences: Preferences | null;
   apps: AppsView | null;
+  /** Files opened lately in the apps. */
+  recent: RecentFile[];
   checking: boolean;
   /** An installation in progress (one at a time). */
   installing: InstallProgress | null;
@@ -38,6 +40,7 @@ interface Store {
   checkUpdates: () => Promise<void>;
   open: (app: string) => Promise<void>;
   showInFolder: (app: string) => Promise<void>;
+  openRecent: (file: RecentFile) => Promise<void>;
   /** Installs these one after the other. One that fails does not stop the others. */
   install: (items: Install[]) => Promise<void>;
   uninstall: (app: string) => Promise<void>;
@@ -49,10 +52,18 @@ export const isBusy = (s: Pick<Store, "installing" | "removing" | "checking">) =
 
 export const useStore = create<Store>((set, get) => {
   const fail = (e: unknown) => get().showToast(explain(tr, e), "error");
+  const loadRecent = async () => {
+    try {
+      set({ recent: await api.recentFiles() });
+    } catch {
+      /* the page simply stays as it was */
+    }
+  };
 
   return {
     preferences: null,
     apps: null,
+    recent: [],
     checking: false,
     installing: null,
     queue: [],
@@ -69,6 +80,7 @@ export const useStore = create<Store>((set, get) => {
       });
       try {
         set({ apps: await api.appsStatus() });
+        void loadRecent();
         // The weekly check: only if the person left it on and a week has passed.
         const checked = await api.updatesCheckIfDue();
         if (checked && !isBusy(get())) set({ apps: checked });
@@ -93,6 +105,7 @@ export const useStore = create<Store>((set, get) => {
 
     refresh: async () => {
       if (isBusy(get())) return;
+      void loadRecent();
       try {
         const apps = await api.appsStatus();
         // The reason of the last failed check stays until the next check.
@@ -122,6 +135,14 @@ export const useStore = create<Store>((set, get) => {
       });
     },
 
+    openRecent: async (file) => {
+      get().showToast(tr("Opening {name}…", { name: file.name }));
+      await api.appOpenRecent(file.app, file.path).catch((e) => {
+        fail(e);
+        void get().refresh();
+      });
+    },
+
     showInFolder: async (app) => {
       await api.appShowInFolder(app).catch(fail);
     },
@@ -144,6 +165,7 @@ export const useStore = create<Store>((set, get) => {
         if (items.length > 1 && done === items.length) get().showToast(tr("All the updates are installed."));
       } finally {
         set({ installing: null, queue: [] });
+        void loadRecent();
       }
     },
 
@@ -157,6 +179,7 @@ export const useStore = create<Store>((set, get) => {
         fail(e);
       } finally {
         set({ removing: null });
+        void loadRecent();
       }
     },
 

@@ -1,6 +1,10 @@
 # 07 — Launcher (Theatre Suite)
 
 ## Stato attuale (aggiornare a fine lavoro)
+**0.7.0** (30/12/2026): pagina riorganizzata (nome in alto, stato accanto a "Controlla ora", sei schede 3×2: Launcher, Bardo, Diaframma, Granvelo, Video, Cue), **File recenti** e collegamento al sito.
+- Provato su Linux (test e schermate). **Da provare su Windows**: aprire un file recente con l'app chiusa e con l'app già aperta. **Da provare su Mac**: lo stesso.
+- **Limite**: le app non annotano quando un file è stato aperto. L'elenco intreccia i loro elenchi (prima l'ultimo di ogni app, poi i penultimi), a parità di giro dal file modificato più di recente. Mostra al massimo 6 file, solo di app installate e solo se il file esiste.
+
 **0.6.1** (30/12/2026): Cantinella tolta dall'elenco. Chi l'ha installata la tiene; per toglierla si usano le impostazioni di Windows, il launcher non la vede più.
 
 **0.6.0** (29/12/2026): **versioni Beta**, spente all'inizio (Impostazioni → Versioni Beta). Da accese compaiono nell'elenco e tra gli aggiornamenti con il segno "Beta"; prima di installarle un avviso consiglia di lavorare su una copia dei file. Provato su Linux (test e schermate); **da provare** con una Beta vera.
@@ -15,13 +19,13 @@
 Note tecniche: `docs/launcher/ARCHITECTURE.md`. Porta di sviluppo 1424.
 
 ## Cosa fa
-Una sola schermata, **le app della suite**. I file dell'utente non passano dal launcher: si aprono dalle app.
+Una sola schermata, **le app della suite**. Il launcher non modifica i file dell'utente: dei recenti legge gli elenchi delle app e chiede all'app di aprirli.
 
-- **In alto, come sta la suite**: "Tutto aggiornato", "2 aggiornamenti disponibili", "Nessuna connessione a internet" (le app si aprono lo stesso), "Installa le app che ti servono"; sotto, la data dell'ultimo controllo. A destra **Controlla ora** e, con almeno due aggiornamenti, **Aggiorna tutto**.
-- **Una scheda per app**: logo, nome, cosa fa in poche parole, versione installata, stato in parole (Aggiornata · È uscita la x · Resti su questa · Non installata), pulsanti **Apri**, **Aggiorna** o **Installa**. Filetto del colore dell'app se è installata, grigio se non lo è.
+- **In alto**: il nome Theatre Suite; a destra come sta la suite ("Tutto aggiornato", "2 aggiornamenti disponibili", "Nessuna connessione a internet", "Installa le app che ti servono", con la data dell'ultimo controllo), **Controlla ora** e, con almeno due aggiornamenti, **Aggiorna tutto**. La barra del titolo non ripete il nome.
+- **Sei schede**, in quest'ordine: **Launcher** (questo programma), Bardo, Diaframma, Granvelo, Video, Cue. Logo, nome, cosa fa, versione, stato in parole (Aggiornata · È uscita la x · Resti su questa · Non installata), pulsanti **Apri**, **Aggiorna** o **Installa**; la scheda Launcher, senza aggiornamenti, ha **Novità**.
 - **Menu "…" della scheda**: *Tutte le versioni e le novità* (data, note, "Pronta anche senza internet", Installa/Reinstalla per ogni versione, anche vecchia) · *Resta su questa versione* / *Proponi di nuovo gli aggiornamenti* · *Mostra nella cartella* · *Disinstalla…*
-- **Riga Theatre Suite** sotto le app: versione, stato, aggiornamento e versioni del launcher stesso.
-- **In fondo**: frase offline, crediti, **Scrivici** (feedback).
+- **File recenti**: ultimi file aperti nelle app (`recentFiles` nel `settings.json` di ciascuna, `crates/launcher-core/src/recent.rs`); un clic li apre nell'app. Il lato nativo apre solo file presenti in quell'elenco.
+- **In fondo**: collegamento al sito (guide, domande frequenti, organizzazione prove; indirizzo in `apps/launcher/src/lib/site.ts`), frase offline, crediti, **Scrivici** (feedback).
 - **Impostazioni**: lingua, aspetto, controllo settimanale, versioni Beta.
 
 ## Regole

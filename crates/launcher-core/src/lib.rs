@@ -7,6 +7,7 @@ pub mod files;
 pub mod install;
 pub mod net;
 pub mod platform;
+pub mod recent;
 pub mod settings;
 pub mod sources;
 pub mod update_check;

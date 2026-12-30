@@ -1,7 +1,7 @@
 import { CUE_LOGO, DIAFRAMMA_LOGO, GRANVELO_LOGO, VIDEO_LOGO } from "@theatre-suite/ui";
 
 /**
- * The apps of the suite as the interface shows them. A new app = a new row here, one in
+ * The apps of the suite as the interface shows them, in the order of the cards (after the launcher's own). A new app = a new row here, one in
  * `crates/launcher-core/src/apps.rs` and the translation of `about` in `i18n/it.ts` (tests check both).
  */
 export interface AppDef {
@@ -16,19 +16,19 @@ export interface AppDef {
 
 export const APPS: AppDef[] = [
   {
-    id: "diaframma",
-    name: "Diaframma",
-    about: "Music and effects of the show, on cue",
-    accent: { dark: "#8e80ff", light: "#5442e0" },
-    logo: { a: DIAFRAMMA_LOGO.accent, b: DIAFRAMMA_LOGO.ink, accentColor: DIAFRAMMA_LOGO.color },
-  },
-  {
     id: "bardo",
     name: "Bardo",
     about: "Write, revise and print the script",
     // Copper, as in the app itself (02_design.md). Same drawing as the app icon: character names in copper, lines in ink.
     accent: { dark: "#f2955e", light: "#a9501f" },
     logo: { a: "M18 28H31M18 50H29M18 72H33", b: "M41 28H82M41 36H66M41 50H82M41 58H74M41 72H78", accentColor: "#c8642c" },
+  },
+  {
+    id: "diaframma",
+    name: "Diaframma",
+    about: "Music and effects of the show, on cue",
+    accent: { dark: "#8e80ff", light: "#5442e0" },
+    logo: { a: DIAFRAMMA_LOGO.accent, b: DIAFRAMMA_LOGO.ink, accentColor: DIAFRAMMA_LOGO.color },
   },
   {
     id: "granvelo",

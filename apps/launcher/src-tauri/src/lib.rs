@@ -1,13 +1,14 @@
 //! Theatre Suite launcher — native side.
 //!
 //! This file only forwards commands from the interface to `launcher-core`, which holds the real logic and is tested on
-//! its own. The launcher writes only inside its own data folder; it contacts the internet only for the check of the
+//! its own. The launcher writes only inside its own data folder (from the apps' folders it only reads the recent files); it contacts the internet only for the check of the
 //! versions the person allowed and to download an installer they asked for (docs/launcher/ARCHITECTURE.md).
 
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use launcher_core::apps::{KnownApp, LAUNCHER_ID, app_by_id};
+use launcher_core::apps::{KNOWN_APPS, KnownApp, LAUNCHER_ID, app_by_id};
+use launcher_core::recent::{self, RecentFile};
 use launcher_core::settings::{Preferences, Settings};
 use launcher_core::update_check::{self, Cache};
 use launcher_core::view::{self, AppsView};
@@ -40,6 +41,11 @@ impl Ctx {
         let mut settings = self.settings();
         change(&mut settings);
         settings.save(&self.settings_file())
+    }
+
+    /// The folder that holds the data folders of all the apps (next to the launcher's own).
+    fn apps_data(&self) -> &std::path::Path {
+        self.data.parent().unwrap_or(&self.data)
     }
 
     fn view(&self, app: &AppHandle) -> AppsView {
@@ -94,6 +100,23 @@ fn app_launch(app_id: String) -> Result<()> {
 #[tauri::command(async)]
 fn app_show_in_folder(app_id: String) -> Result<()> {
     platform::show_in_folder(&installed(&app_id)?.program)
+}
+
+// ------------------------------------------------------------ recent files
+
+/// The files opened lately in the installed apps.
+#[tauri::command(async)]
+fn recent_files(ctx: State<Ctx>) -> Vec<RecentFile> {
+    recent::list(ctx.apps_data(), KNOWN_APPS.iter().filter(|a| platform::find(a).is_some()))
+}
+
+/// Opens one of those files with its app. Only a file that is in the app's own list is accepted.
+#[tauri::command(async)]
+fn app_open_recent(ctx: State<Ctx>, app_id: String, path: String) -> Result<()> {
+    if !recent::of_app(ctx.apps_data(), known(&app_id)?).iter().any(|f| f.path == path) {
+        return Err("The file is no longer there".into());
+    }
+    platform::open_file(&installed(&app_id)?.program, std::path::Path::new(&path))
 }
 
 #[derive(Serialize, Clone)]
@@ -229,6 +252,8 @@ pub fn run() {
             apps_status,
             app_launch,
             app_show_in_folder,
+            recent_files,
+            app_open_recent,
             app_install,
             app_uninstall,
             app_hold,

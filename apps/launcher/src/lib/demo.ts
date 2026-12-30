@@ -1,5 +1,5 @@
 import { APPS, LAUNCHER_ID, appName } from "./apps";
-import type { AppStatus, AppsView, Preferences, VersionInfo } from "./types";
+import type { AppStatus, AppsView, Preferences, RecentFile, VersionInfo } from "./types";
 import { compareVersions } from "./view";
 
 /**
@@ -39,7 +39,7 @@ const version = (v: string, i: number): VersionInfo => ({
 });
 
 /** Installed version of each app, by its place in the list (others: the newest one). */
-const INSTALLED: (string | null)[] = ["0.3.2", "0.4.0", null, "0.3.2"];
+const INSTALLED: (string | null)[] = ["0.4.0", "0.3.2", "0.3.2", null];
 const HELD = new Set(["granvelo"]);
 
 const versions = scene === "never" ? [] : [BETA, "0.4.0", "0.3.2", "0.3.0", "0.2.1"].map(version);
@@ -79,6 +79,17 @@ function change(id: string, patch: Partial<AppStatus>): AppsView {
   return shown();
 }
 
+const recent = (app: string, name: string, folder: string, days: number): RecentFile => ({ app, name, folder, path: `C:\\Teatro\\${folder}\\${name}`, modified: now - days * day });
+
+const RECENT = [
+  recent("cue", "Amleto — serata", "Amleto", 0),
+  recent("bardo", "Amleto", "Amleto", 1),
+  recent("diaframma", "Musiche Amleto", "Amleto", 4),
+  recent("video", "Fondali", "Locandiera", 9),
+  recent("granvelo", "Luci sala grande", "Locandiera", 12),
+  recent("bardo", "La locandiera", "Locandiera", 40),
+];
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function demo(cmd: string, args: Record<string, unknown> = {}): Promise<unknown> {
@@ -88,6 +99,8 @@ export async function demo(cmd: string, args: Record<string, unknown> = {}): Pro
     case "settings_load": return preferences;
     case "settings_save": preferences = args.preferences as Preferences; return;
     case "apps_status": return shown();
+    case "recent_files": return scene === "new" || scene === "never" ? [] : RECENT.filter((f) => apps.apps.some((a) => a.id === f.app && a.installed));
+    case "app_open_recent": return;
     case "updates_check_if_due": return null;
     case "updates_check":
       await wait(700);

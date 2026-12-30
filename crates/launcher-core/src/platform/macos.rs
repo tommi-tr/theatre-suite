@@ -55,6 +55,11 @@ pub fn start(program: &Path) -> Result<()> {
     if tool("/usr/bin/open", &[program.as_os_str()]) { Ok(()) } else { Err("The app could not be started".into()) }
 }
 
+/// Opens a document with an app, also when it is already open.
+pub fn open_file(program: &Path, file: &Path) -> Result<()> {
+    if tool("/usr/bin/open", &["-a".as_ref(), program.as_os_str(), file.as_os_str()]) { Ok(()) } else { Err("The app could not be started".into()) }
+}
+
 pub fn show_in_folder(program: &Path) -> Result<()> {
     if tool("/usr/bin/open", &["-R".as_ref(), program.as_os_str()]) { Ok(()) } else { Err("The folder could not be opened".into()) }
 }
@@ -182,7 +187,7 @@ pub fn uninstall(app: &KnownApp) -> Result<()> {
 mod tests {
     use super::*;
 
-    const APP: KnownApp = KnownApp { id: "bardo", name: "Bardo" };
+    const APP: KnownApp = KnownApp { id: "bardo", name: "Bardo", extension: "bardo" };
 
     /// A tiny signed app, packed as the releases are.
     fn package(dir: &Path, id: &str, version: &str) -> PathBuf {

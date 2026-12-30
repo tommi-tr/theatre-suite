@@ -12,6 +12,7 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - Installer non firmati: "Windows ha protetto il PC" → Ulteriori informazioni → Esegui comunque (spiegato sul sito, in guida e in una finestra sulla home).
 
 ## Problemi aperti
+- **Indirizzo del sito**: `suite.tomru.it` non risponde ancora; il collegamento nel launcher punta a `theatre-suite.vercel.app` (`apps/launcher/src/lib/site.ts`): cambiarlo quando il dominio è attivo.
 - **Nessuna prova su Windows reale** di: rilevamento app del launcher, installazione silenziosa `/S`, aggiornamento del launcher, "Torna al launcher" (registro, primo piano, Ctrl+Maiusc+L), Windows "pulito" senza amministratore; estensione Chrome di Diaframma; **Cue** (finestre di sistema, recupero dopo crash, rete vera con due PC).
 - **Cue, rimandati** (13): pedale Arduino, telefoni dei camerini, PDF con le note, spegnimento dei proiettori dalla rete (PJLink).
 - Bardo: possibile anomalia tra due pagine con battuta vuota (non riprodotta). Diaframma: VLC solo con scorciatoie predefinite; MP3/AAC ~15 ms; linea del pallino sopra "USCITE".
