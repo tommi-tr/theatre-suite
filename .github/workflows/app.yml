@@ -3,7 +3,8 @@ name: App build
 # The one recipe every app uses: checks, the Windows installer, the macOS app, and the release when it is asked for:
 # by hand ("Run workflow" with `release`: beta or stable) or with a tag. A beta is a pre-release of GitHub with a plain
 # version number; when it has been tried, promote.yml makes it a normal release with the same files.
-# Called by <app>.yml. A release appears only when both systems are ready, so the launcher never sees half of one.
+# Called by <app>.yml. A stable release appears only when both systems are ready. A beta is for Windows alone, where it is
+# tried: it never waits for a Mac. promote.yml adds the macOS app when the beta becomes stable.
 
 on:
   workflow_call:
@@ -109,6 +110,7 @@ jobs:
 
   macos:
     name: macOS app
+    if: inputs.release != 'beta'
     # Named, not "latest": the newest image often waits hours for a free computer. GitHub cancels a job that finds no Mac
     # in 15 minutes: "Re-run failed jobs" then asks for the other kind, with an Intel processor (free as well; never the
     # "-large" ones, which are paid). The app is the same: it is built for both processors.
@@ -158,7 +160,10 @@ jobs:
   publish:
     name: Release
     needs: [checks, windows, macos]
-    if: inputs.release != '' || startsWith(github.ref, format('refs/tags/{0}-v', inputs.app))
+    if: >-
+      ${{ !cancelled() && needs.checks.result == 'success' && needs.windows.result == 'success'
+      && (needs.macos.result == 'success' || inputs.release == 'beta')
+      && (inputs.release != '' || startsWith(github.ref, format('refs/tags/{0}-v', inputs.app))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -168,6 +173,7 @@ jobs:
           name: ${{ inputs.app }}-windows
           path: files
       - uses: actions/download-artifact@v8
+        if: inputs.release != 'beta'
         with:
           name: ${{ inputs.app }}-macos
           path: files
