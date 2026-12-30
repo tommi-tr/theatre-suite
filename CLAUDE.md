@@ -8,6 +8,7 @@ Tommaso non apre GitHub: installa, aggiorna e prova tutto **solo dal launcher**.
 - **Un lavoro è finito quando la versione si può installare dal launcher**, non quando il codice è su un ramo. Se cambia solo ciò che l'utente non vede (documenti, CI), basta l'unione in `main`.
 - **Beta o stabile lo decide Claude, volta per volta.** Stabile: modifica verificata dai test e dalla CI, a basso rischio. Beta: serve una prova che qui non si può fare (hardware, Windows o Mac veri, audio, proiettori, due PC), oppure cambia molto il modo di usare l'app o il formato dei file. Le Beta sono l'eccezione, e Tommaso non è obbligato a installarle: mai lasciare fermo un lavoro solo in attesa della sua prova senza dirglielo.
 - A Tommaso si dice solo: quale app e versione trova nel launcher, se è una Beta, e che cosa provare. Niente link a PR, rami o build, salvo se serve davvero un'azione che solo lui può fare (impostazioni del repository, pagamenti, segreti): allora un passo alla volta.
+- **Modifiche di grafica: prima l'anteprima in chat** (deciso da Tommaso il 30/12/2026). Schermate di `/?demo`, poi si unisce e si pubblica solo dopo il suo ok; più richieste insieme escono in una sola versione.
 - Si chiede prima solo per azioni che non si possono annullare: cancellare rilasci o la storia, cambiare la visibilità del repository, aprire il sito al pubblico.
 
 ## Prima di lavorare
