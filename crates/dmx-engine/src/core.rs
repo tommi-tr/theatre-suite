@@ -661,7 +661,13 @@ mod tests {
         c.advance(1.0);
         assert_eq!(c.frame()[0], 100);
         // "Indietro": back to 0 in 1 s, smoothly from 100.
-        let id = c.fade_to(&uni(&[]), tr(1.0, 1.0), Layout::all_intensity(UNIVERSE), 0, None);
+        let id = c.fade_to(
+            &uni(&[]),
+            tr(1.0, 1.0),
+            Layout::all_intensity(UNIVERSE),
+            0,
+            None,
+        );
         assert_eq!(id, 2);
         assert_eq!(c.frame()[0], 100);
         c.advance(1.5);

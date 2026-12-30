@@ -831,7 +831,7 @@ dependencies = [
 
 [[package]]
 name = "cue"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "audio-engine",
  "base64 0.23.1",
@@ -1733,7 +1733,7 @@ dependencies = [
 
 [[package]]
 name = "granvelo"
-version = "0.9.3"
+version = "0.10.0"
 dependencies = [
  "dmx-engine",
  "getrandom 0.4.4",

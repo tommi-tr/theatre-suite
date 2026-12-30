@@ -125,10 +125,7 @@ impl Analyzer {
         self.growth[self.at] = grown;
         self.at = (self.at + 1) % MEMORY;
         self.since_beat += 1.0 / HOPS_PER_SECOND;
-        if loud[0] > FLOOR * 2.0
-            && grown > 0.18
-            && grown > mean * 2.2
-            && self.since_beat > BEAT_GAP
+        if loud[0] > FLOOR * 2.0 && grown > 0.18 && grown > mean * 2.2 && self.since_beat > BEAT_GAP
         {
             self.since_beat = 0.0;
             self.beats = self.beats.wrapping_add(1);
@@ -210,9 +207,7 @@ mod tests {
             // A full sound first, so the gain of every band is known.
             for k in 0..RATE {
                 let t = k as f32 / RATE as f32 * std::f32::consts::TAU;
-                a.push(
-                    ((t * 60.0).sin() + (t * 900.0).sin() + (t * 9000.0).sin()) * 0.2,
-                );
+                a.push(((t * 60.0).sin() + (t * 900.0).sin() + (t * 9000.0).sin()) * 0.2);
             }
             for k in 0..RATE {
                 a.push((k as f32 / RATE as f32 * std::f32::consts::TAU * hz).sin() * 0.2);

@@ -35,11 +35,13 @@ const inkOf = (x: Token): Ink => {
 export function highlight(source: string): Piece[] {
   const out: Piece[] = [];
   let at = 0;
-  for (const x of tokenize(source)) {
+  const tokens = tokenize(source);
+  for (const [i, x] of tokens.entries()) {
     if (x.end <= x.start) continue;
     if (x.start > at) out.push({ text: source.slice(at, x.start), ink: "plain" });
     const text = source.slice(x.start, x.end);
-    const ink = inkOf(x);
+    // `red = 4s` in the brackets of a function is a characteristic, not the colour.
+    const ink = x.kind === "name" && tokens[i + 1]?.text === "=" ? "name" : inkOf(x);
     out.push(ink === "color" ? { text, ink, sample: COLORS[x.text] ?? text } : { text, ink });
     at = x.end;
   }

@@ -177,7 +177,11 @@ pub fn devices() -> Devices {
                 .map(|d| d.collect())
                 .unwrap_or_default(),
         ),
-        microphones: names(host.input_devices().map(|d| d.collect()).unwrap_or_default()),
+        microphones: names(
+            host.input_devices()
+                .map(|d| d.collect())
+                .unwrap_or_default(),
+        ),
     }
 }
 

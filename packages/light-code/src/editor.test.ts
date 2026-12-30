@@ -7,6 +7,10 @@ const at = (s: string, known = {}) => helpAt(s.replace("|", ""), s.indexOf("|"),
 const labels = (s: string, known = {}) => at(s, known).hints.map((h) => h.label);
 
 describe("colours of the words", () => {
+  it("a characteristic with the name of a colour is not a colour", () => {
+    expect(highlight("light(1) = semaphore(red=4s)").find((p) => p.text === "red")).toEqual({ text: "red", ink: "name" });
+  });
+
   it("give the source back as it was", () => {
     const sources = [...LIBRARY.flatMap((f) => f.examples), "light(1) = “red” ×  2 // nota è\n\n  è§ = ", ""];
     for (const s of sources) expect(highlight(s).map((p) => p.text).join("")).toBe(s);
