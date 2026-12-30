@@ -10,7 +10,7 @@ import { Answers } from "./tab-answers";
 import { Dates } from "./tab-dates";
 import { Plan } from "./tab-plan";
 import { Scenes } from "./tab-scenes";
-import { Ask, Button, Dialog, errorText, Field, Icon, LinkBox, Notice, Switch, TextBox, Toast, useRefresh, type ToastData } from "./ui";
+import { Ask, Button, Care, Dialog, errorText, Field, Icon, LinkBox, Notice, Switch, TextBox, Toast, useRefresh, type ToastData } from "./ui";
 
 /** What every tab of the organiser receives. */
 export interface TabProps {
@@ -128,6 +128,8 @@ function Organiser({ lang, store }: { lang: Lang; store: OrganiserStore }) {
           {errorText(t, store.problem)}
         </p>
       )}
+
+      <Care t={t} lang={lang} />
 
       {!kept && (
         <section class="pv-keep" aria-labelledby="keep">

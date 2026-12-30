@@ -2738,3 +2738,21 @@ textarea.pv-input {
     break-inside: avoid;
   }
 }
+
+/* The reminder not to write personal data: always there, never in the way. */
+.pv-care {
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  font-size: 14px;
+}
+
+@media print {
+  .pv-care {
+    display: none;
+  }
+}
+
+.pv-page > .pv-care,
+.pv-actor > .pv-care {
+  margin-top: 20px;
+}

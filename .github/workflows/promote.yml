@@ -10,7 +10,7 @@ on:
         description: The app
         type: choice
         required: true
-        options: [launcher, bardo, cantinella, cue, diaframma, granvelo, video]
+        options: [launcher, bardo, cue, diaframma, granvelo, video]
       version:
         description: Version of the beta, for example 0.9.0
         type: string

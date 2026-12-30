@@ -5,7 +5,7 @@ import { emptyDoc, LIMITS } from "../lib/prove/model";
 import { api, pageUrl, type ApiProblem } from "./client";
 import { forget, remember, remembered, sidOf, type Remembered } from "./memory";
 import { strings } from "./strings";
-import { Button, errorText, Field, IconButton } from "./ui";
+import { Button, Care, errorText, Field, IconButton } from "./ui";
 
 /** The form that opens a new session, and the sessions this device knows. */
 function Create({ lang }: { lang: Lang }) {
@@ -51,8 +51,9 @@ function Create({ lang }: { lang: Lang }) {
       ) : (
         <form class="pv-ticket" onSubmit={send}>
           <Field label={t.cTitle}>{(id) => <input id={id} class="pv-input" required maxLength={LIMITS.title} value={title} placeholder={t.cTitlePh} autocomplete="off" onInput={(e) => setTitle(e.currentTarget.value)} />}</Field>
-          <Field label={t.cYou}>{(id) => <input id={id} class="pv-input" required maxLength={LIMITS.organiser} value={organiser} placeholder={t.cYouPh} autocomplete="name" onInput={(e) => setOrganiser(e.currentTarget.value)} />}</Field>
+          <Field label={t.cYou}>{(id) => <input id={id} class="pv-input" required maxLength={LIMITS.organiser} value={organiser} placeholder={t.cYouPh} autocomplete="given-name" onInput={(e) => setOrganiser(e.currentTarget.value)} />}</Field>
           <Field label={`${t.cNote} (${t.optional})`}>{(id) => <textarea id={id} class="pv-input" rows={2} maxLength={LIMITS.note} value={note} placeholder={t.cNotePh} onInput={(e) => setNote(e.currentTarget.value)} />}</Field>
+          <Care t={t} lang={lang} />
           {error && (
             <p class="pv-error" role="alert">
               {error}

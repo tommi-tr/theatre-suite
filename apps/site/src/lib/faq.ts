@@ -1,7 +1,5 @@
 import { DONATE_URL, ISSUES_URL } from "../config";
 import { lp, type Lang } from "../i18n";
-import { APPS } from "./apps";
-import { installerOf, latestFor, macOf } from "./releases";
 
 export interface Faq {
   q: string;
@@ -16,23 +14,11 @@ export interface FaqGroup {
   items: Faq[];
 }
 
-/** The apps whose newest version is only for Windows, as the subject of a sentence ("Cantinella è"). */
-function onlyWindows(lang: Lang): string {
-  const names = APPS.filter((app) => {
-    const release = latestFor(app.tag);
-    return installerOf(release) && !macOf(release);
-  }).map((app) => app.name);
-  if (names.length === 0) return "";
-  const list = new Intl.ListFormat(lang, { type: "conjunction" }).format(names);
-  return `${list} ${lang === "en" ? (names.length > 1 ? "are" : "is") : names.length > 1 ? "sono" : "è"}`;
-}
-
 export function faqGroups(lang: Lang): FaqGroup[] {
   const win = lp(lang, "/guide/windows-ha-protetto-il-pc/");
   const mac = lp(lang, "/guide/primo-avvio-su-mac/");
   const priv = lp(lang, "/privacy/");
   const prove = lp(lang, "/prove/");
-  const only = onlyWindows(lang);
   if (lang === "en") {
     return [
       {
@@ -70,7 +56,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         items: [
           { q: "Do I need internet?", a: "Only to download and update. In the theatre everything works on its own." },
           { q: "Can I use just one app?", a: "Yes. Every app also opens on its own. The launcher is for installing and updating them." },
-          { q: "Which computers does it work on?", a: `On Windows 10 and 11, and on Mac from macOS 13.${only ? ` For now ${only} only for Windows.` : ""}` },
+          { q: "Which computers does it work on?", a: "On Windows 10 and 11, and on Mac from macOS 13." },
           {
             q: "Windows says \u201cWindows protected your PC\u201d. Is that normal?",
             a: `Yes. Windows checks whether a program has a \u201csignature\u201d, a kind of paid stamp saying who made it. Ours does not have one yet, and Windows warns as a precaution. If the file comes from this site, you can go ahead: <a href="${win}">here is how</a>.`,
@@ -143,7 +129,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
           q: "Posso usare una sola app?",
           a: "Sì. Ogni app si apre anche da sola. Il launcher serve per installarle e aggiornarle.",
         },
-        { q: "Su quali computer funziona?", a: `Su Windows 10 e 11, e su Mac da macOS 13.${only ? ` Per ora ${only} solo per Windows.` : ""}` },
+        { q: "Su quali computer funziona?", a: "Su Windows 10 e 11, e su Mac da macOS 13." },
         {
           q: "Windows dice «ha protetto il PC». È normale?",
           a: `Sì. Windows controlla se un programma ha una «firma», una specie di timbro a pagamento che dice chi l'ha creato. Il nostro non ce l'ha ancora e Windows avvisa per prudenza. Se il file viene da questo sito, puoi andare avanti: <a href="${win}">ti mostriamo come</a>.`,

@@ -31,14 +31,6 @@ export const APPS: AppDef[] = [
     logo: { a: "M18 28H31M18 50H29M18 72H33", b: "M41 28H82M41 36H66M41 50H82M41 58H74M41 72H78", accentColor: "#c8642c" },
   },
   {
-    id: "cantinella",
-    name: "Cantinella",
-    about: "Rehearsals, budget, contacts and tour",
-    // Slate (ardesia), as in the app (02_design.md). Same drawing as the app icon: frame in ink, braces in slate.
-    accent: { dark: "#a9b6cf", light: "#3f4c66" },
-    logo: { a: "M35 45L65 21M35 79L65 55", b: "M30 16H70V84H30ZM30 50H70", accentColor: "#55627e" },
-  },
-  {
     id: "granvelo",
     name: "Granvelo",
     about: "The lighting desk: stage, memories and DMX",

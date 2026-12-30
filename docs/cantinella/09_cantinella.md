@@ -1,6 +1,10 @@
 # 09 — Cantinella (produzione)
 
 ## Stato attuale (aggiornare a fine lavoro)
+**Messa da parte il 30/12/2026 (deciso da Tommaso): non fa più parte della suite.** Tolta dal launcher (0.6.1) e dal sito; non si aggiorna e non si rilascia. Codice, documenti e rilasci già fatti restano. Per recuperarla: una riga in `crates/launcher-core/src/apps.rs`, `apps/launcher/src/lib/apps.ts` e `apps/site/src/lib/apps.ts` (dalla storia di git) e i comandi automatici di `cantinella.yml`.
+
+Quello che segue è lo stato di allora.
+
 **Cantinella** (`it.theatresuite.cantinella`, porta 1422): completa, tutte le fasi fatte. Stato al 4/12/2026: rilasciata. **Da provare su Windows**: Ctrl V fuori dai campi, stampa, trascinamento nel Piano, date, `.ics` e vCard. Legge i copioni di Bardo formato 1. **0.9.1** (18/12/2026, non ancora rilasciata): nessun cambiamento visibile; Tauri 2.13 e librerie aggiornate, codice e traduzioni inutilizzati tolti. **0.10.0** (23/12/2026, non ancora rilasciata): **versione per Mac**; su Windows nessun cambiamento visibile. Resta un'app a sé: le prove online del sito non la leggono e non la cambiano.
 
 
