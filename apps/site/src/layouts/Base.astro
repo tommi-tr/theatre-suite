@@ -74,6 +74,8 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-
     <a class="skip" href="#main">{ui.skip}</a>
     <Header current={current} lang={lang} tool={tool} />
     <main id="main" data-pagefind-body={indexed && !tool ? "" : undefined}>
+      {/* The name of the page in the search results (without it: the headline, full stop included). */}
+      {indexed && !tool && <span data-pagefind-meta={`title:${title ?? SITE_NAME}`} hidden />}
       <slot />
     </main>
     <Footer lang={lang} />

@@ -5,8 +5,8 @@ import { pick, type Lang } from "../i18n";
 const { lang } = Astro.props as { lang: Lang };
 const s = pick(
   lang,
-  { title: "Cerca", desc: "Cerca nel sito di Theatre Suite.", h1: "Cerca nel sito.", js: "La ricerca ha bisogno di JavaScript." },
-  { title: "Search", desc: "Search the Theatre Suite site.", h1: "Search the site.", js: "Search needs JavaScript." },
+  { title: "Cerca", desc: "Cerca nel sito di Theatre Suite.", h1: "Cerca nel sito.", js: "La ricerca ha bisogno di JavaScript.", off: "La ricerca non è disponibile in questo momento. Riprova fra poco." },
+  { title: "Search", desc: "Search the Theatre Suite site.", h1: "Search the site.", js: "Search needs JavaScript.", off: "Search is not available right now. Try again in a moment." },
 );
 ---
 
@@ -18,9 +18,7 @@ const s = pick(
     </div>
     <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
     <div id="search"></div>
-    <p id="search-off" class="plain" hidden style="font-size: 15px; color: var(--text-2)">
-      La ricerca funziona solo nel sito costruito (non in <code>pnpm dev</code>): fai <code>pnpm build</code> e <code>pnpm preview</code>.
-    </p>
+    <p id="search-off" class="plain" hidden style="font-size: 15px; color: var(--text-2)">{s.off}</p>
     <noscript><p class="plain">{s.js}</p></noscript>
     <script is:inline src="/pagefind/pagefind-ui.js"></script>
     <script is:inline>
@@ -29,7 +27,9 @@ const s = pick(
           document.getElementById("search-off").hidden = false;
           return;
         }
-        new PagefindUI({ element: "#search", showSubResults: true, showImages: false });
+        // The library calls its button "clear history", but it only empties the box.
+        var clear = document.documentElement.lang === "en" ? "Clear" : "Cancella";
+        new PagefindUI({ element: "#search", showSubResults: true, showImages: false, translations: { clear_search: clear } });
       });
     </script>
   </div>
