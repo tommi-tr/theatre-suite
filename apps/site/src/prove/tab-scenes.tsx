@@ -1,6 +1,6 @@
 import { Fragment } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { BardoReadError, cycleRole, dropCharacter, mergeBardo, playersOf, readBardo, shortNames, type Character, type Scene } from "@theatre-suite/rehearsals";
+import { BardoReadError, cycleRole, dropCharacter, mergeBardo, playersOf, readBardo, SCENE_MINUTES, shortNames, type Character, type Scene } from "@theatre-suite/rehearsals";
 import { LIMITS, newId } from "../lib/prove/model";
 import type { TabProps } from "./organiser";
 import { Button, Dialog, Empty, errorText, Field, Icon, IconButton, onEnter, tableFocus, tableKeys } from "./ui";
@@ -262,7 +262,7 @@ function SceneDialog({ t, view, store, toast, scene, onClose }: TabProps & { sce
   const { scenes, characters } = view.doc;
   const last = scenes.at(-1);
   const word = view.doc.lang === "it" ? "Scena" : "Scene";
-  const [s, set] = useState<Scene>(() => scene ?? { id: newId(), name: `${word} ${scenes.length + 1}`, act: last?.act ?? "", needed: [], welcome: [], minutes: 30, times: 1, bardoId: "" });
+  const [s, set] = useState<Scene>(() => scene ?? { id: newId(), name: `${word} ${scenes.length + 1}`, act: last?.act ?? "", needed: [], welcome: [], minutes: SCENE_MINUTES, times: 1, bardoId: "" });
   const index = scenes.findIndex((x) => x.id === s.id);
   const ok = s.name.trim() !== "" && s.minutes >= 5 && s.minutes <= 600 && s.times >= 1 && s.times <= 20;
   const save = () => {

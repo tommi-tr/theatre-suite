@@ -77,7 +77,7 @@ export interface ActorView {
   characters: Array<{ id: string; name: string; taken: boolean }>;
   me: Person | null;
   /** Names the organiser has prepared and nobody has taken yet (only before choosing who you are). */
-  names: Array<{ id: string; name: string }>;
+  names: Array<{ id: string; name: string; roles: string[] }>;
   /** Other people's answers, only if the organiser allows it. */
   others: Array<{ name: string; answers: Record<string, Answer["state"]> }> | null;
   published: string;

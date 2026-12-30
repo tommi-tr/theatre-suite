@@ -1,13 +1,14 @@
 import { render } from "preact";
 import { useEffect, useReducer, useState } from "preact/hooks";
-import { calendarEvent, capital, dayLabel, googleCalendarUrl, icsCalendar, joinNames, monthLabel, timeRange, todayKey, type Answer, type Lang } from "@theatre-suite/rehearsals";
+import { calendarEvent, dayLabel, dayShort, googleCalendarUrl, icsCalendar, joinNames, monthLabel, timeRange, todayKey, type Answer, type Lang } from "@theatre-suite/rehearsals";
 import { LIMITS, type ActorDate, type ActorView } from "../lib/prove/model";
 import { ActorStore } from "./actor-store";
 import { pageUrl, tokenHere, type ApiProblem } from "./client";
 import { forget, recall, remember, sidOf } from "./memory";
 import { strings, type Strings } from "./strings";
+import { AnswerGrid } from "./grid";
 import { DayBlock } from "./tab-dates";
-import { Ask, Button, Care, Dialog, download, errorText, Field, fileName, Icon, LinkBox, Mark, Notice, Toast, useRefresh, type ToastData } from "./ui";
+import { Ask, Button, Care, Dialog, download, errorText, Field, fileName, Icon, IconButton, LinkBox, Notice, Toast, useRefresh, type ToastData } from "./ui";
 
 interface Props {
   t: Strings;
@@ -18,10 +19,10 @@ interface Props {
 }
 
 /**
- * The page of an actor, made for the phone. With the link of the group it asks for a name; from then
- * on this device keeps the personal link and goes straight to the answers.
+ * The page of an actor, made for the phone. Everything is on one page: who you play and when you can
+ * come. After the first answer this device keeps the personal link.
  */
-function Actor({ lang, link }: { lang: Lang; link: string }) {
+export function Actor({ lang, link }: { lang: Lang; link: string }) {
   const t = strings(lang);
   const today = todayKey();
   const [store, setStore] = useState(() => new ActorStore((link.startsWith("a") && recall(sidOf(link), "actor")?.token) || link));
@@ -37,17 +38,21 @@ function Actor({ lang, link }: { lang: Lang; link: string }) {
   useEffect(() => {
     // Closing the page right after a tap: what is waiting leaves now.
     const leaving = () => document.visibilityState === "hidden" && void store.flush(true);
+    // Answers without a name cannot be saved: ask before throwing them away.
+    const lost = (e: BeforeUnloadEvent) => !store.joined && Object.keys(store.view?.me?.answers ?? {}).length > 0 && e.preventDefault();
+    window.addEventListener("beforeunload", lost);
     document.addEventListener("visibilitychange", leaving);
     window.addEventListener("pagehide", leaving);
     return () => {
       document.removeEventListener("visibilitychange", leaving);
       window.removeEventListener("pagehide", leaving);
+      window.removeEventListener("beforeunload", lost);
     };
   }, [store]);
   useEffect(() => {
     if (!view) return;
     document.title = `${view.title} · ${lang === "it" ? "Prove" : "Rehearsals"}`;
-    if (view.me) remember({ sid, role: "actor", token: store.token, title: view.title, name: view.me.name, expires: view.expires });
+    if (store.joined && view.me) remember({ sid, role: "actor", token: store.token, title: view.title, name: view.me.name, expires: view.expires });
   }, [view?.me?.name, view?.title, view?.expires, store.token]);
 
   // The personal link kept here was replaced or the person removed: start again from the group link.
@@ -79,81 +84,98 @@ function Actor({ lang, link }: { lang: Lang; link: string }) {
           {errorText(t, problem)}
         </p>
       )}
-      <Care t={t} lang={lang} />
-      {view.me ? (
-        <>
-          <Mine {...props} />
-          <Roles {...props} />
-          <Reply {...props} />
-          <Others {...props} />
-          <About
-            {...props}
-            toast={setToast}
-            onLeft={() => (forget(sid, "actor"), setLeft(true))}
-            onOther={() => {
-              forget(sid, "actor");
-              setStore(new ActorStore(link));
-            }}
-            canChange={link.startsWith("a")}
-          />
-        </>
-      ) : (
-        <Who {...props} />
+      {store.joined && <Mine {...props} />}
+      {store.joined ? <Roles {...props} /> : <Who {...props} />}
+      <Reply {...props} />
+      <Group {...props} />
+      {store.joined && (
+        <About
+          {...props}
+          toast={setToast}
+          onLeft={() => (forget(sid, "actor"), setLeft(true))}
+          onOther={() => {
+            forget(sid, "actor");
+            setStore(new ActorStore(link));
+          }}
+          canChange={link.startsWith("a")}
+        />
       )}
       <Toast t={t} toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 }
 
-function Who({ t, lang, store, view }: Props) {
-  const [name, setName] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const join = async (body: { name: string } | { person: string }) => {
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      await store.join(body);
-      window.scrollTo({ top: 0 });
-    } catch (e) {
-      const p = e as ApiProblem;
-      setError(p.code === "name_taken" ? (p.body.claimed ? t.tTaken(name.trim()) : t.tTakenFree) : errorText(t, p.code));
-      setBusy(false);
-      if (p.code === "name_taken") void store.refresh();
-    }
-  };
+/** Who is answering, on the same page as the dates: the character is enough, a nickname only when it is not. */
+function Who({ t, store, view }: Props) {
+  const [nick, setNick] = useState("");
+  const roles = view.me!.roles;
+  const cast = view.characters;
   return (
-    <section class="pv-card pv-who">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (name.trim()) void join({ name: name.trim() });
-        }}
-      >
-        <Field label={t.tWho} hint={t.tWhoText} error={error}>
-          {(id, by) => <input id={id} aria-describedby={by} class="pv-input pv-input--big" required maxLength={LIMITS.name} value={name} placeholder={t.tNamePh} autocomplete="given-name" autocapitalize="words" onInput={(e) => setName(e.currentTarget.value)} />}
-        </Field>
-        <Button type="submit" look="dark" class="pv-wide" disabled={busy || !name.trim()}>
-          {t.tContinue}
-        </Button>
-      </form>
-      {view.names.length > 0 && (
-        <div class="pv-names">
-          <p class="pv-label">{t.tPick}</p>
-          <div>
-            {view.names.map((n) => (
-              <Button key={n.id} disabled={busy} onClick={() => void join({ person: n.id })}>
-                {n.name}
-              </Button>
-            ))}
-          </div>
+    <section class="pv-asec" aria-labelledby="roles">
+      <div class="pv-asec__head">
+        <h2 id="roles">{cast.length ? t.tRoles : t.tWho}</h2>
+        {cast.length > 0 && <p>{t.tRolesText}</p>}
+      </div>
+      {cast.length > 0 && (
+        <div class="pv-pick pv-pick--big" role="group" aria-labelledby="roles">
+          <RoleChips t={t} view={view} mine={roles} onChange={(r) => store.setRoles(r)} />
+          <label>
+            <input type="checkbox" checked={store.noRole} onChange={() => store.setNoRole()} />
+            <span>{t.tNoRole}</span>
+          </label>
         </div>
       )}
-      <p class="pv-hint">
-        <a href={`${lang === "en" ? "/en" : ""}/privacy/#prove`}>{t.tPrivacy}</a>
-      </p>
+      {store.needsNick && (
+        <form
+          class="pv-nick"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (nick.trim()) store.setNick(nick);
+          }}
+        >
+          <Field label={t.tNick} hint={store.refused ? undefined : roles.length ? t.tNickTaken : t.tNickText} error={store.refused ? t.tNickUsed : undefined}>
+            {(id, by) => (
+              <div class="pv-nick__row">
+                <input id={id} aria-describedby={by} class="pv-input" maxLength={LIMITS.name} value={nick} placeholder={t.tNickPh} autocomplete="nickname" autocapitalize="words" onInput={(e) => setNick(e.currentTarget.value)} onBlur={() => nick.trim() && nick.trim() !== store.nick && store.setNick(nick)} />
+                <Button type="submit" look="dark" disabled={!nick.trim()}>
+                  {store.nick && store.nick === nick.trim() ? t.done : t.tContinue}
+                </Button>
+              </div>
+            )}
+          </Field>
+        </form>
+      )}
+      {view.names.length > 0 && (
+        <div class="pv-names">
+          <span class="pv-hint">{t.tReady}</span>
+          {view.names.map((n) => (
+            <Button key={n.id} small onClick={() => void store.join({ person: n.id })}>
+              {n.name}
+            </Button>
+          ))}
+        </div>
+      )}
+      <Care t={t} />
     </section>
+  );
+}
+
+function RoleChips({ t, view, mine, onChange }: { t: Strings; view: ActorView; mine: string[]; onChange: (roles: string[]) => void }) {
+  return (
+    <>
+      {view.characters.map((c) => {
+        const on = mine.includes(c.id);
+        return (
+          <label key={c.id} class={c.taken && !on ? "is-taken" : ""}>
+            <input type="checkbox" checked={on} onChange={() => onChange(on ? mine.filter((r) => r !== c.id) : [...mine, c.id])} />
+            <span>
+              {c.name}
+              {c.taken && !on && <small>{t.tRolesTaken}</small>}
+            </span>
+          </label>
+        );
+      })}
+    </>
   );
 }
 
@@ -251,18 +273,7 @@ function Roles({ t, store, view }: Props) {
         <p>{t.tRolesText}</p>
       </div>
       <div class="pv-pick pv-pick--big" role="group" aria-labelledby="roles">
-        {view.characters.map((c) => {
-          const on = mine.includes(c.id);
-          return (
-            <label key={c.id}>
-              <input type="checkbox" checked={on} onChange={() => store.edit({ roles: on ? mine.filter((r) => r !== c.id) : [...mine, c.id] })} />
-              <span>
-                {c.name}
-                {c.taken && !on && <small>{t.tRolesTaken}</small>}
-              </span>
-            </label>
-          );
-        })}
+        <RoleChips t={t} view={view} mine={mine} onChange={(r) => store.setRoles(r)} />
       </div>
     </section>
   );
@@ -274,6 +285,9 @@ function Reply({ t, lang, today, store, view }: Props) {
   const left = dates.filter((d) => !answers[d.id]);
   const late = view.deadline && view.deadline < today;
   const months = [...new Set(dates.map((d) => monthLabel(d.day, lang)))];
+  const draft = store.save === "draft";
+  // Without a name nothing is saved: once there are answers, this is the first thing to say.
+  const unnamed = draft && left.length < dates.length;
   return (
     <section class="pv-asec" aria-labelledby="when">
       <div class="pv-asec__head">
@@ -282,13 +296,20 @@ function Reply({ t, lang, today, store, view }: Props) {
         {!dates.length && <p>{view.dates.length ? t.tNoneLeft : t.tNoDates}</p>}
       </div>
       {months.map((m) => (
-        <div key={m}>
-          <h3 class="pv-month">{m}</h3>
+        <div key={m} class="pv-askm">
+          <div class="pv-askm__head">
+            <h3 class="pv-month">{m}</h3>
+            <span aria-hidden="true">
+              <i>{t.yes}</i>
+              <i>{t.maybe}</i>
+              <i>{t.no}</i>
+            </span>
+          </div>
           <ul class="pv-asks">
             {dates
               .filter((d) => monthLabel(d.day, lang) === m)
               .map((d) => (
-                <DateAsk key={d.id} t={t} lang={lang} store={store} view={view} date={d} answer={answers[d.id]} />
+                <DateAsk key={d.id} t={t} lang={lang} store={store} date={d} answer={answers[d.id]} />
               ))}
           </ul>
         </div>
@@ -298,17 +319,23 @@ function Reply({ t, lang, today, store, view }: Props) {
           {t.tAllYes} ({left.length})
         </Button>
       )}
-      {dates.length > 0 && (
-        <div class={`pv-foot ${left.length ? "" : "is-done"}`} role="status">
+      {dates.length > 0 && (store.joined || left.length < dates.length) && (
+        <div class={`pv-foot ${unnamed ? "is-unnamed" : left.length ? "" : "is-done"}`} role="status">
           <span class="pv-foot__bar" aria-hidden="true">
             <i style={{ width: `${((dates.length - left.length) / dates.length) * 100}%` }} />
           </span>
           <span class="pv-foot__t">
-            <b>{left.length ? t.tLeft(left.length) : t.tAllDone}</b>
-            <span class={`pv-save pv-save--${store.save}`}>
-              <Icon name={store.save === "saved" ? "yes" : store.save === "waiting" ? "warn" : "none"} size={14} weight={2.6} />
-              {store.save === "waiting" ? t.unsaved : store.save === "saving" ? t.saving : Object.keys(answers).length ? t.saved : t.tAutoSave}
-            </span>
+            <b>{unnamed ? t.tNeedWho : left.length ? t.tLeft(left.length) : t.tAllDone}</b>
+            {unnamed ? (
+              <button type="button" class="pv-textbtn" onClick={() => document.getElementById("roles")?.scrollIntoView({ behavior: "smooth" })}>
+                {t.tRoles}
+              </button>
+            ) : (
+              <span class={`pv-save pv-save--${store.save}`}>
+                <Icon name={store.save === "saved" ? "yes" : store.save === "waiting" ? "warn" : "none"} size={14} weight={2.6} />
+                {store.save === "waiting" ? t.unsaved : store.save === "saving" ? t.saving : store.joined && Object.keys(answers).length ? t.saved : t.tAutoSave}
+              </span>
+            )}
           </span>
         </div>
       )}
@@ -316,68 +343,54 @@ function Reply({ t, lang, today, store, view }: Props) {
   );
 }
 
-function DateAsk({ t, lang, store, view, date: d, answer }: { t: Strings; lang: Lang; store: ActorStore; view: ActorView; date: ActorDate; answer: Answer | undefined }) {
+/** A date on one line: the day, the time, three keys. */
+function DateAsk({ t, lang, store, date: d, answer }: { t: Strings; lang: Lang; store: ActorStore; date: ActorDate; answer: Answer | undefined }) {
   const [note, setNote] = useState(answer?.note ?? "");
   const [open, setOpen] = useState(!!answer?.note);
   const commit = () => answer && note.trim() !== answer.note && store.edit({ answers: { [d.id]: { ...answer, note: note.trim() } } });
-  const others = view.others?.map((o) => ({ name: o.name, state: o.answers[d.id] })).filter((o) => o.state) ?? [];
+  const [wd, n] = dayShort(d.day, lang).split(" ");
   return (
     <li class={`pv-ask ${answer ? `is-${answer.state}` : ""}`}>
-      <div class="pv-ask__top">
-        <DayBlock day={d.day} lang={lang} />
-        <div>
-          <p class="pv-ask__when">
-            {capital(dayLabel(d.day, lang))}
-            {d.status === "confirmed" && <span class="pv-badge pv-badge--confirmed">{t.confirmed}</span>}
-          </p>
-          <p>
-            <span class="mono">{timeRange(d)}</span>
-            {d.place && ` · ${d.place}`}
-          </p>
-          {d.note && <p class="pv-hint">{d.note}</p>}
-        </div>
+      <p class="pv-ask__day" aria-hidden="true">
+        {wd} <b>{n}</b>
+      </p>
+      <div class="pv-ask__info">
+        <p>
+          <span class="mono">{timeRange(d)}</span>
+          {d.status === "confirmed" && <span class="pv-badge pv-badge--confirmed">{t.confirmed}</span>}
+        </p>
+        {(d.place || d.note) && <p class="pv-hint">{[d.place, d.note].filter(Boolean).join(" · ")}</p>}
       </div>
-      <fieldset class="pv-reply">
+      {answer && !open && <IconButton icon="note" label={`${t.tAddNote}: ${dayLabel(d.day, lang)}`} onClick={() => setOpen(true)} />}
+      <fieldset class="pv-reply pv-reply--mini">
         <legend class="pv-sr">{t.tAnswerFor(dayLabel(d.day, lang))}</legend>
         {(["yes", "maybe", "no"] as const).map((s) => (
-          <label key={s} class={`is-${s}`}>
+          <label key={s} class={`is-${s}`} title={t[s]}>
             <input type="radio" name={`a-${d.id}`} checked={answer?.state === s} onChange={() => store.edit({ answers: { [d.id]: { state: s, note: note.trim() } } })} />
             <span>
               <Icon name={s} size={19} weight={2.6} />
-              {t[s]}
+              <span class="pv-sr">{t[s]}</span>
             </span>
           </label>
         ))}
       </fieldset>
-      {answer &&
-        (open ? (
-          <input class="pv-input pv-ask__note" aria-label={t.tNoteFor(dayLabel(d.day, lang))} maxLength={LIMITS.answerNote} placeholder={t.tNotePh} value={note} onInput={(e) => setNote(e.currentTarget.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
-        ) : (
-          <button type="button" class="pv-textbtn" onClick={() => setOpen(true)}>
-            {t.tAddNote}
-          </button>
-        ))}
-      {others.length > 0 && (
-        <p class="pv-ask__others">
-          {others.map((o) => (
-            <span key={o.name}>
-              <Mark t={t} state={o.state} size={13} /> {o.name}
-            </span>
-          ))}
-        </p>
-      )}
+      {answer && open && <input class="pv-input pv-ask__note" aria-label={t.tNoteFor(dayLabel(d.day, lang))} maxLength={LIMITS.answerNote} placeholder={t.tNotePh} value={note} onInput={(e) => setNote(e.currentTarget.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />}
     </li>
   );
 }
 
-/** How many have answered, if the organiser shows it: the detail is under every date. */
-function Others({ t, view }: Props) {
-  const list = view.others?.filter((o) => !Object.keys(o.answers).length) ?? [];
-  if (!list.length) return null;
+/** Everyone's answers, if the organiser shows them. */
+function Group({ t, lang, today, view }: Props) {
+  const dates = view.dates.filter((d) => d.day >= today && d.status !== "cancelled");
+  if (!view.others?.length || !dates.length) return null;
+  const people = view.others.map((o) => ({ id: o.name, name: o.name, answers: Object.fromEntries(Object.entries(o.answers).map(([d, state]) => [d, { state }])) }));
   return (
-    <p class="pv-hint">
-      {t.tOthers}: {list.map((o) => o.name).join(", ")} ({t.none.toLowerCase()})
-    </p>
+    <section class="pv-asec" aria-labelledby="group">
+      <div class="pv-asec__head">
+        <h2 id="group">{t.tOthers}</h2>
+      </div>
+      <AnswerGrid t={t} lang={lang} dates={dates} people={people} />
+    </section>
   );
 }
 
@@ -440,7 +453,7 @@ function About({ t, lang, store, view, toast, onLeft, onOther, canChange }: Prop
           }
         >
           <form id="rename" onSubmit={(e) => (e.preventDefault(), void rename())}>
-            <Field label={t.tWho} error={error}>
+            <Field label={t.tNick} error={error}>
               {(id, by) => <input id={id} aria-describedby={by} data-focus class="pv-input" maxLength={LIMITS.name} value={name} onInput={(e) => setName(e.currentTarget.value)} />}
             </Field>
           </form>

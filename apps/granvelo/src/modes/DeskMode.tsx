@@ -3,6 +3,7 @@ import { Splitter } from "../common/Splitter";
 import { DEFAULT_SETTINGS, useSettings } from "../store/settings";
 import { useT } from "@theatre-suite/core";
 import { useDesk } from "../store/desk";
+import { useUi } from "../store/ui";
 import { BlindBand } from "./desk/BlindButton";
 import { ColorPicker } from "./desk/ColorPicker";
 import { DeskFaders } from "./desk/DeskFaders";

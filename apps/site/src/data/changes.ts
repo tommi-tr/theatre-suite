@@ -39,6 +39,13 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
 /** The news of the site itself, newest first. One line for every version that people notice. */
 export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en: string; href: string }> = [
   {
+    version: "0.9",
+    day: "2026-12-30",
+    it: "Prove online più veloci: gli attori scelgono solo il personaggio, le risposte stanno in una tabella compatta e le date si toccano sul calendario. C'è anche un esempio con dieci persone.",
+    en: "Faster online rehearsals: actors only pick their character, the answers fit in a compact table and dates are tapped on a calendar. There is an example with ten people too.",
+    href: "/prove/esempio/",
+  },
+  {
     version: "0.8",
     day: "2026-12-30",
     it: "Un sito più essenziale: un solo pulsante per scaricare e meno voci nel menu.",

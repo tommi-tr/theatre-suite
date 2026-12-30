@@ -153,7 +153,7 @@ function actorView(s: Session, pid: string | null): ActorView {
     dates,
     characters: doc.characters.map((c) => ({ id: c.id, name: c.name, taken: taken.has(c.id) })),
     me: me ? clean(me, doc) : null,
-    names: me ? [] : others.filter((p) => !p.person.keys.length).map((p) => ({ id: p.person.id, name: p.person.name })),
+    names: me ? [] : others.filter((p) => !p.person.keys.length).map((p) => ({ id: p.person.id, name: p.person.name, roles: clean(p.person, doc).roles })),
     // Names and yes/maybe/no, never the notes: those are for the organiser.
     others: doc.showAnswers && me ? others.map((p) => ({ name: p.person.name, answers: Object.fromEntries(Object.entries(clean(p.person, doc).answers).map(([d, a]) => [d, a.state])) })) : null,
     published: published?.at ?? "",

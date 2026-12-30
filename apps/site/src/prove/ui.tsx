@@ -1,6 +1,6 @@
 import type { ComponentChildren, JSX, TargetedFocusEvent, TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
-import type { Answer, Lang } from "@theatre-suite/rehearsals";
+import type { Answer } from "@theatre-suite/rehearsals";
 import type { Strings } from "./strings";
 
 /* Small pieces shared by the pages of the rehearsals, in the look of the site. */
@@ -21,6 +21,9 @@ const PATHS = {
   print: "M7 9V4h10v5M7 17H4.5V9h15v8H17M7 14h10v6H7z",
   down: "M6 9.5l6 6 6-6",
   up: "M6 14.5l6-6 6 6",
+  mail: "M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5",
+  prev: "M14.5 6l-6 6 6 6",
+  next: "M9.5 6l6 6-6 6",
   gear: "M5 7h14M5 12h14M5 17h14M9 5v4M15 10v4M8 15v4",
   users: "M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.4-3.6 3-5.5 6.5-5.5s6.1 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c2 .7 3.2 2.4 3.5 5.1",
   grip: "M9 6v.1M15 6v.1M9 12v.1M15 12v.1M9 18v.1M15 18v.1",
@@ -293,19 +296,16 @@ export function Empty({ title, text, children }: { title: string; text: string; 
   );
 }
 
-/** The whole page instead of the content: link not valid, service not active. */
-/** Always in sight where people write: the pages keep names, so as little as possible must end up in them. */
-export function Care({ t, lang }: { t: Strings; lang: Lang }) {
+/** Once, where people are about to write: as little as possible must end up in these pages. */
+export function Care({ t }: { t: Strings }) {
   return (
-    <aside class="callout callout--warn pv-care">
-      <p class="callout__t">{t.careTitle}</p>
-      <p>
-        {t.careText} <a href={`${lang === "en" ? "/en" : ""}/privacy/#prove`}>{t.tPrivacy}</a>
-      </p>
-    </aside>
+    <p class="pv-care">
+      <b>{t.careTitle}</b> {t.careText}
+    </p>
   );
 }
 
+/** The whole page instead of the content: link not valid, service not active. */
 export function Notice({ title, text, href, link }: { title: string; text: string; href?: string; link?: string }) {
   return (
     <div class="wrap wrap--narrow pv-notice" role="status">

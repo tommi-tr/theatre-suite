@@ -110,3 +110,4 @@
 2026-12-30 · Sito · Prove online: l'archivio passa da Redis a Neon (deciso da Tommaso). Le sessioni scadute le cancella il sito ogni notte. Una riga per sessione e ogni scrittura in un solo comando, così due risposte insieme non si perdono.
 2026-12-30 · Granvelo · Dall'emergenza si esce anche con E E, come si entra; subito dopo averla accesa E non conta, perché chi preme di fretta non la spenga.
 2026-12-30 · Granvelo · La striscia dello Show scorre solo di un posto; se il salto è diverso resta ferma, invece di incrociare le schede.
+2026-12-30 · Sito · Prove online (chiesto da Tommaso): niente nome se basta il personaggio, tabella compatta come Xoyondo, link di chi organizza da salvare prima di continuare, scene da 60 minuti. La stima dei minuti dalla lunghezza del copione è stata tolta.
