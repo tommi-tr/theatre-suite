@@ -1,10 +1,10 @@
-import { Fragment } from "preact";
 import { useState } from "preact/hooks";
-import { answerOf, dayLabel, dayShort, fitOn, fitText, joinNames, missingPeople, reminderMessage, shortNames, sortDates, timeRange, totalsFor, type Answer, type RehearsalDate, type Scene, type SceneFit } from "@theatre-suite/rehearsals";
+import { capital, dayLabel, dayShort, fitOn, fitText, joinNames, missingPeople, reminderMessage, shortNames, sortDates, timeRange, type Answer, type RehearsalDate, type Scene, type SceneFit } from "@theatre-suite/rehearsals";
 import { LIMITS, type OrganiserPerson } from "../lib/prove/model";
 import { pageUrl } from "./client";
+import { AnswerGrid } from "./grid";
 import type { TabProps } from "./organiser";
-import { Ask, Button, Dialog, Empty, errorText, Field, Icon, LinkBox, Mark, tableFocus, tableKeys, TextBox } from "./ui";
+import { Ask, Button, Dialog, Empty, errorText, Field, Icon, LinkBox, Mark, TextBox } from "./ui";
 
 /** Tab 3: who is there on every date, and what can then be rehearsed. */
 export function Answers(p: TabProps) {
@@ -16,6 +16,8 @@ export function Answers(p: TabProps) {
   const dates = sortDates(view.doc.dates).filter((d) => d.day >= today);
   const missing = missingPeople(board, today);
   const names = shortNames(view.people);
+  const fitsOn = (d: string) => board.scenes.map((s) => ({ s, fit: fitOn(s, d, view.people) }));
+  const shown = dates.find((d) => d.id === open);
   const link = pageUrl("rispondi", view.actorsToken, view.doc.lang);
 
   const dialogs = (
@@ -71,111 +73,40 @@ export function Answers(p: TabProps) {
           </Button>
         </Empty>
       ) : (
-        <div class="pv-scroll" tabIndex={-1}>
-          <table class="pv-grid" onKeyDown={tableKeys} onFocusCapture={tableFocus}>
-            <thead>
-              <tr>
-                <th scope="col" class="pv-stick">
-                  <span class="pv-sr">{t.when}</span>
-                </th>
-                {view.people.map((x) => (
-                  <th key={x.id} scope="col" class="pv-grid__p">
-                    <button type="button" onClick={() => setPerson(x.id)} title={x.name}>
-                      <span>{names.get(x.id)}</span>
-                    </button>
-                  </th>
-                ))}
-                <th scope="col" class="pv-grid__t">
-                  {t.aPresent}
-                </th>
-                {board.scenes.length > 0 && (
-                  <th scope="col" class="pv-grid__s">
-                    {t.aScenes}
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {dates.map((d, r) => {
-                const n = totalsFor(view.people, d.id);
-                const fits = board.scenes.map((s) => ({ s, fit: fitOn(s, d.id, view.people) }));
-                const full = fits.filter((f) => f.fit.state === "full").length;
-                const maybe = fits.filter((f) => f.fit.state === "maybe").length;
-                return (
-                  <Fragment key={d.id}>
-                    <tr class={d.status === "cancelled" ? "is-cancelled" : ""}>
-                      <th scope="row" class="pv-stick">
-                        <span class="pv-grid__d">{dayShort(d.day, lang)}</span>
-                        <span class="pv-grid__h mono">{d.time}</span>
-                        {d.status !== "open" && (
-                          <span class={`pv-dot pv-dot--${d.status}`} title={t[d.status]}>
-                            <span class="pv-sr">{t[d.status]}</span>
-                          </span>
-                        )}
-                      </th>
-                      {view.people.map((x, i) => {
-                        const state = answerOf(x, d.id);
-                        const note = x.answers[d.id]?.note;
-                        return (
-                          <td key={x.id}>
-                            <button
-                              type="button"
-                              class={`pv-cell pv-cell--${state}`}
-                              data-cell={`${r},${i}`}
-                              tabIndex={r === 0 && i === 0 ? 0 : -1}
-                              title={`${x.name}, ${dayShort(d.day, lang)}: ${t[state]}${note ? ` · ${note}` : ""}`}
-                              aria-label={`${x.name}, ${dayLabel(d.day, lang)}: ${t[state]}${note ? `, ${t.aHasNote}: ${note}` : ""}`}
-                              onClick={() => setCell({ person: x.id, date: d.id })}
-                            >
-                              <Icon name={state} size={17} weight={2.6} />
-                              {note && <i class="pv-cell__note" />}
-                            </button>
-                          </td>
-                        );
-                      })}
-                      <td class="pv-grid__t">
-                        <Attendance t={t} n={n} total={view.people.length} />
-                      </td>
-                      {board.scenes.length > 0 && (
-                        <td class="pv-grid__s">
-                          <button type="button" class="pv-more" aria-expanded={open === d.id} aria-label={`${dayLabel(d.day, lang)}: ${t.aScenes} ${t.aScenesOf(full, fits.length)}. ${open === d.id ? t.aHide : t.aShow}`} onClick={() => setOpen(open === d.id ? "" : d.id)}>
-                            <b>{t.aScenesOf(full, fits.length)}</b>
-                            {maybe > 0 && <span class="pv-more__m">{t.aWithMaybe(maybe)}</span>}
-                            <Icon name={open === d.id ? "up" : "down"} size={16} />
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                    {open === d.id && (
-                      <tr class="pv-grid__open">
-                        <td colSpan={view.people.length + 3}>
-                          <Possible {...p} fits={fits} />
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <AnswerGrid
+            t={t}
+            lang={lang}
+            dates={dates}
+            people={view.people}
+            onPerson={setPerson}
+            onCell={(person, date) => setCell({ person, date })}
+            scenes={
+              board.scenes.length
+                ? {
+                    of: (d) => {
+                      const f = fitsOn(d);
+                      return { full: f.filter((x) => x.fit.state === "full").length, maybe: f.filter((x) => x.fit.state === "maybe").length, all: f.length };
+                    },
+                    open,
+                    onOpen: setOpen,
+                  }
+                : undefined
+            }
+          />
+          {shown && (
+            <section class="pv-card pv-dayscenes" aria-labelledby="dayscenes">
+              <h2 id="dayscenes" class="pv-card__t">
+                {capital(dayLabel(shown.day, lang))}, <span class="mono">{timeRange(shown)}</span>
+              </h2>
+              <Possible {...p} fits={fitsOn(shown.id)} />
+            </section>
+          )}
+        </>
       )}
       <Notes {...p} dates={dates} />
       {dialogs}
     </>
-  );
-}
-
-function Attendance({ t, n, total }: { t: TabProps["t"]; n: ReturnType<typeof totalsFor>; total: number }) {
-  return (
-    <span class="pv-att" role="img" aria-label={`${n.yes} ${t.yes}, ${n.maybe} ${t.maybe}, ${n.no} ${t.no}, ${n.none} ${t.none}`}>
-      <span class="pv-att__bar">
-        {(["yes", "maybe", "no"] as const).map((s) => n[s] > 0 && <i key={s} class={`is-${s}`} style={{ width: `${(n[s] / total) * 100}%` }} />)}
-      </span>
-      <span class="mono">
-        {n.yes}/{total}
-      </span>
-    </span>
   );
 }
 

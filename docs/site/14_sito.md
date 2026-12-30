@@ -1,15 +1,17 @@
 # 14 — Sito: download, guide, prove online
 
-## Stato attuale (30 dicembre 2026, sito 0.8.1)
+## Stato attuale (30 dicembre 2026, sito 0.9.0)
+- **0.9.0, prove online più immediate**: l'attore trova personaggi e date nella stessa pagina e non scrive il nome (vale il personaggio; un soprannome serve solo se il personaggio è già preso, se non ne ha uno o se la sessione non ha personaggi). Le risposte sono una tabella compatta con le persone sulle righe e le date sulle colonne, come Xoyondo (`grid.tsx`). Le date si aggiungono toccando il calendario (`month.tsx`). Dopo la creazione non si va avanti finché il link non è stato mandato, scaricato o copiato (`keep.tsx`). Ogni scena nuova dura 60 minuti, anche dal copione di Bardo. L'avviso sui dati compare solo dove si scrive; "Che cosa conserviamo" una volta per pagina.
+- **Esempio** (`/prove/esempio/`, `example.tsx`): le pagine vere con dieci persone inventate; tutto resta nella memoria della pagina. Se cambia una risposta del server, va cambiata anche lì.
+- **Neon è collegato** (30/12): il sito vero risponde che l'archivio è attivo e la pulizia gira. Manca una sessione vera con due telefoni.
 - **0.8.1**: nella home, accanto ai tre passi delle prove, torna il disegno con le risposte (sì, forse, no): Tommaso lo trova utile.
 - **0.8.0**: l'archivio delle prove online è **Neon** (Postgres), non più Redis. Ogni notte il sito cancella da solo le sessioni scadute e i contatori (`/api/prove/clean/`); una sessione scaduta è invisibile già prima. Provato qui con un Postgres vero, compresi molti che rispondono nello stesso istante; **non ancora con Neon vero**, che va collegato.
 - **0.7.2**: sito più essenziale. Menu: Scarica, Guide, Domande, più "Organizza le prove" con un bordo leggero; Novità sta solo nel piè di pagina e nella mappa; nella home un solo pulsante "Scarica" che porta a `/scarica/`, e le prove sono una sezione come le altre; nella pagina di un'app due riquadri, installazione e istruzioni.
 - **0.7.1**: tolta Cantinella; nelle prove online un avviso sempre visibile (creazione, chi organizza, attori) chiede solo nomi o soprannomi e niente dati personali; responsabile dei dati nella pagina Privacy: Tommaso Ruscitti. **Manca un contatto.**
 - **0.7.0**: dal sito si scarica **solo il launcher**; un solo avviso per il primo avvio su Windows e Mac; "Organizza le prove" è un pulsante a parte nel menu; Novità mostra la storia di ogni app anche con i download spenti; tolta la guida "Il tuo primo spettacolo". Provato qui: tipi, test, prove online dall'inizio alla fine, collegamenti di tutte le pagine, schermate da computer e da telefono.
 - **Fatto**: prove online (`/prove/`), elenco delle versioni e download attraverso il sito (`/api/releases.json`, `/api/download/…`), pagine pronte per Windows e Mac, home, novità, privacy e FAQ aggiornate, prove automatiche in CI.
-- **Online solo come prova (30/12)**: progetto Vercel senza dominio, `https://theatre-suite.vercel.app/` (Root Directory `apps/site`). Mancano ancora Neon (pagina Prove), `GITHUB_RELEASES_TOKEN`, il deploy hook e il dominio: i passi, clic per clic, sono in "Mettere online il sito". `HIDDEN = true` e `DOWNLOADS_ENABLED = false` restano come prima. Il progetto di prova si può tenere: il dominio definitivo si aggiunge allo stesso progetto (Settings → Domains).
-- **Finché manca l'archivio Neon** la pagina Prove dice con calma che il servizio non è ancora attivo; tutto il resto funziona.
-- **Da provare**: tutto su Vercel vero (Neon, pulizia notturna, download da repository privata), un iPhone e un Android veri, un file `.bardo` di uno spettacolo vero, lettore di schermo.
+- **Online solo come prova (30/12)**: progetto Vercel senza dominio, `https://theatre-suite.vercel.app/` (Root Directory `apps/site`). Mancano ancora `GITHUB_RELEASES_TOKEN`, il deploy hook e il dominio: i passi, clic per clic, sono in "Mettere online il sito". `HIDDEN = true` e `DOWNLOADS_ENABLED = false` restano come prima. Il progetto di prova si può tenere: il dominio definitivo si aggiunge allo stesso progetto (Settings → Domains).
+- **Da provare**: tutto su Vercel vero (pulizia notturna, download da repository privata), un iPhone e un Android veri, un file `.bardo` di uno spettacolo vero, lettore di schermo.
 - **Limiti**: 150 date, 250 scene, 80 persone per sessione (`LIMITS` in `src/lib/prove/model.ts`); nessun recupero se si perde il link di chi organizza; nessun avviso automatico (il messaggio si copia nel gruppo). Se due persone hanno lo stesso personaggio ne basta una.
 
 ## Obiettivo
@@ -42,13 +44,13 @@ Un sito da cui scaricare gli installer (.exe) e dove trovare guide, istruzioni, 
 Dal 23 dicembre 2026 (richiesta dell'utente). Fa online ciò che faceva Cantinella (messa da parte il 30/12) con date, disponibilità e piano, ed è del tutto indipendente.
 
 **Come funziona per chi la usa**
-1. Chi organizza apre `/prove/`, scrive titolo e nome. Riceve la sua pagina, con **un link segreto** (il suo) e **un link per gli attori**. Il browser ricorda le sessioni; la pagina insiste finché non ha salvato il suo link altrove.
+1. Chi organizza apre `/prove/`, scrive titolo e nome. Riceve la sua pagina, con **un link segreto** (il suo) e **un link per gli attori**. Prima di tutto deve mandarsi, scaricare o copiare il suo link: fino ad allora non può fare altro e il browser avvisa se chiude. Il browser ricorda le sessioni.
 2. **Date**: una alla volta o in serie (ogni martedì e giovedì fino a…), con orario, luogo e nota. Scadenza per rispondere nelle Impostazioni.
 3. **Scene**: tabella personaggi × scene, da un copione `.bardo` o scritta a mano. Il file si legge nel browser: partono solo i nomi di atti, scene e personaggi, **mai il testo** (una prova automatica lo controlla). Ogni casella: serve / può esserci / non c'è. Minuti e numero di prove per scena. Rileggere il copione aggiorna senza perdere le scelte fatte.
 4. **Risposte**: griglia date × persone; per ogni data quali scene hanno il cast al completo, quali contando i forse, chi manca. Testo pronto per chi non ha risposto. Chi organizza può correggere, aggiungere persone, dare un link personale nuovo a chi l'ha perso.
 5. **Piano**: "Proponi un piano" mette ogni scena dove il cast è al completo e spiega perché; poi si aggiusta trascinando o dal menu di ogni data, si blocca, si conferma, si annulla. "Da sistemare" elenca i problemi.
 6. **Pubblica**: solo allora gli attori vedono conferme, annullamenti e scene. Messaggio pronto per il gruppo, calendario `.ics`, stampa.
-7. **Attori** (dal telefono): nome, personaggi, sì/forse/no per data con nota. Si salva da solo. Poi trovano le prove confermate con le scene per cui sono chiamati, e le mettono in calendario. Le risposte degli altri si vedono solo se chi organizza lo sceglie (di partenza no).
+7. **Attori** (dal telefono), tutto in una pagina: personaggi (un soprannome solo se non bastano), sì/forse/no per data con nota. Si salva da solo. Poi trovano le prove confermate con le scene per cui sono chiamati, e le mettono in calendario. Le risposte degli altri si vedono solo se chi organizza lo sceglie (di partenza no).
 
 **Regole di sicurezza e dati** (testo per le persone: pagina Privacy)
 - Niente account. Le chiavi hanno 131 bit, stanno dopo `#` nel link (quella parte non arriva mai al server né ad altri siti) e viaggiano solo nell'intestazione `Authorization`. Nell'archivio c'è solo la loro impronta.
@@ -73,7 +75,7 @@ Dal 23 dicembre 2026 (richiesta dell'utente). Fa online ciò che faceva Cantinel
 Home · Scarica · **Prove (presentazione, pagina di chi organizza, pagina degli attori)** · 5 app + 5 istruzioni · Guide (indice + "Scarica e installa", «Windows ha protetto il PC», "Il primo avvio su Mac") · Domande · Novità · Privacy e condizioni · Mappa · Cerca. Porta di sviluppo **1426**. `apps/site/README.md` spiega comandi e struttura.
 
 ## Da fare
-- **L'utente**: collegare Vercel, l'archivio delle prove e il dominio (passi sotto); dire quale contatto mettere nella pagina Privacy accanto al nome del responsabile dei dati (con le prove online il sito conserva dati di persone); mandare il link PayPal, decidere il nome definitivo del sottodominio e la prima pubblicazione; dire se vuole il nome del titolare e l'attribuzione a Claude nel piè di pagina.
+- **L'utente**: collegare il dominio (passi sotto); dire quale contatto mettere nella pagina Privacy accanto al nome del responsabile dei dati (con le prove online il sito conserva dati di persone); mandare il link PayPal, decidere il nome definitivo del sottodominio e la prima pubblicazione; dire se vuole il nome del titolare e l'attribuzione a Claude nel piè di pagina.
 - **Claude**: riempire le istruzioni per app dalla versione 1; screenshot delle app (le pagine app sono testo e download); guida "Prima di una serata"; eventuale tema scuro; leggere con il launcher davanti descrizioni e guide (scritte dai documenti, non da una prova); Vercel "Ignored Build Step" per non ricostruire a ogni push delle app.
 - Le build Windows delle app si avviano a ogni PR; le modifiche del solo sito non le toccano.
 

@@ -13,7 +13,15 @@ export class ApiProblem extends Error {
 
 type What = "status" | "sessions" | "session" | "people" | "links";
 
+type Backend = (what: What, method: string, token: string, body: unknown) => unknown;
+let example: Backend | null = null;
+/** The page with the example: the calls are answered here in the browser, and nothing leaves it. */
+export const answerHere = (f: Backend): void => {
+  example = f;
+};
+
 export async function api<T>(what: What, method = "GET", token = "", body?: unknown, keepalive = false): Promise<T> {
+  if (example) return structuredClone(example(what, method, token, body)) as T;
   let res: Response;
   try {
     res = await fetch(`/api/prove/${what}/`, {
@@ -36,4 +44,7 @@ export async function api<T>(what: What, method = "GET", token = "", body?: unkn
 /** The token of this page: after `#`, where browsers never send it. */
 export const tokenHere = (): string => location.hash.replace(/^#/, "").trim();
 
-export const pageUrl = (page: "organizza" | "rispondi", token: string, lang: "it" | "en"): string => `${location.origin}${lang === "en" ? "/en" : ""}/prove/${page}/#${token}`;
+export const pageUrl = (page: "organizza" | "rispondi", token: string, lang: "it" | "en"): string => {
+  const root = `${location.origin}${lang === "en" ? "/en" : ""}/prove`;
+  return token.startsWith("demo") ? `${root}/esempio/` : `${root}/${page}/#${token}`;
+};

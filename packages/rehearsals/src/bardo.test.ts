@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BardoReadError, mergeBardo, readBardo, rehearsalMinutes } from "./bardo";
+import { BardoReadError, mergeBardo, readBardo } from "./bardo";
 
 let n = 0;
 const id = () => `n${++n}`;
@@ -62,11 +62,5 @@ describe("reading a Bardo script", () => {
     expect(again).toMatchObject({ added: { scenes: 0, characters: 0 }, updated: 1, detached: 1 });
     expect(again.scenes[0]).toMatchObject({ name: "Scena 1 · Nuovo titolo", times: 3, minutes: 50, welcome: [servant] });
     expect(again.scenes[1].bardoId).toBe("");
-  });
-
-  it("estimates the time from the length", () => {
-    expect(rehearsalMinutes(0)).toBe(15);
-    expect(rehearsalMinutes(1400)).toBe(30);
-    expect(rehearsalMinutes(1e6)).toBe(180);
   });
 });

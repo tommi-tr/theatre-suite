@@ -13,7 +13,7 @@ export interface Remembered {
   name: string;
   /** Day the session disappears. */
   expires: string;
-  /** The organiser said they saved the link elsewhere. */
+  /** `false` on the device that created the session, until the organiser says the link is saved elsewhere. */
   kept?: boolean;
 }
 
@@ -49,6 +49,7 @@ export const sidOf = (token: string): string => token.slice(1, 13);
 export const recall = (sid: string, role: Remembered["role"]): Remembered | undefined => all().find((r) => r.sid === sid && r.role === role);
 
 export function remember(r: Remembered): void {
+  if (r.token.startsWith("demo")) return;
   const old = recall(r.sid, r.role);
   write([{ ...old, ...r }, ...all().filter((x) => x.sid !== r.sid || x.role !== r.role)]);
 }

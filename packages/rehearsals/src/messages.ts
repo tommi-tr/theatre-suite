@@ -23,7 +23,7 @@ export function inviteMessage(i: Invite, lang: Lang): string {
   return lang === "it"
     ? [
         `Prove di «${i.title}»: segniamo quando ci siamo.`,
-        `Aprite il link, scrivete il vostro nome, scegliete i vostri personaggi e toccate Sì, Forse o No per ogni data${i.dates > 1 ? ` (sono ${i.dates})` : ""}. Ci vogliono due minuti.`,
+        `Aprite il link, scegliete chi interpretate e toccate Sì, Forse o No per ogni data${i.dates > 1 ? ` (sono ${i.dates})` : ""}. Ci vogliono due minuti.`,
         i.link,
         by ? `Rispondete entro ${by}. Grazie! ${i.organiser}` : `Grazie! ${i.organiser}`,
       ].join("\n\n")

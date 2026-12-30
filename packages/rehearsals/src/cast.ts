@@ -9,7 +9,8 @@ export const playersOf = (people: readonly Person[], characterId: string): Perso
 
 /** Names that can be told apart: first names, the full name when two people share a first name. */
 export function shortNames(people: readonly Pick<Person, "id" | "name">[]): Map<string, string> {
-  const first = (n: string) => n.trim().split(/\s+/)[0] ?? n;
+  // People are often called by their characters: "Il Cavaliere" and "Mirandolina, Conte" stay whole.
+  const first = (n: string) => (/,|^(il|lo|la|i|gli|le|un|una|don|donna|the|a|an|mr|mrs|ms|dr|sir|lady|lord)\s/i.test(n.trim()) ? n.trim() : (n.trim().split(/\s+/)[0] ?? n));
   const count = new Map<string, number>();
   for (const p of people) {
     const k = first(p.name).toLowerCase();
