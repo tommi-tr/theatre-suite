@@ -11,7 +11,7 @@ Pagine statiche (Astro 7) più una funzione per gli indirizzi sotto `/api/`. Spe
 | Costruire (legge i rilasci da GitHub, poi indicizza la ricerca) | `pnpm --filter site build` |
 | Vedere il sito costruito, `/api/` compreso | `pnpm --filter site preview` (porta 1426; le prove finiscono in `.data/preview.json`) |
 | Controllo dei tipi | `pnpm --filter site typecheck` |
-| Test (`REDIS_TEST_PORT=6379` per usare anche un Redis vero) | `pnpm --filter site --filter @theatre-suite/rehearsals test` |
+| Test (`POSTGRES_TEST_URL=postgres://…` per usare anche un Postgres vero) | `pnpm --filter site --filter @theatre-suite/rehearsals test` |
 | Prove online dall'inizio alla fine, sul sito costruito | `pnpm --filter site test:e2e` (`CHROME=` per scegliere il browser, `SHOTS=` per salvare le schermate) |
 | Aggiornare solo l'elenco dei rilasci | `pnpm --filter site releases` |
 
@@ -21,7 +21,7 @@ Pagine statiche (Astro 7) più una funzione per gli indirizzi sotto `/api/`. Spe
 - `src/lib/apps.ts`: le app, i loro colori e i loro loghi (copiati da `02_design.md`: se un logo cambia, si cambia anche qui).
 - `src/data/releases.json`: l'elenco dei rilasci. Lo riscrive `scripts/fetch-releases.mjs` a ogni build; se GitHub non risponde resta l'ultimo elenco salvato.
 - `src/prove/`: le pagine delle prove online (Preact). Testi in `strings.ts`, stile in `src/styles/prove.css`.
-- `src/server/`: tutto ciò che risponde sotto `/api/`: archivio (`store.ts`: memoria, file, Redis), chiavi, controlli, rilasci. Gli indirizzi sono in `src/pages/api/`.
+- `src/server/`: tutto ciò che risponde sotto `/api/`: archivio (`store.ts`: memoria, file, Postgres di Neon), chiavi, controlli, rilasci. Gli indirizzi sono in `src/pages/api/`.
 - `packages/rehearsals`: le regole delle prove (piano, messaggi, `.ics`, lettura di `.bardo`), senza browser né server.
 - `src/content/guide/*.md`: le guide. Il nome del file è l'indirizzo. Intestazione: `title`, `description`, `section`, `order`, `next` (facoltativo).
 - `src/lib/faq.ts`: le domande frequenti.
@@ -33,5 +33,5 @@ Impostazioni del progetto: Root Directory `apps/site`, preset Astro (il resto lo
 
 | Variabile | A cosa serve |
 |---|---|
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` (o `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) | Archivio delle prove online. Le mette Vercel quando si collega Upstash Redis. Senza, la pagina dice che il servizio non è attivo. |
+| `DATABASE_URL` | Archivio delle prove online (Neon). La mette Vercel quando si collega Neon; le tabelle si creano da sole. Senza, la pagina dice che il servizio non è attivo. |
 | `GITHUB_RELEASES_TOKEN` | Facoltativa: legge i rilasci anche da una repository privata (Contents: Read-only). |

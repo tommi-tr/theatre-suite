@@ -1,7 +1,7 @@
 // Shows the built site on this computer the way Vercel will: the pages from .vercel/output/static,
 // the addresses under /api/ from the same function that runs online. (`astro preview` cannot do it
 // with the Vercel adapter.) The online rehearsals are kept in a file, .data/preview.json, unless
-// the Redis variables are set.
+// DATABASE_URL is set.
 //   node scripts/preview.mjs [--port 1426]
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -26,7 +26,10 @@ const TYPES = {
 };
 
 const { routes } = JSON.parse(await readFile(join(root, "config.json"), "utf8"));
-const render = (await import(pathToFileURL(join(root, "functions/_render.func/entry.mjs")).href)).default;
+// Where the entry is depends on the libraries it carries: the configuration for Vercel says it.
+const functionDir = join(root, "functions/_render.func");
+const { handler } = JSON.parse(await readFile(join(functionDir, ".vc-config.json"), "utf8"));
+const render = (await import(pathToFileURL(join(functionDir, handler)).href)).default;
 
 async function file(pathname) {
   const path = normalize(join(root, "static", decodeURIComponent(pathname)));
