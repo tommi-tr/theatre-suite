@@ -30,5 +30,5 @@ export const REPO = "tommi-tr/theatre-suite";
 export const REPO_URL = `https://github.com/${REPO}`;
 export const ISSUES_URL = `${REPO_URL}/issues/new`;
 
-/** PayPal link for donations. TODO: replace with the real link when the owner sends it. */
-export const DONATE_URL = "#";
+/** PayPal.Me link of the owner, for the "buy me a coffee" button. */
+export const DONATE_URL = "https://paypal.me/tommitr";
