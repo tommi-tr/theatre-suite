@@ -30,7 +30,7 @@ export function AppsScreen() {
       <Recent />
       <footer className="ln-foot">
         <p className="ln-foot__first">
-          <Icon name="message" size={15} />
+          <Icon name="message" size={12} />
           {t("Found a problem, or have an idea?")}{" "}
           <button type="button" className="ln-textlink" onClick={() => useStore.getState().setDialog({ kind: "feedback" })}>
             {t("Tell us")}
@@ -40,7 +40,7 @@ export function AppsScreen() {
           <Icon name="lock" size={12} />
           {t("The apps work without internet. Your files stay on your computer and do not train AI.")}
         </p>
-        <p>{t("Designed by Tommaso Ruscitti, built together with Claude (Anthropic).")}</p>
+        <p>{t("© 2026 Theatre Suite. All rights reserved. Designed by Tommaso Ruscitti.")}</p>
       </footer>
     </div>
   );
@@ -53,7 +53,7 @@ function Website() {
     <section className="ln-site" aria-labelledby="ln-site-title">
       <Icon name="globe" size={22} />
       <div>
-        <h2 id="ln-site-title">{SITE_URL.replace("https://", "")}</h2>
+        <h2 id="ln-site-title">{SITE_URL.replace("https://", "www.")}</h2>
         <p>{t("On the website: guides, frequently asked questions and rehearsal planning.")}</p>
       </div>
       <Button onClick={() => void openSite()}>{t("Go to the website")}</Button>

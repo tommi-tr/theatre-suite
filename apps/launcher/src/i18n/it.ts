@@ -83,7 +83,7 @@ export const it: Dict = {
 
   // bottom of the page
   "The apps work without internet. Your files stay on your computer and do not train AI.": "Le app funzionano senza internet. I tuoi file restano sul tuo computer e non addestrano le AI.",
-  "Designed by Tommaso Ruscitti, built together with Claude (Anthropic).": "Ideata da Tommaso Ruscitti, costruita insieme a Claude (Anthropic).",
+  "© 2026 Theatre Suite. All rights reserved. Designed by Tommaso Ruscitti.": "© 2026 Theatre Suite. Tutti i diritti riservati. Ideata da Tommaso Ruscitti.",
   "Found a problem, or have an idea?": "Hai trovato un problema o hai un'idea?",
   "Tell us": "Scrivici",
 

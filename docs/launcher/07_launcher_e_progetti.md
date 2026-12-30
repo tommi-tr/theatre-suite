@@ -1,7 +1,7 @@
 # 07 — Launcher (Theatre Suite)
 
 ## Stato attuale (aggiornare a fine lavoro)
-**0.7.2** (30/12/2026): sotto le app un riquadro con l'indirizzo del sito; **File recenti** a colonne (nome, cartella, app, modificato, dimensione), con un clic sulla cartella che la apre col file selezionato; piè di pagina allineato a sinistra, con il feedback per primo. Tolto "Mostra nella cartella" dal menu delle app. Solo per Windows; da provare: aprire la cartella da un file recente.
+**0.7.2** (30/12/2026): sotto le app l'indirizzo del sito, senza riquadro; **File recenti** a colonne (nome, cartella, app, modificato, dimensione), con un clic sulla cartella che la apre col file selezionato; piè di pagina allineato a sinistra, con il feedback per primo. Tolto "Mostra nella cartella" dal menu delle app. Solo per Windows; da provare: aprire la cartella da un file recente.
 
 **0.7.1** (30/12/2026): con le versioni Beta accese il launcher cerca le novità **a ogni apertura** e appena si accendono, non una volta a settimana (se il controllo settimanale è spento, non cerca da solo). Solo per Windows; da provare.
 
