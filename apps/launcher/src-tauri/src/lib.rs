@@ -194,12 +194,13 @@ fn updates_check(app: AppHandle, ctx: State<Ctx>) -> Result<AppsView> {
     Ok(AppsView { error, ..ctx.view(&app) })
 }
 
-/// Called when the launcher starts: checks only if the weekly check is on and a week has passed.
+/// Called when the launcher starts, or the betas are turned on: checks only if the weekly check is on, and a week has
+/// passed or the person wants the betas.
 #[tauri::command(async)]
 fn updates_check_if_due(app: AppHandle, ctx: State<Ctx>) -> Result<Option<AppsView>> {
     let s = ctx.settings();
     // Nothing goes online before the person has read the first-run notice.
-    if !s.preferences.weekly_check || !s.preferences.update_notice_seen || !update_check::is_due(s.last_check, update_check::now_secs()) {
+    if !s.preferences.weekly_check || !s.preferences.update_notice_seen || !update_check::is_due(s.last_check, update_check::now_secs(), s.preferences.beta_versions) {
         return Ok(None);
     }
     updates_check(app, ctx).map(Some)

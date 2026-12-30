@@ -49,6 +49,11 @@ export const isBusy = (s: Pick<Store, "installing" | "removing" | "checking">) =
 
 export const useStore = create<Store>((set, get) => {
   const fail = (e: unknown) => get().showToast(explain(tr, e), "error");
+  /** The native side decides whether it is time to look for new versions. */
+  const lookIfDue = async () => {
+    const checked = await api.updatesCheckIfDue();
+    if (checked && !isBusy(get())) set({ apps: checked });
+  };
 
   return {
     preferences: null,
@@ -69,9 +74,8 @@ export const useStore = create<Store>((set, get) => {
       });
       try {
         set({ apps: await api.appsStatus() });
-        // The weekly check: only if the person left it on and a week has passed.
-        const checked = await api.updatesCheckIfDue();
-        if (checked && !isBusy(get())) set({ apps: checked });
+        // The weekly check: only if the person left it on and a week has passed (with the betas on, at every start).
+        await lookIfDue();
       } catch (e) {
         fail(e);
       }
@@ -85,6 +89,8 @@ export const useStore = create<Store>((set, get) => {
       await api.settingsSave(preferences).catch(fail);
       // The native side decides which versions to show.
       if (patch.betaVersions !== undefined) await get().refresh();
+      // The list on this computer may be days old: the betas are looked for now, not at the next start.
+      if (patch.betaVersions) await lookIfDue().catch(fail);
     },
 
     setDialog: (dialog) => set({ dialog }),

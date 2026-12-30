@@ -1,6 +1,8 @@
 # 07 — Launcher (Theatre Suite)
 
 ## Stato attuale (aggiornare a fine lavoro)
+**0.6.1** (30/12/2026): con le versioni Beta accese il launcher cerca le novità **a ogni apertura** e appena si accendono, non una volta a settimana (se il controllo settimanale è spento, non cerca da solo).
+
 **0.6.0** (29/12/2026): **versioni Beta**, spente all'inizio (Impostazioni → Versioni Beta). Da accese compaiono nell'elenco e tra gli aggiornamenti con il segno "Beta"; prima di installarle un avviso consiglia di lavorare su una copia dei file. Provato su Linux (test e schermate); **da provare** con una Beta vera.
 
 **0.5.0** (23/12/2026): il launcher è **solo il gestore delle app**: una schermata con le app, le loro versioni e gli aggiornamenti. Tolti spettacoli, tournée, documenti, copertine ed esportazioni. Le versioni arrivano **dal sito**, con GitHub come riserva.
@@ -23,7 +25,7 @@ Una sola schermata, **le app della suite**. I file dell'utente non passano dal l
 - **Impostazioni**: lingua, aspetto, controllo settimanale, versioni Beta.
 
 ## Regole
-- **Niente parte da solo**: il controllo settimanale guarda e basta, comincia solo dopo l'avviso del primo avvio e si può spegnere. Scaricare, installare e disinstallare chiedono sempre conferma.
+- **Niente parte da solo**: il controllo settimanale (a ogni apertura con le Beta accese) guarda e basta, comincia solo dopo l'avviso del primo avvio e si può spegnere. Scaricare, installare e disinstallare chiedono sempre conferma.
 - **Versione vecchia**: avviso che i file salvati con una più nuova potrebbero non aprirsi; "Resta sulla x" è già acceso, così l'aggiornamento non viene riproposto subito. Installare la più nuova toglie la scelta.
 - **Aggiorna tutto**: una conferma, poi un'app alla volta; se una non riesce le altre continuano; Theatre Suite per ultima perché si chiude e si riapre.
 - **Disinstallare** toglie solo il programma: file e impostazioni restano.
