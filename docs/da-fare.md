@@ -27,6 +27,7 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 2. Cancellare il repository `tommi-tr/theatre-suite-releases` (Settings → Danger zone).
 3. Cancellare il secret `RELEASES_TOKEN` e **revocare il token personale** (profilo → Settings → Developer settings → Personal access tokens).
 5. Numerazione 1.0: decidere quali app salgono; versione in `package.json`, `Cargo.toml`, `tauri.conf.json`, `Cargo.lock`. Il formato dei file diventa la versione 1 pubblica; `HIDDEN = false` nel sito.
+6. **Email di contatto** (deciso dall'utente il 30/12: si fa alla release pubblica, prima di `HIDDEN = false`): creare un indirizzo apposta, non quello personale, e metterlo in `apps/site/src/views/Privacy.astro`, in italiano e in inglese, accanto al nome del responsabile dei dati.
 
 ## Come provare (lista rapida)
 - **Granvelo**: `docs/granvelo/12_granvelo_avanzamento.md`, "Come provare la 0.6.0"; prova del cavo in `10_granvelo.md`. Anteprima del design: https://claude.ai/artifact/SKcCiWaAjvocz6wt9EEmiN
@@ -40,7 +41,7 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Diaframma 0.3.3 su Windows (14/12)**: in Prove spostare Spotify, Chrome e il lettore interno su un'altra uscita, dall'elenco Uscita e trascinando il pallino, e controllare che restino lì; chiudere Diaframma e controllare che tornino com'erano.
 - **Revisione del 18/12** (dopo i rilasci): reinstallare l'estensione Chrome di Diaframma (0.2.0, nuova porta); provare su Windows l'installazione di un'app dal launcher e, con due PC, l'abbinamento di Cue (anche sbagliando il codice 5 volte); il telefono di Diaframma e di Granvelo (nuovo server interno).
 - **Prima di rendere privata la repository**: sito online con `/api/releases.json`, tutti i computer con il launcher 0.5 o successivo (gli altri leggono solo GitHub), feedback spostato sul sito (`FEEDBACK` in `apps/launcher/src/lib/feedback.ts`).
-- **Sito e prove online (23/12)**: il progetto su Vercel c'è; archivio Neon collegato; manca il dominio, in `docs/site/14_sito.md`; dire quale contatto (per esempio un'email apposta) mettere nella pagina Privacy accanto al nome del responsabile dei dati; provare una sessione vera con due telefoni.
+- **Sito e prove online (23/12)**: il progetto su Vercel c'è; archivio Neon collegato; manca il dominio, in `docs/site/14_sito.md`; provare una sessione vera con due telefoni.
 - **Sicurezza, lavori aperti** (18/12): codice del telefono in chiaro negli indirizzi (Wi-Fi aperti). Diaframma: id fisso dell'estensione Chrome per controllare l'origine esatta.
 - **Giro di dicembre (23/12)**: tutto ciò che c'è da provare su Windows e su Mac, passo per passo, in `docs/suite/13_prove_da_fare.md`. Prima cosa: un video proiettato dal programma installato su Windows.
 - **Codespaces di GitHub** (23/12): cancellare i vecchi su `github.com/codespaces` e controllare in Settings → Billing and licensing → Budgets and alerts che il limite sia 0 $ con il blocco attivo. La suite non li usa.

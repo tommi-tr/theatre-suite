@@ -71,8 +71,9 @@
         "installerIcon": "icons/icon.ico"
       }
     },
-    "resources": [
-      "sounds/*"
-    ]
+    "resources": {
+      "sounds/*": "sounds/",
+      "../../../packages/ui/licenses/fonts.txt": "licenses/fonts.txt"
+    }
   }
 }
