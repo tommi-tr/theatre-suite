@@ -46,3 +46,4 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Diaframma sul Mac (23/12)**: in Prove far suonare Spotify, cambiarne il volume e poi l'uscita, rispondendo Consenti alla domanda di macOS; provare play, pausa e avanti; staccare le cuffie; chiudere Diaframma e controllare che tutto torni normale. Elenco completo in `docs/diaframma/05_diaframma.md`, "Prove su macOS".
 - **Granvelo 0.8.0 (27/12)**: provare su Windows un controller vero (anche non originale: Impostazioni → Controller → Riconosci i tasti) e una testa mobile vera: tararla, legarla a un punto, spostare il punto e controllare le memorie. Poi lo stesso sul Mac.
 - **Launcher 0.6 (29/12)**: aggiornarlo dal launcher stesso; per ricevere le Beta, Impostazioni → Versioni Beta.
+- **Sito**: scegliere il nome della suite e comprare il dominio; poi `SITE_URL` nel sito e nel launcher, record DNS (Aruba) e dominio nel progetto Vercel. Dettaglio in `docs/site/14_sito.md`.

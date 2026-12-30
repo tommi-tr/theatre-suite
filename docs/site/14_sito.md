@@ -2,7 +2,7 @@
 
 ## Stato attuale (23 dicembre 2026, sito 0.6.0)
 - **Fatto**: prove online (`/prove/`), elenco delle versioni e download attraverso il sito (`/api/releases.json`, `/api/download/…`), pagine pronte per Windows e Mac, home, novità, privacy e FAQ aggiornate, prove automatiche in CI.
-- **Non ancora online**: il sito non è collegato a Vercel. I passi, clic per clic, sono in "Mettere online il sito". `HIDDEN = true` e `DOWNLOADS_ENABLED = false` restano come prima.
+- **Online solo come prova (30/12)**: progetto Vercel senza dominio, `https://theatre-suite.vercel.app/` (Root Directory `apps/site`). Mancano ancora Redis (pagina Prove), `GITHUB_RELEASES_TOKEN`, il deploy hook e il dominio: i passi, clic per clic, sono in "Mettere online il sito". `HIDDEN = true` e `DOWNLOADS_ENABLED = false` restano come prima. Il progetto di prova si può tenere: il dominio definitivo si aggiunge allo stesso progetto (Settings → Domains).
 - **Finché manca l'archivio Redis** la pagina Prove dice con calma che il servizio non è ancora attivo; tutto il resto funziona.
 - **Da provare**: tutto su Vercel vero (Redis di Upstash, attività giornaliera, download da repository privata), un iPhone e un Android veri, un file `.bardo` di uno spettacolo vero, lettore di schermo.
 - **Limiti**: 150 date, 250 scene, 80 persone per sessione (`LIMITS` in `src/lib/prove/model.ts`); nessun recupero se si perde il link di chi organizza; nessun avviso automatico (il messaggio si copia nel gruppo). Se due persone hanno lo stesso personaggio ne basta una.
