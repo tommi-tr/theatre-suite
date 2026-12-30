@@ -40,7 +40,7 @@ export function AppsScreen() {
           <Icon name="lock" size={12} />
           {t("The apps work without internet. Your files stay on your computer and do not train AI.")}
         </p>
-        <p>{t("© 2026 Theatre Suite. All rights reserved. Designed by Tommaso Ruscitti.")}</p>
+        <p>{t("Designed by Tommaso Ruscitti. © 2026 Theatre Suite. All rights reserved.")}</p>
       </footer>
     </div>
   );
@@ -51,10 +51,11 @@ function Website() {
   const t = useT();
   return (
     <section className="ln-site" aria-labelledby="ln-site-title">
-      <Icon name="globe" size={22} />
+      <Icon name="window" size={24} />
       <div>
         <h2 id="ln-site-title">{SITE_URL.replace("https://", "www.")}</h2>
-        <p>{t("On the website: guides, frequently asked questions and rehearsal planning.")}</p>
+        <p>{t("On the website: the guides to every app and the frequently asked questions.")}</p>
+        <p>{t("Rehearsal planner: you suggest the dates, the actors answer from their phones and the plan says which scenes to rehearse.")}</p>
       </div>
       <Button onClick={() => void openSite()}>{t("Go to the website")}</Button>
     </section>

@@ -34,7 +34,9 @@ export const it: Dict = {
   "Open the folder": "Apri la cartella",
   "Recent files": "File recenti",
   "The files you open in the apps will appear here.": "Qui compariranno i file che apri nelle app.",
-  "On the website: guides, frequently asked questions and rehearsal planning.": "Sul sito trovi le guide, le domande frequenti e l'organizzazione delle prove.",
+  "On the website: the guides to every app and the frequently asked questions.": "Sul sito trovi le guide di ogni app e le domande frequenti.",
+  "Rehearsal planner: you suggest the dates, the actors answer from their phones and the plan says which scenes to rehearse.":
+    "Organizza prove: proponi le date, gli attori rispondono dal telefono e il piano dice quali scene provare.",
   "Go to the website": "Vai al sito",
 
   // top of the page
@@ -83,7 +85,7 @@ export const it: Dict = {
 
   // bottom of the page
   "The apps work without internet. Your files stay on your computer and do not train AI.": "Le app funzionano senza internet. I tuoi file restano sul tuo computer e non addestrano le AI.",
-  "© 2026 Theatre Suite. All rights reserved. Designed by Tommaso Ruscitti.": "© 2026 Theatre Suite. Tutti i diritti riservati. Ideata da Tommaso Ruscitti.",
+  "Designed by Tommaso Ruscitti. © 2026 Theatre Suite. All rights reserved.": "Ideata da Tommaso Ruscitti. © 2026 Theatre Suite. Tutti i diritti riservati.",
   "Found a problem, or have an idea?": "Hai trovato un problema o hai un'idea?",
   "Tell us": "Scrivici",
 
