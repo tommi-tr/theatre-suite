@@ -1,6 +1,8 @@
 # 07 — Launcher (Theatre Suite)
 
 ## Stato attuale (aggiornare a fine lavoro)
+**0.7.1** (30/12/2026): con le versioni Beta accese il launcher cerca le novità **a ogni apertura** e appena si accendono, non una volta a settimana (se il controllo settimanale è spento, non cerca da solo). Solo per Windows; da provare.
+
 **0.7.0** (30/12/2026): pagina riorganizzata (nome in alto, stato accanto a "Controlla ora", sei schede 3×2: Launcher, Bardo, Diaframma, Granvelo, Video, Cue), **File recenti** e collegamento al sito.
 - Provato su Linux (test e schermate). **Da provare su Windows**: aprire un file recente con l'app chiusa e con l'app già aperta. **Da provare su Mac**: lo stesso.
 - **Limite**: le app non annotano quando un file è stato aperto. L'elenco intreccia i loro elenchi (prima l'ultimo di ogni app, poi i penultimi), a parità di giro dal file modificato più di recente. Mostra al massimo 6 file, solo di app installate e solo se il file esiste.

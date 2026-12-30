@@ -33,10 +33,11 @@ pub fn now_secs() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
-/// Is a weekly check due? `last` = seconds of the last successful check (0 = never). A date in the future (a clock
+/// Is a check due now that the launcher starts? Once a week; every time for who wants the betas, which come out often and
+/// are corrected quickly. `last` = seconds of the last successful check (0 = never). A date in the future (a clock
 /// that was wrong) does not stop the checks.
-pub fn is_due(last: u64, now: u64) -> bool {
-    last == 0 || last > now || now - last >= WEEK_SECS
+pub fn is_due(last: u64, now: u64, betas: bool) -> bool {
+    betas || last == 0 || last > now || now - last >= WEEK_SECS
 }
 
 /// Asks the sources in order and takes the first good list. If none answers, the reason given is the most useful one:
@@ -65,10 +66,11 @@ mod tests {
 
     #[test]
     fn weekly_rule() {
-        assert!(is_due(0, 100));
-        assert!(!is_due(1000, 1000 + WEEK_SECS - 1));
-        assert!(is_due(1000, 1000 + WEEK_SECS));
-        assert!(is_due(5000, 1000));
+        assert!(is_due(0, 100, false));
+        assert!(!is_due(1000, 1000 + WEEK_SECS - 1, false));
+        assert!(is_due(1000, 1000 + WEEK_SECS, false));
+        assert!(is_due(5000, 1000, false));
+        assert!(is_due(1000, 1001, true));
     }
 
     #[test]

@@ -62,6 +62,16 @@ describe("beta versions", () => {
     expect(api.settingsSave).toHaveBeenLastCalledWith(expect.objectContaining({ betaVersions: true, theme: "light" }));
     expect(api.appsStatus).toHaveBeenCalledTimes(1);
   });
+
+  it("turning them on looks for the new ones too, turning them off does not", async () => {
+    await s().init();
+    api.updatesCheckIfDue.mockClear();
+    api.updatesCheckIfDue.mockResolvedValue(view(7));
+    await s().savePreferences({ betaVersions: false });
+    expect(api.updatesCheckIfDue).not.toHaveBeenCalled();
+    await s().savePreferences({ betaVersions: true });
+    expect(s().apps?.checkedAt).toBe(7);
+  });
 });
 
 describe("installing", () => {
