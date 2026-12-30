@@ -3,6 +3,7 @@ import { COLOR_FUNCTIONS, fixtureType, isPointSource, type SymbolKind } from "..
 import { visibleLight } from "../model/universe";
 import type { Fixture, GranveloDoc, Id, Vec3 } from "../model/types";
 import { headLooksAt } from "../model/heads";
+import type { Smoke } from "./smoke";
 import { beamPool, lightPosition, type Pool } from "./geometry";
 import { lightValues, sceneryOnStage } from "@theatre-suite/show-files/granvelo/stage";
 
@@ -27,6 +28,8 @@ export interface StageLight {
   selected: boolean;
   /** The light it makes: colour at full (`#rrggbb`) and brightness 0–1; null = dark (no state, no address, unused, at 0). */
   light: { hue: string; level: number } | null;
+  /** The smoke it makes now, null = none. */
+  smoke: Smoke | null;
   pool: Pool;
   /** Where it points now: its aim, or where pan and tilt turn a moving head. */
   aim: Vec3;
@@ -82,9 +85,16 @@ export function stageLights(doc: StageDoc, values: ArrayLike<number> | undefined
       const v = visibleLight(f, lightValues(f, values));
       if (v.hue && v.level > 0.004) light = { hue: warmHalogens && !hasColourChannels(f) ? warmWhenDimmed(v.hue, v.level) : v.hue, level: v.level };
     }
+    let smoke: Smoke | null = null;
+    const jet = f.channels.findIndex((c) => c.function === "smoke");
+    if (jet >= 0 && values && !f.unused && f.address !== null) {
+      const row = lightValues(f, values);
+      const fan = f.channels.findIndex((c) => c.function === "fan");
+      if (row[jet] > 0) smoke = { level: row[jet] / 255, fan: fan < 0 ? 0.5 : row[fan] / 255 };
+    }
     const point = isPointSource(f);
     const aim = (!drawnAim && values && !f.unused && f.address !== null && headLooksAt(f, doc, lightValues(f, values))) || f.aim;
-    return { f, pos, aim, symbol: fixtureType(f.typeId).symbol, look, selected: isSel, light, pool: point ? pointPool(pos) : beamPool(pos, aim, f.beam.angle), point };
+    return { f, pos, aim, symbol: fixtureType(f.typeId).symbol, look, selected: isSel, light, smoke, pool: point ? pointPool(pos) : beamPool(pos, aim, f.beam.angle), point };
   });
 }
 

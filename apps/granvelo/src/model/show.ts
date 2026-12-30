@@ -29,11 +29,13 @@ import type { Id, Memory, Transition } from "./types";
  * - **Blackout** / **Fade to black** act on the output master only (intensity channels); GO, Indietro and Pausa go on
  *   underneath. Both are refused during the emergency.
  * - **Emergenza** needs two presses within `EMERGENCY_WINDOW_MS`: the first arms it, the second fires it. Leaving it
- *   (`leaveEmergency`) gives back Blackout and FTB as they were; the stage goes back to the desk (store).
+ *   (`leaveEmergency`, or E twice again) gives back Blackout and FTB as they were; the stage goes back to the desk (store).
  */
 
 /** Second press of E within this time fires the emergency. */
 export const EMERGENCY_WINDOW_MS = 3000;
+/** Just fired, E does nothing for this long: pressed many times in a hurry, it must not leave the emergency at once. */
+export const EMERGENCY_GUARD_MS = 1500;
 
 export interface ShowFade {
   /** The memory that was on air at GO (null = none). */
@@ -65,7 +67,7 @@ export interface ShowState {
   blackout: boolean;
   ftb: boolean;
   /** Active emergency, with the Blackout/FTB state to give back. */
-  emergency: { since: number; blackout: boolean; ftb: boolean } | null;
+  emergency: { since: number; /** Last press of E while it was too early to leave. */ pressed?: number; blackout: boolean; ftb: boolean } | null;
   /** First press of E (waiting for the second). */
   armedAt: number | null;
 }
@@ -80,7 +82,7 @@ export type ShowEffect =
   | { kind: "emergencyOn"; memoryId: Id | null }
   | { kind: "emergencyOff"; blackout: boolean; ftb: boolean };
 
-export type ShowNotice = "emptySequence" | "endOfSequence" | "firstMemory" | "nothingToPause" | "inEmergency" | "emergencyArmed" | "notInSequence";
+export type ShowNotice = "emptySequence" | "endOfSequence" | "firstMemory" | "nothingToPause" | "inEmergency" | "emergencyArmed" | "leaveArmed" | "notInSequence";
 
 export type ShowAction =
   | { type: "go" }
@@ -252,11 +254,16 @@ export function showReduce(state: ShowState, action: ShowAction, ctx: ShowContex
       return done();
     }
     case "emergency": {
-      if (s.emergency) return done("inEmergency");
+      // Pressed all along: the guard starts again at every press.
+      if (s.emergency && now - Math.max(s.emergency.since, s.emergency.pressed ?? 0) < EMERGENCY_GUARD_MS && s.armedAt === null) {
+        s = { ...s, emergency: { ...s.emergency, pressed: now } };
+        return done();
+      }
       if (s.armedAt === null || now - s.armedAt > EMERGENCY_WINDOW_MS || now < s.armedAt) {
         s = { ...s, armedAt: now };
-        return done("emergencyArmed");
+        return done(s.emergency ? "leaveArmed" : "emergencyArmed");
       }
+      if (s.emergency) return showReduce({ ...s, armedAt: null }, { type: "leaveEmergency" }, ctx);
       // The emergency takes the stage: the running transition ends where it is (the memory coming in stays "on air").
       s = { ...s, armedAt: null, fade: null, emergency: { since: now, blackout: s.blackout, ftb: s.ftb }, blackout: false, ftb: false };
       effects.push({ kind: "emergencyOn", memoryId: ctx.emergencyMemoryId });
@@ -265,7 +272,7 @@ export function showReduce(state: ShowState, action: ShowAction, ctx: ShowContex
     case "leaveEmergency": {
       const e = s.emergency;
       if (!e) return done();
-      s = { ...s, emergency: null, blackout: e.blackout, ftb: e.ftb };
+      s = { ...s, armedAt: null, emergency: null, blackout: e.blackout, ftb: e.ftb };
       effects.push({ kind: "emergencyOff", blackout: e.blackout, ftb: e.ftb });
       return done();
     }

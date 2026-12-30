@@ -8,7 +8,7 @@ import { headsPosed, saveTies, tiesDiffer } from "../model/points";
 import { patchValues, valuesOf } from "../model/universe";
 import { DMX_MAX, type FixtureValues, type GranveloDoc, type Id } from "../model/types";
 import { useDoc } from "./doc";
-import { useOutput } from "./output";
+import { sendFade, useOutput } from "./output";
 
 /**
  * The live desk: the values "on the faders" of every light, the memory on stage, Blind and the Grand Master. Banco uses
@@ -56,6 +56,8 @@ interface DeskStore {
   /** The desk owns the output (set by `activate`). */
   active: boolean;
   values: FixtureValues;
+  /** The values the last transition goes to: while it runs, the faders on the screen move towards them (`fadingValues`). */
+  fadeTarget: FixtureValues | null;
   liveMemoryId: Id | null;
   /** The faders differ from the memory on stage (not saved). */
   modified: boolean;
@@ -200,7 +202,7 @@ function modifiedFlags(doc: GranveloDoc | null, values: FixtureValues, liveId: I
   };
 }
 
-const INITIAL = { active: false, values: {} as FixtureValues, liveMemoryId: null, modified: false, grandMaster: DMX_MAX, blind: null, ties: {} as Ties, loose: {} as Ties, override: null, cursorId: null, canUndo: false, canRedo: false };
+const INITIAL = { active: false, values: {} as FixtureValues, fadeTarget: null as FixtureValues | null, liveMemoryId: null, modified: false, grandMaster: DMX_MAX, blind: null, ties: {} as Ties, loose: {} as Ties, override: null, cursorId: null, canUndo: false, canRedo: false };
 
 export const useDesk = create<DeskStore>((set, get) => {
   /**
@@ -403,11 +405,11 @@ export const useDesk = create<DeskStore>((set, get) => {
       if (!doc || !m || get().blind) return;
       record();
       const values = memoryValues(doc, m);
-      set({ values, liveMemoryId: id, cursorId: id, modified: false, ties: m.points ?? {}, loose: {}, override: null, ...flags() });
+      set({ values, fadeTarget: values, liveMemoryId: id, cursorId: id, modified: false, ties: m.points ?? {}, loose: {}, override: null, ...flags() });
       const s = get();
       if (!s.active) return;
       const time = Math.max(0, doc.settings.defaultCrossfade);
-      useOutput.getState().fadeTo(fadePayload(doc, deskUniverse(doc, values), { fadeIn: time, fadeOut: time, delay: 0, moveInDark: false }))?.catch?.(report);
+      sendFade(fadePayload(doc, deskUniverse(doc, values), { fadeIn: time, fadeOut: time, delay: 0, moveInDark: false }));
     },
     exitBlind: () => {
       if (!get().blind) return;
@@ -420,7 +422,8 @@ export const useDesk = create<DeskStore>((set, get) => {
       const m = doc?.memories.find((x) => x.id === memoryId);
       if (!doc || !m) return;
       clearHistory();
-      set({ values: memoryValues(doc, m), liveMemoryId: memoryId, modified: false, ties: m.points ?? {}, loose: {}, override: null, ...flags() });
+      const values = memoryValues(doc, m);
+      set({ values, fadeTarget: values, liveMemoryId: memoryId, modified: false, ties: m.points ?? {}, loose: {}, override: null, ...flags() });
     },
     undo: () => {
       const prev = history.undo(snap(get()));

@@ -3,7 +3,7 @@ import { useT } from "@theatre-suite/core";
 import { Button, Icon } from "@theatre-suite/ui";
 import { FixtureSymbol } from "../../common/FixtureSymbol";
 import { CHANNEL_INFO, channelColor, channelLabel, fixtureType, isOnOff } from "../../model/fixtureTypes";
-import { intensityOf } from "../../model/desk";
+import { byNumber, intensityOf } from "../../model/desk";
 import { intensityIndexes, valuesOf, visibleLight } from "../../model/universe";
 import { isHead, type Ties } from "../../model/heads";
 import type { FaderStop } from "../../model/looks";
@@ -16,16 +16,11 @@ import { InlineEdit, cardId } from "./parts";
 /**
  * The fader area of the desk, as props-only components (no stores) so that Banco and Show use the very same ones:
  * - `extended`: a card per light with one fader per channel;
- * - `narrow` ("Stretto"): every channel of every light, in DMX order, with the least room between them;
+ * - `narrow` ("Stretto"): every channel of every light, with the least room between them;
  * - `compact`: a narrow card per light with one fader for its intensity;
  * - `mini` ("Gruppi"): no lights, only the groups and the Grand Master (`Masters`).
  */
 export type Density = "extended" | "narrow" | "compact" | "mini";
-
-/** Lights in DMX order (the ones without an address at the end, by number): how "Stretto" lists them. */
-export function byAddress(fixtures: readonly Fixture[]): Fixture[] {
-  return [...fixtures].sort((a, b) => (a.address ?? 1e6) - (b.address ?? 1e6) || a.number - b.number);
-}
 
 export type SelectMode = "one" | "add";
 
@@ -56,7 +51,8 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
   const t = useT();
   if (density === "mini") return null;
   const sel = new Set(selection);
-  const list = density === "narrow" ? byAddress(fixtures) : fixtures;
+  // Always by number, in every density: the order never depends on the file nor on the addresses.
+  const list = byNumber(fixtures);
   const perChannel = density === "extended" || density === "narrow";
   return (
     <div className={`gv-lcards gv-lcards--${density}`} role="group" aria-label={t("Lights")}>

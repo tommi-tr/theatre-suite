@@ -1,7 +1,5 @@
 import { create } from "zustand";
-import { transitionDuration } from "../model/crossfade";
 import { deskUniverse } from "../model/desk";
-import type { FadePayload } from "../lib/dmx";
 import { fadePayload, intensityMask, memoryFadePayload } from "../model/enginePayload";
 import { stateUniverse } from "../model/memories";
 import { sequenceMemories } from "../model/sequence";
@@ -10,7 +8,7 @@ import { emergencyValues, patchValues } from "../model/universe";
 import { DMX_MAX, type FixtureValues, type GranveloDoc } from "../model/types";
 import { useDesk } from "./desk";
 import { useDoc } from "./doc";
-import { useOutput } from "./output";
+import { sendFade, useOutput } from "./output";
 
 /**
  * The Show of the evening: the pure state machine of `model/show.ts` plus the clock and the execution of its effects
@@ -59,25 +57,6 @@ export function emergencyUniverse(doc: GranveloDoc, memoryId: string | null, cur
   return patchValues(doc, emergencyValues(doc, current, doc.settings.emergencyLights));
 }
 
-/**
- * Sends a transition and says at once that it is running: the engine reports it only at its next progress (≤ 10 a
- * second), and until then a fader moved on the desk would otherwise cut it (`store/desk.ts`, `push`).
- */
-function sendFade(payload: FadePayload) {
-  const out = useOutput.getState();
-  const p = out.fadeTo(payload);
-  const total = transitionDuration(payload.transition);
-  if (total <= 0) return run(p);
-  const fade = { ...out.live.fade, active: true, paused: false, progress: 0, elapsed: 0, total };
-  useOutput.setState({ live: { ...useOutput.getState().live, fade } });
-  void p?.catch?.((err: unknown) => {
-    report(err);
-    // Never sent: do not leave the desk believing a transition is running.
-    const live = useOutput.getState().live;
-    if (live.fade === fade) useOutput.setState({ live: { ...live, fade: { ...fade, active: false } } });
-  });
-}
-
 function execute(doc: GranveloDoc | null, e: ShowEffect) {
   const out = useOutput.getState();
   switch (e.kind) {
@@ -110,7 +89,7 @@ function execute(doc: GranveloDoc | null, e: ShowEffect) {
     }
     case "emergencyOff": {
       if (!doc) return;
-      useDesk.setState({ active: true });
+      useDesk.setState((s) => ({ active: true, fadeTarget: s.values }));
       const d = useDesk.getState();
       const time = Math.max(0, doc.settings.defaultCrossfade);
       sendFade(fadePayload(doc, deskUniverse(doc, d.values), { fadeIn: time, fadeOut: time, delay: 0, moveInDark: false }));

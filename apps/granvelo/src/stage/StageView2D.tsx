@@ -5,6 +5,7 @@ import type { Vec3 } from "../model/types";
 import { SymbolGlyph } from "../common/symbolGlyph";
 import { facing, project, sceneryOutline, unproject, viewBounds, type Box2, type View2D } from "./geometry";
 import { lightLabel, sceneryOnStage, stageLights, symbolOffset, type StageLight } from "./scene";
+import { smokePuffs } from "./smoke";
 import type { DragAxes, PressInfo, StageDrag, StageHit, StageViewProps } from "./types";
 import { applyLock } from "./axisLock";
 import "./stage.css";
@@ -199,6 +200,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
   const pickPoints = !!pick.points && !!onPress;
   const pickAims = !!pick.aims && !!onPress;
   const sel = lights.filter((l) => l.selected);
+  const smoky = lights.filter((l) => l.smoke);
 
   return (
     <svg
@@ -224,6 +226,13 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
               </radialGradient>
             ))
           : null}
+        {smoky.length ? (
+          <radialGradient id={gid("smoke")}>
+            <stop offset="0" stopColor="#cfd4de" stopOpacity="1" />
+            <stop offset="0.5" stopColor="#cfd4de" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#cfd4de" stopOpacity="0" />
+          </radialGradient>
+        ) : null}
       </defs>
 
       {/* The stage: floor solid, the rest of the volume in thin lines. */}
@@ -294,6 +303,16 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
           );
         })}
       </g>
+
+      {/* The smoke of the machines that are on. */}
+      {smoky.map((l) => (
+        <g key={`s${l.f.id}`} className="gv-stage2d__smoke">
+          {smokePuffs(l.pos, l.aim, l.smoke!).map((p, k) => {
+            const c = P(p.at);
+            return <circle key={k} cx={c.x} cy={c.y} r={p.r} fill={`url(#${gid("smoke")})`} opacity={p.a} />;
+          })}
+        </g>
+      ))}
 
       {/* Where the selected lights point (always, also dark). */}
       {!compact

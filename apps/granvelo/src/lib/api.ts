@@ -33,6 +33,8 @@ export const api = {
   readText: (path: string) => call<string>("file_read_text", { path }),
   writeText: (path: string, text: string) => call<void>("file_write_text", { path, text }),
   pathExists: (path: string) => call<boolean>("path_exists", { path }),
+  /** The Bluetooth page of the system settings, to pair a controller. */
+  openBluetooth: () => call<void>("open_bluetooth"),
   revealInFolder: (path: string) => call<void>("reveal_in_folder", { path }),
   versionsList: (dir: string) => call<VersionEntry[]>("versions_list", { dir }),
   versionDelete: (path: string) => call<void>("version_delete", { path }),

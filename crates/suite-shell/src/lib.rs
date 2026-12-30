@@ -140,6 +140,12 @@ mod mac {
             }
             // A click on the Dock icon brings the window back.
             RunEvent::Reopen { .. } => front(app),
+            // Close, with one of the windows next to the main one in front ("side-…"): only that one.
+            RunEvent::MenuEvent(e) if e.id() == CLOSE && side_in_front(app).is_some() => {
+                if let Some(w) = side_in_front(app) {
+                    let _ = w.close();
+                }
+            }
             RunEvent::MenuEvent(e) if e.id() == QUIT || e.id() == CLOSE => match app.get_webview_window(MAIN_WINDOW) {
                 // Like the red button: the interface asks about unsaved changes, then the app ends with its window.
                 Some(w) => {
@@ -149,6 +155,10 @@ mod mac {
             },
             _ => {}
         }
+    }
+
+    fn side_in_front<R: Runtime>(app: &AppHandle<R>) -> Option<tauri::WebviewWindow<R>> {
+        app.webview_windows().into_values().find(|w| w.label().starts_with("side-") && w.is_focused().unwrap_or(false))
     }
 
     fn front<R: Runtime>(app: &AppHandle<R>) {

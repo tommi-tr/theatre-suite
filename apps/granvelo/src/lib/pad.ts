@@ -74,10 +74,21 @@ export const normalizePadMap = (raw: unknown): PadMap => readPadMap(raw, DEFAULT
 export const padMapOf = (map: PadMap, short: boolean): PadMap => Object.fromEntries(PAD_ACTIONS.map((a) => [a, (padPress(a) === "short") === short ? map[a] : null])) as PadMap;
 
 export type PadSpeed = "slow" | "normal" | "fast";
-/** Degrees per second of a head with the stick fully tilted. */
+/** Metres per second of the lit spot with the stick fully tilted. */
+export const SPOT_SPEEDS: Record<PadSpeed, number> = { slow: 0.8, normal: 1.8, fast: 3.6 };
+/** Degrees per second of a head turned by hand while it is calibrated (nobody knows yet where its spot is). */
 export const PAD_SPEEDS: Record<PadSpeed, number> = { slow: 25, normal: 50, fast: 95 };
 /** Fine movements: this many times slower. */
 export const FINE = 12;
+
+export const COLOUR_EDGE = 0.35;
+
+/** Where on the colour wheel the stick is: up = red, clockwise; the further from the centre, the fuller the colour. */
+export function stickColour(x: number, y: number): { hue: number; sat: number } | null {
+  const d = Math.hypot(x, y);
+  if (d < COLOUR_EDGE) return null;
+  return { hue: (Math.atan2(x, -y) / (Math.PI * 2) + 1) % 1, sat: Math.min(1, (d - COLOUR_EDGE + 0.12) / 0.6) };
+}
 
 /** Learned layouts, by the id the browser gives to the controller. */
 export function normalizePadLayouts(raw: unknown): Record<string, PadLayout> {
@@ -97,9 +108,9 @@ export function padActionLabel(t: TFunc, a: PadAction): string {
     case "solo":
       return t("Only this light");
     case "group":
-      return t("Its group on");
+      return t("Only its group");
     case "reset":
-      return t("Reset the fader");
+      return t("Fader to minimum / maximum");
     case "save":
       return t("Save the memory");
     case "lightPrev":
@@ -145,14 +156,14 @@ export function padActionHelp(t: TFunc, a: PadAction): string {
     case "solo":
       return t("While you hold it: only the current light, white at full. When you let go everything is as before.");
     case "group":
-      return t("While you hold it: the lights of the group of the current light, white at full.");
+      return t("While you hold it: only the group of the current light, white at full, everything else dark. When you let go everything is as before.");
     case "reset":
-      return t("Hold it: the current fader goes back to the value saved in the memory; if it is already there, to zero.");
+      return t("Hold it: a fader at the minimum goes to the maximum, one at the maximum goes to the minimum; from halfway to the minimum (pan and tilt to the middle). On “Point” it frees the head.");
     case "save":
       return t("Hold it: saves the memory and the lights blink twice. With no memory on stage it makes a new one.");
     case "lightPrev":
     case "lightNext":
-      return t("Goes through the lights, in the order of the light plot.");
+      return t("Goes through the lights, in the order of their numbers.");
     case "memoryPrev":
     case "memoryNext":
       return t("Desk: puts the memory on stage; after the last one it starts a new one. Show: chooses the memory the next GO will play.");

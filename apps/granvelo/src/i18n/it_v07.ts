@@ -6,7 +6,7 @@ export const itV07: Dict = {
   "Bulb (dimmable)": "Lampadina (dimmerabile)",
   "Bulb (on/off, not dimmable)": "Lampadina (accesa/spenta, non dimmerabile)",
   Narrow: "Stretto",
-  "Every DMX channel, in address order, close together: many channels at a glance.": "Tutti i canali DMX, in ordine di indirizzo, vicini: molti canali in un colpo d'occhio.",
+  "Every DMX channel, light after light, close together: many channels at a glance.": "Tutti i canali DMX, luce dopo luce, vicini: molti canali in un colpo d'occhio.",
   "The order of the show and how the stage goes to each memory. Up: time of the lights that come on or grow; Down: time of those that go off or dim; Delay: wait before starting. When Up and Down are the same it is a crossfade. Drag a memory by its number on the left to change the order.":
     "L'ordine dello spettacolo e come il palco va a ogni memoria. Salita: tempo delle luci che si accendono o crescono; Discesa: tempo di quelle che si spengono o calano; Ritardo: attesa prima di partire. Se Salita e Discesa sono uguali è un crossfade. Trascina una memoria dal suo numero a sinistra per cambiare l'ordine.",
   "Drag to change the order": "Trascina per cambiare l'ordine",

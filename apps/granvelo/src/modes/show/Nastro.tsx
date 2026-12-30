@@ -7,6 +7,7 @@ import { sequenceMemories } from "../../model/sequence";
 import { fadeElapsed, fadeProgress, type ShowFade } from "../../model/show";
 import type { GranveloDoc, Memory } from "../../model/types";
 import { useDoc } from "../../store/doc";
+import { useOutput } from "../../store/output";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
 import { transitionParts } from "../transitionText";
@@ -16,6 +17,10 @@ import { lockedSays, showAction } from "./actions";
  * "Nastro": the strip of the Show. From the left: the memory on air (green), the transition box (fills while the
  * transition runs), the memory ready for the next GO (amber), then the following ones, smaller and fading to the right.
  * On GO the strip slides left in the time of the transition (back: right); Pausa stops it where it is.
+ *
+ * Every card moves by exactly one place, all in the same direction, so two cards can never meet. When the strip is not
+ * one step away from what it showed (another memory was made ready, "From the top"…) nothing moves: the cards are at
+ * their place and the running transition fills its box between the first two (`stripStep`).
  */
 
 /** Slot sizes in pixels (the strip is laid out here so that every card can move from its old slot to its new one). */
@@ -25,6 +30,13 @@ const READY_W = 216;
 const NEXT_W = 150;
 const GAP = 10;
 const FOLLOWING = 6;
+
+/** The places the strip slides by during a transition: 1 = GO, −1 = Indietro, 0 = it stays still. */
+export function stripStep(fade: Pick<ShowFade, "fromId" | "toId" | "back"> | null, readyId: string | null, sequence: readonly string[]): -1 | 0 | 1 {
+  if (!fade) return 0;
+  if (fade.back) return readyId === fade.fromId ? -1 : 0;
+  return readyId === (sequence[sequence.indexOf(fade.toId) + 1] ?? null) ? 1 : 0;
+}
 
 /** Rank in the strip: −1 before the live one (gone), 0 live, 1 ready, 2… the following ones. */
 function slot(rank: number): { x: number; w: number } {
@@ -59,8 +71,11 @@ export function useNow(ms: number, on = true): number {
 
 const fadeElapsedNow = (f: ShowFade) => fadeElapsed(f, Date.now());
 
-const Thumb = memo(function Thumb({ doc, m }: { doc: GranveloDoc; m: Memory }) {
-  const values = useMemo(() => stateUniverse(doc, m.state), [doc.fixtures, m.state]);
+/** `live`: the memory on air, which during a transition shows the lights as they change. */
+const Thumb = memo(function Thumb({ doc, m, live = false }: { doc: GranveloDoc; m: Memory; live?: boolean }) {
+  const saved = useMemo(() => stateUniverse(doc, m.state), [doc.fixtures, m.state]);
+  const fading = useOutput((s) => (live && s.live.fade.active ? s.under : null));
+  const values = fading ?? saved;
   const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery]);
   return (
     <span className="gv-stagebox gv-nastro__thumb" aria-hidden>
@@ -84,27 +99,25 @@ export function Nastro() {
   const ready = st.readyId ? byId.get(st.readyId) : undefined;
   const progress = fadeProgress(fade, now);
 
-  // What the strip shows now (live, ready, following) and, during a transition, what it showed before it.
+  // What the strip shows now: live, ready, following (a memory may be there twice: on air and again later on).
   const after = (id: string | null | undefined, n: number) => {
     const i = id ? seq.findIndex((m) => m.id === id) : -1;
     return i >= 0 ? seq.slice(i + 1, i + 1 + n).map((m) => m.id) : [];
   };
   const shown: Array<string | null> = [st.liveId, st.readyId, ...after(st.readyId, FOLLOWING)];
-  const before: Array<string | null> | null = fade ? (fade.back ? [fade.fromId, ...after(fade.fromId, FOLLOWING + 1)] : [fade.fromId, fade.toId, ...after(fade.toId, FOLLOWING)]) : null;
-  const gone = before?.[0] && !shown.includes(before[0]) ? before[0] : null;
+  const step = stripStep(fade, st.readyId, seq.map((m) => m.id));
+  const gone = step === 1 ? fade!.fromId : null;
 
   // Every card moves from its old slot to its new one in the time of the transition (Pausa stops it). The start is
   // taken once, when the transition starts (or when the Show is opened during one), so the strip is where the lights are.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const startOffset = useMemo(() => (fade ? Math.min(fade.durationMs, fadeElapsedNow(fade)) : 0), [fade?.toId, fade?.startedAt]);
-  const motion = (id: string | null, rank: number): CSSProperties => {
-    const to = slot(rank);
+  const motion = (rank: number): CSSProperties => {
+    // The one leaving goes as far as the transition box that follows it, which would otherwise run over it.
+    const to = rank < 0 ? { x: -(LIVE_W + TRANS_W + 2 * GAP), w: LIVE_W } : slot(rank);
     const base: CSSProperties = { left: to.x, width: to.w };
-    if (!fade || !before || !id) return base;
-    // On Indietro the memory coming back was just before the one on air (off the strip, on the left).
-    const old = fade.back && id === fade.toId ? -1 : before.indexOf(id);
-    const from = old >= 0 || (fade.back && id === fade.toId) ? slot(old) : slot(rank + 1);
-    if (from.x === to.x && from.w === to.w) return base;
+    if (!fade || !step) return base;
+    const from = slot(rank + step);
     return {
       ...base,
       ["--gv-dx" as string]: `${from.x - to.x}px`,
@@ -130,7 +143,7 @@ export function Nastro() {
     const role = rank === 0 ? "live" : rank === 1 ? "ready" : rank < 0 ? "past" : "next";
     if (role === "past")
       return (
-        <div key={m.id + moveKey} className="gv-nastro__box gv-nastro__card" style={{ ...motion(m.id, rank), opacity: 0.6 }} aria-hidden>
+        <div key={rank + moveKey} className="gv-nastro__box gv-nastro__card" style={{ ...motion(rank), opacity: 0.6 }} aria-hidden>
           <Thumb doc={doc} m={m} />
           <span className="gv-nastro__name ts-ellipsis">
             <b>{m.number}</b> {title(t, m)}
@@ -140,10 +153,10 @@ export function Nastro() {
     if (role === "next")
       return (
         <button
-          key={m.id + moveKey}
+          key={rank + moveKey}
           type="button"
           className="gv-nastro__next gv-nastro__card"
-          style={{ ...motion(m.id, rank), opacity: Math.max(0.25, 0.9 - (rank - 2) * 0.14) }}
+          style={{ ...motion(rank), opacity: Math.max(0.25, 0.9 - (rank - 2) * 0.14) }}
           disabled={locked}
           title={locked ? undefined : t("Make it the next memory")}
           onClick={() => choose(m)}
@@ -155,7 +168,7 @@ export function Nastro() {
         </button>
       );
     return (
-      <div key={m.id + moveKey} className={`gv-nastro__box gv-nastro__card gv-nastro__box--${role}`} style={motion(m.id, rank)} aria-live={role === "live" ? "polite" : undefined}>
+      <div key={rank + moveKey} className={`gv-nastro__box gv-nastro__card gv-nastro__box--${role}`} style={motion(rank)} aria-live={role === "live" ? "polite" : undefined}>
         {role === "live" ? (
           <span className="gv-nastro__tag gv-nastro__tag--live">
             <span className="ts-dot ts-dot--go" />
@@ -169,7 +182,7 @@ export function Nastro() {
             <span className="gv-nastro__since">{t("at the next GO")}</span>
           </span>
         )}
-        <Thumb doc={doc} m={m} />
+        <Thumb doc={doc} m={m} live={role === "live"} />
         <span className="gv-nastro__name ts-ellipsis" title={title(t, m)}>
           <b>{m.number}</b> {title(t, m)}
         </span>
@@ -260,11 +273,13 @@ export function Nastro() {
           return m ? card(m, i + 2) : null;
         })}
 
-        {fade && before ? (
+        {fade && !step ? (
+          transBox(byId.get(fade.toId), true, { left: LIVE_W + GAP, width: TRANS_W }, "still")
+        ) : fade ? (
           <>
             {transBox(byId.get(fade.toId), true, fade.back ? tMove(0, 0, LIVE_W + GAP, TRANS_W) : tMove(LIVE_W + GAP, TRANS_W, -(TRANS_W + GAP), TRANS_W), "run")}
             {fade.back
-              ? transBox(before[1] ? byId.get(before[1]) : undefined, false, tMove(LIVE_W + GAP, TRANS_W, slot(2).x - GAP, 0, "close"), "old")
+              ? transBox(byId.get(after(fade.fromId, 1)[0] ?? ""), false, tMove(LIVE_W + GAP, TRANS_W, slot(2).x - GAP, 0, "close"), "old")
               : transBox(ready, false, tMove(slot(1).x + READY_W + GAP, 0, LIVE_W + GAP, TRANS_W, "open"), "next")}
           </>
         ) : (

@@ -114,55 +114,13 @@
   color: var(--sb);
 }
 
-/* Instructions: a panel that stays open and never takes the controller away. */
-.gv-guide {
-  position: fixed;
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  width: 760px;
-  max-width: calc(100vw - 24px);
-  height: 560px;
-  max-height: calc(100vh - 60px);
-  min-width: 380px;
-  min-height: 240px;
-  border: 1px solid var(--border-2, var(--border));
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
-  overflow: hidden;
-  resize: both;
-}
-.gv-guide__head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px 6px 14px;
-  border-bottom: 1px solid var(--border);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-.gv-guide__title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-}
-.gv-guide__body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 12px 16px 18px;
-}
-
 /* The page itself: the same on the screen, on paper and (with the colours of phone.html) on the phone. */
 .pg {
   --pg-accent: var(--accent);
   color: var(--text);
 }
 .pg-svg {
+  overflow: visible;
   display: block;
   width: 100%;
   height: auto;
@@ -199,6 +157,31 @@
   margin: 16px 0 6px;
   font-size: 13px;
 }
+.pg-how {
+  display: grid;
+  grid-template-columns: 1fr 250px;
+  gap: 8px 24px;
+  align-items: start;
+}
+.pg-wheel {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.pg-wheel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pg-wheel figcaption {
+  margin-top: 4px;
+  color: var(--text-2);
+}
+@media (max-width: 640px) {
+  .pg-how {
+    grid-template-columns: 1fr;
+  }
+}
 .pg ol {
   margin: 0;
   padding-left: 20px;
@@ -233,6 +216,14 @@
   font-size: 16px;
   font-weight: 600;
 }
+.gv-learn__says {
+  min-height: 34px;
+  margin: 0;
+  color: var(--text-2);
+}
+.gv-learn__says.gv-onstage__error {
+  color: var(--stop);
+}
 .gv-learn__bar {
   width: 100%;
   height: 4px;
@@ -250,4 +241,22 @@
 .ts-padassign__select.ts-select {
   padding-left: 7px;
   font-size: 12px;
+}
+
+/* Settings → Controller: how to pair it without a cable. */
+.gv-padset__wireless {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.gv-padset__wireless ol,
+.gv-padset__wireless ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.gv-padset__wireless li {
+  margin: 3px 0;
 }
