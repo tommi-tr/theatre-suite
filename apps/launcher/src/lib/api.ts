@@ -18,9 +18,9 @@ export const api = {
 
   appsStatus: () => call<AppsView>("apps_status"),
   appLaunch: (appId: string) => call<void>("app_launch", { appId }),
-  appShowInFolder: (appId: string) => call<void>("app_show_in_folder", { appId }),
   recentFiles: () => call<RecentFile[]>("recent_files"),
   appOpenRecent: (appId: string, path: string) => call<void>("app_open_recent", { appId, path }),
+  recentShowInFolder: (appId: string, path: string) => call<void>("recent_show_in_folder", { appId, path }),
   appInstall: (appId: string, version: string, keep: boolean) => call<AppsView>("app_install", { appId, version, keep }),
   appUninstall: (appId: string) => call<AppsView>("app_uninstall", { appId }),
   appHold: (appId: string, keep: boolean) => call<AppsView>("app_hold", { appId, keep }),

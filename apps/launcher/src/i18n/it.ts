@@ -26,10 +26,17 @@ export const it: Dict = {
   "What's new": "Novità",
 
   // recent files and the website
+  "Name": "Nome",
+  "Folder": "Cartella",
+  "App": "App",
+  "Modified": "Modificato",
+  "Size": "Dimensione",
+  "Open the folder": "Apri la cartella",
   "Recent files": "File recenti",
   "The files you open in the apps will appear here.": "Qui compariranno i file che apri nelle app.",
-  "changed {date}": "modificato il {date}",
-  "On the website: guides, frequently asked questions and rehearsal planning.": "Sul sito trovi le guide, le domande frequenti e l'organizzazione delle prove.",
+  "On the website {site} you find the guides to every app and the frequently asked questions. With {planner} you know in advance who in the cast is coming and which scenes you can rehearse, without chasing anyone.":
+    "Sul sito {site} trovi le guide di ogni app e le domande frequenti. Con {planner} sai in anticipo chi del cast ci sarà e quali scene puoi provare, senza rincorrere nessuno.",
+  "Plan rehearsals": "Organizza le prove",
   "Go to the website": "Vai al sito",
 
   // top of the page
@@ -74,12 +81,11 @@ export const it: Dict = {
   "All versions and what's new": "Tutte le versioni e le novità",
   "Propose updates again": "Proponi di nuovo gli aggiornamenti",
   "Stay on this version": "Resta su questa versione",
-  "Show in folder": "Mostra nella cartella",
   "Uninstall…": "Disinstalla…",
 
   // bottom of the page
-  "Works without internet. Your files stay on your computer and do not train AI.": "Funziona senza internet. I tuoi file restano sul tuo computer e non addestrano le AI.",
-  "Designed by Tommaso Ruscitti, built together with Claude (Anthropic).": "Ideata da Tommaso Ruscitti, costruita insieme a Claude (Anthropic).",
+  "The apps work without internet. Your files stay on your computer and do not train AI.": "Le app funzionano senza internet. I tuoi file restano sul tuo computer e non addestrano le AI.",
+  "Designed by Tommaso Ruscitti. © 2026 Theatre Suite. All rights reserved.": "Ideata da Tommaso Ruscitti. © 2026 Theatre Suite. Tutti i diritti riservati.",
   "Found a problem, or have an idea?": "Hai trovato un problema o hai un'idea?",
   "Tell us": "Scrivici",
 

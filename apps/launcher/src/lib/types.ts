@@ -59,6 +59,8 @@ export interface RecentFile {
   folder: string;
   /** Seconds since 1970 of the last change (0 = unknown). */
   modified: number;
+  /** Bytes. */
+  size: number;
 }
 
 export interface InstallProgress {

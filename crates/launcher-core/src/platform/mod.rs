@@ -6,7 +6,7 @@
 //! - `find(app) -> Option<Installed>`: the installed copy and its version;
 //! - `start(program)`: opens an app, without waiting for it;
 //! - `open_file(program, file)`: opens a document with an app, without waiting;
-//! - `show_in_folder(program)`: shows it in the file manager;
+//! - `show_in_folder(file)`: shows a file in the file manager;
 //! - `install(app, package)`: installs the downloaded file and waits for the end (Windows closes the app if it is open, macOS asks to close it);
 //! - `update_launcher(package)`: starts replacing the launcher, which closes right after and is opened again;
 //! - `uninstall(app)`: removes the program and waits; the person's files and the app's settings stay.

@@ -39,8 +39,8 @@ interface Store {
   refresh: () => Promise<void>;
   checkUpdates: () => Promise<void>;
   open: (app: string) => Promise<void>;
-  showInFolder: (app: string) => Promise<void>;
   openRecent: (file: RecentFile) => Promise<void>;
+  showRecentFolder: (file: RecentFile) => Promise<void>;
   /** Installs these one after the other. One that fails does not stop the others. */
   install: (items: Install[]) => Promise<void>;
   uninstall: (app: string) => Promise<void>;
@@ -149,9 +149,13 @@ export const useStore = create<Store>((set, get) => {
       });
     },
 
-    showInFolder: async (app) => {
-      await api.appShowInFolder(app).catch(fail);
+    showRecentFolder: async (file) => {
+      await api.recentShowInFolder(file.app, file.path).catch(async (e) => {
+        fail(e);
+        await loadRecent();
+      });
     },
+
 
     install: async (items) => {
       if (isBusy(get()) || items.length === 0) return;

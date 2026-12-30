@@ -4,7 +4,7 @@ import { AppIcon, LauncherMark } from "../components/AppLogos";
 import { Menu, type MenuItem } from "../components/Menu";
 import { APPS, type AppDef, appName, LAUNCHER_ID } from "../lib/apps";
 import { openLink } from "../lib/api";
-import { fmtDate } from "../lib/format";
+import { fmtDate, fmtSize } from "../lib/format";
 import { SITE_URL } from "../lib/site";
 import { plural } from "../lib/text";
 import type { AppStatus, AppsView, InstallProgress } from "../lib/types";
@@ -26,26 +26,40 @@ export function AppsScreen() {
           return app ? <AppCard key={def.id} def={def} app={app} checked={apps.checkedAt > 0} /> : null;
         })}
       </div>
+      <Website />
       <Recent />
       <footer className="ln-foot">
-        <p className="ln-foot__site">
-          {t("On the website: guides, frequently asked questions and rehearsal planning.")}{" "}
-          <button type="button" className="ln-textlink" onClick={() => void openSite()}>
-            {t("Go to the website")}
-          </button>
-        </p>
-        <p>
-          <Icon name="lock" size={12} />
-          {t("Works without internet. Your files stay on your computer and do not train AI.")}
-        </p>
-        <p>
-          {t("Designed by Tommaso Ruscitti, built together with Claude (Anthropic).")} {t("Found a problem, or have an idea?")}{" "}
+        <p className="ln-foot__first">
+          <Icon name="message" size={12} />
+          {t("Found a problem, or have an idea?")}{" "}
           <button type="button" className="ln-textlink" onClick={() => useStore.getState().setDialog({ kind: "feedback" })}>
             {t("Tell us")}
           </button>
         </p>
+        <p>
+          <Icon name="lock" size={12} />
+          {t("The apps work without internet. Your files stay on your computer and do not train AI.")}
+        </p>
+        <p>{t("Designed by Tommaso Ruscitti. © 2026 Theatre Suite. All rights reserved.")}</p>
       </footer>
     </div>
+  );
+}
+
+/** The website: one sentence, with its address in bold in the middle of it. */
+function Website() {
+  const t = useT();
+  const text = t("On the website {site} you find the guides to every app and the frequently asked questions. With {planner} you know in advance who in the cast is coming and which scenes you can rehearse, without chasing anyone.");
+  // The address and the name of the planner are in bold, wherever each language puts them.
+  const bold: Record<string, string> = { "{site}": SITE_URL.replace("https://", "www."), "{planner}": t("Plan rehearsals") };
+  return (
+    <section className="ln-site">
+      <Icon name="window" size={24} />
+      <p>
+        {text.split(/(\{site\}|\{planner\})/).map((part) => (bold[part] ? <strong key={part}>{bold[part]}</strong> : part))}
+      </p>
+      <Button onClick={() => void openSite()}>{t("Go to the website")}</Button>
+    </section>
   );
 }
 
@@ -118,34 +132,50 @@ function LauncherCard({ app }: { app: AppStatus }) {
   );
 }
 
-/** The files opened lately in the apps: one click opens them again. */
+/** The files opened lately in the apps, as a file manager lists them: the name opens the file, the folder its folder. */
 function Recent() {
   const t = useT();
   const lang = useLang();
   const recent = useStore((s) => s.recent);
-  const open = useStore((s) => s.openRecent);
+  const { openRecent, showRecentFolder } = useStore.getState();
   return (
     <section className="ln-recent" aria-labelledby="ln-recent-title">
       <h2 id="ln-recent-title">{t("Recent files")}</h2>
       {recent.length === 0 ? (
         <p>{t("The files you open in the apps will appear here.")}</p>
       ) : (
-        <ul>
-          {recent.map((f) => {
-            const detail = [appName(f.app), f.folder, f.modified ? t("changed {date}", { date: fmtDate(new Date(f.modified * 1000), lang) }) : ""].filter(Boolean).join(" · ");
-            return (
-              <li key={`${f.app}:${f.path}`}>
-                <button type="button" title={f.path} onClick={() => void open(f)}>
-                  <AppIcon id={f.app} size={30} />
-                  <span>
-                    <strong>{f.name}</strong>
-                    <small>{detail}</small>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t("Name")}</th>
+              <th scope="col">{t("Folder")}</th>
+              <th scope="col" className="ln-recent__app">{t("App")}</th>
+              <th scope="col">{t("Modified")}</th>
+              <th scope="col" className="ln-recent__size">{t("Size")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {recent.map((f) => (
+              <tr key={`${f.app}:${f.path}`}>
+                <td>
+                  <button type="button" className="ln-recent__file" title={f.path} onClick={() => void openRecent(f)}>
+                    <AppIcon id={f.app} size={24} />
+                    <span>{f.name}</span>
+                  </button>
+                </td>
+                <td>
+                  <button type="button" className="ln-recent__folder" title={t("Open the folder")} onClick={() => void showRecentFolder(f)}>
+                    <Icon name="folderOpen" size={14} />
+                    <span>{f.folder}</span>
+                  </button>
+                </td>
+                <td className="ln-recent__app">{appName(f.app)}</td>
+                <td>{f.modified ? fmtDate(new Date(f.modified * 1000), lang) : ""}</td>
+                <td className="ln-recent__size">{fmtSize(f.size, lang)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   );
@@ -243,7 +273,7 @@ function Actions({ app }: { app: AppStatus }) {
 function AppMenu({ app }: { app: AppStatus }) {
   const t = useT();
   const busy = useStore(isBusy);
-  const { setDialog, hold, showInFolder } = useStore.getState();
+  const { setDialog, hold } = useStore.getState();
   const isLauncher = app.id === LAUNCHER_ID;
   const items: MenuItem[] = [];
   if (app.versions.length > 0) items.push({ label: t("All versions and what's new"), icon: "history", onSelect: () => setDialog({ kind: "versions", app: app.id }) });
@@ -255,7 +285,6 @@ function AppMenu({ app }: { app: AppStatus }) {
     );
   if (app.installed && !isLauncher)
     items.push(
-      { label: t("Show in folder"), icon: "folderOpen", onSelect: () => void showInFolder(app.id) },
       { label: t("Uninstall…"), icon: "trash", separate: true, disabled: busy, onSelect: () => setDialog({ kind: "uninstall", app: app.id }) },
     );
   return items.length > 0 ? <Menu label={t("More about {name}", { name: app.name })} items={items} /> : null;

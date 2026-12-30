@@ -24,6 +24,8 @@ pub struct RecentFile {
     pub folder: String,
     /// Seconds since 1970 of the last change to the file (0 = unknown).
     pub modified: u64,
+    /// Bytes.
+    pub size: u64,
 }
 
 /// The list of one app, in its own order, without the files that are not there any more.
@@ -51,6 +53,7 @@ fn entry(app: &KnownApp, text: &str) -> Option<RecentFile> {
         folder: path.parent().and_then(Path::file_name).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
         path: text.into(),
         modified,
+        size: meta.len(),
     })
 }
 

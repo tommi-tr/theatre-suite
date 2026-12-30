@@ -97,11 +97,6 @@ fn app_launch(app_id: String) -> Result<()> {
     platform::start(&installed(&app_id)?.program)
 }
 
-#[tauri::command(async)]
-fn app_show_in_folder(app_id: String) -> Result<()> {
-    platform::show_in_folder(&installed(&app_id)?.program)
-}
-
 // ------------------------------------------------------------ recent files
 
 /// The files opened lately in the installed apps.
@@ -110,13 +105,27 @@ fn recent_files(ctx: State<Ctx>) -> Vec<RecentFile> {
     recent::list(ctx.apps_data(), KNOWN_APPS.iter().filter(|a| platform::find(a).is_some()))
 }
 
-/// Opens one of those files with its app. Only a file that is in the app's own list is accepted.
+/// Only a file that is in the app's own list is accepted from the interface.
+fn listed(ctx: &Ctx, app_id: &str, path: &str) -> Result<()> {
+    if recent::of_app(ctx.apps_data(), known(app_id)?).iter().any(|f| f.path == path) {
+        Ok(())
+    } else {
+        Err("The file is no longer there".into())
+    }
+}
+
+/// Opens one of those files with its app.
 #[tauri::command(async)]
 fn app_open_recent(ctx: State<Ctx>, app_id: String, path: String) -> Result<()> {
-    if !recent::of_app(ctx.apps_data(), known(&app_id)?).iter().any(|f| f.path == path) {
-        return Err("The file is no longer there".into());
-    }
+    listed(&ctx, &app_id, &path)?;
     platform::open_file(&installed(&app_id)?.program, std::path::Path::new(&path))
+}
+
+/// Opens the folder of one of those files, with the file selected.
+#[tauri::command(async)]
+fn recent_show_in_folder(ctx: State<Ctx>, app_id: String, path: String) -> Result<()> {
+    listed(&ctx, &app_id, &path)?;
+    platform::show_in_folder(std::path::Path::new(&path))
 }
 
 #[derive(Serialize, Clone)]
@@ -252,9 +261,9 @@ pub fn run() {
             settings_save,
             apps_status,
             app_launch,
-            app_show_in_folder,
             recent_files,
             app_open_recent,
+            recent_show_in_folder,
             app_install,
             app_uninstall,
             app_hold,
