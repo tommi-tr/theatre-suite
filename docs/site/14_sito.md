@@ -1,13 +1,14 @@
 # 14 — Sito: download, guide, prove online
 
-## Stato attuale (30 dicembre 2026, sito 0.7.2)
+## Stato attuale (30 dicembre 2026, sito 0.8.0)
+- **0.8.0**: l'archivio delle prove online è **Neon** (Postgres), non più Redis. Ogni notte il sito cancella da solo le sessioni scadute e i contatori (`/api/prove/clean/`); una sessione scaduta è invisibile già prima. Provato qui con un Postgres vero, compresi molti che rispondono nello stesso istante; **non ancora con Neon vero**, che va collegato.
 - **0.7.2**: sito più essenziale. Menu: Scarica, Guide, Domande, più "Organizza le prove" con un bordo leggero; Novità sta solo nel piè di pagina e nella mappa; nella home un solo pulsante "Scarica" che porta a `/scarica/`, e le prove sono una sezione come le altre; nella pagina di un'app due riquadri, installazione e istruzioni.
 - **0.7.1**: tolta Cantinella; nelle prove online un avviso sempre visibile (creazione, chi organizza, attori) chiede solo nomi o soprannomi e niente dati personali; responsabile dei dati nella pagina Privacy: Tommaso Ruscitti. **Manca un contatto.**
 - **0.7.0**: dal sito si scarica **solo il launcher**; un solo avviso per il primo avvio su Windows e Mac; "Organizza le prove" è un pulsante a parte nel menu; Novità mostra la storia di ogni app anche con i download spenti; tolta la guida "Il tuo primo spettacolo". Provato qui: tipi, test, prove online dall'inizio alla fine, collegamenti di tutte le pagine, schermate da computer e da telefono.
 - **Fatto**: prove online (`/prove/`), elenco delle versioni e download attraverso il sito (`/api/releases.json`, `/api/download/…`), pagine pronte per Windows e Mac, home, novità, privacy e FAQ aggiornate, prove automatiche in CI.
-- **Online solo come prova (30/12)**: progetto Vercel senza dominio, `https://theatre-suite.vercel.app/` (Root Directory `apps/site`). Mancano ancora Redis (pagina Prove), `GITHUB_RELEASES_TOKEN`, il deploy hook e il dominio: i passi, clic per clic, sono in "Mettere online il sito". `HIDDEN = true` e `DOWNLOADS_ENABLED = false` restano come prima. Il progetto di prova si può tenere: il dominio definitivo si aggiunge allo stesso progetto (Settings → Domains).
-- **Finché manca l'archivio Redis** la pagina Prove dice con calma che il servizio non è ancora attivo; tutto il resto funziona.
-- **Da provare**: tutto su Vercel vero (Redis di Upstash, attività giornaliera, download da repository privata), un iPhone e un Android veri, un file `.bardo` di uno spettacolo vero, lettore di schermo.
+- **Online solo come prova (30/12)**: progetto Vercel senza dominio, `https://theatre-suite.vercel.app/` (Root Directory `apps/site`). Mancano ancora Neon (pagina Prove), `GITHUB_RELEASES_TOKEN`, il deploy hook e il dominio: i passi, clic per clic, sono in "Mettere online il sito". `HIDDEN = true` e `DOWNLOADS_ENABLED = false` restano come prima. Il progetto di prova si può tenere: il dominio definitivo si aggiunge allo stesso progetto (Settings → Domains).
+- **Finché manca l'archivio Neon** la pagina Prove dice con calma che il servizio non è ancora attivo; tutto il resto funziona.
+- **Da provare**: tutto su Vercel vero (Neon, pulizia notturna, download da repository privata), un iPhone e un Android veri, un file `.bardo` di uno spettacolo vero, lettore di schermo.
 - **Limiti**: 150 date, 250 scene, 80 persone per sessione (`LIMITS` in `src/lib/prove/model.ts`); nessun recupero se si perde il link di chi organizza; nessun avviso automatico (il messaggio si copia nel gruppo). Se due persone hanno lo stesso personaggio ne basta una.
 
 ## Obiettivo
@@ -86,17 +87,17 @@ Circa mezz'ora. Serve solo il browser. I nomi dei pulsanti vengono dalla documen
 5. Non toccare altro. Premi **Deploy** e aspetta un paio di minuti.
 6. Dovresti vedere il sito a un indirizzo che finisce con `.vercel.app`. La pagina Prove dice che il servizio non è ancora attivo: è giusto, manca il passo 2.
 
-**2. L'archivio delle prove (Redis, gratuito)**
+**2. L'archivio delle prove (Neon, gratuito)**
 1. Nel progetto apri la scheda **Storage**.
-2. **Create Database** (o **Connect Store**) → **Upstash** → **Redis** (o **Upstash for Redis**).
-3. Accetta le condizioni di Upstash. Regione: **Frankfurt** (`eu-central-1`). Piano: **Free**.
+2. **Create Database** (o **Connect Store**) → **Neon**. Se chiede come, scegli di creare un nuovo account Neon.
+3. Accetta le condizioni. Regione: **Frankfurt**. Piano: **Free**. Lascia spento "Auth" se compare.
 4. Dagli un nome, per esempio `prove`, e premi **Create**.
 5. **Connect Project** → scegli il progetto del sito → **Connect**. Lascia vuoto il campo per il prefisso.
-6. Controllo: **Settings** → **Environment Variables** deve mostrare `KV_REST_API_URL` e `KV_REST_API_TOKEN`. Non copiarle da nessuna parte.
+6. Controllo: **Settings** → **Environment Variables** deve mostrare `DATABASE_URL`. Non copiarla da nessuna parte.
 7. Scheda **Deployments** → i tre puntini sull'ultima riga → **Redeploy**. Le variabili valgono solo dalla costruzione successiva.
-8. Apri la pagina Prove: ora c'è il modulo. Crea una prova finta, apri il link degli attori dal telefono, poi elimina tutto dalle Impostazioni.
+8. Apri la pagina Prove: ora c'è il modulo (le tabelle si creano da sole). Crea una prova finta, apri il link degli attori dal telefono, poi elimina tutto dalle Impostazioni.
 
-Il piano gratuito basta (circa 250 MB, 500.000 comandi e 10 GB al mese: a spanne qualche decina di compagnie attive insieme). **Non aggiungere una carta all'account di Upstash**: gli archivi gratuiti passano a pagamento. Upstash archivia gli archivi gratuiti fermi da almeno 14 giorni: il sito ne tocca uno ogni notte da solo, non devi fare nulla.
+I nomi dei pulsanti vengono dalla documentazione di Vercel e Neon: sullo schermo possono essere un po' diversi. Il piano gratuito dà 1 GB e 100 ore di calcolo al mese (circa 400 ore di archivio acceso). L'archivio si addormenta dopo 5 minuti senza richieste e la prima risposta dopo una pausa è un po' più lenta; una pagina dimenticata aperta smette di chiedere dopo 10 minuti. Se le ore finiscono, le prove si fermano fino al mese dopo, senza perdere dati e senza spese. Neon conserva per 6 ore la storia delle modifiche: ciò che si cancella sparisce subito dal sito, e da Neon dopo quelle ore.
 
 **3. Il permesso per leggere i rilasci (facoltativo finché la repository è pubblica)**
 Senza, tutto funziona, ma GitHub accetta meno richieste. **Serve per forza se la repository diventa privata.**

@@ -58,9 +58,9 @@ const expireAt = (doc: SessionDoc, created: string): number => Date.parse(`${exp
 
 /* ---------------- Limits ---------------- */
 
-/** The address of the caller becomes a code that cannot be turned back, and it lasts at most an hour. */
+/** The address of the caller becomes a code that cannot be turned back, and the nightly cleaning erases it. */
 function callerKey(ctx: Context): string {
-  const salt = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "local";
+  const salt = process.env.DATABASE_URL || "local";
   return createHmac("sha256", salt).update(ctx.ip).digest("hex").slice(0, 24);
 }
 
@@ -371,8 +371,10 @@ export const newLink = handler(async (request, ctx, store) => {
   return fresh(store, token, 200, { token: link });
 });
 
-/** GET /api/prove/alive/ — once a day, from Vercel: the free storage is put to sleep after two weeks without use. */
-export const keepAlive = handler(async (_request, _ctx, store) => {
-  await store.hit("prove:alive", DAY * 30);
+/** GET /api/prove/clean/ — every night, from Vercel: erases the expired sessions and counters. Harmless if others call it. */
+export const cleanUp = handler(async (_request, ctx, store, now) => {
+  limitReads(ctx, now);
+  const erased = await store.clean();
+  if (erased) console.log(`[prove] expired sessions erased: ${erased}`);
   return json({ ok: true });
 });

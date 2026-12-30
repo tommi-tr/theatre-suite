@@ -398,21 +398,33 @@ export function errorText(t: Strings, code: string): string {
   return t.eStorage;
 }
 
-/** Keeps the page fresh: while it is visible, and as soon as one comes back to it. */
+/**
+ * Keeps the page fresh: while it is visible and someone is using it, and as soon as one comes back to
+ * it. A page forgotten open stops asking, so the free database can sleep.
+ */
+const IDLE = 10 * 60_000;
 export function useRefresh(refresh: () => void, seconds: number): void {
   useEffect(() => {
     let last = Date.now();
+    let touched = Date.now();
     const go = () => {
       last = Date.now();
       refresh();
     };
-    const id = setInterval(() => document.visibilityState === "visible" && go(), seconds * 1000);
+    const id = setInterval(() => document.visibilityState === "visible" && Date.now() - touched < IDLE && go(), seconds * 1000);
     const back = () => document.visibilityState === "visible" && Date.now() - last > 3000 && go();
+    const touch = () => {
+      const slept = Date.now() - touched >= IDLE;
+      touched = Date.now();
+      if (slept) back();
+    };
+    for (const e of ["pointerdown", "pointermove", "keydown", "scroll", "focus"]) window.addEventListener(e, touch, { passive: true });
     document.addEventListener("visibilitychange", back);
     window.addEventListener("focus", back);
     window.addEventListener("online", back);
     return () => {
       clearInterval(id);
+      for (const e of ["pointerdown", "pointermove", "keydown", "scroll", "focus"]) window.removeEventListener(e, touch);
       document.removeEventListener("visibilitychange", back);
       window.removeEventListener("focus", back);
       window.removeEventListener("online", back);

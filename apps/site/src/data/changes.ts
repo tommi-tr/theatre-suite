@@ -35,6 +35,13 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
 /** The news of the site itself, newest first. One line for every version that people notice. */
 export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en: string; href: string }> = [
   {
+    version: "0.8",
+    day: "2026-12-30",
+    it: "Un sito più essenziale: un solo pulsante per scaricare e meno voci nel menu.",
+    en: "A simpler site: a single download button and fewer items in the menu.",
+    href: "/",
+  },
+  {
     version: "0.7",
     day: "2026-12-30",
     it: "La storia di ogni app, versione per versione. Da qui si scarica solo il launcher, e un solo avviso spiega il primo avvio su Windows e su Mac.",
