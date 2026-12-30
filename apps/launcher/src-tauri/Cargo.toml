@@ -1,6 +1,6 @@
 [package]
 name = "launcher"
-version = "0.7.0"
+version = "0.7.1"
 description = "Theatre Suite launcher — the apps of the suite and their versions"
 authors = ["Theatre Suite"]
 edition = "2024"

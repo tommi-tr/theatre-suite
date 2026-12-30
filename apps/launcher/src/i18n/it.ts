@@ -126,7 +126,8 @@ export const it: Dict = {
   "Look for new versions once a week": "Cerca nuove versioni ogni settimana",
   "It only looks: it never downloads or installs anything by itself.": "Guarda soltanto: non scarica e non installa mai nulla da sola.",
   "Beta versions": "Versioni Beta",
-  "Versions to try before they come out for everybody: something may not work.": "Versioni da provare prima che escano per tutti: qualcosa potrebbe non funzionare.",
+  "Versions to try before they come out for everybody: something may not work. When they are on, the check once a week becomes a check every time the launcher opens.":
+    "Versioni da provare prima che escano per tutti: qualcosa potrebbe non funzionare. Con queste accese, il controllo ogni settimana diventa un controllo a ogni apertura del launcher.",
 
   // feedback
   "Send feedback": "Invia un feedback",
