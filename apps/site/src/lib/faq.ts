@@ -12,6 +12,8 @@ export interface FaqGroup {
   /** Short introduction under the title (trusted HTML). */
   intro?: string;
   items: Faq[];
+  /** How many go in the left column: the rest, the long ones, go in the right one. Without it, row by row. */
+  left?: number;
 }
 
 export function faqGroups(lang: Lang): FaqGroup[] {
@@ -53,6 +55,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
       },
       {
         title: "Getting started",
+        left: 3,
         items: [
           { q: "Do I need internet?", a: "Only to download and update. In the theatre everything works on its own." },
           { q: "Can I use just one app?", a: "Yes. Every app also opens on its own. The launcher is for installing and updating them." },
@@ -123,6 +126,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
     },
     {
       title: "Per cominciare",
+      left: 3,
       items: [
         { q: "Serve internet?", a: "Solo per scaricare e aggiornare. In sala funziona tutto da solo." },
         {

@@ -41,13 +41,18 @@ const s = pick(
             <h2>{group.title}</h2>
             {group.intro && <p set:html={group.intro} />}
           </div>
-          <div class="faq">
-            {group.items.map((item) => (
-              <div class="faq__item">
-                <h3 class="faq__q">{item.q}</h3>
-                <p class="faq__a" set:html={item.a} />
-              </div>
-            ))}
+          <div class={group.left ? "faq faq--split" : "faq"}>
+            {
+              (group.left ? [group.items.slice(0, group.left), group.items.slice(group.left)] : [group.items]).map((column) => {
+                const items = column.map((item) => (
+                  <div class="faq__item">
+                    <h3 class="faq__q">{item.q}</h3>
+                    <p class="faq__a" set:html={item.a} />
+                  </div>
+                ));
+                return group.left ? <div>{items}</div> : items;
+              })
+            }
           </div>
         </section>
       ))
