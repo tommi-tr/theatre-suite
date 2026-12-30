@@ -63,7 +63,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: "The Mac says “Theatre Suite” was not opened. Is that normal?",
-            a: `Yes, and for the same reason: we do not have the yearly membership Apple asks for. It happens only the first time, and only for Theatre Suite: <a href="${mac}">here is how to open it</a>.`,
+            a: `Yes. The Mac opens without questions only the programs of those who pay Apple's yearly membership, and we do not have it. It happens only the first time, and only for Theatre Suite: <a href="${mac}">here is how to open it</a>.`,
           },
         ],
       },
@@ -136,7 +136,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: "Il Mac dice che «Theatre Suite» non è stata aperta. È normale?",
-          a: `Sì, e per lo stesso motivo: non abbiamo l'iscrizione annuale che Apple chiede. Succede solo la prima volta, e solo per Theatre Suite: <a href="${mac}">ti mostriamo come aprirla</a>.`,
+          a: `Sì. Il Mac apre senza domande solo i programmi di chi paga ogni anno l'iscrizione ad Apple, e noi non l'abbiamo. Succede solo la prima volta, e solo per Theatre Suite: <a href="${mac}">ti mostriamo come aprirla</a>.`,
         },
       ],
     },
