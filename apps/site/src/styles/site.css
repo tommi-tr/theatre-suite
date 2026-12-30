@@ -1463,3 +1463,55 @@ a.row:hover .row__name {
 .row--step .row__text {
   flex: 1 1 240px;
 }
+
+/* Beside the steps: who can come, and when. */
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 32px 56px;
+  align-items: center;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.answers b {
+  padding-bottom: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.answers i[class] {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  border-radius: 8px;
+}
+
+.answers .is-y {
+  background: var(--go-bg);
+  color: var(--go);
+}
+
+.answers .is-m {
+  background: var(--sb-bg);
+  color: var(--sb);
+}
+
+.answers .is-n {
+  background: var(--stop-bg);
+  color: var(--stop);
+}
+
+@media (max-width: 760px) {
+  .plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,6 +1,7 @@
 # 14 — Sito: download, guide, prove online
 
-## Stato attuale (30 dicembre 2026, sito 0.8.0)
+## Stato attuale (30 dicembre 2026, sito 0.8.1)
+- **0.8.1**: nella home, accanto ai tre passi delle prove, torna il disegno con le risposte (sì, forse, no): Tommaso lo trova utile.
 - **0.8.0**: l'archivio delle prove online è **Neon** (Postgres), non più Redis. Ogni notte il sito cancella da solo le sessioni scadute e i contatori (`/api/prove/clean/`); una sessione scaduta è invisibile già prima. Provato qui con un Postgres vero, compresi molti che rispondono nello stesso istante; **non ancora con Neon vero**, che va collegato.
 - **0.7.2**: sito più essenziale. Menu: Scarica, Guide, Domande, più "Organizza le prove" con un bordo leggero; Novità sta solo nel piè di pagina e nella mappa; nella home un solo pulsante "Scarica" che porta a `/scarica/`, e le prove sono una sezione come le altre; nella pagina di un'app due riquadri, installazione e istruzioni.
 - **0.7.1**: tolta Cantinella; nelle prove online un avviso sempre visibile (creazione, chi organizza, attori) chiede solo nomi o soprannomi e niente dati personali; responsabile dei dati nella pagina Privacy: Tommaso Ruscitti. **Manca un contatto.**

@@ -20,6 +20,8 @@ const s = pick(
     prove: "Una data che vada bene a tutti",
     proveSub: "Il calendario delle prove, qui sul sito. Senza installare niente e senza registrarsi.",
     proveGo: "Organizza le prove →",
+    proveWho: ["Mirandolina", "Cavaliere", "Marchese"],
+    proveDays: ["mar 12", "gio 14", "lun 18"],
     proveSteps: [
       ["Metti le date", "Una alla volta o in serie, con orario e luogo."],
       ["Manda il link", "Ognuno risponde dal telefono: sì, forse o no."],
@@ -38,6 +40,8 @@ const s = pick(
     prove: "A date that works for everyone",
     proveSub: "The rehearsal calendar, here on the site. Nothing to install and no sign-up.",
     proveGo: "Plan rehearsals →",
+    proveWho: ["Mirandolina", "Knight", "Marquis"],
+    proveDays: ["Tue 12", "Thu 14", "Mon 18"],
     proveSteps: [
       ["Add the dates", "One at a time or in a series, with time and place."],
       ["Send the link", "Everyone answers from their phone: yes, maybe or no."],
@@ -89,17 +93,37 @@ const s = pick(
         <h2>{s.prove}</h2>
         <p>{s.proveSub}</p>
       </div>
-      <ol class="rows">
-        {
-          s.proveSteps.map(([name, text], i) => (
-            <li class="row row--step">
-              <span class="row__n mono">{i + 1}</span>
-              <span class="row__name row__name--sm">{name}</span>
-              <span class="row__text">{text}</span>
-            </li>
-          ))
-        }
-      </ol>
+      <div class="plan">
+        <ol class="rows">
+          {
+            s.proveSteps.map(([name, text], i) => (
+              <li class="row row--step">
+                <span class="row__n mono">{i + 1}</span>
+                <span class="row__name row__name--sm">{name}</span>
+                <span class="row__text">{text}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <span class="answers" aria-hidden="true">
+          <i></i>
+          {s.proveDays.map((d) => <b class="mono">{d}</b>)}
+          {
+            s.proveWho.map((w, r) => (
+              <>
+                <span>{w}</span>
+                {["yny", "yym", "ymy"][r].split("").map((k) => (
+                  <i class={`is-${k}`}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d={{ y: "M5 12.5l4.5 4.5L19 7.5", m: "M8.6 9a3.5 3.5 0 1 1 5.2 3.1c-1.2.7-1.8 1.4-1.8 2.7M12 18.4v.1", n: "M6.5 6.5l11 11M17.5 6.5l-11 11" }[k]} />
+                    </svg>
+                  </i>
+                ))}
+              </>
+            ))
+          }
+        </span>
+      </div>
       <a class="more" href={lp(lang, "/prove/")}>{s.proveGo}</a>
     </section>
 
