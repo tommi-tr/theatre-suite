@@ -17,7 +17,6 @@ const ui = UI[lang];
 const nav = [
   { key: "compagnia", href: lp(lang, "/#compagnia"), label: ui.nav.compagnia },
   { key: "scarica", href: lp(lang, "/scarica/"), label: ui.nav.scarica },
-  { key: "prove", href: lp(lang, "/prove/"), label: ui.nav.prove },
   { key: "guide", href: lp(lang, "/guide/"), label: ui.nav.guide },
   { key: "domande", href: lp(lang, "/domande/"), label: ui.nav.domande },
   { key: "novita", href: lp(lang, "/novita/"), label: ui.nav.novita },
@@ -31,21 +30,45 @@ const switchHref = otherPath(lang, Astro.url.pathname);
       <AppLogo app={LAUNCHER} size={tool ? 28 : 34} />
       {SITE_NAME}
     </a>
-    <nav class="nav" aria-label={ui.menu}>
-      {!tool && nav.map((item) => <a href={item.href} aria-current={item.key === current ? "page" : undefined}>{item.label}</a>)}
+    {
+      !tool && (
+        <nav class="nav" aria-label={ui.menu}>
+          {nav.map((item) => (
+            <a href={item.href} aria-current={item.key === current ? "page" : undefined}>
+              {item.label}
+            </a>
+          ))}
+          {/* On a phone the search is a word of the menu, because the icon has no room on the first line. */}
+          <a class="nav__small" href={lp(lang, "/cerca/")} aria-current={current === "cerca" ? "page" : undefined}>{ui.nav.cerca}</a>
+        </nav>
+      )
+    }
+    <div class="top__side">
       {
         !tool && (
-          <a class="nav__search" href={lp(lang, "/cerca/")} aria-current={current === "cerca" ? "page" : undefined}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="6.5"></circle>
-              <path d="M15.5 15.5L21 21"></path>
-            </svg>
-            {ui.nav.cerca}
-          </a>
+          <>
+            {/* The rehearsals are a tool to use, not a page to read: a button apart from the menu, with the
+                yes / maybe / no of their calendar. */}
+            <a class="top__prove" href={lp(lang, "/prove/")} aria-current={current === "prove" ? "page" : undefined} aria-label={ui.proveGo}>
+              <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true">
+                <rect x="0" y="4" width="7" height="8" rx="2" fill="var(--go-fill)" />
+                <rect x="9.5" y="4" width="7" height="8" rx="2" fill="var(--sb-fill)" />
+                <rect x="19" y="4" width="7" height="8" rx="2" fill="var(--stop-fill)" />
+              </svg>
+              <span class="top__long">{ui.proveGo}</span>
+              <span class="top__short">{ui.proveShort}</span>
+            </a>
+            <a class="top__icon" href={lp(lang, "/cerca/")} aria-label={ui.nav.cerca} title={ui.nav.cerca} aria-current={current === "cerca" ? "page" : undefined}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M15.5 15.5L21 21" />
+              </svg>
+            </a>
+          </>
         )
       }
       <a class="nav__lang" data-keep-hash={tool ? "" : undefined} href={switchHref} lang={lang === "it" ? "en" : "it"} hreflang={lang === "it" ? "en" : "it"} title={ui.switchTo}>{ui.switchShort}</a>
-    </nav>
+    </div>
   </div>
 </header>
 

@@ -8,6 +8,7 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
   "granvelo-v0.9.1": { it: "Controller PlayStation, Xbox, Nintendo e di altre marche. I tuoi colori si salvano nella tavolozza dello spettacolo. Le teste mobili si tarano sugli angoli del palco, senza segni a terra.", en: "PlayStation, Xbox, Nintendo and other controllers. Your own colours are kept in the palette of the show. Moving heads are calibrated on the corners of the stage, with no marks on the floor." },
   "granvelo-v0.9.0": { it: "Il palco dal vivo in una finestra a parte, da portare su un secondo schermo. Controller PlayStation, anche non originale, per creare le memorie e fare lo spettacolo: la levetta sposta il punto illuminato come sulla pianta. Teste mobili legate a punti del palco, fumo nell'anteprima.", en: "The live stage in a window of its own, for a second screen. A PlayStation controller, original or not, to make the memories and run the show: the stick moves the lit spot as on the plan. Moving heads tied to points of the stage, smoke in the preview." },
   "granvelo-v0.8.0": { it: "Controller PlayStation, anche non originale, per creare le memorie e fare lo spettacolo, con istruzioni da stampare o tenere sul telefono. Teste mobili legate a punti del palco: sposti il punto e si ricalcolano in tutte le memorie.", en: "A PlayStation controller, original or not, to make the memories and run the show, with instructions to print or keep on the phone. Moving heads tied to points of the stage: move the point and they are recalculated in every memory." },
+  "launcher-v0.6.1": { it: "L'elenco delle app è aggiornato: Cantinella non fa più parte della suite. Se l'avevi installata resta sul computer e continua a funzionare.", en: "The list of the apps is up to date: Cantinella is no longer part of the suite. If you had installed it, it stays on your computer and keeps working." },
   "launcher-v0.6.0": { it: "Se vuoi, puoi provare le versioni Beta prima che escano per tutti: si accendono nelle Impostazioni.", en: "If you like, you can try the Beta versions before they come out for everybody: turn them on in Settings." },
   "launcher-v0.5.0": { it: "Una sola pagina con tutte le app: installa, aggiorna e torna a una versione vecchia. C'è anche Video, e tutto funziona anche su Mac.", en: "One page with every app: install, update and go back to an older version. Video is there too, and everything also runs on a Mac." },
   "cue-v0.8.0": { it: "Le proiezioni arrivano dal file di Video e si comandano dai GO. Controller PlayStation, copione di Bardo con i GO già proposti, prova del suono, modifiche della serata riportate nei file di Diaframma e Granvelo. Su Windows e Mac.", en: "The projections come from Video's file and are driven by the GOs. PlayStation controller, Bardo scripts with GOs already suggested, sound test, changes of the evening written back to the Diaframma and Granvelo files. On Windows and Mac." },
@@ -15,13 +16,11 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
   "granvelo-v0.7.0": { it: "Schema luci ridisegnato, da stampare o tenere sullo schermo, e versione per Mac.", en: "The light plot redrawn, to print or keep on the screen, and a Mac version." },
   "diaframma-v0.4.0": { it: "Console per mixare dal vivo su due o quattro deck, equalizzatore pronto in parole semplici, Prove rifatte con i file che partono insieme. Su Windows e Mac.", en: "A Console to mix live on two or four decks, an equalizer with ready-made sounds, Rehearsal rebuilt with files that start together. On Windows and Mac." },
   "bardo-v0.4.0": { it: "Versione per Mac; su Windows si usa come prima.", en: "A Mac version; on Windows it works as before." },
-  "cantinella-v0.10.0": { it: "Versione per Mac; su Windows si usa come prima.", en: "A Mac version; on Windows it works as before." },
   "launcher-v0.4.9": { it: "Più sicuro: installa solo versioni verificate e non apre file fuori dalla cartella dello spettacolo; scaricamenti lenti non si interrompono più.", en: "Safer: installs only verified versions and opens no file outside the show folder; slow downloads no longer stop halfway." },
   "cue-v0.6.4": { it: "Abbinamento fra due computer più sicuro e invio dello spettacolo solo al computer abbinato.", en: "Safer pairing between two computers; the show is sent only to the paired computer." },
   "diaframma-v0.3.4": { it: "L'estensione Chrome usa una porta sua (va reinstallata) e funziona anche con Cue aperta; telecomando da telefono più robusto, con codice nuovo a ogni accensione.", en: "The Chrome extension uses its own port (reinstall it) and works with Cue open too; a sturdier phone remote with a new code every time it is turned on." },
   "granvelo-v0.6.4": { it: "Avvio più leggero e telecomando da telefono più robusto, con codice nuovo a ogni accensione.", en: "Lighter start and a sturdier phone remote with a new code every time it is turned on." },
   "bardo-v0.3.3": { it: "Avvio più leggero e librerie aggiornate, senza cambiamenti visibili.", en: "Lighter start and updated libraries, no visible changes." },
-  "cantinella-v0.9.1": { it: "Librerie aggiornate, senza cambiamenti visibili.", en: "Updated libraries, no visible changes." },
   "bardo-v0.3.2": { it: "Pagine fronte-retro con intestazioni speculari, ripristino dei predefiniti in Formatta e barra Componi più ordinata.", en: "Two-sided pages with mirrored headers, restore defaults in Format and a tidier Compose ribbon." },
   "launcher-v0.4.8": { it: "Aggiorna tutto con un clic; la scelta di una vecchia versione sta in Tutte le versioni.", en: "Update everything in one click; choosing an old version lives in All versions." },
   "diaframma-v0.3.3": { it: "In Prove l'uscita scelta resta (prima tornava indietro da sola) e ogni sorgente ha il suo elenco Uscita; tolto il Launchpad.", en: "In Rehearsal the chosen output stays (it used to jump back by itself) and every source has its own Output list; the Launchpad is gone." },
@@ -31,15 +30,20 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
   "bardo-v0.3.1": { it: "Copia per più personaggi, colori di evidenziazione e interlinea a mano.", en: "Copy for several characters, highlight colours and manual line spacing." },
   "diaframma-v0.3.2": { it: "Motore audio rinnovato dietro le quinte; si usa come prima.", en: "Audio engine rebuilt behind the scenes; it works as before." },
   "launcher-v0.4.5": { it: "Granvelo e Cue compaiono tra le app che puoi installare.", en: "Granvelo and Cue appear among the apps you can install." },
-  "cantinella-v0.9.0": { it: "Versione completa: prove, disponibilità, costi e tournée.", en: "Complete version: rehearsals, availability, costs and touring." },
   "cue-v0.6.1": { it: "Prova di affidabilità nelle Impostazioni e registro della serata.", en: "Reliability test in Settings and a log of the evening." },
-  "granvelo-v0.6.1": { it: "Motore DMX condiviso con Cue; si usa come prima.", en: "DMX engine shared with Cue; it works as before." },
   "cue-v0.6.2": { it: "Nelle Impostazioni l'Arduino lascia il posto al controller PlayStation (in sviluppo); F13 resta valido come GO.", en: "In Settings the Arduino gives way to the PlayStation controller (in development); F13 still works as GO." },
   "granvelo-v0.6.2": { it: "Schema luci per americane, pagina per il telefono, banchi più comodi nello Show e nuove lampadine.", en: "Light plot by truss, a phone page, handier faders in Show and new bulb fixtures." },
 };
 
 /** The news of the site itself, newest first. One line for every version that people notice. */
 export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en: string; href: string }> = [
+  {
+    version: "0.7",
+    day: "2026-12-30",
+    it: "La storia di ogni app, versione per versione. Da qui si scarica solo il launcher, e un solo avviso spiega il primo avvio su Windows e su Mac.",
+    en: "The story of every app, version by version. Only the launcher is downloaded from here, and a single notice explains the first opening on Windows and Mac.",
+    href: "/novita/",
+  },
   {
     version: "0.6",
     day: "2026-12-23",
@@ -54,7 +58,6 @@ export const FIRST_RELEASE_QUOTES: Record<string, { text: string; by: string }> 
   launcher: { text: "All the world's a stage.", by: "As You Like It" },
   diaframma: { text: "If music be the food of love, play on.", by: "Twelfth Night" },
   bardo: { text: "The play's the thing!", by: "Hamlet" },
-  cantinella: { text: "We few, we happy few, we band of brothers.", by: "Henry V" },
   video: { text: "Piece out our imperfections with your thoughts.", by: "Henry V" },
   granvelo: { text: "O, she doth teach the torches to burn bright!", by: "Romeo and Juliet" },
   cue: { text: "The readiness is all.", by: "Hamlet" },

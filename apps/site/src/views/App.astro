@@ -1,43 +1,46 @@
 ---
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
-import DownloadTicket from "../components/DownloadTicket.astro";
-import { DOWNLOADS_ENABLED } from "../config";
-import { appText, type AppInfo } from "../lib/apps";
-import { extrasOf, formatDate, installerOf, latestFor, macOf } from "../lib/releases";
+import { appText, LAUNCHER, type AppInfo } from "../lib/apps";
+import { formatDate, installerOf, latestFor, macOf } from "../lib/releases";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang, app } = Astro.props as { lang: Lang; app: AppInfo };
 const text = appText(app, lang);
 const release = latestFor(app.tag);
-const installer = installerOf(release);
-const extras = extrasOf(release);
+const systems = [installerOf(release) && "Windows", macOf(release) && "Mac"].filter(Boolean);
 const s = pick(
   lang,
   {
     eyebrow: "L'app",
-    ok: "Disponibile",
     version: "versione",
     soon: "In arrivo",
-    chrome: "Scarica anche l'estensione per Chrome",
+    onlyWin: "Per ora solo per Windows",
     manualTag: "Istruzioni",
     manualTitle: `Come si usa ${app.name}`,
     manualText: "La guida completa, funzione per funzione.",
-    how: "Di norma si installa dal launcher Theatre Suite, nella pagina delle app. Se preferisci, puoi scaricare il file con il pulsante qui accanto.",
-    howLink: "Tutti i passi nella guida",
+    newsTag: "Novità",
+    newsTitle: `Come cambia ${app.name}`,
+    newsText: "Tutte le sue versioni, dalla più nuova alla prima.",
+    how: "Si installa dal launcher",
+    howText: `Apri Theatre Suite, scegli ${app.name} e premi Installa.`,
+    howGo: "Vai al launcher",
     all: "← Tutte le app",
   },
   {
     eyebrow: "The app",
-    ok: "Available",
     version: "version",
     soon: "Coming soon",
-    chrome: "Also download the Chrome extension",
+    onlyWin: "Only for Windows for now",
     manualTag: "Instructions",
     manualTitle: `How to use ${app.name}`,
     manualText: "The complete guide, feature by feature.",
-    how: "It is normally installed from the Theatre Suite launcher, on the apps page. If you prefer, you can download the file with the button next to this note.",
-    howLink: "All the steps in the guide",
+    newsTag: "News",
+    newsTitle: `How ${app.name} changes`,
+    newsText: "All its versions, from the newest to the first.",
+    how: "Installed from the launcher",
+    howText: `Open Theatre Suite, choose ${app.name} and press Install.`,
+    howGo: "Go to the launcher",
     all: "← All apps",
   },
 );
@@ -54,11 +57,11 @@ const s = pick(
       <p class="lead" style={`color: ${app.accent}; font-weight: 500`}>{text.summary}</p>
       <div class="chips">
         {
-          DOWNLOADS_ENABLED && (installer || macOf(release)) && release ? (
+          release && systems.length > 0 ? (
             <>
-              <span class="chip chip--ok">{s.ok}</span>
               <span class="chip">{s.version} {release.version}</span>
               <span class="chip">{formatDate(release.publishedAt, lang)}</span>
+              <span class="chip">{systems.length === 1 && systems[0] === "Windows" ? s.onlyWin : systems.join(" · ")}</span>
             </>
           ) : (
             <span class="chip">{s.soon}</span>
@@ -71,30 +74,27 @@ const s = pick(
       {text.about.map((paragraph) => <p>{paragraph}</p>)}
     </div>
 
-    <div class="section dl-top" style="padding-top: 40px">
-      <DownloadTicket app={app} lang={lang} />
-      <div class="callout callout--info dl-top__note">
-        <p>{s.how}</p>
-        <p><a href={lp(lang, "/guide/scarica-e-installa/")}>{s.howLink}</a></p>
+    <div class="from">
+      <AppLogo app={LAUNCHER} size={52} />
+      <div class="from__text">
+        <h2 class="from__t">{s.how}</h2>
+        <p>{s.howText}</p>
       </div>
-      {
-        DOWNLOADS_ENABLED && extras.length > 0 && (
-          <p class="plain" style="flex: 1 1 100%; margin-top: -8px">
-            {extras.map((extra) => (
-              <a href={extra.url} style="font-size: 15px; font-weight: 500">
-                {extra.name.includes("Chrome") ? s.chrome : extra.name}
-              </a>
-            ))}
-          </p>
-        )
-      }
+      <a class="btn btn--dark" href={lp(lang, "/scarica/")}>{s.howGo}</a>
     </div>
 
-    <a class="card card--wide" href={lp(lang, `/app/${app.slug}/istruzioni/`)}>
-      <span class="card__tag">{s.manualTag}</span>
-      <span class="card__title">{s.manualTitle}</span>
-      <span class="card__text">{s.manualText}</span>
-    </a>
+    <div class="cards" style="margin-top: 24px">
+      <a class="card" href={lp(lang, `/novita/#${app.slug}`)}>
+        <span class="card__tag">{s.newsTag}</span>
+        <span class="card__title">{s.newsTitle}</span>
+        <span class="card__text">{s.newsText}</span>
+      </a>
+      <a class="card" href={lp(lang, `/app/${app.slug}/istruzioni/`)}>
+        <span class="card__tag">{s.manualTag}</span>
+        <span class="card__title">{s.manualTitle}</span>
+        <span class="card__text">{s.manualText}</span>
+      </a>
+    </div>
 
     <p class="plain" style="margin-top: 32px"><a href={lp(lang, "/#compagnia")} style="font-weight: 600; text-decoration: none">{s.all}</a></p>
   </div>

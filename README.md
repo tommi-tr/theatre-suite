@@ -7,7 +7,7 @@ and all of them share the same look and the same building blocks.
 |---|---|---|
 | **Theatre Suite launcher** (`apps/launcher`) | Installs, opens and updates the apps, one screen for all of them; goes back to an earlier version when needed | in development |
 | **Diaframma** (`apps/diaframma`) | Sound cues for shows (GO with the space bar) and control of the audio players open on the computer during rehearsals | in development |
-| **Cantinella** (`apps/cantinella`) | Production of a show: rehearsals and availability, budget, departments and contacts, tour, calendar. Local and offline | in development |
+| Cantinella (`apps/cantinella`) | Production of a show. **Left the suite on 30 December 2026**: the code is kept, it is no longer released | set aside |
 | **Bardo** (`apps/bardo`) | Writing scripts on live pages: speeches, stage directions, acts and scenes, characters and automatic lists; formatting models; PDF, Word, LibreOffice and text export | in development |
 | **Granvelo** (`apps/granvelo`) | Lighting: stage in 3D, memories, show sequence, DMX output through USB-DMX cables | in development |
 | **Video** (`apps/video`) | Everything you project: pictures, videos, PowerPoint slides, titles, surtitles, camera and timers, on one or more screens | in development |
@@ -43,8 +43,6 @@ cargo test -p launcher-core -p suite-link       # tests of the launcher logic
 pnpm bardo:dev          # run Bardo in development
 pnpm bardo:test         # Bardo's tests
 pnpm bardo:build        # build Bardo's Windows installer
-pnpm cantinella:dev     # run Cantinella in development
-pnpm cantinella:test    # Cantinella's tests
 ```
 
 `pnpm --filter launcher dev` alone (no Tauri) opens the launcher interface in a normal

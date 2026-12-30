@@ -13,8 +13,8 @@ const s = pick(
   lang,
   {
     eyebrow: "Programma di sala",
-    h1: "Sei programmi, una sola compagnia.",
-    lead: `Suono, copioni, produzione, luci, proiezioni e regia dal vivo, per chi fa teatro amatoriale. Gratuiti, per Windows${ON_MAC ? " e Mac" : ""}, e funzionano anche senza internet.`,
+    h1: "Cinque programmi, una sola compagnia.",
+    lead: `Suono, copioni, luci, proiezioni e regia dal vivo, per chi fa teatro amatoriale. Gratuiti, per Windows${ON_MAC ? " e Mac" : ""}, e funzionano anche senza internet.`,
     cast: "Personaggi e interpreti",
     castSub: "Ogni app ha il suo ruolo. Si installano dal launcher, quando servono.",
     prove: "Una data che vada bene a tutti",
@@ -25,9 +25,7 @@ const s = pick(
     backstage: "Dietro le quinte",
     guideTag: "Guida",
     firstSteps: "Primi passi",
-    firstStepsText: "Dall'installazione al primo spettacolo.",
-    firstShow: "Il tuo primo spettacolo",
-    firstShowText: "Dal copione al GO: quale app usare, e quando.",
+    firstStepsText: "Installare Theatre Suite, e da lì le app che ti servono.",
     news: "Novità",
     newsTitle: "Cosa cambia a ogni versione",
     newsText: "Tutte le versioni pubblicate, app per app.",
@@ -36,25 +34,26 @@ const s = pick(
     hintTitle: "Il download è partito, ma Windows potrebbe avvisarti",
     hint1: "Quando apri il file per installarlo, può comparire «Windows ha protetto il PC». Succede perché il programma non ha ancora la «firma» a pagamento: è solo prudenza.",
     hint2: "Se compare, clicca Ulteriori informazioni, poi Esegui comunque: l'installazione parte.",
+    macTitle: "Il download è partito, ma il Mac potrebbe fermarti",
+    mac1: "La prima volta il Mac può dire che Theatre Suite non è stata aperta. Succede perché il programma non ha ancora la «firma» a pagamento: è solo prudenza.",
+    mac2: "Se succede, premi Fine. Poi vai in Impostazioni di Sistema → Privacy e sicurezza e premi Apri comunque.",
     ok: "Ho capito",
   },
   {
     eyebrow: "Theatre programme",
-    h1: "Six programs, one company.",
-    lead: `Sound, scripts, production, lighting, projections and live show control, for amateur theatre. Free, for Windows${ON_MAC ? " and Mac" : ""}, and they work without internet too.`,
+    h1: "Five programs, one company.",
+    lead: `Sound, scripts, lighting, projections and live show control, for amateur theatre. Free, for Windows${ON_MAC ? " and Mac" : ""}, and they work without internet too.`,
     cast: "Cast and characters",
     castSub: "Every app has its role. They are installed from the launcher, when you need them.",
     prove: "A date that works for everyone",
     proveSub: "New on the site: the rehearsal calendar. Suggest dates, the actors answer from their phones, and the plan says which scenes to rehearse. Nothing to install and no sign-up.",
-    proveGo: "Organise the rehearsals",
+    proveGo: "Plan rehearsals",
     proveWho: ["Mirandolina", "Knight", "Marquis"],
     proveDays: ["Tue 12", "Thu 14", "Mon 18"],
     backstage: "Behind the scenes",
     guideTag: "Guide",
     firstSteps: "First steps",
-    firstStepsText: "From installing to your first show.",
-    firstShow: "Your first show",
-    firstShowText: "From the script to the GO: which app to use, and when.",
+    firstStepsText: "Install Theatre Suite, and from there the apps you need.",
     news: "News",
     newsTitle: "What changes with every version",
     newsText: "All published versions, app by app.",
@@ -63,6 +62,9 @@ const s = pick(
     hintTitle: "The download has started, but Windows may warn you",
     hint1: "When you open the file to install it, “Windows protected your PC” may appear. It happens because the program does not have the paid “signature” yet: it is only a precaution.",
     hint2: "If it appears, click More info, then Run anyway: the installation starts.",
+    macTitle: "The download has started, but the Mac may stop you",
+    mac1: "The first time, the Mac may say that Theatre Suite was not opened. It happens because the program does not have the paid “signature” yet: it is only a precaution.",
+    mac2: "If it happens, press Done. Then go to System Settings → Privacy & Security and press Open Anyway.",
     ok: "Got it",
   },
 );
@@ -139,11 +141,6 @@ const s = pick(
           <span class="card__title">{s.firstSteps}</span>
           <span class="card__text">{s.firstStepsText}</span>
         </a>
-        <a class="card" href={lp(lang, "/guide/il-tuo-primo-spettacolo/")}>
-          <span class="card__tag">{s.guideTag}</span>
-          <span class="card__title">{s.firstShow}</span>
-          <span class="card__text">{s.firstShowText}</span>
-        </a>
         <a class="card" href={lp(lang, "/novita/")}>
           <span class="card__tag">{s.news}</span>
           <span class="card__title">{s.newsTitle}</span>
@@ -174,10 +171,16 @@ const s = pick(
     <p class="hint__p hint__p--2">{s.hint2}</p>
     <form method="dialog"><button class="btn btn--dark">{s.ok}</button></form>
   </dialog>
+  <dialog id="mac-hint" class="hint" data-pagefind-ignore>
+    <h2 class="hint__t">{s.macTitle}</h2>
+    <p class="hint__p">{s.mac1}</p>
+    <p class="hint__p hint__p--2">{s.mac2}</p>
+    <form method="dialog"><button class="btn btn--dark">{s.ok}</button></form>
+  </dialog>
 </Base>
 
 <script>
-  document.querySelectorAll("[data-popup]").forEach((link) =>
-    link.addEventListener("click", () => (document.getElementById("win-hint") as HTMLDialogElement | null)?.showModal()),
+  document.querySelectorAll<HTMLElement>("[data-popup]").forEach((link) =>
+    link.addEventListener("click", () => (document.getElementById(link.dataset.popup!) as HTMLDialogElement | null)?.showModal()),
   );
 </script>

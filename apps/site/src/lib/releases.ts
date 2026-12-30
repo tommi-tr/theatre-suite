@@ -45,11 +45,6 @@ export function macOf(release: Release | undefined): Asset | undefined {
 /** True from the first release of any app with a file for the Mac: the pages then talk about both systems. */
 export const ON_MAC = releases.some((r) => macOf(r));
 
-/** Other files for people (for example the Chrome extension of Diaframma). */
-export function extrasOf(release: Release | undefined): Asset[] {
-  return ofKind(release, "extra");
-}
-
 export function formatSize(bytes: number, lang: "it" | "en" = "it"): string {
   const loc = lang === "en" ? "en-GB" : "it-IT";
   // Non-breaking space: the number and the unit never end up on two lines.

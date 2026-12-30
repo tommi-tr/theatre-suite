@@ -107,26 +107,6 @@ export const APPS: AppInfo[] = [
   en: { role: "Scripts", summary: "Write and lay out the script, with every version kept.", about: ["You write the script with the typographic templates of the theatre and lay it out without leaving the program.", "Every version is kept, and you can export to PDF and DOCX."] },
   },
   {
-    slug: "cantinella",
-    name: "Cantinella",
-    tag: "cantinella",
-    role: "La produzione",
-    accent: "#3f4c66",
-    summary: "Prove, disponibilità, costi e tournée.",
-    about: [
-      "Segni chi c'è a ogni prova (sì, forse, no) e il programma ti avvisa quando manca qualcuno che serve.",
-      "Tieni nello stesso posto anche costi, tournée e calendario. Funziona sul tuo computer, senza internet.",
-    ],
-    logo: {
-      stroke: 3.8,
-      marks: [
-        { d: "M30 16H70V84H30ZM30 50H70", color: INK },
-        { d: "M35 45L65 21M35 79L65 55", color: "#55627e" },
-      ],
-    },
-  en: { role: "Production", summary: "Rehearsals, availability, costs and touring.", about: ["You mark who is there at every rehearsal (yes, maybe, no) and the program warns you when someone you need is missing.", "Costs, touring and calendar live in the same place. It works on your computer, without internet."] },
-  },
-  {
     slug: "granvelo",
     name: "Granvelo",
     tag: "granvelo",

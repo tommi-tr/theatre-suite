@@ -26,7 +26,7 @@ Si apre solo quello che serve.
 | Diaframma (suono) | `docs/diaframma/05_diaframma.md` (+ `ARCHITECTURE.md`, `INSTALL-it.md`) |
 | Launcher, progetti di spettacolo, copie, versioni, feedback | `docs/launcher/07_launcher_e_progetti.md` (+ `ARCHITECTURE.md`) |
 | Bardo (copioni) | `docs/bardo/08_bardo.md` (+ `README.md`) |
-| Cantinella (produzione) | `docs/cantinella/09_cantinella.md` (+ `README.md`) |
+| Cantinella (messa da parte il 30/12/2026: codice conservato, niente rilasci) | `docs/cantinella/09_cantinella.md` |
 | Granvelo (luci): specifica, hardware, prova del cavo | `docs/granvelo/10_granvelo.md` |
 | Granvelo: cosa c'è, scelte, limiti, come provarlo | `docs/granvelo/12_granvelo_avanzamento.md` (+ `README.md` per gli sviluppatori) |
 | Cue (regia dal vivo, primario e secondario) | `docs/cue/13_cue.md` (+ `WORKPLAN.md`, `FORMAT.md`, `NETWORK.md`, `COME_PROVARE.md`, `README.md`, `design/`) |
@@ -40,7 +40,6 @@ Si apre solo quello che serve.
 |---|---|---|---|
 | Diaframma (suono) | `it.theatresuite.diaframma` / `.diaframma` (formato 3) | 1420 | 05 |
 | Bardo (copioni) | `it.theatresuite.bardo` / `.bardo` (1) | 1421 | 08 |
-| Cantinella (produzione) | `it.theatresuite.cantinella` / `.cantinella` (1) | 1422 | 09 |
 | Granvelo (luci) | `it.theatresuite.granvelo` / `.granvelo` (1) | 1423 | 10, 12 |
 | Launcher | — | 1424 | 07 |
 | Cue (regia dal vivo) | `it.theatresuite.cue` / `.tcue` (1, zip) | 1425 | 13 |
@@ -48,7 +47,7 @@ Si apre solo quello che serve.
 | Sito (`apps/site`, Astro) | — (`suite.tomru.it` provvisorio) | 1426 | 14 |
 
 Prossima porta libera: 1428. Cue legge i file di Diaframma, Granvelo e Bardo con `packages/show-files` e quelli di Video con
-`packages/projection`; Cantinella legge i copioni di Bardo. Il launcher gestisce solo le app, non i file degli spettacoli.
+`packages/projection`. La porta 1422 resta di Cantinella, messa da parte. Il launcher gestisce solo le app, non i file degli spettacoli.
 
 ## Regole fisse
 - **Piattaforme**: Windows 10 e 11, macOS 13 o successivo (Intel e Apple silicon). Le app per Mac non sono firmate da Apple: come si aprono e come si costruiscono è in `docs/suite/03_sicurezza_installazione.md`. Linux solo per sviluppare.

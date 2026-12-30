@@ -7,7 +7,7 @@ import { pageUrl, tokenHere, type ApiProblem } from "./client";
 import { forget, recall, remember, sidOf } from "./memory";
 import { strings, type Strings } from "./strings";
 import { DayBlock } from "./tab-dates";
-import { Ask, Button, Dialog, download, errorText, Field, fileName, Icon, LinkBox, Mark, Notice, Toast, useRefresh, type ToastData } from "./ui";
+import { Ask, Button, Care, Dialog, download, errorText, Field, fileName, Icon, LinkBox, Mark, Notice, Toast, useRefresh, type ToastData } from "./ui";
 
 interface Props {
   t: Strings;
@@ -79,6 +79,7 @@ function Actor({ lang, link }: { lang: Lang; link: string }) {
           {errorText(t, problem)}
         </p>
       )}
+      <Care t={t} lang={lang} />
       {view.me ? (
         <>
           <Mine {...props} />
@@ -131,7 +132,7 @@ function Who({ t, lang, store, view }: Props) {
         }}
       >
         <Field label={t.tWho} hint={t.tWhoText} error={error}>
-          {(id, by) => <input id={id} aria-describedby={by} class="pv-input pv-input--big" required maxLength={LIMITS.name} value={name} placeholder={t.tNamePh} autocomplete="name" autocapitalize="words" onInput={(e) => setName(e.currentTarget.value)} />}
+          {(id, by) => <input id={id} aria-describedby={by} class="pv-input pv-input--big" required maxLength={LIMITS.name} value={name} placeholder={t.tNamePh} autocomplete="given-name" autocapitalize="words" onInput={(e) => setName(e.currentTarget.value)} />}
         </Field>
         <Button type="submit" look="dark" class="pv-wide" disabled={busy || !name.trim()}>
           {t.tContinue}

@@ -100,3 +100,8 @@
 - **30/12 (sito)**: creato su Vercel un progetto di prova senza dominio (`theatre-suite.vercel.app`, Root Directory `apps/site`), con `HIDDEN = true` e `DOWNLOADS_ENABLED = false`; nome e dominio definitivi si aggiungono più avanti allo stesso progetto. Prima di rendere privata la repository servono dominio vero, `GITHUB_RELEASES_TOKEN`, limite di spesa a 0 $ per Actions e la modifica dei link a GitHub nel sito (`ISSUES_URL`, `REPO_URL`). Se il nome cambia: `SITE_URL` in `apps/site/src/config.ts` e in `crates/launcher-core/src/sources.rs`, poi nuovo launcher.
 2026-12-30 · Granvelo · Durante una dissolvenza i cursori del Banco e dello Show si muovono con le luci, invece di saltare al valore finale.
 2026-12-30 · Granvelo · Le luci del Banco sono per numero anche in Stretto (prima per indirizzo DMX): un solo ordine dappertutto.
+2026-12-30 · Sito · Dal sito si scarica solo il launcher; Novità mostra sempre tutte le versioni stabili, anche con i download spenti; le Beta restano visibili solo nel launcher.
+2026-12-30 · Sito · Tolta la guida "Il tuo primo spettacolo": nata quando il launcher gestiva gli spettacoli, oggi ripeteva le pagine delle app; il percorso completo andrà nelle istruzioni di Cue.
+2026-12-30 · Sito · "Organizza le prove" è un pulsante a parte nel menu, perché è uno strumento e non una pagina da leggere.
+2026-12-30 · Tutte · Cantinella messa da parte (deciso da Tommaso): via da launcher e sito, codice conservato in `apps/cantinella`, niente rilasci; la sua build parte solo a mano.
+2026-12-30 · Sito · Prove online: si chiedono solo nomi o soprannomi, con un avviso sempre visibile contro cognomi e dati personali. L'archivio resta Redis: dati piccoli che scadono da soli, e il codice è già fatto e provato.

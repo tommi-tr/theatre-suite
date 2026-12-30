@@ -3,7 +3,6 @@ title: Download and install
 description: You start from Theatre Suite, the launcher. From there you install the other apps, when you need them.
 section: Getting started
 order: 1
-next: il-tuo-primo-spettacolo
 ---
 
 1. **Download the launcher**

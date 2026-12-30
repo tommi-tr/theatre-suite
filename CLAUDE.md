@@ -14,6 +14,8 @@ Tommaso non apre GitHub: installa, aggiorna e prova tutto **solo dal launcher**.
 Leggi **`docs/00_indice_e_stato.md`** (indice: quale documento aprire, app, regole fisse). Lo stato di un'app è in cima alla sua specifica; versioni, PR e rilasci si leggono da `package.json` e da `gh`.
 Gli altri documenti si aprono solo se servono. Il codice vince sempre sui documenti: se divergono, correggi il documento.
 
+**Cantinella non fa più parte della suite** (30/12/2026): il codice resta in `apps/cantinella` com'è, non si aggiorna e non si rilascia. Non rimetterla nel sito o nel launcher se Tommaso non lo chiede.
+
 ## Lingua e stile
 - Rispondi in italiano; codice, nomi di file e commit in inglese. Messaggi brevi, solo l'essenziale.
 - Nel resoconto finale non elencare ciò che è andato a buon fine: solo cosa non è riuscito e perché, decisioni prese da solo (una riga di motivo), problemi e rischi, cosa resta (in ordine di priorità).
@@ -36,7 +38,7 @@ Gli altri documenti si aprono solo se servono. Il codice vince sempre sui docume
 ## Comandi
 `pnpm install` · `pnpm -r typecheck` · `pnpm --filter <app> exec vitest run` ·
 `cargo test -p suite-link -p launcher-core -p audio-engine -p dmx-engine -p phone-server -p suite-shell -p projection -p cue -p video` ·
-anteprima di un'app nel browser: `/?demo` (porte: Diaframma 1420, Bardo 1421, Cantinella 1422, Granvelo 1423, launcher 1424, Cue 1425, sito 1426, Video 1427).
+anteprima di un'app nel browser: `/?demo` (porte: Diaframma 1420, Bardo 1421, Granvelo 1423, launcher 1424, Cue 1425, sito 1426, Video 1427).
 Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libsoup-3.0-dev librsvg2-dev libudev-dev`.
 
 ## Flusso di lavoro

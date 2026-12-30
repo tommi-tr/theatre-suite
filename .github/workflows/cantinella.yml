@@ -1,10 +1,7 @@
 name: Cantinella · installers
 
+# Cantinella left the suite on 30 December 2026: its code stays, nothing builds it unless asked by hand.
 on:
-  push:
-    branches: [main]
-    tags: ["cantinella-v*"]
-  pull_request:
   workflow_dispatch:
     inputs:
       release:
