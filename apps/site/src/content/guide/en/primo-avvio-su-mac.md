@@ -3,10 +3,9 @@ title: The first opening on a Mac
 description: How to open Theatre Suite the first time, when the Mac says it cannot check it.
 section: Getting started
 order: 3
-next: il-tuo-primo-spettacolo
 ---
 
-The Mac opens without questions only the programs of those who pay Apple's yearly membership. We do not have it, so the first time the Mac stops and asks you. It happens **once, and only for Theatre Suite**: the launcher installs the other apps, and they open straight away. If you download a single app from this site instead, the steps are the same for it too. You need macOS 13 or later.
+The Mac opens without questions only the programs of those who pay Apple's yearly membership. We do not have it, so the first time the Mac stops and asks you. It happens **once, and only for Theatre Suite**: the launcher installs the other apps, and they open straight away. You need macOS 13 or later.
 
 1. **Drag Theatre Suite to Applications**
 

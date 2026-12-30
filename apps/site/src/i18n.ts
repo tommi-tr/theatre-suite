@@ -18,7 +18,9 @@ export function pick<T>(lang: Lang, it: T, en: T): T {
 /** Shared strings (menu, footer, ticket). Page texts live in the page views. */
 export const UI = {
   it: {
-    nav: { compagnia: "La compagnia", scarica: "Scarica", prove: "Prove", guide: "Guide", domande: "Domande", novita: "Novità", cerca: "Cerca" },
+    nav: { compagnia: "La compagnia", scarica: "Scarica", guide: "Guide", domande: "Domande", novita: "Novità", cerca: "Cerca" },
+    proveGo: "Organizza le prove",
+    proveShort: "Prove",
     menu: "Menu principale",
     skip: "Vai al contenuto",
     switchTo: "English",
@@ -38,12 +40,14 @@ export const UI = {
     metaWin: "Windows 10 e 11 · versione",
     metaMac: "Mac · versione",
     notPublished: "Non ancora pubblicata",
-    pausedTitle: "Per ora non ci sono release",
-    pausedText: "I pulsanti di download sono disattivati. Il sito è già aperto: torna a trovarci presto.",
+    pausedTitle: "I download non sono ancora aperti",
+    pausedText: "I pulsanti per scaricare sono disattivati. Intanto puoi vedere come crescono le app nella pagina Novità.",
     pausedMeta: "Download non ancora attivo",
   },
   en: {
-    nav: { compagnia: "The company", scarica: "Download", prove: "Rehearsals", guide: "Guides", domande: "FAQ", novita: "News", cerca: "Search" },
+    nav: { compagnia: "The company", scarica: "Download", guide: "Guides", domande: "FAQ", novita: "News", cerca: "Search" },
+    proveGo: "Plan rehearsals",
+    proveShort: "Rehearse",
     menu: "Main menu",
     skip: "Skip to content",
     switchTo: "Italiano",
@@ -63,8 +67,8 @@ export const UI = {
     metaWin: "Windows 10 and 11 · version",
     metaMac: "Mac · version",
     notPublished: "Not published yet",
-    pausedTitle: "There are no releases for now",
-    pausedText: "The download buttons are turned off. The site is already open: come back soon.",
+    pausedTitle: "Downloads are not open yet",
+    pausedText: "The download buttons are turned off. Meanwhile you can see how the apps are growing on the News page.",
     pausedMeta: "Download not active yet",
   },
 } as const;

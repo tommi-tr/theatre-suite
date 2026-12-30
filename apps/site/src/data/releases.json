@@ -1,6 +1,173 @@
 {
-  "fetchedAt": "2026-12-23T04:35:34.745Z",
+  "fetchedAt": "2026-12-30T00:37:53.055Z",
   "releases": [
+    {
+      "tag": "launcher-v0.6.0",
+      "app": "launcher",
+      "version": "0.6.0",
+      "publishedAt": "2026-12-29T21:20:13Z",
+      "notes": "- Versioni Beta: se vuoi, puoi provare alcune versioni prima che escano per tutti. Si accendono in Impostazioni → Versioni Beta e si riconoscono dal segno \"Beta\".\n- Se non le accendi, non cambia nulla.",
+      "assets": [
+        {
+          "name": "Theatre.Suite_0.6.0_universal.app.tar.gz",
+          "size": 8003946,
+          "sha256": "6d42fcabcb3dc24fb440c6a3374db016e291d0720792f233a896048960f87a7f"
+        },
+        {
+          "name": "Theatre.Suite_0.6.0_universal.dmg",
+          "size": 8239104,
+          "sha256": "9248fddcdac22c33939e8f091d804dc2687bcef236002cbd1ba5eea9b603bc0a"
+        },
+        {
+          "name": "Theatre.Suite_0.6.0_x64-setup.exe",
+          "size": 5303819,
+          "sha256": "5f066e953c8c174e2b7ed32cc2b515313af8ef145f161abd7773b982b047530f"
+        }
+      ]
+    },
+    {
+      "tag": "launcher-v0.5.0",
+      "app": "launcher",
+      "version": "0.5.0",
+      "publishedAt": "2026-12-27T00:27:14Z",
+      "assets": [
+        {
+          "name": "Theatre.Suite_0.5.0_universal.app.tar.gz",
+          "size": 7999080,
+          "sha256": "e509d33d905b964bc9e62ad6e3b34b904a587d634c0e53dc424a8c777b069ad9"
+        },
+        {
+          "name": "Theatre.Suite_0.5.0_universal.dmg",
+          "size": 8233984,
+          "sha256": "5b46f8ab1488cd561248e4a7d35cd71d8515a54d7c614d7843b5470121f83eae"
+        },
+        {
+          "name": "Theatre.Suite_0.5.0_x64-setup.exe",
+          "size": 5298082,
+          "sha256": "b700b86e75d1421197a0002405c25aa4d29b8d86b839406fa6409a15eb380ba6"
+        }
+      ]
+    },
+    {
+      "tag": "cue-v0.8.0",
+      "app": "cue",
+      "version": "0.8.0",
+      "publishedAt": "2026-12-27T00:27:09Z",
+      "assets": [
+        {
+          "name": "Cue_0.8.0_universal.app.tar.gz",
+          "size": 16603658,
+          "sha256": "2324277e19f22b23beef8949d2f1998f75e7755eeb70650b0af38d854e1d3d06"
+        },
+        {
+          "name": "Cue_0.8.0_universal.dmg",
+          "size": 16865792,
+          "sha256": "b741a9af3f8f51b2f221078c6446cd2f0fcc1c5d1e07de1fc70acdbb3b6bf3ba"
+        },
+        {
+          "name": "Cue_0.8.0_x64-setup.exe",
+          "size": 9183918,
+          "sha256": "21ea3af9237f9518b60d051f0d34b7d824b11e56e89dae6f79cc12e381a2d7ee"
+        }
+      ]
+    },
+    {
+      "tag": "granvelo-v0.7.0",
+      "app": "granvelo",
+      "version": "0.7.0",
+      "publishedAt": "2026-12-27T00:27:05Z",
+      "assets": [
+        {
+          "name": "Granvelo_0.7.0_universal.app.tar.gz",
+          "size": 7753679,
+          "sha256": "7af66e4b76dac1f3eb22554bb04fc1bea0d68f7ea61ced33fe50fafc75edc0cc"
+        },
+        {
+          "name": "Granvelo_0.7.0_universal.dmg",
+          "size": 7987712,
+          "sha256": "542ac6874ca9f8a79ceb6236075ca637e69cdd5e4ae462fd3afb21bde13ca399"
+        },
+        {
+          "name": "Granvelo_0.7.0_x64-setup.exe",
+          "size": 5115405,
+          "sha256": "9c947a6535dfcc0ff35bfa3ecf33b5f59b5c82537bd7941941d77cb9c348d9d3"
+        }
+      ]
+    },
+    {
+      "tag": "bardo-v0.4.0",
+      "app": "bardo",
+      "version": "0.4.0",
+      "publishedAt": "2026-12-27T00:26:59Z",
+      "assets": [
+        {
+          "name": "Bardo_0.4.0_universal.app.tar.gz",
+          "size": 10452170,
+          "sha256": "268fe5903b98078b64e0f59e9bf99ad9d77bd7ffe9e4821c533730201cf7e741"
+        },
+        {
+          "name": "Bardo_0.4.0_universal.dmg",
+          "size": 10685952,
+          "sha256": "dc5ea1a5000e2970f91042a6c7bed268adecab499fb1e59fed58f5ba4e4052a2"
+        },
+        {
+          "name": "Bardo_0.4.0_x64-setup.exe",
+          "size": 6371226,
+          "sha256": "92b71b4610574710eb5b5ad831be6f838fe3fd0539ac3a10b47172ef345ce546"
+        }
+      ]
+    },
+    {
+      "tag": "diaframma-v0.4.0",
+      "app": "diaframma",
+      "version": "0.4.0",
+      "publishedAt": "2026-12-27T00:26:48Z",
+      "assets": [
+        {
+          "name": "Diaframma-Chrome-extension.zip",
+          "size": 14052,
+          "sha256": "77f550b6d7b86e3eedd9fa54dde70192c701a3d5394bf12682fbdc54cbfd4763"
+        },
+        {
+          "name": "Diaframma_0.4.0_universal.app.tar.gz",
+          "size": 8838801,
+          "sha256": "aac1d9d97172b692e25116a570c2a3e13d5847ff25f220ffdfbbcb5890baf9ab"
+        },
+        {
+          "name": "Diaframma_0.4.0_universal.dmg",
+          "size": 9104384,
+          "sha256": "59487490721dddcaa87bb799bae3736907de9419b711ed541e2b35bf237eb545"
+        },
+        {
+          "name": "Diaframma_0.4.0_x64-setup.exe",
+          "size": 5580946,
+          "sha256": "92d029288a6d8d9bef6981a200c2de160687d8ad606cca502057c946f356de09"
+        }
+      ]
+    },
+    {
+      "tag": "video-v0.2.0",
+      "app": "video",
+      "version": "0.2.0",
+      "publishedAt": "2026-12-27T00:26:40Z",
+      "assets": [
+        {
+          "name": "Video_0.2.0_universal.app.tar.gz",
+          "size": 13285222,
+          "sha256": "42b3ee56ff671e29e01da523096383f17b5b9f1417db93ee8176829b8c2e8d94"
+        },
+        {
+          "name": "Video_0.2.0_universal.dmg",
+          "size": 13532160,
+          "sha256": "0f1c239b1227ca501dbb3388eb051c48c6f6c197d423c5967fe148c36a605ac4"
+        },
+        {
+          "name": "Video_0.2.0_x64-setup.exe",
+          "size": 7781577,
+          "sha256": "69eb27ff33495143f5b0e2df8b92003a2d8336d1ab22ea6344663052e92cfd7e"
+        }
+      ]
+    },
     {
       "tag": "cue-v0.6.3",
       "app": "cue",

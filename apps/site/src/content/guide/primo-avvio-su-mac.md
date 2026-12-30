@@ -3,10 +3,9 @@ title: Il primo avvio su Mac
 description: Come aprire Theatre Suite la prima volta, quando il Mac dice che non può controllarlo.
 section: Per iniziare
 order: 3
-next: il-tuo-primo-spettacolo
 ---
 
-Il Mac apre senza domande solo i programmi di chi paga ogni anno l'iscrizione di Apple. Noi non l'abbiamo, quindi la prima volta il Mac si ferma e chiede a te. Succede **una volta sola e solo per Theatre Suite**: le altre app le installa il launcher, e si aprono subito. Se invece scarichi una app da sola da questo sito, i passi sono gli stessi anche per lei. Serve macOS 13 o successivo.
+Il Mac apre senza domande solo i programmi di chi paga ogni anno l'iscrizione di Apple. Noi non l'abbiamo, quindi la prima volta il Mac si ferma e chiede a te. Succede **una volta sola e solo per Theatre Suite**: le altre app le installa il launcher, e si aprono subito. Serve macOS 13 o successivo.
 
 1. **Trascina Theatre Suite in Applicazioni**
 

@@ -1,22 +1,20 @@
 ---
 import AppLogo from "./AppLogo.astro";
-import { APPS, LAUNCHER, type AppInfo } from "../lib/apps";
+import { APPS, LAUNCHER } from "../lib/apps";
 import { formatSize, installerOf, latestFor, macOf } from "../lib/releases";
 import { DOWNLOADS_ENABLED } from "../config";
 import { UI, type Lang } from "../i18n";
 
 interface Props {
-  app?: AppInfo;
-  /** Opens the explanation about Windows after the click (home page only). */
+  /** Opens the explanation about the warning of the system after the click (home page only). */
   popup?: boolean;
   lang?: Lang;
-  subtitle?: string;
 }
 
-const { popup = false, lang = "it", app = LAUNCHER } = Astro.props;
+/** The ticket of the launcher: the only thing the site offers to download. */
+const { popup = false, lang = "it" } = Astro.props;
 const ui = UI[lang];
-const subtitle = Astro.props.subtitle ?? (app.slug === "launcher" ? ui.launcherSub : lang === "en" ? app.en.summary : app.summary);
-const release = latestFor(app.tag);
+const release = latestFor(LAUNCHER.tag);
 const installer = installerOf(release);
 // Only when the release has it: a version made for Windows alone shows one button.
 const mac = macOf(release);
@@ -26,26 +24,31 @@ const mac = macOf(release);
   <div class="ticket__main">
     <div class="ticket__kicker">{ui.kicker}</div>
     <div class="ticket__who">
-      <AppLogo app={app} size={52} />
+      <AppLogo app={LAUNCHER} size={52} />
       <div>
-        <div class="ticket__name">{app.name}</div>
-        <div class="ticket__sub">{subtitle}</div>
+        <div class="ticket__name">{LAUNCHER.name}</div>
+        <div class="ticket__sub">{ui.launcherSub}</div>
       </div>
     </div>
     {
       !DOWNLOADS_ENABLED ? (
-        <button type="button" class="btn btn--dark btn--inert" aria-disabled="true">
-          {ui.download}
-        </button>
+        <div class="ticket__do">
+          <button type="button" class="btn btn--dark btn--inert" aria-disabled="true">
+            {ui.download}
+          </button>
+          <button type="button" class="btn btn--dark btn--inert" aria-disabled="true">
+            {ui.downloadMac}
+          </button>
+        </div>
       ) : installer || mac ? (
         <div class="ticket__do">
           {installer && (
-            <a class="btn btn--dark" href={installer.url} data-popup={popup ? "" : undefined}>
+            <a class="btn btn--dark" href={installer.url} data-popup={popup ? "win-hint" : undefined}>
               {ui.download}
             </a>
           )}
           {mac && (
-            <a class="btn btn--dark" href={mac.url}>
+            <a class="btn btn--dark" href={mac.url} data-popup={popup ? "mac-hint" : undefined}>
               {ui.downloadMac}
             </a>
           )}
@@ -61,6 +64,6 @@ const mac = macOf(release);
     </div>
   </div>
   <div class="ticket__stub" aria-hidden="true">
-    {APPS.map((a) => <span class={app.slug !== "launcher" && a.slug !== app.slug ? "is-dim" : undefined}><AppLogo app={a} size={38} bare /></span>)}
+    {APPS.map((a) => <span><AppLogo app={a} size={38} bare /></span>)}
   </div>
 </div>

@@ -1,49 +1,57 @@
 ---
 import Base from "../layouts/Base.astro";
+import AppLogo from "../components/AppLogo.astro";
 import { APPS, LAUNCHER } from "../lib/apps";
 import { CHANGES, FIRST_RELEASE_QUOTES, SITE_CHANGES } from "../data/changes";
+import { compareVersions } from "../lib/release-files";
 import { formatDate, releases } from "../lib/releases";
-import DownloadsNotice from "../components/DownloadsNotice.astro";
-import { DOWNLOADS_ENABLED } from "../config";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
-const names = new Map([LAUNCHER, ...APPS].map((app) => [app.tag, app.name]));
-const page = new Map([[LAUNCHER.tag, "/scarica/"], ...APPS.map((app) => [app.tag, `/app/${app.slug}/`] as const)]);
-// The oldest release of every app is its first one.
-function vparts(v: string) {
-  return v.split(".").map(Number);
-}
-const firstOf = new Map<string, string>();
-for (const r of releases) {
-  const cur = releases.find((x) => x.tag === firstOf.get(r.app));
-  const a = vparts(r.version);
-  const b = cur ? vparts(cur.version) : undefined;
-  if (!b || a[0] < b[0] || (a[0] === b[0] && (a[1] < b[1] || (a[1] === b[1] && a[2] < b[2])))) firstOf.set(r.app, r.tag);
-}
+const everything = [LAUNCHER, ...APPS];
 const s = pick(
   lang,
   {
     title: "Novità",
-    desc: "Tutte le versioni pubblicate di Theatre Suite e delle sue app.",
+    desc: "Come cambiano Theatre Suite e le sue app, versione dopo versione.",
     h1: "Tutte le versioni.",
-    lead: "Cosa cambia da una versione all'altra, app per app.",
-    open: "Vai all'app →",
+    lead: "Cosa cambia da una versione all'altra. Scegli un'app per vedere solo la sua storia.",
     site: "Sul sito",
+    siteName: "Sito",
     apps: "Le app",
+    filter: "Mostra solo un'app",
+    all: "Tutte",
+    first: "La prima versione pubblicata.",
     go: "Apri →",
   },
   {
     title: "News",
-    desc: "All published versions of Theatre Suite and its apps.",
+    desc: "How Theatre Suite and its apps change, version after version.",
     h1: "All versions.",
-    lead: "What changes from one version to the next, app by app.",
-    open: "Go to the app →",
+    lead: "What changes from one version to the next. Choose an app to see only its story.",
     site: "On the site",
+    siteName: "Site",
     apps: "The apps",
+    filter: "Show only one app",
+    all: "All",
+    first: "The first published version.",
     go: "Open →",
   },
 );
+const entries = releases.flatMap((release) => {
+  const app = everything.find((a) => a.tag === release.app);
+  if (!app) return [];
+  const oldest = releases.filter((r) => r.app === release.app).sort((a, b) => compareVersions(a.version, b.version)).at(-1);
+  const first = oldest?.tag === release.tag;
+  return [{ release, app, quote: first ? FIRST_RELEASE_QUOTES[release.app] : undefined, what: CHANGES[release.tag]?.[lang] ?? (first ? s.first : undefined) }];
+});
+// Several apps often come out on the same day: the day is written once.
+const days: { date: string; entries: typeof entries }[] = [];
+for (const e of entries) {
+  const date = formatDate(e.release.publishedAt, lang);
+  if (days.at(-1)?.date !== date) days.push({ date, entries: [] });
+  days.at(-1)!.entries.push(e);
+}
 ---
 
 <Base lang={lang} title={s.title} description={s.desc} current="novita">
@@ -53,42 +61,84 @@ const s = pick(
       <h1 class="title">{s.h1}</h1>
       <p class="lead">{s.lead}</p>
     </div>
-    <div class="section" style="padding-top: 40px">
+
+    <section class="section" style="padding-top: 48px">
+      <h2 class="log__t">{s.apps}</h2>
+      <nav class="pick" aria-label={s.filter} data-pagefind-ignore>
+        <a href="#tutte" data-pick="" aria-current="true">{s.all}</a>
+        {
+          everything.map((app) => (
+            <a href={`#${app.slug}`} data-pick={app.slug}>
+              <AppLogo app={app} size={22} bare />
+              {app.name}
+            </a>
+          ))
+        }
+      </nav>
+      <div class="days" aria-live="polite">
+        {
+          days.map((day) => (
+            <section class="day">
+              <h3 class="day__date">{day.date}</h3>
+              <ul class="day__list">
+                {day.entries.map(({ release, app, quote, what }) => (
+                  <li class="ver" data-app={app.slug}>
+                    <AppLogo app={app} size={36} />
+                    <div>
+                      <p class="ver__name">
+                        {app.name} <span class="mono">{release.version}</span>
+                      </p>
+                      {quote && (
+                        <p class="ver__what log__quote">
+                          “{quote.text}” <span>— {quote.by}</span>
+                        </p>
+                      )}
+                      {what && <p class="ver__what">{what}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
       <h2 class="log__t">{s.site}</h2>
       <ul class="log">
         {
           SITE_CHANGES.map((c) => (
             <li>
               <span class="log__date">{formatDate(`${c.day}T12:00:00Z`, lang)}</span>
-              <span class="log__name">{pick(lang, "Sito", "Site")} {c.version}</span>
+              <span class="log__name">{s.siteName} {c.version}</span>
               <span class="log__what">{c[lang]}</span>
               <a href={lp(lang, c.href)}>{s.go}</a>
             </li>
           ))
         }
       </ul>
-      <h2 class="log__t log__t--next">{s.apps}</h2>
-      <DownloadsNotice lang={lang} />
-      <ul class="log">
-        {
-          (DOWNLOADS_ENABLED ? releases : []).map((release) => (
-            <li>
-              <span class="log__date">{formatDate(release.publishedAt, lang)}</span>
-              <span class="log__name">
-                {names.get(release.app) ?? release.app} {release.version}
-              </span>
-              {firstOf.get(release.app) === release.tag && FIRST_RELEASE_QUOTES[release.app] ? (
-                <span class="log__what log__quote">
-                  “{FIRST_RELEASE_QUOTES[release.app].text}” <span>— {FIRST_RELEASE_QUOTES[release.app].by}</span>
-                </span>
-              ) : (
-                <span class="log__what">{CHANGES[release.tag]?.[lang]}</span>
-              )}
-              {page.has(release.app) && <a href={lp(lang, page.get(release.app)!)}>{s.open}</a>}
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+    </section>
   </div>
 </Base>
+
+<script>
+  // The chosen app is in the address (#cue), so the page of an app can link to its own story.
+  const picks = [...document.querySelectorAll<HTMLAnchorElement>("[data-pick]")];
+  const days = [...document.querySelectorAll<HTMLElement>(".day")];
+  function show() {
+    const wanted = location.hash.slice(1);
+    const app = picks.some((p) => p.dataset.pick === wanted) ? wanted : "";
+    for (const p of picks) {
+      if (p.dataset.pick === app) p.setAttribute("aria-current", "true");
+      else p.removeAttribute("aria-current");
+    }
+    for (const day of days) {
+      const rows = [...day.querySelectorAll<HTMLElement>("[data-app]")];
+      for (const row of rows) row.hidden = app !== "" && row.dataset.app !== app;
+      day.hidden = rows.every((row) => row.hidden);
+    }
+  }
+  addEventListener("hashchange", show);
+  show();
+</script>
