@@ -187,7 +187,7 @@ pub fn uninstall(app: &KnownApp) -> Result<()> {
 mod tests {
     use super::*;
 
-    const APP: KnownApp = KnownApp { id: "bardo", name: "Bardo" };
+    const APP: KnownApp = KnownApp { id: "bardo", name: "Bardo", extension: "bardo" };
 
     /// A tiny signed app, packed as the releases are.
     fn package(dir: &Path, id: &str, version: &str) -> PathBuf {
