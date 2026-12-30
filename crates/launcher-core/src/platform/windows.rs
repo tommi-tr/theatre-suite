@@ -40,6 +40,11 @@ pub fn start(program: &Path) -> Result<()> {
     Command::new(program).spawn().map(|_| ()).map_err(|_| "The app could not be started".into())
 }
 
+/// Opens a document with an app. If the app is already open, its window receives the file.
+pub fn open_file(program: &Path, file: &Path) -> Result<()> {
+    Command::new(program).arg(file).spawn().map(|_| ()).map_err(|_| "The app could not be started".into())
+}
+
 pub fn show_in_folder(program: &Path) -> Result<()> {
     // Explorer reads its own command line: the quotes must be around the path only.
     Command::new("explorer").raw_arg(format!("/select,\"{}\"", program.display())).spawn().map(|_| ()).map_err(|_| "The folder could not be opened".into())

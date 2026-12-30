@@ -47,7 +47,7 @@ Si apre solo quello che serve.
 | Sito (`apps/site`, Astro) | — (`suite.tomru.it` provvisorio) | 1426 | 14 |
 
 Prossima porta libera: 1428. Cue legge i file di Diaframma, Granvelo e Bardo con `packages/show-files` e quelli di Video con
-`packages/projection`. La porta 1422 resta di Cantinella, messa da parte. Il launcher gestisce solo le app, non i file degli spettacoli.
+`packages/projection`. La porta 1422 resta di Cantinella, messa da parte. Il launcher gestisce le app; dei file mostra solo i recenti e li apre con la loro app.
 
 ## Regole fisse
 - **Piattaforme**: Windows 10 e 11, macOS 13 o successivo (Intel e Apple silicon). Le app per Mac non sono firmate da Apple: come si aprono e come si costruiscono è in `docs/suite/03_sicurezza_installazione.md`. Linux solo per sviluppare.

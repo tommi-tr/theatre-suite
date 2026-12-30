@@ -7,14 +7,16 @@ pub struct KnownApp {
     pub id: &'static str,
     /// Product name: the "Uninstall" entry, the program folder and `<name>.exe` on Windows, `<name>.app` on macOS.
     pub name: &'static str,
+    /// Extension of its documents, without the dot.
+    pub extension: &'static str,
 }
 
 pub const KNOWN_APPS: &[KnownApp] = &[
-    KnownApp { id: "diaframma", name: "Diaframma" },
-    KnownApp { id: "bardo", name: "Bardo" },
-    KnownApp { id: "granvelo", name: "Granvelo" },
-    KnownApp { id: "video", name: "Video" },
-    KnownApp { id: "cue", name: "Cue" },
+    KnownApp { id: "bardo", name: "Bardo", extension: "bardo" },
+    KnownApp { id: "diaframma", name: "Diaframma", extension: "diaframma" },
+    KnownApp { id: "granvelo", name: "Granvelo", extension: "granvelo" },
+    KnownApp { id: "video", name: "Video", extension: "tvideo" },
+    KnownApp { id: "cue", name: "Cue", extension: "tcue" },
 ];
 
 /// Id of the launcher itself in the lists of versions.

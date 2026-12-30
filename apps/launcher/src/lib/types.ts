@@ -51,6 +51,16 @@ export interface AppsView {
   error: string | null;
 }
 
+export interface RecentFile {
+  app: string;
+  path: string;
+  /** File name without the extension. */
+  name: string;
+  folder: string;
+  /** Seconds since 1970 of the last change (0 = unknown). */
+  modified: number;
+}
+
 export interface InstallProgress {
   app: string;
   version: string;

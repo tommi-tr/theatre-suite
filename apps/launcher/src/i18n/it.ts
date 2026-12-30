@@ -21,7 +21,16 @@ export const it: Dict = {
   "The lighting desk: stage, memories and DMX": "Il banco luci: palco, memorie e DMX",
   "Pictures, videos, slides and surtitles to project": "Immagini, video, diapositive e sopratitoli da proiettare",
   "The whole show from the script: sound, lights and video": "Tutto lo spettacolo dal copione: suono, luci e video",
-  "This program": "Questo programma",
+  "Installs and updates the apps": "Installa e aggiorna le app",
+  "The apps for your theatre": "Le app per il tuo teatro",
+  "What's new": "Novità",
+
+  // recent files and the website
+  "Recent files": "File recenti",
+  "The files you open in the apps will appear here.": "Qui compariranno i file che apri nelle app.",
+  "changed {date}": "modificato il {date}",
+  "On the website: guides, frequently asked questions and rehearsal planning.": "Sul sito trovi le guide, le domande frequenti e l'organizzazione delle prove.",
+  "Go to the website": "Vai al sito",
 
   // top of the page
   "Last check: {date}": "Ultimo controllo: {date}",
@@ -158,6 +167,7 @@ export const it: Dict = {
   "The download cannot be saved: check the free space on the disk": "Il download non si può salvare: controlla lo spazio libero sul disco.",
   "The download stopped halfway: try again": "Il download si è interrotto a metà: riprova.",
   "The launcher cannot install apps on this system yet": "Theatre Suite non può ancora installare app su questo sistema.",
+  "The file is no longer there": "Il file non c'è più.",
   "The app could not be started": "Non è stato possibile aprire l'app.",
   "The folder could not be opened": "Non è stato possibile aprire la cartella.",
   "The installer could not be started": "Non è stato possibile avviare l'installazione.",

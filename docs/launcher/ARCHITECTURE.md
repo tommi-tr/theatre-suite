@@ -10,7 +10,8 @@
 
 | Module | What |
 |---|---|
-| `apps` | The known apps (id, name). |
+| `apps` | The known apps (id, name, extension). |
+| `recent` | Reads the recent files the apps keep in their `settings.json` (read only). |
 | `sources` | `SITE_URL`, the GitHub repository, how both lists are read, which addresses are accepted (`is_our_file`). |
 | `net` | https only, manual redirects (GitHub hosts only), size limits, error codes `OFFLINE` `NOT_FOUND` `SERVER` `BAD_LIST`. |
 | `update_check` | Weekly check, site first then GitHub, list kept in `updates-cache.json`. |

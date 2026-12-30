@@ -113,3 +113,4 @@
 2026-12-30 · Sito · Prove online (chiesto da Tommaso): niente nome se basta il personaggio, tabella compatta come Xoyondo, link di chi organizza da salvare prima di continuare, scene da 60 minuti. La stima dei minuti dalla lunghezza del copione è stata tolta.
 2026-12-30 · Tutte · Una Beta può diventare stabile anche solo per Windows (`promote.yml`, `mac: later`): lo decide Tommaso quando il Mac deve aspettare.
 2026-12-30 · Sito · Statistiche di visita con Vercel Web Analytics (deciso da Tommaso), mai nelle pagine delle sessioni di prove, perché il loro link è una chiave.
+2026-12-30 · Launcher · File recenti (chiesto da Tommaso): si leggono gli elenchi che le app hanno già, senza cambiarle; non avendo l'ora di apertura, prima l'ultimo file di ogni app. La scheda del launcher si chiama "Launcher" perché "Theatre Suite" è il titolo della pagina.
