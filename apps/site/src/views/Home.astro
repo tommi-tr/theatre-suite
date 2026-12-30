@@ -2,9 +2,9 @@
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
 import DownloadTicket from "../components/DownloadTicket.astro";
-import DownloadsNotice from "../components/DownloadsNotice.astro";
 import { APPS, appText } from "../lib/apps";
 import { faqHome } from "../lib/faq";
+import { guidesFor } from "../lib/guides";
 import { ON_MAC } from "../lib/releases";
 import { lp, pick, type Lang } from "../i18n";
 
@@ -18,26 +18,16 @@ const s = pick(
     cast: "Personaggi e interpreti",
     castSub: "Ogni app ha il suo ruolo. Si installano dal launcher, quando servono.",
     prove: "Una data che vada bene a tutti",
-    proveSub: "Novità sul sito: il calendario delle prove. Proponi le date, gli attori rispondono dal telefono, e il piano dice quali scene provare. Senza installare niente e senza registrarsi.",
-    proveGo: "Organizza le prove",
-    proveWho: ["Mirandolina", "Cavaliere", "Marchese"],
-    proveDays: ["mar 12", "gio 14", "lun 18"],
+    proveSub: "Il calendario delle prove, qui sul sito. Senza installare niente e senza registrarsi.",
+    proveGo: "Organizza le prove →",
+    proveSteps: [
+      ["Metti le date", "Una alla volta o in serie, con orario e luogo."],
+      ["Manda il link", "Ognuno risponde dal telefono: sì, forse o no."],
+      ["Prepara il piano", "Vedi quali scene si possono provare, e quando."],
+    ],
     backstage: "Dietro le quinte",
-    guideTag: "Guida",
-    firstSteps: "Primi passi",
-    firstStepsText: "Installare Theatre Suite, e da lì le app che ti servono.",
-    news: "Novità",
-    newsTitle: "Cosa cambia a ogni versione",
-    newsText: "Tutte le versioni pubblicate, app per app.",
     faq: "Domande dal pubblico",
     allFaq: "Tutte le domande →",
-    hintTitle: "Il download è partito, ma Windows potrebbe avvisarti",
-    hint1: "Quando apri il file per installarlo, può comparire «Windows ha protetto il PC». Succede perché il programma non ha ancora la «firma» a pagamento: è solo prudenza.",
-    hint2: "Se compare, clicca Ulteriori informazioni, poi Esegui comunque: l'installazione parte.",
-    macTitle: "Il download è partito, ma il Mac potrebbe fermarti",
-    mac1: "La prima volta il Mac può dire che Theatre Suite non è stata aperta. Succede perché il programma non ha ancora la «firma» a pagamento: è solo prudenza.",
-    mac2: "Se succede, premi Fine. Poi vai in Impostazioni di Sistema → Privacy e sicurezza e premi Apri comunque.",
-    ok: "Ho capito",
   },
   {
     eyebrow: "Theatre programme",
@@ -46,33 +36,22 @@ const s = pick(
     cast: "Cast and characters",
     castSub: "Every app has its role. They are installed from the launcher, when you need them.",
     prove: "A date that works for everyone",
-    proveSub: "New on the site: the rehearsal calendar. Suggest dates, the actors answer from their phones, and the plan says which scenes to rehearse. Nothing to install and no sign-up.",
-    proveGo: "Plan rehearsals",
-    proveWho: ["Mirandolina", "Knight", "Marquis"],
-    proveDays: ["Tue 12", "Thu 14", "Mon 18"],
+    proveSub: "The rehearsal calendar, here on the site. Nothing to install and no sign-up.",
+    proveGo: "Plan rehearsals →",
+    proveSteps: [
+      ["Add the dates", "One at a time or in a series, with time and place."],
+      ["Send the link", "Everyone answers from their phone: yes, maybe or no."],
+      ["Make the plan", "You see which scenes can be rehearsed, and when."],
+    ],
     backstage: "Behind the scenes",
-    guideTag: "Guide",
-    firstSteps: "First steps",
-    firstStepsText: "Install Theatre Suite, and from there the apps you need.",
-    news: "News",
-    newsTitle: "What changes with every version",
-    newsText: "All published versions, app by app.",
     faq: "Questions from the audience",
     allFaq: "All questions →",
-    hintTitle: "The download has started, but Windows may warn you",
-    hint1: "When you open the file to install it, “Windows protected your PC” may appear. It happens because the program does not have the paid “signature” yet: it is only a precaution.",
-    hint2: "If it appears, click More info, then Run anyway: the installation starts.",
-    macTitle: "The download has started, but the Mac may stop you",
-    mac1: "The first time, the Mac may say that Theatre Suite was not opened. It happens because the program does not have the paid “signature” yet: it is only a precaution.",
-    mac2: "If it happens, press Done. Then go to System Settings → Privacy & Security and press Open Anyway.",
-    ok: "Got it",
   },
 );
 ---
 
 <Base lang={lang}>
   <div class="wrap">
-    <DownloadsNotice lang={lang} />
     <section class="hero">
       <div class="hero__text">
         <div class="eyebrow">{s.eyebrow}</div>
@@ -80,7 +59,7 @@ const s = pick(
         <p class="lead">{s.lead}</p>
       </div>
       <div class="hero__ticket">
-        <DownloadTicket popup lang={lang} />
+        <DownloadTicket home lang={lang} />
       </div>
     </section>
 
@@ -106,46 +85,35 @@ const s = pick(
     </section>
 
     <section class="section">
-      <a class="callsheet" href={lp(lang, "/prove/")}>
-        <span class="callsheet__text">
-          <span class="callsheet__t">{s.prove}</span>
-          <span class="callsheet__p">{s.proveSub}</span>
-          <span class="btn btn--line">{s.proveGo}</span>
-        </span>
-        <span class="callsheet__grid" aria-hidden="true">
-          <i></i>
-          {s.proveDays.map((d) => <b class="mono">{d}</b>)}
-          {
-            s.proveWho.map((w, r) => (
-              <>
-                <span>{w}</span>
-                {["yny", "yym", "ymy"][r].split("").map((k) => (
-                  <i class={`is-${k}`}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                      <path d={{ y: "M5 12.5l4.5 4.5L19 7.5", m: "M8.6 9a3.5 3.5 0 1 1 5.2 3.1c-1.2.7-1.8 1.4-1.8 2.7M12 18.4v.1", n: "M6.5 6.5l11 11M17.5 6.5l-11 11" }[k]} />
-                    </svg>
-                  </i>
-                ))}
-              </>
-            ))
-          }
-        </span>
-      </a>
+      <div class="section__head">
+        <h2>{s.prove}</h2>
+        <p>{s.proveSub}</p>
+      </div>
+      <ol class="rows">
+        {
+          s.proveSteps.map(([name, text], i) => (
+            <li class="row row--step">
+              <span class="row__n mono">{i + 1}</span>
+              <span class="row__name row__name--sm">{name}</span>
+              <span class="row__text">{text}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <a class="more" href={lp(lang, "/prove/")}>{s.proveGo}</a>
     </section>
 
     <section class="section">
       <div class="section__head"><h2>{s.backstage}</h2></div>
       <div class="cards">
-        <a class="card" href={lp(lang, "/guide/scarica-e-installa/")}>
-          <span class="card__tag">{s.guideTag}</span>
-          <span class="card__title">{s.firstSteps}</span>
-          <span class="card__text">{s.firstStepsText}</span>
-        </a>
-        <a class="card" href={lp(lang, "/novita/")}>
-          <span class="card__tag">{s.news}</span>
-          <span class="card__title">{s.newsTitle}</span>
-          <span class="card__text">{s.newsText}</span>
-        </a>
+        {
+          guidesFor(lang).map((guide) => (
+            <a class="card" href={lp(lang, `/guide/${guide.slug}/`)}>
+              <span class="card__title">{guide.title}</span>
+              <span class="card__text">{guide.description}</span>
+            </a>
+          ))
+        }
       </div>
     </section>
 
@@ -164,23 +132,4 @@ const s = pick(
       <a class="more" href={lp(lang, "/domande/")}>{s.allFaq}</a>
     </section>
   </div>
-
-  <dialog id="win-hint" class="hint" data-pagefind-ignore>
-    <h2 class="hint__t">{s.hintTitle}</h2>
-    <p class="hint__p">{s.hint1}</p>
-    <p class="hint__p hint__p--2">{s.hint2}</p>
-    <form method="dialog"><button class="btn btn--dark">{s.ok}</button></form>
-  </dialog>
-  <dialog id="mac-hint" class="hint" data-pagefind-ignore>
-    <h2 class="hint__t">{s.macTitle}</h2>
-    <p class="hint__p">{s.mac1}</p>
-    <p class="hint__p hint__p--2">{s.mac2}</p>
-    <form method="dialog"><button class="btn btn--dark">{s.ok}</button></form>
-  </dialog>
 </Base>
-
-<script>
-  document.querySelectorAll<HTMLElement>("[data-popup]").forEach((link) =>
-    link.addEventListener("click", () => (document.getElementById(link.dataset.popup!) as HTMLDialogElement | null)?.showModal()),
-  );
-</script>

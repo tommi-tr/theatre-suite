@@ -49,8 +49,9 @@ Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev 
 5. **Rilascio** (dalle sessioni non si possono spingere tag: il tag lo crea la CI). Le note sono in italiano, semplici: cosa cambia e, per una Beta, cosa provare; si leggono nel launcher.
    - Stabile, da `main`: `gh api -X POST repos/tommi-tr/theatre-suite/actions/workflows/<app>.yml/dispatches -f ref=main -f 'inputs[release]=stable' -f 'inputs[notes]=…'`
    - Beta, da qualunque ramo: lo stesso con `ref=<ramo>` e `inputs[release]=beta`. Il numero è normale (`0.9.0`); se la Beta va corretta si alza (`0.9.1`). Un ramo che modifica `.github/workflows/` non può pubblicare: prima si uniscono i workflow.
-   - La Beta va bene: si unisce la PR, poi `…/workflows/promote.yml/dispatches -f ref=main -f 'inputs[app]=<app>' -f 'inputs[version]=<versione>'`: gli stessi file diventano la versione stabile, senza ricostruire.
-   - Dopo, controllare che il rilascio esista con i file per Windows e per Mac.
+   - La Beta va bene: si unisce la PR, poi `…/workflows/promote.yml/dispatches -f ref=main -f 'inputs[app]=<app>' -f 'inputs[version]=<versione>'`: gli stessi file per Windows diventano la versione stabile, senza ricostruire; l'app per Mac si costruisce in quel momento, dallo stesso commit.
+   - **Le Beta sono solo per Windows** (deciso da Tommaso il 30/12/2026, che prova lì): non aspettano mai il Mac. Il Mac arriva con la versione stabile.
+   - Dopo, controllare che il rilascio esista con i file per Windows e, se è stabile, per Mac.
 6. **Nuova app nel launcher**: una riga in `crates/launcher-core/src/apps.rs`, una in `apps/launcher/src/lib/apps.ts` (con la frase tradotta in `i18n/it.ts`), nuova versione del launcher. **Nel sito**: una voce in `apps/site/src/lib/apps.ts` (logo e testi in italiano e inglese), una in `FIRST_RELEASE_QUOTES`, una riga in `changes.ts`.
 7. **Sito**: `pnpm --filter site build` poi `pnpm --filter site preview` (porta 1426; la ricerca funziona solo sul sito costruito; nella sandbox `NODE_USE_ENV_PROXY=1`). Ogni testo nuovo in italiano e in inglese.
 8. `cargo fmt` mai su tutto il crate, solo sui file toccati.

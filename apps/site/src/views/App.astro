@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
-import { appText, LAUNCHER, type AppInfo } from "../lib/apps";
+import { appText, type AppInfo } from "../lib/apps";
 import { formatDate, installerOf, latestFor, macOf } from "../lib/releases";
 import { lp, pick, type Lang } from "../i18n";
 
@@ -19,12 +19,9 @@ const s = pick(
     manualTag: "Istruzioni",
     manualTitle: `Come si usa ${app.name}`,
     manualText: "La guida completa, funzione per funzione.",
-    newsTag: "Novità",
-    newsTitle: `Come cambia ${app.name}`,
-    newsText: "Tutte le sue versioni, dalla più nuova alla prima.",
+    howTag: "Installazione",
     how: "Si installa dal launcher",
     howText: `Apri Theatre Suite, scegli ${app.name} e premi Installa.`,
-    howGo: "Vai al launcher",
     all: "← Tutte le app",
   },
   {
@@ -35,18 +32,15 @@ const s = pick(
     manualTag: "Instructions",
     manualTitle: `How to use ${app.name}`,
     manualText: "The complete guide, feature by feature.",
-    newsTag: "News",
-    newsTitle: `How ${app.name} changes`,
-    newsText: "All its versions, from the newest to the first.",
+    howTag: "Installing",
     how: "Installed from the launcher",
     howText: `Open Theatre Suite, choose ${app.name} and press Install.`,
-    howGo: "Go to the launcher",
     all: "← All apps",
   },
 );
 ---
 
-<Base lang={lang} title={app.name} description={`${app.name}: ${text.summary}`} current="compagnia">
+<Base lang={lang} title={app.name} description={`${app.name}: ${text.summary}`}>
   <div class="wrap wrap--narrow">
     <div class="pagehead">
       <div class="eyebrow">{s.eyebrow} · {text.role}</div>
@@ -74,20 +68,12 @@ const s = pick(
       {text.about.map((paragraph) => <p>{paragraph}</p>)}
     </div>
 
-    <div class="from">
-      <AppLogo app={LAUNCHER} size={52} />
-      <div class="from__text">
-        <h2 class="from__t">{s.how}</h2>
-        <p>{s.howText}</p>
-      </div>
-      <a class="btn btn--dark" href={lp(lang, "/scarica/")}>{s.howGo}</a>
-    </div>
 
-    <div class="cards" style="margin-top: 24px">
-      <a class="card" href={lp(lang, `/novita/#${app.slug}`)}>
-        <span class="card__tag">{s.newsTag}</span>
-        <span class="card__title">{s.newsTitle}</span>
-        <span class="card__text">{s.newsText}</span>
+    <div class="cards" style="margin-top: 40px">
+      <a class="card" href={lp(lang, "/scarica/")}>
+        <span class="card__tag">{s.howTag}</span>
+        <span class="card__title">{s.how}</span>
+        <span class="card__text">{s.howText}</span>
       </a>
       <a class="card" href={lp(lang, `/app/${app.slug}/istruzioni/`)}>
         <span class="card__tag">{s.manualTag}</span>

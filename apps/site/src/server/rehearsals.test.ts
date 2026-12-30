@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { redisFetch } from "./redis-for-tests";
-import { MemoryStore, RedisStore, type Store } from "./store";
+import { usePostgres } from "./postgres-for-tests";
+import { MemoryStore, NeonStore, type Store } from "./store";
 import { actorsSecret, hash, matches, parseToken, randomText } from "./tokens";
 import { addPerson, createSession, deleteSession, editPerson, expiryDay, newLink, readSession, removePerson, saveSession, status, type Context } from "./rehearsals";
 import { nameKey, text } from "./validate";
@@ -12,12 +12,12 @@ let store: Store;
 let ctx: Context;
 let ips = 0;
 
-const port = Number(process.env.REDIS_TEST_PORT ?? 0);
+const postgres = process.env.POSTGRES_TEST_URL;
 
 beforeEach(() => {
   now = NOW;
-  store = port ? new RedisStore("https://redis.test", "t", redisFetch(port)) : new MemoryStore(() => now);
-  // With the real Redis the counters live between one test and the next.
+  store = postgres ? new NeonStore(usePostgres(postgres)) : new MemoryStore(() => now);
+  // With the real Postgres the counters live between one test and the next.
   ctx = { store, ip: `10.0.${process.pid % 250}.${++ips}-${Date.now()}`, now: () => now };
 });
 
@@ -343,7 +343,7 @@ describe("deleting", () => {
     expect(expiryDay({ dates: [date("date01", "2020-01-01")] }, "2027-01-10T12:00:00Z")).toBe("2027-03-11");
   });
 
-  it.skipIf(!!port)("then it disappears by itself; a new date moves the end", async () => {
+  it.skipIf(!!postgres)("then it disappears by itself; a new date moves the end", async () => {
     const { token } = await session();
     now = Date.parse("2027-03-15T20:00:00Z");
     expect((await call(readSession, "GET", token)).status).toBe(200);
