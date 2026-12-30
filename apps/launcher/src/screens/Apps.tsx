@@ -49,7 +49,7 @@ export function AppsScreen() {
 /** The website: one sentence, with its address in bold in the middle of it. */
 function Website() {
   const t = useT();
-  const [before, after] = t("On the website {site} you find the guides to every app, the frequently asked questions and the rehearsal planner: you suggest the dates, the actors answer from their phones and the plan says which scenes to rehearse.").split("{site}");
+  const [before, after] = t("On the website {site} you find the guides to every app and the frequently asked questions. With Plan rehearsals you find the dates when the company is free and know which scenes you can rehearse, without chasing anyone.").split("{site}");
   return (
     <section className="ln-site">
       <Icon name="window" size={24} />

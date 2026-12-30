@@ -123,7 +123,7 @@ h1, h2, h3, p, ul { margin: 0; }
 
 /* --------------------------------------------------------------- website */
 /* Two cards and a half wide, in the middle, a shade away from the background. */
-.ln-site { display: flex; align-items: center; gap: 18px; width: calc((100% - 28px) * 5 / 6 + 14px); margin: 20px auto 0; padding: 18px 22px; background: color-mix(in srgb, var(--text) 7%, var(--bg)); border-radius: var(--r-lg); }
+.ln-site { display: flex; align-items: center; gap: 18px; width: calc((100% - 28px) * 5 / 6 + 14px); margin: 20px auto 0; padding: 18px 22px; background: color-mix(in srgb, var(--text) 7%, var(--bg)); border-inline: 3px solid var(--text); border-radius: var(--r-lg); }
 .ln-site > svg { flex: none; color: var(--text-3); }
 .ln-site p { flex: 1; min-width: 0; font-size: 13px; line-height: 1.65; color: var(--text-2); text-wrap: balance; }
 .ln-site strong { font-weight: 700; color: var(--text); user-select: text; }
