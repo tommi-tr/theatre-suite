@@ -11,6 +11,14 @@ Tommaso non apre GitHub: installa, aggiorna e prova tutto **solo dal launcher**.
 - **Modifiche di grafica: prima l'anteprima in chat** (deciso da Tommaso il 30/12/2026). Schermate di `/?demo`, poi si unisce e si pubblica solo dopo il suo ok; più richieste insieme escono in una sola versione.
 - Si chiede prima solo per azioni che non si possono annullare: cancellare rilasci o la storia, cambiare la visibilità del repository, aprire il sito al pubblico.
 
+## Il sito non aspetta mai le app (deciso da Tommaso il 30/12/2026)
+Sito e app condividono la repository ma sono cose separate: il sito si pubblica in secondi (Vercel, da `main`), le build delle app durano anche ore.
+- Le modifiche al sito stanno in un **ramo e in una PR a sé**, mai insieme al codice di un'app, anche se la richiesta li mescola.
+- Si unisce appena sono verdi "Build website" e il deploy di Vercel. Non si aspettano build di app, anche se fossero partite.
+- Il sito si fa e si pubblica **per primo**, prima del lavoro sulle app.
+- Dopo l'unione si controlla il sito vero (`https://theatre-suite.vercel.app`) e solo allora si dice a Tommaso che è online.
+- Le modifiche al solo sito o ai documenti non avviano le build delle app (`paths-ignore` nei workflow `<app>.yml`): una nuova app deve averlo anche nel suo.
+
 ## Prima di lavorare
 Leggi **`docs/00_indice_e_stato.md`** (indice: quale documento aprire, app, regole fisse). Lo stato di un'app è in cima alla sua specifica; versioni, PR e rilasci si leggono da `package.json` e da `gh`.
 Gli altri documenti si aprono solo se servono. Il codice vince sempre sui documenti: se divergono, correggi il documento.
@@ -46,7 +54,7 @@ Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev 
 1. **Ramo**: un ramo per lavoro, partendo da `main` aggiornato (`claude/<tema>` o il ramo assegnato dalla sessione). Niente rami lunghi: si lavora a pezzi che si uniscono presto.
 2. **Commit** in inglese, piccoli, con il messaggio che spiega il perché. Push a ogni fase finita (le chat lunghe non devono perdere lavoro).
 3. **Verifica prima del push**: `pnpm -r typecheck`, test dell'app toccata, anteprima `/?demo` se cambia l'interfaccia. La verifica su Windows la fa la CI (10–40 minuti): dopo il push controlla l'esito con `gh api "repos/tommi-tr/theatre-suite/actions/runs?branch=<ramo>"`.
-4. **PR e unione**: a lavoro finito Claude apre la PR (cosa cambia, cosa non è stato provato), aspetta la build verde e la unisce con un **merge commit** (mai squash: la promozione di una Beta controlla che il suo commit sia in `main`). Una PR incerta resta aperta e da lì esce una Beta; si unisce quando la Beta va bene.
+4. **PR e unione**: a lavoro finito Claude apre la PR (cosa cambia, cosa non è stato provato), aspetta la build verde (per il sito vale la sezione "Il sito non aspetta mai le app") e la unisce con un **merge commit** (mai squash: la promozione di una Beta controlla che il suo commit sia in `main`). Una PR incerta resta aperta e da lì esce una Beta; si unisce quando la Beta va bene.
 5. **Rilascio** (dalle sessioni non si possono spingere tag: il tag lo crea la CI). Le note sono in italiano, semplici: cosa cambia e, per una Beta, cosa provare; si leggono nel launcher.
    - Stabile, da `main`: `gh api -X POST repos/tommi-tr/theatre-suite/actions/workflows/<app>.yml/dispatches -f ref=main -f 'inputs[release]=stable' -f 'inputs[notes]=…'`
    - Beta, da qualunque ramo: lo stesso con `ref=<ramo>` e `inputs[release]=beta`. Il numero è normale (`0.9.0`); se la Beta va corretta si alza (`0.9.1`). Un ramo che modifica `.github/workflows/` non può pubblicare: prima si uniscono i workflow.

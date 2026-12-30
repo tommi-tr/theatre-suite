@@ -6,6 +6,14 @@
   "trailingSlash": true,
   "regions": ["fra1"],
   "crons": [{ "path": "/api/prove/clean/", "schedule": "17 4 * * *" }],
+  "redirects": [
+    { "source": "/guide/scarica-e-installa/", "destination": "/scarica/", "permanent": true },
+    { "source": "/guide/windows-ha-protetto-il-pc/", "destination": "/scarica/#windows", "permanent": true },
+    { "source": "/guide/primo-avvio-su-mac/", "destination": "/scarica/#mac", "permanent": true },
+    { "source": "/en/guide/scarica-e-installa/", "destination": "/en/scarica/", "permanent": true },
+    { "source": "/en/guide/windows-ha-protetto-il-pc/", "destination": "/en/scarica/#windows", "permanent": true },
+    { "source": "/en/guide/primo-avvio-su-mac/", "destination": "/en/scarica/#mac", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -2,9 +2,9 @@
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
 import DownloadTicket from "../components/DownloadTicket.astro";
-import { APPS, appText } from "../lib/apps";
+import { APPS, appText, inkStyle } from "../lib/apps";
 import { faqHome } from "../lib/faq";
-import { guidesFor } from "../lib/guides";
+import { SITE_URL } from "../config";
 import { ON_MAC } from "../lib/releases";
 import { lp, pick, type Lang } from "../i18n";
 
@@ -23,7 +23,6 @@ const s = pick(
     proveWho: ["Mirandolina", "Cavaliere", "Marchese"],
     proveDays: ["mar 12", "gio 14", "lun 18"],
     proveSteps: ["Metti le date possibili.", "Manda il link: ognuno risponde dal telefono.", "Vedi quali scene si possono provare, e quando."],
-    backstage: "Dietro le quinte",
     faq: "Domande dal pubblico",
     allFaq: "Tutte le domande →",
   },
@@ -39,14 +38,26 @@ const s = pick(
     proveWho: ["Mirandolina", "Knight", "Marquis"],
     proveDays: ["Tue 12", "Thu 14", "Mon 18"],
     proveSteps: ["Add the possible dates.", "Send the link: everyone answers from their phone.", "See which scenes can be rehearsed, and when."],
-    backstage: "Behind the scenes",
     faq: "Questions from the audience",
     allFaq: "All questions →",
   },
 );
 ---
 
-<Base lang={lang}>
+<Base
+  lang={lang}
+  data={{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Theatre Suite",
+    url: new URL(lp(lang, "/"), SITE_URL).href,
+    description: s.lead,
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "Windows 10, Windows 11, macOS 13",
+    inLanguage: lang,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+  }}
+>
   <div class="wrap">
     <section class="hero">
       <div class="hero__text">
@@ -71,7 +82,7 @@ const s = pick(
               <a class="row" href={lp(lang, `/app/${app.slug}/`)}>
                 <AppLogo app={app} size={48} />
                 <span class="row__name">{app.name}</span>
-                <span class="row__role" style={`color: ${app.accent}`}>{appText(app, lang).role}</span>
+                <span class="row__role app-ink" style={inkStyle(app)}>{appText(app, lang).role}</span>
                 <span class="row__text">{appText(app, lang).summary}</span>
               </a>
             </li>
@@ -108,20 +119,6 @@ const s = pick(
             ))
           }
         </span>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section__head"><h2>{s.backstage}</h2></div>
-      <div class="cards">
-        {
-          guidesFor(lang).map((guide) => (
-            <a class="card" href={lp(lang, `/guide/${guide.slug}/`)}>
-              <span class="card__title">{guide.title}</span>
-              <span class="card__text">{guide.description}</span>
-            </a>
-          ))
-        }
       </div>
     </section>
 

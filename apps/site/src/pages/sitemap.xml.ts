@@ -1,0 +1,21 @@
+import type { APIRoute } from "astro";
+import { HIDDEN, SITE_URL } from "../config";
+import { APPS } from "../lib/apps";
+import { lp } from "../i18n";
+
+/** The pages for the search engines, in both languages. Empty while the site is hidden. */
+const PAGES = ["/", "/scarica/", "/domande/", "/guide/", "/prove/", "/novita/", "/privacy/", ...APPS.map((app) => `/app/${app.slug}/`)];
+
+export const GET: APIRoute = () => {
+  const url = (path: string) => new URL(path, SITE_URL).href;
+  const link = (lang: string, path: string) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${url(path)}"/>`;
+  const entries = (HIDDEN ? [] : PAGES).flatMap((path) =>
+    [path, lp("en", path)].map(
+      (loc) => `<url><loc>${url(loc)}</loc>${link("it", path)}${link("en", lp("en", path))}${link("x-default", path)}</url>`,
+    ),
+  );
+  return new Response(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join("\n")}\n</urlset>\n`,
+    { headers: { "Content-Type": "application/xml; charset=utf-8" } },
+  );
+};
