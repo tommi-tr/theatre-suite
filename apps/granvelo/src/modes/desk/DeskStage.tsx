@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { useT } from "@theatre-suite/core";
-import { shownUniverse } from "../../model/desk";
+import { heldUniverse, shownUniverse } from "../../model/desk";
+import { applyMasters } from "../../model/universe";
 import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
+import { useOutput } from "../../store/output";
 import { useStageDetail } from "../../store/previewDetail";
 import { useUi } from "../../store/ui";
 import { StageView, StageView2D, type OnStagePress } from "../../stage";
@@ -21,11 +23,18 @@ export function DeskStage() {
   const values = useDesk((s) => s.values);
   const blind = useDesk((s) => s.blind);
   const gm = useDesk((s) => s.grandMaster);
+  const override = useDesk((s) => s.override);
   const selection = useUi((s) => s.selection);
   const detail = useStageDetail();
   const [, setNo3D] = useState(false);
-  const shown = useMemo(() => shownUniverse(doc, blind ? blind.values : values, gm), [doc.fixtures, doc.groups, blind ? blind.values : values, gm]);
-  const real = useMemo(() => (blind ? shownUniverse(doc, values, gm) : null), [doc.fixtures, doc.groups, values, gm, !!blind]);
+  // During a transition: what is going out, step by step. While ○ or △ is held the picture does what the stage does.
+  const under = useOutput((s) => (s.live.fade.active ? s.under : null));
+  const fading = useMemo(() => under && applyMasters({ fixtures: doc.fixtures, groups: [] }, under, { grandMaster: gm }), [doc.fixtures, under, gm]);
+  const shown = useMemo(
+    () => (fading && !blind ? fading : override && !blind ? heldUniverse(doc, override(doc, values), gm) : shownUniverse(doc, blind ? blind.values : values, gm)),
+    [doc.fixtures, doc.groups, blind ? blind.values : values, gm, override, !!blind, fading],
+  );
+  const real = useMemo(() => (blind ? (fading ?? shownUniverse(doc, values, gm)) : null), [doc.fixtures, doc.groups, values, gm, !!blind, fading]);
   const live = useDesk((s) => s.liveMemoryId);
   const liveMemory = doc.memories.find((m) => m.id === live);
   const blindMemory = blind ? doc.memories.find((m) => m.id === blind.memoryId) : null;
@@ -33,7 +42,7 @@ export function DeskStage() {
     if (hit.kind === "light") {
       selectLight(hit.id, info.shift || info.ctrl ? "add" : "one");
       scrollCardIntoView(hit.id);
-    }
+    } else if (hit.kind === "empty" && !info.shift && !info.ctrl) useUi.getState().setSelection([]);
     return null;
   };
   const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery, points: doc.points }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery, doc.points]);

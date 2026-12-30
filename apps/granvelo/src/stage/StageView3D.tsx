@@ -6,6 +6,7 @@ import { fixtureType } from "../model/fixtureTypes";
 import type { Vec3 } from "../model/types";
 import { BAR_CELLS, LENS_DISC, SPOT_LENS, SYMBOL_PATHS } from "../common/symbolGlyph";
 import { poolOutline, viewBounds } from "./geometry";
+import { smokePuffs, type Smoke } from "./smoke";
 import { MAX_SHADOW_LIGHTS, SpotPool, hazeBeamMaterial, shadowCatcher, type SpotSpec } from "./haze";
 import { lightLabel, sceneryOnStage, stageLights, symbolOffset, type LightLook, type StageLight } from "./scene";
 import type { DragAxes, PressInfo, StageCamera, StageDrag, StageHit, StageViewProps } from "./types";
@@ -195,6 +196,8 @@ function labelCanvas(text: string, pal: Palette): { canvas: HTMLCanvasElement; a
   return { canvas: c, aspect: w / 40 };
 }
 
+const SMOKE_COLOR = "#cfd4de";
+
 /* ---------------- The view ---------------- */
 
 interface Ctx {
@@ -212,6 +215,9 @@ interface Ctx {
   shared: { circle: THREE.CircleGeometry; cone: THREE.ConeGeometry };
   /** Symbols to turn towards their aim at every render. */
   facing: { sprite: THREE.Sprite; from: THREE.Vector3; to: THREE.Vector3; offset: number }[];
+  /** Puffs of the smoke machines that are on: they move while the preview is shown. */
+  smoke: { from: Vec3; aim: Vec3; smoke: Smoke; sprites: THREE.Sprite[] }[];
+  smokeTimer: ReturnType<typeof setInterval> | null;
   pickables: THREE.Object3D[];
   /** Where every light is, for the box selection. */
   lightPoints: { id: string; at: THREE.Vector3 }[];
@@ -289,6 +295,8 @@ export default function StageView3D(props: StageView3DProps) {
       cache: new Map(),
       shared: { circle: new THREE.CircleGeometry(1, 48), cone: new THREE.ConeGeometry(1, 1, 32, 1, true) },
       facing: [],
+      smoke: [],
+      smokeTimer: null,
       pickables: [],
       lightPoints: [],
       spots: null,
@@ -319,6 +327,7 @@ export default function StageView3D(props: StageView3DProps) {
     return () => {
       ro.disconnect();
       if (ctx.pending) cancelAnimationFrame(ctx.pending);
+      if (ctx.smokeTimer) clearInterval(ctx.smokeTimer);
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       controls.dispose();
       for (const d of ctx.trash) d.dispose();
@@ -461,6 +470,7 @@ export default function StageView3D(props: StageView3DProps) {
     ctx.trash = [];
     ctx.content.clear();
     ctx.facing = [];
+    ctx.smoke = [];
     ctx.pickables = [];
     ctx.lightPoints = [];
     const G = ctx.content;
@@ -548,6 +558,8 @@ export default function StageView3D(props: StageView3DProps) {
 
     // Lights, their light, their labels.
     const lights = stageLights(doc, p.values, p.selected ?? [], !p.compact, high, p.drawnAim);
+    // Smoke in the air shows the beams better.
+    const haze = 1 + 1.4 * lights.reduce((m, l) => Math.max(m, l.smoke?.level ?? 0), 0);
     const spotSpecs: SpotSpec[] = [];
     const soft = medium ? texture(ctx, "soft", softCanvas) : null;
     let order = 0;
@@ -582,8 +594,8 @@ export default function StageView3D(props: StageView3DProps) {
           const len = pos.distanceTo(end);
           if (len > 0.05) {
             const beamMat = high
-              ? track(ctx, hazeBeamMaterial(hue, 0.05 + 0.17 * level))
-              : track(ctx, new THREE.MeshBasicMaterial({ color: hue, transparent: true, opacity: 0.015 + 0.05 * level, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+              ? track(ctx, hazeBeamMaterial(hue, (0.05 + 0.17 * level) * haze))
+              : track(ctx, new THREE.MeshBasicMaterial({ color: hue, transparent: true, opacity: (0.015 + 0.05 * level) * haze, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
             const cone = new THREE.Mesh(ctx.shared.cone, beamMat);
             cone.scale.set(Math.max(0.02, pool.endRadius), len, Math.max(0.02, pool.endRadius));
             cone.position.copy(pos).add(end).multiplyScalar(0.5);
@@ -592,6 +604,16 @@ export default function StageView3D(props: StageView3DProps) {
             G.add(cone);
           }
         }
+      }
+      if (l.smoke) {
+        const map = texture(ctx, "soft", softCanvas);
+        const sprites = smokePuffs(l.pos, l.aim, l.smoke).map(() => {
+          const s = new THREE.Sprite(track(ctx, new THREE.SpriteMaterial({ map, color: SMOKE_COLOR, transparent: true, depthWrite: false })));
+          s.renderOrder = 5;
+          G.add(s);
+          return s;
+        });
+        ctx.smoke.push({ from: l.pos, aim: l.aim, smoke: l.smoke, sprites });
       }
       // The symbol (and the selection frame, not turned).
       const lens = l.light ? l.light.hue : null;
@@ -683,11 +705,36 @@ export default function StageView3D(props: StageView3DProps) {
         label.renderOrder = 11;
         G.add(label);
       }
+    drift(ctx);
+    // It drifts slowly; a thumbnail, the essential detail and who asked for less movement get a still cloud.
+    const moves = ctx.smoke.length > 0 && medium && !p.compact && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (moves && !ctx.smokeTimer)
+      ctx.smokeTimer = setInterval(() => {
+        if (document.hidden) return;
+        drift(ctx);
+        invalidate();
+      }, 80);
+    else if (!moves && ctx.smokeTimer) {
+      clearInterval(ctx.smokeTimer);
+      ctx.smokeTimer = null;
+    }
     // Shadows of the scenery ("Alta"): the strongest lights, in a small fixed set of spotlights.
     if (high) {
       ctx.spots ??= new SpotPool(ctx.scene);
       ctx.spots.apply([...spotSpecs].sort((a, b) => b.level - a.level).slice(0, MAX_SHADOW_LIGHTS), true);
     } else ctx.spots?.apply([], false);
+  }
+
+  /** Puts the puffs of smoke where they are now. */
+  function drift(ctx: Ctx) {
+    const seconds = performance.now() / 1000;
+    for (const m of ctx.smoke)
+      smokePuffs(m.from, m.aim, m.smoke, seconds).forEach((p, i) => {
+        const s = m.sprites[i];
+        s.position.copy(W(p.at));
+        s.scale.set(p.r * 2, p.r * 2, 1);
+        s.material.opacity = p.a;
+      });
   }
 
   function render(ctx: Ctx) {

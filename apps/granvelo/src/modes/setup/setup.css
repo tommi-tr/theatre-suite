@@ -1264,3 +1264,21 @@
   border-radius: 50%;
   background: var(--accent-soft);
 }
+.gv-cal__other summary {
+  cursor: pointer;
+  color: var(--text-2);
+}
+.gv-cal__other[open] summary {
+  margin-bottom: 8px;
+}
+.gv-cal__rules {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  font-size: 12.5px;
+}
+.gv-cal__rules ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}

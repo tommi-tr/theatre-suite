@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addGroup, applyColor, deskUniverse, emptyValues, hasColorPicker, intensityOf, memoryNumberFree, pickerColor, reconcileValues, removeGroup, renameMemory, setGroupLights, saveMemoryValues, saveNewMemory, setGroupLevel, setMemoryNumber, shownUniverse, valuesDiffer, matchingChannel, withChannel, withIntensity, withLinkedChannel } from "./desk";
+import { addGroup, applyColor, applySavedColour, byNumber, removeColour, saveColour, deskUniverse, emptyValues, fadingValues, hasColorPicker, intensityOf, memoryNumberFree, pickerColor, reconcileValues, removeGroup, renameMemory, setGroupLights, saveMemoryValues, saveNewMemory, setGroupLevel, setMemoryNumber, shownUniverse, valuesDiffer, matchingChannel, withChannel, withIntensity, withLinkedChannel } from "./desk";
 import { captureState } from "./memories";
 import { docWith, light } from "./testkit";
 import type { GranveloDoc, Memory } from "./types";
@@ -127,5 +127,51 @@ describe("lights selected together", () => {
     expect(v.a).toEqual([200, 0, 0]);
     expect(v.b).toEqual([0, 200, 0, 0]);
     expect(v.c).toBeUndefined();
+  });
+});
+
+describe("my colours", () => {
+  const doc = docWith([light("a", "parRgbw", 1), light("b", "parRgb", 10), light("c", "parRgbw", 20)]);
+  it("keep the exact levels, once, and give them back to lights like that one", () => {
+    const row = [120, 0, 30, 60];
+    const kept = saveColour(doc, doc.fixtures[0], row)!;
+    expect(kept.colours).toMatchObject([{ levels: { red: 120, green: 0, blue: 30, white: 60 } }]);
+    expect(saveColour(kept, doc.fixtures[0], row)).toBeNull();
+    expect(saveColour(doc, doc.fixtures[0], [0, 0, 0, 0])).toBeNull();
+    const out = applySavedColour(doc, emptyValues(doc), ["b", "c"], kept.colours![0]);
+    expect(out.c).toEqual(row);
+    expect(out.a).toEqual([0, 0, 0, 0]);
+    // No white LED: the nearest it can do, mixed.
+    expect(out.b[0]).toBeGreaterThan(out.b[2]);
+    expect(out.b[1]).toBeGreaterThan(0);
+    expect(removeColour(kept, kept.colours![0].id)).toEqual(doc);
+  });
+  it("of a light with red, green and blue alone stay that mix also with a white LED", () => {
+    const c = saveColour(doc, doc.fixtures[1], [200, 100, 0])!.colours![0];
+    expect(applySavedColour(doc, emptyValues(doc), ["a", "b"], c)).toMatchObject({ a: [200, 100, 0, 0], b: [200, 100, 0] });
+  });
+  it("lights are shown by number", () => {
+    const f = doc.fixtures.map((x, i) => ({ ...x, number: 3 - i }));
+    expect(byNumber(f).map((x) => x.number)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("the faders during a transition", () => {
+  const base = docWith([light("a", "pc", 1), light("b", "parRgb", 5), { ...light("c", "pc", 20), address: null }]);
+  const doc: GranveloDoc = { ...base, groups: [{ id: "g", name: "G", fixtureIds: ["a"], level: 128 }] };
+  const target = { a: [200], b: [100, 0, 50], c: [80] };
+  it("are where the lights are, with the groups taken away", () => {
+    const half = deskUniverse(doc, { a: [100], b: [50, 0, 25], c: [0] });
+    const now = fadingValues(doc, target, target, half);
+    expect(Math.abs(now.a[0] - 100)).toBeLessThanOrEqual(1);
+    expect(now.b).toEqual([50, 0, 25]);
+    // Without an address it sends nothing: it shows its own value.
+    expect(now.c).toEqual([80]);
+  });
+  it("leave alone the one moved by hand, and a group at zero", () => {
+    const dark = new Uint8Array(512);
+    expect(fadingValues(doc, { ...target, b: [100, 7, 50] }, target, dark).b).toEqual([0, 7, 0]);
+    const off = { ...doc, groups: [{ ...doc.groups[0], level: 0 }] };
+    expect(fadingValues(off, target, target, dark).a).toEqual([200]);
   });
 });

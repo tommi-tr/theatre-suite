@@ -40,11 +40,12 @@ export type PadButton = (typeof PAD_BUTTONS)[number];
 
 export const isPadButton = (v: unknown): v is PadButton => PAD_BUTTONS.includes(v as PadButton);
 
-export type PadKind = "dualsense" | "dualshock" | "playstation" | "xbox" | "generic";
+export type PadKind = "dualsense" | "dualshock" | "playstation" | "xbox" | "nintendo" | "generic";
 
 /** What controller this is, from the name the browser gives ("… (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)"). */
 export function padKind(id: string): PadKind {
   if (/xbox|xinput|045e/i.test(id)) return "xbox";
+  if (/nintendo|057e|joy-?con|^\s*pro controller/i.test(id)) return "nintendo";
   if (/dualsense|0ce6|0df2/i.test(id)) return "dualsense";
   if (/dualshock|05c4|09cc|0ba0/i.test(id)) return "dualshock";
   // "Wireless Controller" alone is how Windows and macOS call Sony's pads; other brands put their own name before it.
@@ -68,6 +69,8 @@ export function padName(id: string): string {
       return "PlayStation";
     case "xbox":
       return "Xbox";
+    case "nintendo":
+      return "Nintendo";
     default:
       // Chromium: "Name (Vendor: …)"; WebKit/Firefox: "054c-0ce6-Name".
       return id.replace(/\s*\(.*$/, "").replace(/^[0-9a-f]{1,4}-[0-9a-f]{1,4}-/i, "").trim() || "—";
@@ -96,8 +99,12 @@ const PS_NAMES: Record<PadButton, string> = {
 };
 const XBOX_NAMES: Partial<Record<PadButton, string>> = { cross: "A", circle: "B", square: "X", triangle: "Y", l1: "LB", r1: "RB", l2: "LT", r2: "RT", share: "View", options: "Menu", l3: "LS", r3: "RS", ps: "Xbox", touchpad: "Share" };
 
+/** By position, as everything here: the lower button of the four is `cross`, "B" on a Nintendo controller. */
+const NINTENDO_NAMES: Partial<Record<PadButton, string>> = { cross: "B", circle: "A", square: "Y", triangle: "X", l1: "L", r1: "R", l2: "ZL", r2: "ZR", share: "−", options: "+", l3: "LS", r3: "RS", ps: "Home", touchpad: "Capture" };
+const NAMES: Partial<Record<PadKind, Partial<Record<PadButton, string>>>> = { xbox: XBOX_NAMES, nintendo: NINTENDO_NAMES, dualsense: { share: "Create" } };
+
 /** What is written on a button, as text (for tooltips, menus and messages). */
-export const padButtonName = (b: PadButton, kind: PadKind = "playstation"): string => (kind === "xbox" ? XBOX_NAMES[b] : undefined) ?? PS_NAMES[b];
+export const padButtonName = (b: PadButton, kind: PadKind = "playstation"): string => NAMES[kind]?.[b] ?? PS_NAMES[b];
 
 /* ------------------------------------------------------------------ */
 /* From readings to events                                              */
@@ -208,31 +215,145 @@ const inputDown = (raw: PadRaw, i: PadInput): boolean => {
   return near(v, i.value);
 };
 
-/** The reading of a controller put in the standard order with what was learned of it. */
-export function applyPadLayout(raw: PadRaw, l: PadLayout): { buttons: boolean[]; axes: number[] } {
+/** The four arrows as Windows gives them on pads it does not know: one axis, a value for each direction. */
+const HAT = { up: { axis: 9, value: -1 }, right: { axis: 9, value: -0.43 }, down: { axis: 9, value: 0.14 }, left: { axis: 9, value: 0.71 } } as const;
+const inOrder = (list: readonly PadButton[]): PadLayout["buttons"] => Object.fromEntries(list.map((b, button) => [b, { button }]));
+/**
+ * The two orders in which nearly all the controllers without a standard layout give their buttons on Windows:
+ * `direct` = most USB pads (and the "D" switch of many brands), `adapter` = PlayStation 2 style pads and their adapters.
+ */
+export const PAD_ORDERS: Readonly<Record<"direct" | "adapter", PadLayout>> = {
+  direct: {
+    buttons: { ...inOrder(["square", "cross", "circle", "triangle", "l1", "r1", "l2", "r2", "share", "options", "l3", "r3", "ps", "touchpad"]), ...HAT },
+    sticks: { lx: { axis: 0, sign: 1 }, ly: { axis: 1, sign: 1 }, rx: { axis: 2, sign: 1 }, ry: { axis: 5, sign: 1 } },
+  },
+  adapter: {
+    buttons: { ...inOrder(["triangle", "circle", "cross", "square", "l2", "r2", "l1", "r1", "share", "options", "l3", "r3"]), ...HAT },
+    sticks: { lx: { axis: 0, sign: 1 }, ly: { axis: 1, sign: 1 }, rx: { axis: 5, sign: 1 }, ry: { axis: 2, sign: 1 } },
+  },
+};
+/** Ten axes with the arrows on the last one: how Windows shows a pad it does not know. */
+const looksDirect = (raw: PadRaw) => raw.axes.length === 10 && raw.buttons.length >= 10;
+
+/**
+ * The reading of a controller put in the standard order with what was learned of it. `known`: the browser knows its layout
+ * too, so a button that was not learned (the touchpad, Share…) still works where the browser says it is.
+ */
+export function applyPadLayout(raw: PadRaw, l: PadLayout, known = false): { buttons: boolean[]; axes: number[] } {
+  const taken = new Set(Object.values(l.buttons).flatMap((i) => ("button" in i ? [i.button] : [])));
+  const down = (b: PadButton, i: number) => (l.buttons[b] ? inputDown(raw, l.buttons[b]) : known && !taken.has(i) && !!raw.buttons[i]);
   const axis = (k: keyof PadSticks) => {
     const a = l.sticks[k];
     return a ? (raw.axes[a.axis] ?? 0) * a.sign : 0;
   };
   // Some hats say two arrows at once with a value in between: only the learned positions count.
-  return { buttons: PAD_BUTTONS.map((b) => !!l.buttons[b] && inputDown(raw, l.buttons[b]!)), axes: [axis("lx"), axis("ly"), axis("rx"), axis("ry")] };
+  return { buttons: PAD_BUTTONS.map(down), axes: [axis("lx"), axis("ly"), axis("rx"), axis("ry")] };
 }
 
-/** What the person is doing now compared with the controller at rest: the button (or axis) that moved most, null = nothing. */
-export function detectPadInput(rest: PadRaw, now: PadRaw): PadInput | null {
-  const b = now.buttons.findIndex((d, i) => d && !rest.buttons[i]);
-  if (b >= 0) return { button: b };
-  let best: PadInput | null = null;
-  let most = 0.55;
-  now.axes.forEach((v, axis) => {
-    const d = Math.abs(v - (rest.axes[axis] ?? 0));
-    if (d > most) {
-      most = d;
-      best = { axis, value: Math.round(v * 100) / 100 };
-    }
-  });
-  return best;
+/** What the learner has to say at each reading. */
+export interface PadLearnState {
+  /** What was just given, once per press. */
+  got: PadInput | null;
+  /** What is moving now (to show that something arrives), null = nothing. */
+  now: PadInput | null;
+  /** Ready for a press: false while the button of the step before is still down. */
+  ready: boolean;
 }
+
+/** An axis (a trigger, a hat) must stay where it is for this long; a button counts at once, however short the tap. */
+const AXIS_SETTLE_MS = 60;
+/** Half way an axis may still be travelling (a trigger pulled slowly), or be a position of a hat: a little longer. */
+const HALFWAY_SETTLE_MS = 150;
+/** At rest for this long: what is seen now is "nothing pressed". */
+const LEARN_REST_MS = 120;
+/** A pad that never rests (worn sticks, a button that reads as always pressed) is taken as it is after this long. */
+const LEARN_PATIENCE_MS = 900;
+const LEARN_NOISE = 0.15;
+
+/**
+ * Reads a controller while the person presses its buttons one at a time. `read` is called at every reading; `next` when
+ * another button is asked: the one just pressed has to come up first. It copes with quick taps, sticks that tremble,
+ * buttons stuck down, triggers that rest at −1 and hats that rest outside −1…1.
+ */
+export function createPadLearner() {
+  let rest: PadRaw | null = null;
+  let low: number[] = [];
+  let high: number[] = [];
+  let since = -1;
+  let started = -1;
+  let before: PadRaw | null = null;
+  let axis: { input: { axis: number; value: number }; at: number; far: number } | null = null;
+  let given = false;
+
+  const next = () => {
+    rest = before = axis = null;
+    since = started = -1;
+    low = [];
+    high = [];
+    given = false;
+  };
+
+  const read = (now: PadRaw, at: number, what: "button" | "stick"): PadLearnState => {
+    if (started < 0) started = since = at;
+    if (!rest) {
+      const same = before && before.buttons.length === now.buttons.length && now.buttons.every((b, i) => b === before!.buttons[i]);
+      const steady = same && now.axes.every((v, i) => Math.abs(v - (before!.axes[i] ?? 0)) < LEARN_NOISE);
+      if (!steady) since = at;
+      before = { buttons: [...now.buttons], axes: [...now.axes] };
+      low = now.axes.map((v, i) => Math.min(v, low[i] ?? v));
+      high = now.axes.map((v, i) => Math.max(v, high[i] ?? v));
+      const calm = at - since >= LEARN_REST_MS && !now.buttons.some(Boolean);
+      if (!calm && at - started < LEARN_PATIENCE_MS) return { got: null, now: null, ready: false };
+      // Steady: the reading now. Never steady: everything it did meanwhile counts as rest.
+      if (calm) {
+        low = [...now.axes];
+        high = [...now.axes];
+      }
+      rest = before;
+      return { got: null, now: null, ready: true };
+    }
+    const base = rest;
+    // For a stick only the axes count (pushing it may press its button too).
+    const b = what === "stick" ? -1 : now.buttons.findIndex((d, i) => d && !base.buttons[i]);
+    if (b >= 0) {
+      const got = given ? null : { button: b };
+      given = true;
+      axis = null;
+      return { got, now: { button: b }, ready: true };
+    }
+    // A button stuck down at first, then released, is a button like the others from now on.
+    if (now.buttons.some((d, i) => !d && base.buttons[i])) rest = { ...base, buttons: base.buttons.map((d, i) => d && !!now.buttons[i]) };
+    let best: { axis: number; value: number } | null = null;
+    let most = 0.55;
+    now.axes.forEach((v, i) => {
+      const d = Math.max((low[i] ?? 0) - v, v - (high[i] ?? 0));
+      if (d > most) {
+        most = d;
+        best = { axis: i, value: Math.round(v * 100) / 100 };
+      }
+    });
+    const seen = best as { axis: number; value: number } | null;
+    if (!seen) {
+      // Let go before it settled: a quick tap on a trigger counts too.
+      const got = axis && !given ? axis.input : null;
+      axis = null;
+      given = !!got;
+      return { got, now: got, ready: true };
+    }
+    if (!axis || axis.input.axis !== seen.axis || Math.abs(axis.input.value - seen.value) >= 0.12) {
+      // On the way back the furthest point stays the one that counts.
+      if (axis && axis.input.axis === seen.axis && most < axis.far) return { got: null, now: seen, ready: true };
+      axis = { input: seen, at, far: most };
+    }
+    const got = !given && at - axis.at >= (what === "stick" || Math.abs(axis.input.value) > 0.95 ? AXIS_SETTLE_MS : HALFWAY_SETTLE_MS) ? axis.input : null;
+    if (got) given = true;
+    return { got, now: seen, ready: true };
+  };
+  return { read, next };
+}
+
+/** Do two readings mean the same place on the controller? */
+export const samePadInput = (a: PadInput, b: PadInput): boolean => ("button" in a ? "button" in b && a.button === b.button : "axis" in b && a.axis === b.axis && Math.abs(a.value - b.value) < 0.12);
 
 /** A layout read from the settings: what is not valid is dropped; null when nothing is left. */
 export function readPadLayout(v: unknown): PadLayout | null {
@@ -276,6 +397,8 @@ export interface PadInfo {
   standard: boolean;
   /** Its layout was learned by pressing its buttons (`setLayouts`). */
   learned: boolean;
+  /** The browser itself knows its layout. */
+  known: boolean;
   canVibrate: boolean;
 }
 
@@ -320,6 +443,8 @@ export interface PadMonitor {
   raw(): (PadRaw & { id: string }) | null;
   /** The layouts learned, by the id of the controller: they come before the one of the browser. */
   setLayouts(layouts: Readonly<Record<string, PadLayout>>): void;
+  /** The kind chosen by the person (names and drawing of the buttons); null = recognised by itself. */
+  setKind(kind: PadKind | null): void;
   /** A short vibration, where the controller and the system can do it. */
   vibrate(v?: PadVibration): void;
 }
@@ -333,6 +458,8 @@ export interface PadSource {
 }
 
 const POLL_MS = 20;
+/** A button held this long on another controller makes it the one in use. */
+const TAKE_OVER_MS = 150;
 const NONE: PadState = { pad: null, down: [], last: null };
 
 type Actuator = { playEffect?: (type: string, p: Record<string, number>) => Promise<unknown> };
@@ -368,6 +495,7 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
   let sticks: PadSticks = STICKS_AT_REST;
   let positions: PadSticks = STICKS_AT_REST;
   let layouts: Readonly<Record<string, PadLayout>> = {};
+  let chosen: PadKind | null = null;
   const watchers = new Set<() => void>();
   interface Entry {
     tracker: PadTracker;
@@ -393,10 +521,34 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
   let stopTimer: (() => void) | null = null;
   let stopEvents: (() => void) | null = null;
 
-  /** The PlayStation controller if there is one, otherwise the first. */
+  let used: { key: string } | null = null;
+  let asking: { key: string; since: number } | null = null;
+  /** Controllers seen with nothing pressed: one with a button stuck down since the start never takes the place of another. */
+  const quiet = new Set<string>();
+
+  /**
+   * The controller in use: at first the PlayStation one, or the first of the list. Windows may also list things nobody
+   * holds (a virtual pad, a receiver): when a button is held on another one while the one in use is still, that is it.
+   */
   const find = (): Gamepad | null => {
     const all = src.pads().filter((p): p is Gamepad => !!p && p.connected);
-    return all.find((p) => isPlayStation(p.id)) ?? all[0] ?? null;
+    const keyOf = (p: Gamepad) => `${p.index}:${p.id}`;
+    const pressing = (p: Gamepad) => p.buttons.some((b) => b.pressed);
+    const mine = all.find((p) => keyOf(p) === used?.key) ?? all.find((p) => isPlayStation(p.id)) ?? all[0] ?? null;
+    used = mine && { key: keyOf(mine) };
+    const other = mine && !pressing(mine) ? all.find((p) => p !== mine && pressing(p) && quiet.has(keyOf(p))) : undefined;
+    for (const p of all) if (!pressing(p)) quiet.add(keyOf(p));
+    if (!other) {
+      asking = null;
+      return mine;
+    }
+    const key = keyOf(other);
+    const now = src.now();
+    if (asking?.key !== key) asking = { key, since: now };
+    if (now - asking.since < TAKE_OVER_MS) return mine;
+    asking = null;
+    used = { key };
+    return other;
   };
   const set = (s: PadState) => {
     state = s;
@@ -423,19 +575,21 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
     }
     const learned = layouts[p.id];
     const read = { buttons: p.buttons.map((b) => b.pressed), axes: [...(p.axes ?? [])] };
-    const standard = !!learned || p.mapping === "standard";
-    const { buttons: raw, axes } = learned ? applyPadLayout(read, learned) : read;
+    const known = p.mapping === "standard";
+    const standard = !!learned || known;
+    const layout = learned ?? (!known && looksDirect(read) ? PAD_ORDERS.direct : null);
+    const { buttons: raw, axes } = layout ? applyPadLayout(read, layout, known) : read;
     const down = PAD_BUTTONS.filter((_, i) => raw[i]);
     const pressed = down.filter((b) => fresh || !state.down.includes(b));
     if (fresh || pressed.length || down.length !== state.down.length)
       set({
-        pad: fresh || !state.pad ? { id: p.id, kind: padKind(p.id), name: padName(p.id), playstation: isPlayStation(p.id), standard, learned: !!learned, canVibrate: !!actuatorOf(p)?.playEffect } : state.pad,
+        pad: fresh || !state.pad ? { id: p.id, kind: chosen ?? padKind(p.id), name: padName(p.id), playstation: isPlayStation(p.id), standard, learned: !!learned, known, canVibrate: !!actuatorOf(p)?.playEffect } : state.pad,
         down,
         last: pressed.at(-1) ?? (fresh ? null : state.last),
       });
     const now = src.now();
-    sticks = readSticks(axes, standard);
-    positions = { lx: axes[0] ?? 0, ly: axes[1] ?? 0, rx: standard ? (axes[2] ?? 0) : 0, ry: standard ? (axes[3] ?? 0) : 0 };
+    sticks = readSticks(axes, standard || !!layout);
+    positions = { lx: axes[0] ?? 0, ly: axes[1] ?? 0, rx: standard || layout ? (axes[2] ?? 0) : 0, ry: standard || layout ? (axes[3] ?? 0) : 0 };
     for (const [l, entry] of [...listeners]) {
       const events = entry.tracker.read(raw, now);
       let open = l.enabled();
@@ -483,6 +637,12 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
     setLayouts(next) {
       layouts = next;
       // Read it again as a controller just found: what is down now must be released first.
+      current = null;
+      if (watchers.size || listeners.size) wake();
+    },
+    setKind(kind) {
+      if (kind === chosen) return;
+      chosen = kind;
       current = null;
       if (watchers.size || listeners.size) wake();
     },

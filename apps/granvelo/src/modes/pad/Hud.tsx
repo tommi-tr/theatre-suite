@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePadState, useT } from "@theatre-suite/core";
 import { Button, Icon, PadChip as Chip, PadHoldBar } from "@theatre-suite/ui";
 import { fmtLevel } from "../../lib/format";
@@ -13,7 +13,7 @@ import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
 import { lightName } from "../setup/common";
 import { currentLight, faderValue, holdText, memoryTitle, startPad, stopFor, usePad } from "./engine";
-import { useGuide } from "./guideStore";
+import { appFocused, toggleSide, useSide } from "../../side/store";
 import "./pad.css";
 
 /** Banco and Show: the controller works while they are open. */
@@ -27,7 +27,7 @@ export function usePadKeys() {
   const before = useRef<string | null>(null);
   useEffect(() => {
     if (on && before.current && !name) {
-      useUi.getState().showToast(t("{name}: the controller is no longer connected. Use the keyboard or the buttons on the screen.", { name: before.current }), "error");
+      useUi.getState().showToast(t("{name}: the controller is no longer connected. If it has no cable, press its central button to wake it up. Meanwhile use the keyboard or the buttons on the screen.", { name: before.current }), "error");
     }
     before.current = name;
   }, [on, name, t]);
@@ -102,7 +102,7 @@ export function PadHud() {
         </span>
       ) : null}
       {fine ? <span className="gv-hud__badge">{t("Fine")}</span> : null}
-      {look ? <span className="gv-hud__badge">{look === "solo" ? t("Only this light") : t("Its group on")}</span> : null}
+      {look ? <span className="gv-hud__badge">{look === "solo" ? t("Only this light") : t("Only its group")}</span> : null}
       {locked ? (
         <span className="gv-hud__badge">
           <Icon name="lock" size={12} /> {t("Locked")}
@@ -122,23 +122,40 @@ export function PadHud() {
           </>
         )}
       </span>
-      <Button variant="ghost" iconOnly icon="info" aria-label={t("Controller instructions")} title={t("Controller instructions")} onMouseDown={(e) => e.preventDefault()} onClick={() => useGuide.getState().toggle()} />
+      <Button variant="ghost" iconOnly icon="info" aria-label={t("Controller instructions")} title={t("Controller instructions")} onMouseDown={(e) => e.preventDefault()} onClick={() => toggleSide(t, "guide")} />
     </div>
   );
 }
 
-/** In the bottom bar of the Show, when the controller is on in the Settings: connected or waiting. */
+/** Is Granvelo in front? Only then the controller acts, as the keyboard does. */
+function useInFront(): boolean {
+  const [, look] = useState(0);
+  useSide((s) => s.focused);
+  useEffect(() => {
+    const again = () => look((n) => n + 1);
+    window.addEventListener("focus", again);
+    window.addEventListener("blur", again);
+    return () => {
+      window.removeEventListener("focus", again);
+      window.removeEventListener("blur", again);
+    };
+  }, []);
+  return appFocused();
+}
+
+/** In the bottom bar of the Show, when the controller is on in the Settings: connected, waiting for the window, or missing. */
 export function PadChip() {
   const t = useT();
   const on = useSettings((s) => s.settings.gamepad);
   const { pad } = usePadState();
+  const front = useInFront();
   if (!on) return null;
   return (
     <Chip
-      state={!pad ? "off" : "ok"}
-      text={!pad ? t("Controller not connected") : pad.name}
+      state={!pad || !front ? "off" : "ok"}
+      text={!pad ? t("Controller not connected") : !front ? t("Controller waiting: click on Granvelo") : pad.name}
       onClick={() => useUi.getState().openSettings("controller")}
-      title={!pad ? t("Connect it by USB or Bluetooth and press any button on it.") : t("The controller is connected. Click to see what each button does.")}
+      title={!pad ? t("Connect it by USB or Bluetooth and press any button on it.") : !front ? t("Another program is in front: the controller gives no commands, like the keyboard.") : t("The controller is connected. Click to see what each button does.")}
     />
   );
 }

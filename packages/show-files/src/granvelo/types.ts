@@ -200,6 +200,16 @@ export interface Scenery {
   color: string;
 }
 
+/** What a colour is made of: the level of each colour channel, as on the light it was saved from. */
+export type ColourLevels = Partial<Record<"red" | "green" | "blue" | "white" | "amber" | "uv", number>>;
+/** A colour kept in the palette of the show. */
+export interface SavedColour {
+  id: Id;
+  /** How it looks (`#RRGGBB`), for the swatch and for lights with other colour channels. */
+  hex: string;
+  levels: ColourLevels;
+}
+
 /** A group of lights with its fader (a master: 255 = lights as they are, 0 = their intensity at zero). */
 export interface Group {
   id: Id;
@@ -307,8 +317,10 @@ export interface GranveloDoc {
   skip?: Id[];
   /** The places on the stage the moving heads can be tied to. Missing = none. */
   points?: StagePoint[];
-  /** The marks on the floor the moving heads are calibrated on, the same for all of them. Missing = the usual ones. */
+  /** The places the moving heads are calibrated on, the same for all of them. Missing = the corners of the stage. */
   headMarks?: Vec3[];
+  /** The palette of the show ("My colours"). Missing = none. */
+  colours?: SavedColour[];
   settings: DocSettings;
   /** Unknown top-level keys read from the file, written back unchanged. */
   extra: Record<string, unknown>;

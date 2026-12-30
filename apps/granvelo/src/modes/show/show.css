@@ -65,6 +65,7 @@
   height: 100%;
 }
 .gv-nastro__card {
+  overflow: hidden;
   position: absolute;
   top: 0;
   bottom: 0;
@@ -112,11 +113,11 @@
 }
 .gv-nastro__box--live {
   border: 2px solid var(--go-fill);
-  background: var(--go-soft);
+  background: linear-gradient(var(--go-soft), var(--go-soft)), var(--bg);
 }
 .gv-nastro__box--ready {
   border: 2px solid var(--sb-fill);
-  background: var(--sb-soft);
+  background: linear-gradient(var(--sb-soft), var(--sb-soft)), var(--bg);
 }
 .gv-nastro__tag {
   display: flex;

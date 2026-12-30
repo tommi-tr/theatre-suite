@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { pads, useLang, useT, type TFunc } from "@theatre-suite/core";
+import { padButtonName, pads, useLang, usePadState, useT, type TFunc } from "@theatre-suite/core";
 import { Button, Dialog, Icon } from "@theatre-suite/ui";
 import { fmtNum } from "../../lib/format";
-import { FINE, PAD_SPEEDS } from "../../lib/pad";
+import { DEFAULT_PAD_MAP, FINE, PAD_SPEEDS, SPOT_SPEEDS, type PadAction } from "../../lib/pad";
+import { appFocused } from "../../side/store";
 import { restorePoint } from "../../model/check";
 import { MIN_SAMPLES, POOR_ERROR, aimHead, guessHead, headModel, headSetup, solveCalibration, withHeadPosition, type CalibrationResult } from "../../model/heads";
 import { whiteRow } from "../../model/looks";
 import { setHeadSetup } from "../../model/points";
+import { moveModelSpot } from "../../model/spot";
 import { patchValues } from "../../model/universe";
 import type { Fixture, GranveloDoc, HeadCalibration, HeadSample, Vec3 } from "../../model/types";
 import { StageView2D, lightPosition } from "../../stage";
@@ -20,28 +22,30 @@ import { useSetup } from "./store";
 
 /**
  * Calibration of the moving heads. Nobody can know from the drawing how a real head was hung: the person points it at
- * three marks on the floor (a fourth is optional), and from those Granvelo works out how it is mounted
- * (`solveCalibration`). The marks are of the show, the same for every head; the heads can be done one after the other, and
- * as soon as something is known of a head it goes near the next mark by itself (`guessHead`).
+ * three corners of the stage (the fourth is optional), and from those Granvelo works out how it is mounted
+ * (`solveCalibration`). Other places can be used where a corner cannot be seen, the same for every head of the show. The
+ * heads can be done one after the other, and as soon as something is known of a head it goes near the next corner by
+ * itself (`guessHead`), and the stick of the controller moves its spot as in the Desk instead of pan and tilt.
  * Only that head is lit meanwhile; closing in any way gives the stage back as it was.
  */
 
 /** Marks that are enough; the one after them makes the result a little better. */
 const NEEDED = MIN_SAMPLES;
 
-/** Four marks easy to measure: half a metre inside the corners of the stage. */
-function marks(doc: GranveloDoc): Vec3[] {
-  const { width, depth } = doc.stage;
-  const x = Math.max(0.5, Math.round((width / 2 - 0.5) * 10) / 10);
-  const far = Math.max(1, Math.round((depth - 0.5) * 10) / 10);
+/** The corners of the stage: everybody sees where they are, nothing to measure. */
+function corners({ stage: { width, depth } }: GranveloDoc, inside = 0): Vec3[] {
+  const x = width / 2 - inside;
   return [
-    { x: -x, y: 0.5, z: 0 },
-    { x, y: 0.5, z: 0 },
-    { x, y: far, z: 0 },
-    { x: -x, y: far, z: 0 },
+    { x: -x, y: inside, z: 0 },
+    { x, y: inside, z: 0 },
+    { x, y: depth - inside, z: 0 },
+    { x: -x, y: depth - inside, z: 0 },
   ];
 }
-const markName = (t: TFunc, i: number) => [t("Front, left"), t("Front, right"), t("Back, right"), t("Back, left")][i];
+const samePlaces = (a: readonly Vec3[], b: readonly Vec3[]) => a.every((p, i) => Math.hypot(p.x - b[i].x, p.y - b[i].y) < 0.06);
+/** The places of the show, if it has its own (the marks Granvelo 0.8 and 0.9 proposed, half a metre inside, do not count). */
+const placesOf = (doc: GranveloDoc) => (doc.headMarks?.length === 4 && !samePlaces(doc.headMarks, corners(doc, 0.5)) ? doc.headMarks : corners(doc));
+const markName = (t: TFunc, i: number) => [t("Front left corner"), t("Front right corner"), t("Back right corner"), t("Back left corner")][i];
 
 type Aim = { pan: number; tilt: number };
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -92,7 +96,8 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
   const sending = useOutput((s) => isSending(s.status));
   const setup = headSetup(f);
   const [ranges, setRanges] = useState({ panRange: setup.panRange, tiltRange: setup.tiltRange });
-  const [places, setPlaces] = useState(() => (doc.headMarks?.length === 4 ? doc.headMarks : marks(doc)));
+  const [places, setPlaces] = useState(() => placesOf(doc));
+  const usual = samePlaces(places, corners(doc));
   const queue = useSetup((s) => s.headQueue);
   const [samples, setSamples] = useState<(HeadSample | null)[]>([null, null, null, null]);
   const [i, setI] = useState(0);
@@ -101,10 +106,14 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
   const [extra, setExtra] = useState(false);
   const total = extra ? places.length : NEEDED;
   const drawn = lightPosition(f, doc);
+  /** How the head seems to be mounted, from the corners done; null = nothing is known yet. */
+  const modelFrom = (known: readonly HeadSample[]) => {
+    const r = known.length >= NEEDED ? solveCalibration(known, drawn, ranges) : null;
+    return r ? headModel({ ...f, head: { ...ranges, calibration: r.calibration } }, doc) : guessHead(known, drawn, ranges, run.like ?? undefined);
+  };
   /** Where the head should be turned to look at a place, from what is known up to now. */
   const near = (known: readonly HeadSample[], target: Vec3, from: Aim): Aim => {
-    const r = known.length >= NEEDED ? solveCalibration(known, drawn, ranges) : null;
-    const m = r ? headModel({ ...f, head: { ...ranges, calibration: r.calibration } }, doc) : guessHead(known, drawn, ranges, run.like ?? undefined);
+    const m = modelFrom(known);
     if (!m) return from;
     const a = aimHead(m, target, from);
     return { pan: a.pan, tilt: a.tilt };
@@ -142,8 +151,11 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
     if (i + 1 < total) setAim(near(next.slice(0, i + 1).filter((s): s is HeadSample => !!s), places[i + 1], aim));
   };
 
-  const latest = useRef({ record, step, fine });
-  latest.current = { record, step, fine };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const model = useMemo(() => (started ? modelFrom(samples.slice(0, i).filter((s): s is HeadSample => !!s)) : null), [started, samples, i, ranges]);
+  const before = () => i > 0 && setI(i - 1);
+  const latest = useRef({ record, step, fine, model, before, aim });
+  latest.current = { record, step, fine, model, before, aim };
 
   // Keyboard: arrows move (Shift = slowly), Enter records.
   useEffect(() => {
@@ -162,28 +174,43 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [started]);
 
-  // Controller, whatever the Settings say: right stick moves, its click slows down, ✕ records.
+  // Controller (also when it is off in the Settings), with the buttons it has in the Desk: GO records, "fine" slows down,
+  // "light before" goes back, the arrows move pan and tilt; the right stick moves the spot as soon as the head is known.
   useEffect(() => {
     if (!started) return;
     let sticks = { rx: 0, ry: 0 };
     let last = performance.now();
+    let spot: ReturnType<typeof moveModelSpot> | undefined;
     const stop = pads.listen({
-      enabled: () => document.hasFocus(),
+      enabled: appFocused,
       onSticks: (s) => (sticks = s),
       onEvent: (e) => {
         if (e.type !== "press") return;
-        if (e.button === "cross") latest.current.record();
-        else if (e.button === "r3") setFine((x) => !x);
+        if (e.button === padFor("go")) latest.current.record();
+        else if (e.button === padFor("fine")) setFine((x) => !x);
+        else if (e.button === padFor("lightPrev")) latest.current.before();
       },
     });
     const timer = setInterval(() => {
       const now = performance.now();
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (!sticks.rx && !sticks.ry) return;
-      const s = useSettings.getState().settings;
-      const k = (PAD_SPEEDS[s.padSpeed] / (latest.current.fine ? FINE : 1)) * dt;
-      latest.current.step((s.padInvertPan ? -1 : 1) * sticks.rx * k, (s.padInvertTilt ? 1 : -1) * sticks.ry * k);
+      const { padSpeed } = useSettings.getState().settings;
+      const { fine: slow, step: turn, model: m } = latest.current;
+      const share = dt / (slow ? FINE : 1);
+      const { down } = pads.getState();
+      const held = (a: PadAction) => (appFocused() && down.includes(padFor(a)!) ? 1 : 0);
+      const [pan, tilt] = [held("faderNext") - held("faderPrev"), held("faderUp") - held("faderDown")];
+      if (pan || tilt) turn(pan * NUDGE * share, tilt * NUDGE * share);
+      if (!sticks.rx && !sticks.ry) {
+        spot = undefined;
+        return;
+      }
+      if (!m) return turn(sticks.rx * PAD_SPEEDS[padSpeed] * share, -sticks.ry * PAD_SPEEDS[padSpeed] * share);
+      const by = { x: sticks.rx * SPOT_SPEEDS[padSpeed] * share, y: -sticks.ry * SPOT_SPEEDS[padSpeed] * share };
+      spot = moveModelSpot(m, latest.current.aim, by, dt, spot);
+      latest.current.aim = { pan: spot.pan, tilt: spot.tilt };
+      setAim(latest.current.aim);
     }, 25);
     return () => {
       stop();
@@ -193,7 +220,7 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
 
   const save = () => {
     if (!result) return;
-    applyReport(t, (d) => setHeadSetup({ ...d, headMarks: places }, f.id, { ...ranges, calibration: result.calibration }));
+    applyReport(t, (d) => setHeadSetup({ ...d, headMarks: usual ? undefined : places }, f.id, { ...ranges, calibration: result.calibration }));
     run.like = result.calibration;
     useSetup.getState().openHead(queue[0] ?? null, queue.slice(1));
   };
@@ -209,7 +236,7 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
 
   const place = places[i];
   const plan = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: [f], scenery: doc.scenery, points: places.map((p, k) => ({ id: String(k), name: String(k + 1), position: p })) }), [doc, f, places]);
-  const model = result && headModel({ ...f, head: { ...ranges, calibration: result.calibration } }, doc);
+  const solved = result && headModel({ ...f, head: { ...ranges, calibration: result.calibration } }, doc);
   const tests = [{ name: t("Centre of the stage"), at: { x: 0, y: doc.stage.depth / 2, z: 0 } }, ...(doc.points ?? []).map((p) => ({ name: p.name, at: p.position }))];
   const poor = !!result && result.calibration.error > POOR_ERROR;
   const side = (x: number) => (x < 0 ? t("{m} m to the left of the centre", { m: fmtNum(Math.abs(x), lang) }) : t("{m} m to the right of the centre", { m: fmtNum(x, lang) }));
@@ -236,7 +263,7 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
             </>
           ) : started ? (
             <Button variant="primary" icon="check" onClick={record}>
-              {t("It is on mark {n}", { n: i + 1 })}
+              {t("It is on the corner")}
             </Button>
           ) : (
             <Button variant="primary" icon="bulb" onClick={start}>
@@ -253,7 +280,13 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
         <div className="gv-cal__side">
           {!started ? (
             <>
-              <p>{t("Put these marks on the floor of the stage (tape), where the drawing shows them. They are the same for every head: you point each head at them. Three are enough, the fourth makes it a little more precise.")}</p>
+              <p>{t("You point the head at the corners of the stage, one after the other: nothing to put on the floor. Three are enough, the fourth makes it a little more precise.")}</p>
+              <p className="gv-note">
+                <Icon name="info" size={14} />
+                <span>{t("In the drawing the stage is {w} × {d} m. If the real one is different, correct it first in Setup: the calibration counts on it.", { w: fmtNum(doc.stage.width, lang), d: fmtNum(doc.stage.depth, lang) })}</span>
+              </p>
+              <details className="gv-cal__other" open={!usual}>
+                <summary>{t("A corner cannot be seen? Use other places")}</summary>
               <ol className="gv-cal__marks">
                 {places.map((p, k) => (
                   <li key={k}>
@@ -264,6 +297,12 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
                 ))}
               </ol>
               <p className="ts-field__hint">{t("X from the centre of the stage (minus = left, seen from the audience), Y from the front edge.")}</p>
+              {!usual ? (
+                <Button variant="sm" icon="reset" onClick={() => setPlaces(corners(doc))}>
+                  {t("Use the corners")}
+                </Button>
+              ) : null}
+              </details>
               <div className="gv-cal__ranges">
                 <label>
                   <span className="ts-label">{t("Pan travel")}</span>
@@ -279,31 +318,32 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
           ) : !done ? (
             <>
               <div className="gv-cal__now">
-                <b>{t("Mark {n} of {total}", { n: i + 1, total })}</b>
-                <span>
-                  {markName(t, i)}: {side(place.x)}, {t("{m} m from the front edge", { m: fmtNum(place.y, lang) })}
-                </span>
+                <b>
+                  {markName(t, i)} · {t("{n} of {total}", { n: i + 1, total })}
+                </b>
+                <span>{usual ? t("Left and right as seen from the audience.") : `${side(place.x)}, ${t("{m} m from the front edge", { m: fmtNum(place.y, lang) })}`}</span>
               </div>
-              <p>{t("Bring the centre of the beam onto the mark, then press the button (or Enter, or ✕ on the controller).")}</p>
+              <p>{t("Bring the centre of the beam onto the corner, then press the button below or Enter.")}</p>
               <AimPad aim={aim} onAim={setAim} ranges={ranges} />
               <div className="gv-cal__tools">
-                <span className="ts-field__hint">{t("Drag in the square, use the arrows (Shift: slowly) or the right stick.")}</span>
+                <span className="ts-field__hint">{t("Drag in the square, or use the arrows of the keyboard (Shift: slowly).")}</span>
                 {fine ? <span className="gv-hud__badge">{t("Fine")}</span> : null}
                 {i > 0 ? (
-                  <Button variant="sm" icon="undo" onClick={() => setI(i - 1)}>
-                    {t("Mark before")}
+                  <Button variant="sm" icon="undo" onClick={before}>
+                    {t("Corner before")}
                   </Button>
                 ) : null}
               </div>
+              <PadRules known={!!model} />
               {!sending ? (
                 <p className="gv-onstage__error">{t("The output is not connected: the head does not move.")}</p>
               ) : null}
             </>
-          ) : result && model ? (
+          ) : result && solved ? (
             <>
               <div className={`gv-note${poor ? " gv-note--stop" : ""}`}>
                 <Icon name={poor ? "alert" : "check"} size={14} />
-                <span>{t("Typical error: {deg}°.", { deg: fmtNum(result.calibration.error, lang) })} {poor ? t("It is a lot: check the marks, the travels and where the light is in the drawing, then do it again.") : t("Good.")}</span>
+                <span>{t("Typical error: {deg}°.", { deg: fmtNum(result.calibration.error, lang) })} {poor ? t("It is a lot: check the corners, the measures of the stage, the travels and where the light is in the drawing, then do it again.") : t("Good.")}</span>
               </div>
               {result.better ? (
                 <div className="gv-note">
@@ -315,13 +355,13 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
               ) : null}
               {!extra ? (
                 <Button variant="sm" icon="plus" onClick={fourth}>
-                  {t("Add the fourth mark (more precise)")}
+                  {t("Add the fourth corner (more precise)")}
                 </Button>
               ) : null}
               <p>{t("Try it: the head goes to")}</p>
               <div className="gv-cal__tools">
                 {tests.map((x, k) => (
-                  <Button key={k} variant="sm" icon="pin" onClick={() => setAim(aimHead(model, x.at, aim))}>
+                  <Button key={k} variant="sm" icon="pin" onClick={() => setAim(aimHead(solved, x.at, aim))}>
                     {x.name || t("Unnamed")}
                   </Button>
                 ))}
@@ -331,6 +371,30 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
         </div>
       </div>
     </Dialog>
+  );
+}
+
+/** The button of a command of the Desk (the usual one if it has none). */
+const padFor = (a: PadAction) => useSettings.getState().settings.padMap[a] ?? DEFAULT_PAD_MAP[a];
+/** Degrees per second with an arrow held. */
+const NUDGE = 8;
+
+/** What the controller does here, with its own button names. Nothing when there is none. */
+function PadRules({ known }: { known: boolean }) {
+  const t = useT();
+  useSettings((s) => s.settings.padMap);
+  const { pad } = usePadState();
+  if (!pad) return null;
+  const name = (a: PadAction) => padButtonName(padFor(a)!, pad.kind);
+  return (
+    <div className="gv-cal__rules">
+      <b>{t("With the controller")}</b>
+      <ul>
+        <li>{known ? t("Right stick: moves the spot as in the Desk, right is right and down is towards the audience.") : t("Right stick: turns pan and tilt. From the third corner it moves the spot as in the Desk.")}</li>
+        <li>{t("{a} {b} {c} {d}: small steps of pan and tilt.", { a: name("faderPrev"), b: name("faderNext"), c: name("faderUp"), d: name("faderDown") })}</li>
+        <li>{t("{a}: slow movements. {b}: it is on the corner. {c}: corner before.", { a: name("fine"), b: name("go"), c: name("lightPrev") })}</li>
+      </ul>
+    </div>
   );
 }
 

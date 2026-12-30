@@ -59,6 +59,11 @@ describe("file round trip", () => {
     expect(parse(serialize(doc, APP, NOW))).toEqual(doc);
   });
 
+  it("keeps the saved colours", () => {
+    const doc = { ...demoDoc(), colours: [{ id: "k1", hex: "#FF8800", levels: { red: 200, green: 90, blue: 0, white: 12 } }] };
+    expect(parse(serialize(doc, APP, NOW))).toEqual(doc);
+  });
+
   it("round-trips an empty new show", () => {
     const doc = newDocument({ title: "Vuoto" });
     expect(parse(serialize(doc, APP, NOW))).toEqual(doc);

@@ -27,10 +27,12 @@ const lastUniverse = () => setUniverse.mock.calls[setUniverse.mock.calls.length 
 const desk = () => useDesk.getState();
 const doc = () => useDoc.getState().doc!;
 
+const LIVE = useOutput.getState().live;
+
 beforeEach(() => {
   setUniverse.mockClear();
   setGrandMaster.mockClear();
-  useOutput.setState({ setUniverse, setGrandMaster });
+  useOutput.setState({ setUniverse, setGrandMaster, live: LIVE });
   useDoc.getState().load(makeDoc(), { filePath: null, dirty: false });
   useDesk.setState({ active: false });
   desk().activate();
@@ -128,6 +130,9 @@ describe("desk store", () => {
     expect(desk().values.a1).toEqual([50]);
     expect(desk().modified).toBe(false);
     expect(fadeTo).toHaveBeenCalledTimes(1);
+    // The previews follow it from the first moment, without showing the end of it.
+    expect(useOutput.getState().live.fade.active).toBe(true);
+    expect(desk().fadeTarget).toBe(desk().values);
   });
 
   it("undo and redo cover fader moves (coalesced) and memory loads, then fall through to the document", () => {

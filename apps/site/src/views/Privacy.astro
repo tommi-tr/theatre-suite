@@ -55,9 +55,14 @@ const s = pick(
 
           <h2>Questo sito</h2>
           <p>
-            Il sito non usa cookie e non ha strumenti di conteggio delle visite: non c'è niente da accettare. È ospitato da Vercel, che
-            come ogni servizio di hosting può registrare in modo tecnico le richieste che riceve. Gli installer passano dal sito e arrivano
+            Il sito non usa cookie: non c'è niente da accettare. È ospitato da Vercel, che come ogni servizio di hosting può registrare in modo tecnico le richieste che riceve. Gli installer passano dal sito e arrivano
             dagli archivi di GitHub.
+          </p>
+          <p>
+            <b>Il conteggio delle visite.</b> Per capire quali pagine servono, il sito usa Vercel Web Analytics: registra la pagina aperta,
+            il sito da cui arrivi, il paese e la città approssimativa, il tipo di dispositivo, il sistema e il browser. Riconosce le visite dello stesso giorno con un codice
+            ricavato dalla richiesta, che Vercel elimina entro 24 ore, e non ti segue su altri siti. Non parte sulle pagine delle prove
+            aperte con un link (di chi organizza e degli attori), così i link segreti e le risposte ne restano fuori.
           </p>
 
           <h2 id="prove">Le prove online</h2>
@@ -115,6 +120,9 @@ const s = pick(
             Il codice è visibile su <a href={REPO_URL}>GitHub</a>, ma per ora non è concesso in licenza: tutti i diritti restano
             riservati.
           </p>
+          <p>
+            I caratteri usati dal sito e dalle app sono di altri autori e hanno una licenza libera: <a href="/licenses/fonts.txt">leggila qui</a> (in inglese).
+          </p>
         </div>
       ) : (
         <div class="plain" style="padding-top: 8px">
@@ -141,8 +149,14 @@ const s = pick(
 
           <h2>This site</h2>
           <p>
-            The site uses no cookies and has no visit-counting tools: there is nothing to accept. It is hosted by Vercel, which like any
+            The site uses no cookies: there is nothing to accept. It is hosted by Vercel, which like any
             hosting service may technically log the requests it receives. Installers go through the site and come from GitHub's stores.
+          </p>
+          <p>
+            <b>Counting visits.</b> To learn which pages are useful, the site uses Vercel Web Analytics: it records the page opened, the site
+            you come from, the country and approximate city, the kind of device, the system and the browser. It recognises visits of the same day with a code made
+            from the request, which Vercel discards within 24 hours, and it does not follow you to other sites. It does not run on the
+            rehearsal pages opened with a link (the organiser's and the actors'), so secret links and answers stay out of it.
           </p>
 
           <h2 id="prove">Rehearsals online</h2>
@@ -199,6 +213,9 @@ const s = pick(
           </p>
           <p>
             The code is visible on <a href={REPO_URL}>GitHub</a>, but for now it is not licensed: all rights remain reserved.
+          </p>
+          <p>
+            The typefaces used by the site and the apps are by other authors, under a free licence: <a href="/licenses/fonts.txt">read it here</a>.
           </p>
         </div>
       )

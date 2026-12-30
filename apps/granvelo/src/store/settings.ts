@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { debounce, type Lang, type ThemePref } from "@theatre-suite/core";
 import { api, isTauri } from "../lib/api";
 import type { PadLayout } from "@theatre-suite/core";
+import type { PadLook } from "@theatre-suite/ui";
 import { DEFAULT_PAD_MAP, normalizePadLayouts, normalizePadMap, type PadMap, type PadSpeed } from "../lib/pad";
 
 /** How intensities are written in the desk: DMX steps 0–255 or percent. */
@@ -62,18 +63,20 @@ export interface Settings {
   plot: PlotShow;
   /** A game controller (PlayStation or another) moves the desk and gives GO, in Banco and Show. */
   gamepad: boolean;
+  /** Whose names and drawing the buttons have; "auto" = recognised by the controller itself. */
+  padLook: "auto" | PadLook;
   /** Which button does what (one button, one action). Before 0.8.0 it was `padButtons`, only for the Show: not read any more. */
   padMap: PadMap;
-  /** How fast the right stick moves the heads, and which way. */
+  /** How fast the right stick moves the spot of the heads. */
   padSpeed: PadSpeed;
-  padInvertPan: boolean;
-  padInvertTilt: boolean;
   /** The lights blink twice when the controller saves a memory. */
   padFlicker: boolean;
   /** Controllers whose buttons were learned one by one ("Riconosci i tasti"), by their id. */
   padLayouts: Record<string, PadLayout>;
   /** A short vibration confirms the command. */
   padVibrate: boolean;
+  /** How the live stage window sees the stage. */
+  stageSeen: "front" | "plan" | "both" | "free";
   /** The phone remote is on (a page on the local Wi-Fi for the technicians on stage). */
   phoneEnabled: boolean;
   recentFiles: string[];
@@ -101,13 +104,13 @@ export const DEFAULT_SETTINGS: Settings = {
   deskMain: true,
   plot: { addresses: true, names: false, colours: true, aim: false },
   gamepad: false,
+  padLook: "auto",
   padMap: DEFAULT_PAD_MAP,
   padSpeed: "normal",
-  padInvertPan: false,
-  padInvertTilt: false,
   padFlicker: true,
   padLayouts: {},
   padVibrate: false,
+  stageSeen: "both",
   phoneEnabled: false,
   recentFiles: [],
 };
@@ -152,13 +155,13 @@ export function normalizeSettings(raw: unknown): Settings {
     deskMain: r.deskMain !== false,
     plot: readPlotShow(r.plot),
     gamepad: r.gamepad === true,
+    padLook: pick<Settings["padLook"]>(r.padLook, ["auto", "playstation", "xbox", "nintendo"], "auto"),
     padMap: normalizePadMap(r.padMap),
     padSpeed: pick<PadSpeed>(r.padSpeed, ["slow", "normal", "fast"], "normal"),
-    padInvertPan: r.padInvertPan === true,
-    padInvertTilt: r.padInvertTilt === true,
     padFlicker: r.padFlicker !== false,
     padLayouts: normalizePadLayouts(r.padLayouts),
     padVibrate: r.padVibrate === true,
+    stageSeen: pick<Settings["stageSeen"]>(r.stageSeen, ["front", "plan", "both", "free"], "both"),
     phoneEnabled: r.phoneEnabled === true,
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x): x is string => typeof x === "string").slice(0, 10) : [],
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { PAD_BUTTONS, assignPad, createPadMonitor, createPadTracker, isPlayStation, padAction, padCommands, stickCurve, padButtonName, padKind, padName, readPadMap, type PadButton, type PadEvent, type PadSource, applyPadLayout, detectPadInput, readPadLayout } from "./gamepad";
+import { PAD_BUTTONS, assignPad, createPadMonitor, createPadTracker, isPlayStation, padAction, padCommands, stickCurve, padButtonName, padKind, padName, readPadMap, type PadButton, type PadEvent, type PadSource, applyPadLayout, createPadLearner, readPadLayout, type PadInput, type PadRaw } from "./gamepad";
 
 const SENSE = "DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)";
 const XBOX = "Xbox 360 Controller (XInput STANDARD GAMEPAD)";
@@ -92,6 +92,15 @@ function bench() {
       time += ms;
       tick?.();
     },
+    /** Two controllers at once: what each has down, for `ms`. */
+    both: (ms: number, a: [string, PadButton[]], b: [string, PadButton[]]) => {
+      list = [pad(a[0], a[1]), pad(b[0], b[1], { index: 1 })];
+      if (!tick) conn();
+      for (let k = 0; k < ms; k += 20) {
+        time += 20;
+        tick?.();
+      }
+    },
     unplug: () => {
       list = [null];
       conn();
@@ -152,6 +161,30 @@ describe("the monitor", () => {
     on = true;
     b.press(SENSE, 600, "triangle");
     expect(got).toEqual(["press triangle"]);
+  });
+
+  it("with two controllers listed, uses the one in the hand", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    const got: string[] = [];
+    m.listen({ enabled: () => true, onEvent: (e) => e.type === "press" && got.push(e.button) });
+    b.both(100, ["Phantom", []], ["Real one", []]);
+    expect(m.getState().pad?.name).toBe("Phantom");
+    b.both(200, ["Phantom", []], ["Real one", ["cross"]]);
+    expect(m.getState().pad?.name).toBe("Real one");
+    b.both(100, ["Phantom", []], ["Real one", []]);
+    b.both(60, ["Phantom", []], ["Real one", ["circle"]]);
+    expect(got).toEqual(["circle"]);
+    // The same controller listed twice (a program that imitates another one): no going back and forth.
+    b.both(400, ["Phantom", ["cross"]], ["Real one", ["cross"]]);
+    expect(m.getState().pad?.name).toBe("Real one");
+  });
+  it("a controller with a button stuck down never takes the place of another", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    m.subscribe(() => {});
+    b.both(600, ["Good", []], ["Broken", ["r2"]]);
+    expect(m.getState().pad?.name).toBe("Good");
   });
 
   it("vibrates only where it can", () => {
@@ -276,11 +309,41 @@ describe("from buttons to commands", () => {
 
 describe("a controller whose layout is not known", () => {
   const rest = { buttons: [false, false, false], axes: [0, 0, -1, 3.28] };
+  /** Plays readings to a learner, one every 20 ms; what it gives, in order. */
+  const learn = (steps: [ms: number, raw: PadRaw][], what: "button" | "stick" = "button") => {
+    const l = createPadLearner();
+    const got: PadInput[] = [];
+    let at = 0;
+    for (const [ms, raw] of steps)
+      for (let k = 0; k < ms; k += 20) {
+        const r = l.read(raw, (at += 20), what);
+        if (!r.got) continue;
+        got.push(r.got);
+        l.next();
+      }
+    return got;
+  };
+  const press = (...b: number[]): PadRaw => ({ ...rest, buttons: rest.buttons.map((_, i) => b.includes(i)) });
+  const at = (...axes: number[]): PadRaw => ({ ...rest, axes });
+
   it("is learned from what moves: buttons, triggers on an axis, arrows on a hat", () => {
-    expect(detectPadInput(rest, rest)).toBeNull();
-    expect(detectPadInput(rest, { ...rest, buttons: [false, true, false] })).toEqual({ button: 1 });
-    expect(detectPadInput(rest, { ...rest, axes: [0, 0, 1, 3.28] })).toEqual({ axis: 2, value: 1 });
-    expect(detectPadInput(rest, { ...rest, axes: [0, 0, -1, -0.43] })).toEqual({ axis: 3, value: -0.43 });
+    expect(learn([[2000, rest]])).toEqual([]);
+    expect(learn([[300, rest], [200, press(1)]])).toEqual([{ button: 1 }]);
+    expect(learn([[300, rest], [200, at(0, 0, 1, 3.28)]])).toEqual([{ axis: 2, value: 1 }]);
+    expect(learn([[300, rest], [200, at(0, 0, -1, -0.43)]])).toEqual([{ axis: 3, value: -0.43 }]);
+    expect(learn([[300, rest], [200, at(1, 0, -1, 3.28)]], "stick")).toEqual([{ axis: 0, value: 1 }]);
+  });
+  it("quick taps count, one after the other, and a button held counts once", () => {
+    expect(learn([[300, rest], [40, press(0)], [200, rest], [40, press(1)], [200, rest], [40, at(0, 0, 0.98, 3.28)], [200, rest]])).toEqual([{ button: 0 }, { button: 1 }, { axis: 2, value: 0.98 }]);
+    expect(learn([[300, rest], [700, press(2)], [200, rest]])).toEqual([{ button: 2 }]);
+  });
+  it("a trigger that is both an axis and a button is the button, also when the axis moves first", () => {
+    expect(learn([[300, rest], [20, at(0, 0, -0.2, 3.28)], [20, at(0, 0, 0.6, 3.28)], [200, { ...at(0, 0, 1, 3.28), buttons: [false, false, true] }], [100, rest]])).toEqual([{ button: 2 }]);
+  });
+  it("sticks that tremble or a button that reads as always pressed do not stop it", () => {
+    const shaky: [number, PadRaw][] = Array.from({ length: 80 }, (_, i) => [20, at(i % 2 ? 0.25 : -0.25, 0, -1, 3.28)]);
+    expect(learn([...shaky, [60, press(1)]])).toEqual([{ button: 1 }]);
+    expect(learn([[1200, press(2)], [60, press(1, 2)]])).toEqual([{ button: 1 }]);
   });
   it("then reads like a standard one", () => {
     const l = { buttons: { cross: { button: 1 }, l2: { axis: 2, value: 1 }, up: { axis: 3, value: -1 }, right: { axis: 3, value: -0.43 } }, sticks: { rx: { axis: 0, sign: -1 as const } } };
@@ -298,6 +361,39 @@ describe("a controller whose layout is not known", () => {
     expect(m.getState().pad).toMatchObject({ standard: true, learned: true });
     b.press("Cheap pad", 20, "circle"); // its second button
     expect(got).toEqual(["press cross"]);
+  });
+  it("a button that was not learned works where the browser knows it is, unless that place is of another", () => {
+    const l = { buttons: { cross: { button: 1 }, circle: { button: 0 } }, sticks: {} };
+    const raw = { buttons: PAD_BUTTONS.map((b) => b === "touchpad" || b === "circle"), axes: [] };
+    const down = (known: boolean) => PAD_BUTTONS.filter((_, i) => applyPadLayout(raw, l, known).buttons[i]);
+    expect(down(true)).toEqual(["cross", "touchpad"]);
+    expect(down(false)).toEqual(["cross"]);
+  });
+  it("a pad Windows does not know is read in the usual order of those pads", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    m.listen({ enabled: () => true, onEvent: () => {} });
+    const axes = [0, 0, 1, 0, 0, -1, 0, 0, 0, 0.14];
+    const buttons = Array.from({ length: 13 }, (_, i) => ({ pressed: i === 1, touched: false, value: 0 }));
+    b.connect("USB pad");
+    b.tilt("USB pad", 20, axes, { mapping: "", buttons });
+    expect(m.getState()).toMatchObject({ down: ["cross", "down"], pad: { standard: true } });
+    b.unplug();
+    b.connect("USB pad", { mapping: "", buttons, axes });
+    expect(m.getState()).toMatchObject({ down: ["cross", "down"], pad: { standard: false, known: false } });
+    expect(m.sticks()).toMatchObject({ rx: 1, ry: -1 });
+  });
+  it("the kind can be chosen: names and drawing follow it", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    m.subscribe(() => {});
+    b.connect(SENSE);
+    m.setKind("xbox");
+    expect(m.getState().pad?.kind).toBe("xbox");
+    m.setKind(null);
+    expect(m.getState().pad?.kind).toBe("dualsense");
+    expect(padKind("Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)")).toBe("nintendo");
+    expect([padButtonName("cross", "nintendo"), padButtonName("share", "dualsense"), padButtonName("l3", "xbox")]).toEqual(["B", "Create", "LS"]);
   });
   it("is kept only when it makes sense", () => {
     expect(readPadLayout({ buttons: { cross: { button: 3 }, circle: { button: -1 }, up: { axis: 9, value: "x" } }, sticks: { lx: { axis: 0 } } })).toEqual({ buttons: { cross: { button: 3 } }, sticks: { lx: { axis: 0, sign: 1 } } });

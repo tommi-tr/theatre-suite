@@ -22,11 +22,7 @@ const s = pick(
     proveGo: "Organizza le prove →",
     proveWho: ["Mirandolina", "Cavaliere", "Marchese"],
     proveDays: ["mar 12", "gio 14", "lun 18"],
-    proveSteps: [
-      ["Metti le date", "Una alla volta o in serie, con orario e luogo."],
-      ["Manda il link", "Ognuno risponde dal telefono: sì, forse o no."],
-      ["Prepara il piano", "Vedi quali scene si possono provare, e quando."],
-    ],
+    proveSteps: ["Metti le date possibili.", "Manda il link: ognuno risponde dal telefono.", "Vedi quali scene si possono provare, e quando."],
     backstage: "Dietro le quinte",
     faq: "Domande dal pubblico",
     allFaq: "Tutte le domande →",
@@ -42,11 +38,7 @@ const s = pick(
     proveGo: "Plan rehearsals →",
     proveWho: ["Mirandolina", "Knight", "Marquis"],
     proveDays: ["Tue 12", "Thu 14", "Mon 18"],
-    proveSteps: [
-      ["Add the dates", "One at a time or in a series, with time and place."],
-      ["Send the link", "Everyone answers from their phone: yes, maybe or no."],
-      ["Make the plan", "You see which scenes can be rehearsed, and when."],
-    ],
+    proveSteps: ["Add the possible dates.", "Send the link: everyone answers from their phone.", "See which scenes can be rehearsed, and when."],
     backstage: "Behind the scenes",
     faq: "Questions from the audience",
     allFaq: "All questions →",
@@ -89,22 +81,15 @@ const s = pick(
     </section>
 
     <section class="section">
-      <div class="section__head">
-        <h2>{s.prove}</h2>
-        <p>{s.proveSub}</p>
-      </div>
       <div class="plan">
-        <ol class="rows">
-          {
-            s.proveSteps.map(([name, text], i) => (
-              <li class="row row--step">
-                <span class="row__n mono">{i + 1}</span>
-                <span class="row__name row__name--sm">{name}</span>
-                <span class="row__text">{text}</span>
-              </li>
-            ))
-          }
-        </ol>
+        <div class="plan__text">
+          <h2>{s.prove}</h2>
+          <p>{s.proveSub}</p>
+          <ol>
+            {s.proveSteps.map((step) => <li>{step}</li>)}
+          </ol>
+          <a class="more" href={lp(lang, "/prove/")}>{s.proveGo}</a>
+        </div>
         <span class="answers" aria-hidden="true">
           <i></i>
           {s.proveDays.map((d) => <b class="mono">{d}</b>)}
@@ -124,7 +109,6 @@ const s = pick(
           }
         </span>
       </div>
-      <a class="more" href={lp(lang, "/prove/")}>{s.proveGo}</a>
     </section>
 
     <section class="section">

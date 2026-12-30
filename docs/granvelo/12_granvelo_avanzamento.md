@@ -1,12 +1,46 @@
-# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.8.0)
+# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.9.3)
 
-`10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.6.0**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
+`10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.9.3**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
 
 ## Stato
-**Granvelo 0.8.0** (novità qui sotto; non ancora rilasciata; provata solo nell'anteprima del browser con un controller simulato). Prima: 0.7.0. Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 301 test dell'interfaccia verdi in locale. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
+**Granvelo 0.9.3** (novità qui sotto; stabile **solo per Windows**, il Mac è fermo alla 0.7.0 e riprende dopo le prossime novità, per scelta di Tommaso). Prima: 0.9.2, 0.9.1 e 0.9.0, Beta provate da Tommaso su Windows. Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 322 test dell'interfaccia verdi in locale. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
 
-## Novità della 0.8.0 (27/12/2026; provate solo nell'anteprima del browser)
-- **Controller nel Banco e nello Show, stessi tasti**, senza combinazioni. Si accende in Impostazioni → Controller (spento di base: collegandone uno, un avviso lo propone). Leva destra = pan e tilt (premuta: movimenti fini); leva sinistra = ruota dei colori (premuta: bianco ottico, neutro, freddo); ↑↓ muovono il cursore corrente, ←→ lo cambiano; L1/R1 luce, L2/R2 memoria; ✕ GO; △ tenuto = solo quella luce, bianca al 100%; ○ tenuto = il suo gruppo; □ tenuto mezzo secondo = azzera il cursore; Options tenuto mezzo secondo = salva la memoria, le luci lampeggiano due volte.
+## Novità della 0.9.3 (30/12/2026; nate dalla prova della 0.9.2, provate nel browser)
+- **Striscia dello Show**: le schede si spostano tutte di un posto, nello stesso verso, e non si incrociano più. Quando la memoria pronta non è la vicina ("Dall'inizio", una scelta a mano) la striscia resta ferma e la transizione si riempie tra "In onda" e "Pronta". Prima, con la stessa memoria due volte nella striscia, restavano schede vecchie sotto le nuove (`stripStep` in `Nastro.tsx`).
+- **Uscire dall'emergenza**: `E` `E` anche per tornare allo spettacolo, scritto sul pulsante rosso. Per 1,5 secondi dopo l'ultima pressione che l'ha accesa `E` non conta: premerlo tante volte di fretta non la spegne.
+- **Togliere la selezione** (Banco e Show): un altro clic sulla luce, un clic nel vuoto (tra le schede o sul palco) o `Esc`; un altro clic sul nome del gruppo.
+- **Da provare**: controller senza cavo (Tommaso ora non ne ha uno).
+
+## Novità della 0.9.2 (30/12/2026; provate nel browser, con l'uscita simulata e scollegata)
+- **La dissolvenza si vede dappertutto**: nel Palco dal vivo anche senza cavo DMX (il motore la calcola comunque), nei cursori del Banco e dello Show, nell'anteprima del Banco e nella memoria "In onda" della striscia. Prima saltavano subito al valore finale. Un cursore mosso a mano durante la dissolvenza resta dove lo si mette.
+- **Ordine delle luci**: per numero in tutte le densità, anche Stretto (prima per indirizzo DMX); un test con i numeri della prova di Tommaso lo controlla in ogni densità. Per posizione, apposta, restano l'elenco dell'Allestimento e lo schema luci.
+- **Controller senza cavo**: Impostazioni → Controller → "Senza cavo": passi per PlayStation, Xbox, Nintendo e altre marche, e pulsante che apre le impostazioni Bluetooth del computer. Se si spegne durante la serata, l'avviso dice come risvegliarlo.
+- Codice: `fadingValues` in `src/model/desk.ts`, `sendFade` in `src/store/output.ts`, comando `open_bluetooth`.
+- **Da provare**: un controller vero via Bluetooth su Windows.
+
+## Novità della 0.9.1 (29/12/2026; provate nel browser con controller simulati)
+- **GO nello Show da qualsiasi tasto**: dopo "Riconosci i tasti" quelli non chiesti (touchpad, Share, PS) restavano muti. Ora valgono dove li mette il sistema, anche per i riconoscimenti già salvati, e la procedura chiede anche Share e touchpad. Nella barra dello Show il controller dice se aspetta perché davanti c'è un altro programma.
+- **Tipi di controller**: Automatico, PlayStation, Xbox, Nintendo (nomi e disegno; i comandi restano nelle stesse posizioni). Per quelli che Windows non conosce due ordini dei tasti già pronti, A e B, e "Riconosci i tasti" per tutti gli altri.
+- **○ tenuto**: solo il gruppo della luce, bianco al 100%, e tutto il resto spento. **□ tenuto**: dal minimo al massimo e dal massimo al minimo; da metà al minimo (pan e tilt al centro). Una luce senza Main spenta con □ riprende il suo colore. Su "Punto" sgancia la testa.
+- **Istruzioni**: ruota dei colori della levetta sinistra, calcolata con le stesse formule del controller, e come si dà il GO.
+- **I miei colori** (Banco, sotto la tavolozza): "Salva questo colore" tiene i livelli esatti della prima luce selezionata nel file dello spettacolo (campo facoltativo `colours`); un clic li ridà, × li toglie, Ctrl Z annulla. Su luci con altri canali di colore: il più vicino possibile.
+- **Ordine delle luci**: per numero, sia nelle schede del Banco sia con L1/R1.
+- **Taratura sugli angoli del palco**, niente segni a terra (altri posti possibili se un angolo non si vede). Stessi tasti del Banco: GO = è sull'angolo, movimenti fini, luce precedente = angolo precedente, frecce = piccoli movimenti. Appena la testa è conosciuta (di solito dal terzo angolo) la levetta sposta il punto illuminato come nel Banco. Conta che le misure del palco nel disegno siano giuste.
+- **Da provare**: controller Xbox, Nintendo e di altre marche veri; taratura e punti con una testa vera. Il Mac si riprende più avanti.
+
+## Novità della 0.9.0 (29/12/2026; provate nel browser con un controller simulato, le finestre anche nell'app compilata su Linux)
+- **Finestre vere, da portare su un secondo schermo**: "Istruzioni del controller" e **Palco dal vivo** (pulsante con lo schermo in alto a destra). Ricordano posto e misura; se lo schermo non c'è più tornano su quello principale; si chiudono con Granvelo. Con una di queste in primo piano il controller funziona e nello Show i tasti della tastiera (Spazio = GO) arrivano lo stesso alla finestra principale. Le finestre di dialogo (Impostazioni, taratura, Sequenza…) restano dentro l'app.
+- **Palco dal vivo**: ciò che esce davvero, dissolvenze, Blackout ed emergenza compresi; mai il Blind. Con l'uscita DMX non collegata mostra cosa farebbe il Banco e lo dice. Dalla platea, dall'alto, tutte e due, 3D libero; F11 = schermo intero.
+- **○ e △**: finché si tengono, anche l'anteprima del Banco fa ciò che fa il palco.
+- **□** porta sempre a zero (pan e tilt al centro; su "Punto" sgancia la testa) e non rialza mai un cursore. Prima tornava al valore della memoria.
+- **Levetta destra**: sposta il **punto illuminato** come sulla pianta, destra = destra vista dal pubblico, giù = verso il pubblico; fino a 2 m fuori dal palco. Tolte "Inverti destra e sinistra" e "Inverti su e giù". Con un cavo collegato, la prima volta che si muove una testa non tarata un avviso dice che il punto vero può andare altrove.
+- **"Riconosci i tasti"** rifatto: ogni pressione faceva ricominciare la procedura, quindi non andava mai avanti. Ora valgono anche i tocchi brevi, si vede cosa arriva dal controller, si può tornare indietro, e levette che tremano o un tasto bloccato non lo fermano. Con più controller elencati da Windows si usa quello su cui si preme.
+- **Fumo**: la macchina del fumo in funzione fa una nuvola nell'anteprima (più denso col canale Fumo, più lontano col Ventilatore, verso dove punta) e i fasci si vedono meglio.
+- Codice: `src/side/` (finestre: `link.ts` messaggi, `host.tsx` lato principale, `SideApp.tsx`), `src-tauri/src/side.rs`, `src/model/spot.ts`, `src/stage/smoke.ts`, `createPadLearner` in `packages/core/src/gamepad.ts`.
+- **Da provare**: su Windows due schermi veri; il controller con la finestra del palco in primo piano, soprattutto sul Mac; una testa vera tarata seguita con la levetta.
+
+## Novità della 0.8.0 (27/12/2026; provate dall'utente su Windows, vedi 0.9.0 per ciò che è cambiato)
+- **Controller nel Banco e nello Show, stessi tasti**, senza combinazioni. Si accende in Impostazioni → Controller (spento di base: collegandone uno, un avviso lo propone). Levetta destra = pan e tilt (premuta: movimenti fini); levetta sinistra = ruota dei colori (premuta: bianco ottico, neutro, freddo); ↑↓ muovono il cursore corrente, ←→ lo cambiano; L1/R1 luce, L2/R2 memoria; ✕ GO; △ tenuto = solo quella luce, bianca al 100%; ○ tenuto = il suo gruppo; □ tenuto mezzo secondo = azzera il cursore; Options tenuto mezzo secondo = salva la memoria, le luci lampeggiano due volte.
 - **L2/R2**: nel Banco mettono in scena la memoria (con modifiche non salvate chiedono una seconda pressione), dopo l'ultima ne comincia una nuova con le stesse luci; nello Show scelgono la memoria pronta per il GO.
 - **Fascia del controller** sopra il banco: luce e cursore correnti, punto a cui è legata la testa, memoria. **Istruzioni** (pulsante ⓘ nella fascia, o nelle Impostazioni): riquadro che resta aperto e si sposta, stampa in un foglio A4 orizzontale, scheda "Controller" sul telefono.
 - **Controller non originali**: "Riconosci i tasti" fa premere i tasti uno alla volta e li ricorda per quel modello. Personalizzabili: tasti, velocità delle teste, versi del pan e del tilt, lampeggio, vibrazione. I tasti scelti nella 0.7.0 non si conservano.
@@ -43,7 +77,7 @@
 - **Schema luci**: prima versione, sostituita nella 0.7.0 (vedi sopra).
 - **Telefono** (pulsante col telefono in alto, come in Diaframma): pagina sul Wi-Fi locale (porta 47813, QR e codice di accesso) con Banco (cursori di ogni luce, gruppi, Grand Master, GO / Indietro / Pausa), mappa DMX e schema luci. I cursori muovono le luci solo con Banco o Show aperti, mai con Lock o emergenza. Codice: `src/lib/phone.ts`, `src-tauri/src/remote/`.
 - **Banco**: altezza del banco regolabile (barra trascinabile, anche nello Show), pianta accanto alla vista frontale, pulsante Sequenza, "Gruppi e Main" mostra/nascondi; con più luci selezionate, cambiare un canale in una lo cambia nelle altre (stesso canale per funzione).
-- **Show**: banchi No · Gruppi · Compatto (senza numero sotto il cursore) · Stretto (tutti i canali per indirizzo, spazio minimo) · Esteso; pulsante **Dall'inizio** accanto a GO, Indietro, Pausa.
+- **Show**: banchi No · Gruppi · Compatto (senza numero sotto il cursore) · Stretto (tutti i canali, spazio minimo) · Esteso; pulsante **Dall'inizio** accanto a GO, Indietro, Pausa.
 - **Sequenza e transizioni**: si riordina trascinando il numero a sinistra; il testo spiega che salita = discesa è un crossfade.
 - **Emergenza**: "Tutte le luci rosse o bianche al massimo" (chi può fare il rosso va rosso, le altre bianco).
 - **Tipi nuovi**: Lampadina dimmerabile (1 canale, sorgente puntiforme in scena) e Lampadina on/off (il cursore va solo a 0 o al massimo).
