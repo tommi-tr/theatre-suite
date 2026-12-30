@@ -38,6 +38,10 @@ export const api = {
   revealInFolder: (path: string) => call<void>("reveal_in_folder", { path }),
   versionsList: (dir: string) => call<VersionEntry[]>("versions_list", { dir }),
   versionDelete: (path: string) => call<void>("version_delete", { path }),
+  soundDevices: () => (isTauri ? call<SoundDevices>("sound_devices") : Promise.resolve<SoundDevices>({ outputs: [], microphones: [] })),
+  soundSetSource: (source: SoundSource) => (isTauri ? call<void>("sound_set_source", { source }) : Promise.resolve()),
+  /** What is heard now; asking opens the ear for a few seconds. */
+  soundHeard: () => (isTauri ? call<SoundHeard>("sound_heard") : Promise.resolve<SoundHeard>({ listening: true, device: null, error: null, level: 0.5 + 0.4 * Math.sin(performance.now() / 300), beats: 0 })),
   phoneEnable: (on: boolean) => call<PhoneInfo>("phone_enable", { on }),
   phoneInfo: () => call<PhoneInfo>("phone_info"),
   phoneNewCode: () => call<PhoneInfo>("phone_new_code"),
@@ -48,6 +52,25 @@ export const api = {
   launcherAvailable: () => (isTauri ? call<boolean>("launcher_available") : Promise.resolve(typeof location !== "undefined" && location.search.includes("demo"))),
   openLauncher: (showDir: string) => (isTauri ? call<void>("open_launcher", { showDir }) : Promise.resolve(void console.info("[demo] back to the launcher:", showDir))),
 };
+
+/** What the lights that follow the music listen to (src-tauri/src/sound.rs). */
+export interface SoundSource {
+  microphone: boolean;
+  /** null = the usual one of the computer. */
+  device: string | null;
+}
+export interface SoundDevices {
+  outputs: string[];
+  microphones: string[];
+}
+export interface SoundHeard {
+  listening: boolean;
+  device: string | null;
+  error: string | null;
+  /** 0–1. */
+  level: number;
+  beats: number;
+}
 
 /** The phone remote (see lib/phone.ts and src-tauri/src/remote). */
 export interface PhoneInfo {

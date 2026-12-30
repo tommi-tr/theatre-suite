@@ -25,10 +25,12 @@ import { DeskMode } from "../modes/DeskMode";
 import { ShowMode } from "../modes/ShowMode";
 import { CheckDialog } from "../modes/check/CheckDialog";
 import { GroupsDialog } from "../modes/desk/GroupsDialog";
+import { CodeDialog } from "../modes/code/CodeDialog";
 import { SequenceMode } from "../modes/SequenceMode";
 import { SideHost } from "../side/host";
 import { usePadSetup } from "../modes/pad/usePadSetup";
 import { lockedSays, switchMode } from "../modes/show/actions";
+import { useSettings } from "../store/settings";
 import { useShow } from "../store/show";
 
 /** The print dialog (and react-dom/server) only loads when asked for. */
@@ -50,6 +52,8 @@ export function Shell() {
   useKeepAwake(mode === "show" || onAir);
   usePadSetup();
   const dialog = useUi((s) => s.dialog);
+  const sound = useSettings((s) => s.settings.sound);
+  useEffect(() => void api.soundSetSource(sound).catch(() => {}), [sound]);
   const banner = useUi((s) => s.banner);
   const [maximized, setMaximized] = useState(false);
 
@@ -244,6 +248,7 @@ export function Shell() {
       {dialog === "newShow" ? <NewShowDialog /> : null}
       {dialog === "check" && doc ? <CheckDialog /> : null}
       {dialog === "groups" && doc ? <GroupsDialog /> : null}
+      {dialog === "code" && doc ? <CodeDialog /> : null}
       {dialog === "print" && doc ? (
         <Suspense fallback={null}>
           <PrintDialog />

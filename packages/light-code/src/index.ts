@@ -9,3 +9,4 @@ export * from "./library";
 export * from "./compile";
 export * from "./messages";
 export * from "./guide";
+export * from "./editor";

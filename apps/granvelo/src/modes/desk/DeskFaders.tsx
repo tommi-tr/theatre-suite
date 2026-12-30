@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { controlledLights } from "@theatre-suite/show-files/granvelo/dynamic";
 import { Button } from "@theatre-suite/ui";
 import { useT } from "@theatre-suite/core";
 import { useDesk } from "../../store/desk";
@@ -14,6 +15,7 @@ import { stopFor, tiePoint, usePad } from "../pad/engine";
 import { copyOn, pickFader, useCopy } from "./copy";
 import { scrollCardIntoView } from "./parts";
 import { switchMode } from "../show/actions";
+import { openCodeFor } from "../code/actions";
 
 /** Selects a light of the desk (click: only it, or nothing if it was the only one; Shift/Ctrl: add or remove). Shared by the cards and the stage. */
 export function selectLight(id: string, mode: SelectMode) {
@@ -45,11 +47,22 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
   const selection = useUi((s) => s.selection);
   const set = useDesk((s) => (s.blind ? s.blind.values : s.values));
   const gm = useDesk((s) => s.grandMaster);
-  const blind = useDesk((s) => !!s.blind);
   // During a transition the faders go with the lights, instead of jumping to the end of it.
   const target = useDesk((s) => (s.blind ? null : s.fadeTarget));
-  const under = useOutput((s) => (target && density !== "mini" && s.live.fade.active ? s.under : null));
-  const values = useMemo(() => (target && under ? fadingValues(doc, set, target, under) : set), [doc.fixtures, doc.groups, set, target, under]);
+  const blind = useDesk((s) => !!s.blind);
+  const code = useDesk((s) => (s.blind ? s.blind.code : s.code));
+  const controlled = useMemo(() => controlledLights(doc, set, code), [doc.fixtures, doc.groups, doc.stage, doc.trusses, set, code]);
+  const moves = controlled.size > 0 && !blind;
+  const fading = useOutput((s) => s.live.fade.active);
+  const under = useOutput((s) => (density !== "mini" && ((target && s.live.fade.active) || moves) ? s.under : null));
+  const values = useMemo(() => {
+    if (!target || !under || !fading) return set;
+    const out = fadingValues(doc, set, target, under);
+    // What the code moves shows it with its fill: the handle stays where it is.
+    for (const [id, channels] of controlled) if (out[id]) out[id] = out[id].map((v, i) => (channels.has(i) ? (set[id]?.[i] ?? 0) : v));
+    return out;
+  }, [doc.fixtures, doc.groups, set, target, under, fading, controlled]);
+  const moving = useMemo(() => (moves && under ? fadingValues(doc, set, set, under) : null), [doc.fixtures, doc.groups, set, under, moves]);
   const ties = useDesk((s) => (s.blind ? s.blind.ties : s.ties));
   const loose = useDesk((s) => (s.blind ? s.blind.loose : s.loose));
   const padActive = usePadActive();
@@ -96,6 +109,9 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
             picked={editable ? picked : null}
             onPick={editable ? pickFader : undefined}
             copy={copy}
+            controlled={controlled}
+            moving={moving}
+            onCode={editable ? (id) => openCodeFor(id) : undefined}
             onSelect={selectLight}
             onChannel={(id, i, v) => useDesk.getState().setChannel(id, i, v, linkedTo(id))}
             onIntensity={(id, v) => useDesk.getState().setIntensity(id, v, linkedTo(id))}

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useT } from "@theatre-suite/core";
+import { isDynamic } from "@theatre-suite/show-files/granvelo/dynamic";
 import { heldUniverse, shownUniverse } from "../../model/desk";
 import { applyMasters } from "../../model/universe";
 import { useDesk } from "../../store/desk";
@@ -11,6 +12,7 @@ import { useUi } from "../../store/ui";
 import { StageView, StageView2D, type OnStagePress, type StageCamera } from "../../stage";
 import { selectLight } from "./DeskFaders";
 import { scrollCardIntoView } from "./parts";
+import { usePlayed } from "../code/usePlayed";
 
 const PICK = { lights: true };
 
@@ -29,14 +31,17 @@ export function DeskStage() {
   const override = useDesk((s) => s.override);
   const selection = useUi((s) => s.selection);
   const detail = useStageDetail();
+  const dynamic = useDesk((s) => isDynamic(s));
   const seen = useSettings((s) => s.settings.deskSeen);
   const views: readonly StageCamera[] = seen === "both" ? ["front", "plan"] : seen === "free" ? ["perspective"] : [seen];
-  // During a transition: what is going out, step by step. While ○ or △ is held the picture does what the stage does.
-  const under = useOutput((s) => (s.live.fade.active ? s.under : null));
+  // During a transition, or with a dynamic memory: what is going out, step by step. While ○ or △ is held the picture does what the stage does.
+  const under = useOutput((s) => (s.live.fade.active || dynamic ? s.under : null));
   const fading = useMemo(() => under && applyMasters({ fixtures: doc.fixtures, groups: [] }, under, { grandMaster: gm }), [doc.fixtures, under, gm]);
+  // In Blind the memory being changed plays here alone.
+  const played = usePlayed(doc, blind?.values ?? null, blind?.code ?? "", gm);
   const shown = useMemo(
-    () => (fading && !blind ? fading : override && !blind ? heldUniverse(doc, override(doc, values), gm) : shownUniverse(doc, blind ? blind.values : values, gm)),
-    [doc.fixtures, doc.groups, blind ? blind.values : values, gm, override, !!blind, fading],
+    () => (played ? played : fading && !blind ? fading : override && !blind ? heldUniverse(doc, override(doc, values), gm) : shownUniverse(doc, blind ? blind.values : values, gm)),
+    [doc.fixtures, doc.groups, blind ? blind.values : values, gm, override, !!blind, fading, played],
   );
   const real = useMemo(() => (blind ? (fading ?? shownUniverse(doc, values, gm)) : null), [doc.fixtures, doc.groups, values, gm, !!blind, fading]);
   const live = useDesk((s) => s.liveMemoryId);
