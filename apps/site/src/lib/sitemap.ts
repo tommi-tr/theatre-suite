@@ -1,4 +1,5 @@
 import { APPS } from "./apps";
+import { LIGHTS_PATH } from "../config";
 import { lp, type Lang } from "../i18n";
 
 export interface MapLink {
@@ -30,7 +31,10 @@ export function siteMap(lang: Lang): MapGroup[] {
       links: APPS.map((app) => ({
         href: lp(lang, `/app/${app.slug}/`),
         label: app.name,
-        children: [{ href: lp(lang, `/app/${app.slug}/istruzioni/`), label: en ? "Instructions" : "Istruzioni" }],
+        children: [
+          { href: lp(lang, `/app/${app.slug}/istruzioni/`), label: en ? "Instructions" : "Istruzioni" },
+          ...(app.slug === "granvelo" ? [{ href: lp(lang, LIGHTS_PATH), label: en ? "Dynamic memories" : "Memorie dinamiche" }] : []),
+        ],
       })),
     },
     {

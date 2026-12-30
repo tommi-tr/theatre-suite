@@ -2,9 +2,11 @@
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
 import { APPS, appText, inkStyle } from "../lib/apps";
+import { LIGHTS_PATH } from "../config";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
+const granvelo = APPS.find((a) => a.slug === "granvelo")!;
 const s = pick(
   lang,
   {
@@ -13,6 +15,8 @@ const s = pick(
     eyebrow: "Dietro le quinte",
     h1: "Istruzioni delle app.",
     lead: "Una guida per ogni app. Per installare la suite c'è la pagina Scarica.",
+    lights: "Memorie dinamiche",
+    lightsRole: "Le luci che si muovono da sole",
     faq: "Domande frequenti →",
   },
   {
@@ -21,6 +25,8 @@ const s = pick(
     eyebrow: "Behind the scenes",
     h1: "App instructions.",
     lead: "One guide for every app. To install the suite, see the Download page.",
+    lights: "Dynamic memories",
+    lightsRole: "Lights that move by themselves",
     faq: "Frequently asked questions →",
   },
 );
@@ -46,6 +52,13 @@ const s = pick(
             </li>
           ))
         }
+        <li>
+          <a class="row row--slim" href={lp(lang, LIGHTS_PATH)}>
+            <AppLogo app={granvelo} size={36} />
+            <span class="row__name row__name--sm">{s.lights}</span>
+            <span class="row__role app-ink" style={inkStyle(granvelo)}>{s.lightsRole}</span>
+          </a>
+        </li>
       </ul>
       <a class="more" href={lp(lang, "/domande/")}>{s.faq}</a>
     </div>

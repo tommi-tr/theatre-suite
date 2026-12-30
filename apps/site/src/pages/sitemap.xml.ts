@@ -1,10 +1,10 @@
 import type { APIRoute } from "astro";
-import { HIDDEN, SITE_URL } from "../config";
+import { HIDDEN, LIGHTS_PATH, SITE_URL } from "../config";
 import { APPS } from "../lib/apps";
 import { lp } from "../i18n";
 
 /** The pages for the search engines, in both languages. Empty while the site is hidden. */
-const PAGES = ["/", "/scarica/", "/domande/", "/guide/", "/prove/", "/novita/", "/privacy/", ...APPS.map((app) => `/app/${app.slug}/`)];
+const PAGES = ["/", "/scarica/", "/domande/", "/guide/", "/prove/", "/novita/", "/privacy/", ...APPS.map((app) => `/app/${app.slug}/`), LIGHTS_PATH];
 
 export const GET: APIRoute = () => {
   const url = (path: string) => new URL(path, SITE_URL).href;

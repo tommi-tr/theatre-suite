@@ -412,6 +412,9 @@ importers:
       '@neondatabase/serverless':
         specifier: 1.2.2
         version: 1.2.2
+      '@theatre-suite/light-code':
+        specifier: workspace:*
+        version: link:../../packages/light-code
       '@theatre-suite/rehearsals':
         specifier: workspace:*
         version: link:../../packages/rehearsals
