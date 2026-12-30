@@ -34,9 +34,8 @@ export const it: Dict = {
   "Open the folder": "Apri la cartella",
   "Recent files": "File recenti",
   "The files you open in the apps will appear here.": "Qui compariranno i file che apri nelle app.",
-  "On the website: the guides to every app and the frequently asked questions.": "Sul sito trovi le guide di ogni app e le domande frequenti.",
-  "Rehearsal planner: you suggest the dates, the actors answer from their phones and the plan says which scenes to rehearse.":
-    "Organizza prove: proponi le date, gli attori rispondono dal telefono e il piano dice quali scene provare.",
+  "On the website {site} you find the guides to every app, the frequently asked questions and the rehearsal planner: you suggest the dates, the actors answer from their phones and the plan says which scenes to rehearse.":
+    "Sul sito {site} trovi le guide di ogni app, le domande frequenti e Organizza prove: proponi le date, gli attori rispondono dal telefono e il piano dice quali scene provare.",
   "Go to the website": "Vai al sito",
 
   // top of the page

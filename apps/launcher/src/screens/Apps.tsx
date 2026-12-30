@@ -46,17 +46,18 @@ export function AppsScreen() {
   );
 }
 
-/** The website, with its address in sight. */
+/** The website: one sentence, with its address in bold in the middle of it. */
 function Website() {
   const t = useT();
+  const [before, after] = t("On the website {site} you find the guides to every app, the frequently asked questions and the rehearsal planner: you suggest the dates, the actors answer from their phones and the plan says which scenes to rehearse.").split("{site}");
   return (
-    <section className="ln-site" aria-labelledby="ln-site-title">
+    <section className="ln-site">
       <Icon name="window" size={24} />
-      <div>
-        <h2 id="ln-site-title">{SITE_URL.replace("https://", "www.")}</h2>
-        <p>{t("On the website: the guides to every app and the frequently asked questions.")}</p>
-        <p>{t("Rehearsal planner: you suggest the dates, the actors answer from their phones and the plan says which scenes to rehearse.")}</p>
-      </div>
+      <p>
+        {before}
+        <strong>{SITE_URL.replace("https://", "www.")}</strong>
+        {after}
+      </p>
       <Button onClick={() => void openSite()}>{t("Go to the website")}</Button>
     </section>
   );
