@@ -45,9 +45,9 @@ pub fn open_file(program: &Path, file: &Path) -> Result<()> {
     Command::new(program).arg(file).spawn().map(|_| ()).map_err(|_| "The app could not be started".into())
 }
 
-pub fn show_in_folder(program: &Path) -> Result<()> {
+pub fn show_in_folder(file: &Path) -> Result<()> {
     // Explorer reads its own command line: the quotes must be around the path only.
-    Command::new("explorer").raw_arg(format!("/select,\"{}\"", program.display())).spawn().map(|_| ()).map_err(|_| "The folder could not be opened".into())
+    Command::new("explorer").raw_arg(format!("/select,\"{}\"", file.display())).spawn().map(|_| ()).map_err(|_| "The folder could not be opened".into())
 }
 
 pub fn install(_app: &KnownApp, package: &Path) -> Result<()> {

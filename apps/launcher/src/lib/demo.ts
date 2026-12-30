@@ -79,7 +79,7 @@ function change(id: string, patch: Partial<AppStatus>): AppsView {
   return shown();
 }
 
-const recent = (app: string, name: string, folder: string, days: number): RecentFile => ({ app, name, folder, path: `C:\\Teatro\\${folder}\\${name}`, modified: now - days * day });
+const recent = (app: string, name: string, folder: string, days: number): RecentFile => ({ app, name, folder, path: `C:\\Teatro\\${folder}\\${name}`, modified: now - days * day, size: 24_000 + days * 7_300 });
 
 const RECENT = [
   recent("cue", "Amleto — serata", "Amleto", 0),
@@ -100,7 +100,8 @@ export async function demo(cmd: string, args: Record<string, unknown> = {}): Pro
     case "settings_save": preferences = args.preferences as Preferences; return;
     case "apps_status": return shown();
     case "recent_files": return scene === "new" || scene === "never" ? [] : RECENT.filter((f) => apps.apps.some((a) => a.id === f.app && a.installed));
-    case "app_open_recent": return;
+    case "app_open_recent":
+    case "recent_show_in_folder": return;
     case "updates_check_if_due": return null;
     case "updates_check":
       await wait(700);

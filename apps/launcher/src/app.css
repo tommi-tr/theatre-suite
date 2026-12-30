@@ -120,35 +120,40 @@ h1, h2, h3, p, ul { margin: 0; }
 .ln-progress__bar .ln-progress--busy { width: 35%; animation: ln-busy 1.1s ease-in-out infinite; }
 @keyframes ln-busy { 0% { left: -35%; } 100% { left: 100%; } }
 
+/* --------------------------------------------------------------- website */
+.ln-site { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-lg); }
+.ln-site > svg { flex: none; color: var(--text-2); }
+.ln-site > div { flex: 1; min-width: 0; }
+.ln-site h2 { font-size: 15px; font-weight: 600; line-height: 1.35; user-select: text; }
+.ln-site p { font-size: 12.5px; color: var(--text-2); }
+.ln-site .ts-btn { flex: none; }
+
 /* ----------------------------------------------------------- recent files */
-.ln-recent h2 { margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
-.ln-recent p { font-size: 12.5px; color: var(--text-3); }
-.ln-recent ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; padding: 0; list-style: none; }
-@media (max-width: 959px) { .ln-recent ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.ln-recent button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 7px 10px;
-  font: inherit;
-  text-align: left;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  cursor: pointer;
+.ln-recent { margin-top: 10px; }
+.ln-recent h2 { margin-bottom: 10px; font-size: 15px; font-weight: 600; }
+.ln-recent > p { font-size: 12.5px; color: var(--text-3); }
+.ln-recent table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; color: var(--text-2); }
+.ln-recent th { padding: 0 10px 8px; font-size: 11.5px; font-weight: 600; text-align: left; color: var(--text-3); border-bottom: 1px solid var(--border-strong); }
+.ln-recent th:first-child { width: 34%; }
+.ln-recent th:nth-child(2) { width: 24%; }
+.ln-recent td { height: 44px; padding: 0 10px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.ln-recent tbody tr:hover { background: var(--surface); }
+.ln-recent .ln-recent__size { width: 80px; text-align: right; }
+.ln-recent button { display: flex; align-items: center; gap: 9px; max-width: 100%; padding: 4px 0; font: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+.ln-recent button svg { flex: none; }
+.ln-recent button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ln-recent button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.ln-recent__file { font-size: 13px !important; font-weight: 600 !important; color: var(--text) !important; }
+.ln-recent__folder:hover { color: var(--text) !important; }
+@media (max-width: 699px) {
+  .ln-recent .ln-recent__app, .ln-recent .ln-recent__size { display: none; }
 }
-.ln-recent button:hover { background: var(--surface-3); border-color: var(--border-strong); }
-.ln-recent button > span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
-.ln-recent strong, .ln-recent small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ln-recent strong { font-size: 13px; font-weight: 600; }
-.ln-recent small { font-size: 11.5px; color: var(--text-3); }
 
 /* ------------------------------------------------------------------ notes */
-.ln-foot { margin-top: auto; padding-top: 4px; text-align: center; font-size: 12px; line-height: 1.6; color: var(--text-3); }
-.ln-foot__site { margin-bottom: 6px; font-size: 13px; color: var(--text-2); }
-.ln-foot svg { margin-right: 6px; vertical-align: -1px; }
+.ln-foot { margin-top: auto; padding-top: 16px; font-size: 12px; line-height: 1.7; color: var(--text-3); border-top: 1px solid var(--border); }
+.ln-foot__first { margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+.ln-foot__first .ln-textlink { font-weight: 500; }
+.ln-foot svg { margin-right: 7px; vertical-align: -2px; }
 .ln-textlink { padding: 0; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
 
 /* --------------------------------------------------------------- dialogs */

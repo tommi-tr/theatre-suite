@@ -23,7 +23,7 @@ pub fn open_file(_program: &Path, _file: &Path) -> Result<()> {
     not_here()
 }
 
-pub fn show_in_folder(_program: &Path) -> Result<()> {
+pub fn show_in_folder(_file: &Path) -> Result<()> {
     not_here()
 }
 
