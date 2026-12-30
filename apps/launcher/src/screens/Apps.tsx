@@ -49,14 +49,14 @@ export function AppsScreen() {
 /** The website: one sentence, with its address in bold in the middle of it. */
 function Website() {
   const t = useT();
-  const [before, after] = t("On the website {site} you find the guides to every app and the frequently asked questions. With Plan rehearsals you find the dates when the company is free and know which scenes you can rehearse, without chasing anyone.").split("{site}");
+  const text = t("On the website {site} you find the guides to every app and the frequently asked questions. With {planner} you know in advance who in the cast is coming and which scenes you can rehearse, without chasing anyone.");
+  // The address and the name of the planner are in bold, wherever each language puts them.
+  const bold: Record<string, string> = { "{site}": SITE_URL.replace("https://", "www."), "{planner}": t("Plan rehearsals") };
   return (
     <section className="ln-site">
       <Icon name="window" size={24} />
       <p>
-        {before}
-        <strong>{SITE_URL.replace("https://", "www.")}</strong>
-        {after}
+        {text.split(/(\{site\}|\{planner\})/).map((part) => (bold[part] ? <strong key={part}>{bold[part]}</strong> : part))}
       </p>
       <Button onClick={() => void openSite()}>{t("Go to the website")}</Button>
     </section>
