@@ -1,6 +1,7 @@
 name: Promote a beta
 
-# A beta that has been tried becomes the version for everybody: the same files, nothing is built again.
+# A beta that has been tried becomes the version for everybody: the same Windows files, nothing is built again. Betas have
+# no macOS app: it is built here, from the very commit of the beta, and until it is there the release stays a beta.
 # Its code must already be in main, so that main is never behind what people have installed.
 
 on:
@@ -24,24 +25,83 @@ permissions:
   contents: write
 
 jobs:
-  promote:
-    name: Beta → stable
+  check:
+    name: It can be promoted
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      mac: ${{ steps.look.outputs.mac }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
-      - name: Make it a normal release
+      - name: A beta, already in main
+        id: look
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.app }}-v${{ inputs.version }}
-          NOTES: ${{ inputs.notes }}
         run: |
           [[ "$TAG" =~ ^[a-z]+-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a version: $TAG"; exit 1; }
           test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true || { echo "::error::$TAG is not a beta"; exit 1; }
           git merge-base --is-ancestor "refs/tags/$TAG" HEAD || { echo "::error::The code of $TAG is not in main: merge it first"; exit 1; }
+          mac="$(gh release view "$TAG" --json assets --jq '[.assets[].name | endswith(".app.tar.gz")] | any')"
+          echo "mac=$mac" >> "$GITHUB_OUTPUT"
+
+  macos:
+    name: macOS app
+    needs: check
+    if: needs.check.outputs.mac != 'true'
+    # The same computers as in app.yml: "Re-run failed jobs" asks for the other kind.
+    runs-on: ${{ contains(fromJSON('[2, 4, 6, 8]'), fromJSON(github.run_attempt)) && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 90
+    env:
+      APP: ${{ inputs.app }}
+      TAG: ${{ inputs.app }}-v${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.app }}-v${{ inputs.version }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+      - run: pnpm install --frozen-lockfile
+      - name: Rust tests
+        run: cargo test --manifest-path "apps/$APP/src-tauri/Cargo.toml" --lib
+      - name: A video plays in the web view of this system
+        if: inputs.app == 'video'
+        run: cargo run -p projection --example video_probe
+      - name: Build the app (Apple silicon and Intel together, ad hoc signature)
+        run: pnpm --filter "$APP" tauri build --target universal-apple-darwin --bundles app
+      - name: Check, start and pack it
+        run: bash tools/mac/pack.sh "$APP" "$(jq -r .productName "apps/$APP/src-tauri/tauri.conf.json")"
+      - name: Add it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" out/*.dmg out/*.app.tar.gz --clobber
+
+  promote:
+    name: Beta → stable
+    needs: [check, macos]
+    if: ${{ !cancelled() && needs.check.result == 'success' && (needs.macos.result == 'success' || needs.check.outputs.mac == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Make it a normal release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.app }}-v${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
           args=(--prerelease=false)
           if [ -n "$NOTES" ]; then args+=(--notes "$NOTES"); fi
           gh release edit "$TAG" "${args[@]}"
