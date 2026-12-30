@@ -6,6 +6,7 @@ on:
     paths:
       - "apps/site/**"
       - "packages/rehearsals/**"
+      - "packages/light-code/**"
       - "packages/ui/src/tokens.css"
       - "packages/ui/package.json"
       - "pnpm-lock.yaml"
@@ -14,6 +15,7 @@ on:
     paths:
       - "apps/site/**"
       - "packages/rehearsals/**"
+      - "packages/light-code/**"
       - "packages/ui/src/tokens.css"
       - "packages/ui/package.json"
       - "pnpm-lock.yaml"
@@ -63,10 +65,10 @@ jobs:
         run: pnpm install --frozen-lockfile --filter "site..."
 
       - name: Type check
-        run: pnpm --filter site --filter @theatre-suite/rehearsals typecheck
+        run: pnpm --filter site --filter @theatre-suite/rehearsals --filter @theatre-suite/light-code typecheck
 
       - name: Tests (rules of the plan, addresses under /api/, storage)
-        run: pnpm --filter site --filter @theatre-suite/rehearsals test
+        run: pnpm --filter site --filter @theatre-suite/rehearsals --filter @theatre-suite/light-code test
         env:
           POSTGRES_TEST_URL: postgres://postgres:test@localhost:5432/postgres
 
