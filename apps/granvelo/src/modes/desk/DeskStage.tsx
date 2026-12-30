@@ -42,7 +42,7 @@ export function DeskStage() {
     if (hit.kind === "light") {
       selectLight(hit.id, info.shift || info.ctrl ? "add" : "one");
       scrollCardIntoView(hit.id);
-    }
+    } else if (hit.kind === "empty" && !info.shift && !info.ctrl) useUi.getState().setSelection([]);
     return null;
   };
   const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery, points: doc.points }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery, doc.points]);

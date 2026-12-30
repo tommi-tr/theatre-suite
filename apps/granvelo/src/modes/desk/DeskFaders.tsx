@@ -12,11 +12,11 @@ import { usePadActive } from "../pad/Hud";
 import { stopFor, tiePoint, usePad } from "../pad/engine";
 import { scrollCardIntoView } from "./parts";
 
-/** Selects a light of the desk (click: only it; Shift/Ctrl: add or remove). Shared by the cards and the stage. */
+/** Selects a light of the desk (click: only it, or nothing if it was the only one; Shift/Ctrl: add or remove). Shared by the cards and the stage. */
 export function selectLight(id: string, mode: SelectMode) {
   const ui = useUi.getState();
   if (mode === "add") ui.setSelection(ui.selection.includes(id) ? ui.selection.filter((x) => x !== id) : [...ui.selection, id]);
-  else ui.selectFixture(id);
+  else ui.selectFixture(ui.selection.length === 1 && ui.selection[0] === id ? null : id);
 }
 
 /** The lights selected together with `id` (when it is one of them): a fader moved on one moves the same channel on all. */
@@ -56,7 +56,7 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
   return (
     <div className={`gv-faders gv-faders--${density}`}>
       {density !== "mini" ? (
-        <div className="gv-faders__cards">
+        <div className="gv-faders__cards" onClick={(e) => !(e.target as Element).closest(".gv-lcard") && useUi.getState().setSelection([])}>
           {doc.fixtures.length === 0 ? <p className="gv-empty">{t("There are no lights yet: add them in Setup.")}</p> : null}
           <LightCards
             fixtures={doc.fixtures}
@@ -90,6 +90,9 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
         onSelectGroup={(id) => {
           const g = doc.groups.find((x) => x.id === id);
           if (!g?.fixtureIds.length) return;
+          const now = useUi.getState().selection;
+          // The same group again: nothing selected.
+          if (now.length === g.fixtureIds.length && g.fixtureIds.every((x) => now.includes(x))) return useUi.getState().setSelection([]);
           useUi.getState().setSelection(g.fixtureIds);
           scrollCardIntoView(g.fixtureIds[0]);
         }}

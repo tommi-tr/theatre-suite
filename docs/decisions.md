@@ -108,3 +108,5 @@
 2026-12-30 · Tutte · Le Beta escono solo per Windows, dove Tommaso le prova; l'app per Mac si costruisce quando la Beta diventa stabile (`promote.yml`).
 2026-12-30 · Sito · Più essenziale (chiesto da Tommaso): Novità solo nel piè di pagina e nella mappa, un solo "Scarica" nella home, niente "La compagnia" nel menu.
 2026-12-30 · Sito · Prove online: l'archivio passa da Redis a Neon (deciso da Tommaso). Le sessioni scadute le cancella il sito ogni notte. Una riga per sessione e ogni scrittura in un solo comando, così due risposte insieme non si perdono.
+2026-12-30 · Granvelo · Dall'emergenza si esce anche con E E, come si entra; subito dopo averla accesa E non conta, perché chi preme di fretta non la spenga.
+2026-12-30 · Granvelo · La striscia dello Show scorre solo di un posto; se il salto è diverso resta ferma, invece di incrociare le schede.

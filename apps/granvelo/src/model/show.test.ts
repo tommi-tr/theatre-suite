@@ -258,8 +258,20 @@ describe("show: Emergenza", () => {
     expect(r.state.blackout).toBe(false);
     expect(r.state.ftb).toBe(false);
     expect(r.state.liveId).toBe("m1");
-    expect(r.notices.filter((n) => n === "inEmergency")).toHaveLength(6);
+    expect(r.notices.filter((n) => n === "inEmergency")).toHaveLength(5);
     expect(r.effects.map((e) => e.kind)).toEqual(["fade", "blackout", "fadeToBlack", "emergencyOn"]);
+  });
+
+  it("E twice again leaves it, never when E is pressed many times in a hurry", () => {
+    const press = (at: number): [number, ShowAction] => [at, { type: "emergency" }];
+    const hurry = run([0, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000].map(press));
+    expect(hurry.state.emergency).not.toBeNull();
+    const out = run([[0, { type: "blackout" }], press(10), press(200), press(5000), press(5400)]);
+    expect(out.notices).toEqual(["emergencyArmed", "leaveArmed"]);
+    expect(out.state.emergency).toBeNull();
+    expect(out.state.armedAt).toBeNull();
+    expect(out.effects.at(-1)).toEqual({ kind: "emergencyOff", blackout: true, ftb: false });
+    expect(run([press(0), press(200), press(5000), press(9000)]).state.emergency).not.toBeNull();
   });
 
   it("leaving gives back Blackout and FTB as they were", () => {

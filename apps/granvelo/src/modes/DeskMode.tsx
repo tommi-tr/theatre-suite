@@ -40,7 +40,7 @@ export function DeskMode() {
       } else if (e.key === "Escape" && !isTyping(e.target) && useDesk.getState().blind) {
         e.preventDefault();
         void exitBlindAsk(t);
-      }
+      } else if (e.key === "Escape" && !isTyping(e.target) && !e.defaultPrevented && !useUi.getState().dialog) useUi.getState().setSelection([]);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

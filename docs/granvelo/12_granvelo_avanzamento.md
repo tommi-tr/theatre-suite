@@ -1,9 +1,15 @@
-# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.9.2)
+# 12 — Granvelo: cosa è stato realizzato e come provarlo (0.9.3)
 
-`10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.9.2**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
+`10_granvelo.md` resta la **specifica** (cos'è, design approvato, simboli, hardware, fasi 0 e 1, prova del cavo). Questo documento dice **cosa esiste davvero nella 0.9.3**, le scelte prese costruendo, cosa resta e come provare. (La fusione di 12 dentro 10 è stata lasciata perdere apposta: specifica e realizzato restano due documenti corti.)
 
 ## Stato
-**Granvelo 0.9.2** (novità qui sotto; Beta). Prima: 0.9.1 e 0.9.0, Beta. Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 319 test dell'interfaccia verdi in locale. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
+**Granvelo 0.9.3** (novità qui sotto; stabile **solo per Windows**, il Mac è fermo alla 0.7.0 e riprende dopo le prossime novità, per scelta di Tommaso). Prima: 0.9.2, 0.9.1 e 0.9.0, Beta provate da Tommaso su Windows. Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 322 test dell'interfaccia verdi in locale. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
+
+## Novità della 0.9.3 (30/12/2026; nate dalla prova della 0.9.2, provate nel browser)
+- **Striscia dello Show**: le schede si spostano tutte di un posto, nello stesso verso, e non si incrociano più. Quando la memoria pronta non è la vicina ("Dall'inizio", una scelta a mano) la striscia resta ferma e la transizione si riempie tra "In onda" e "Pronta". Prima, con la stessa memoria due volte nella striscia, restavano schede vecchie sotto le nuove (`stripStep` in `Nastro.tsx`).
+- **Uscire dall'emergenza**: `E` `E` anche per tornare allo spettacolo, scritto sul pulsante rosso. Per 1,5 secondi dopo l'ultima pressione che l'ha accesa `E` non conta: premerlo tante volte di fretta non la spegne.
+- **Togliere la selezione** (Banco e Show): un altro clic sulla luce, un clic nel vuoto (tra le schede o sul palco) o `Esc`; un altro clic sul nome del gruppo.
+- **Da provare**: controller senza cavo (Tommaso ora non ne ha uno).
 
 ## Novità della 0.9.2 (30/12/2026; provate nel browser, con l'uscita simulata e scollegata)
 - **La dissolvenza si vede dappertutto**: nel Palco dal vivo anche senza cavo DMX (il motore la calcola comunque), nei cursori del Banco e dello Show, nell'anteprima del Banco e nella memoria "In onda" della striscia. Prima saltavano subito al valore finale. Un cursore mosso a mano durante la dissolvenza resta dove lo si mette.
