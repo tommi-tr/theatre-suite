@@ -212,6 +212,9 @@ Il **ciclamino** (#F07CC4 / #B02A7F), proposto all'inizio per Bardo e di nuovo p
 
 ### Caratteri
 **Geist** per l'interfaccia e **Geist Mono** per numeri, tempi e codici, inclusi nell'app (funzionano offline). Eccezioni: il **testo del copione** in Bardo usa i caratteri tipografici del modello scelto (Source Serif 4, Courier Prime…), non quelli dell'interfaccia; in Cue il copione è il PDF così com'è.
+- **Da dove vengono**: file dentro ogni app e nel sito (pacchetti `@fontsource`, versioni fisse), mai da servizi esterni. Tutti con licenza libera SIL OFL 1.1: anche per usi commerciali, a patto che la licenza accompagni i file e che non si vendano da soli.
+- **Licenza**: un solo testo, `packages/ui/licenses/fonts.txt`; finisce nella cartella di ogni app (`bundle.resources` in `tauri.conf.json`, `licenses/fonts.txt`) e sul sito. Un carattere nuovo si aggiunge anche lì.
+- **Cambiare carattere**: si sostituiscono i pacchetti e le variabili `--font-ui` / `--font-mono` in `tokens.css`; restano da cambiare a mano i nomi scritti in Bardo (modelli), Cue (PDF) e Video (`packages/projection`).
 
 ### Pulsanti e simboli
 Ogni pulsante ha simbolo + etichetta (nella barra del titolo, per le azioni a destra, basta il simbolo con il tooltip; anche l'ingranaggio "Impostazioni" in testa a una scheda di Controlli in Cue). Simboli lineari con tratto da 2 px. **Eccezione (Granvelo, Cue)**: i comandi di sicurezza dello Show (Blackout, Fade to black, Emergenza, e in Cue anche Pausa, Piazzato, Tappo) sono **scritte con il tasto** (`KeyCommand`) nella barra in basso, senza simbolo né riquadro.

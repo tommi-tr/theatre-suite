@@ -34,6 +34,9 @@
     "active": true,
     "targets": ["nsis"],
     "publisher": "Theatre Suite",
+    "resources": {
+      "../../../packages/ui/licenses/fonts.txt": "licenses/fonts.txt"
+    },
     "copyright": "© 2026 Theatre Suite",
     "category": "Productivity",
     "shortDescription": "Installs, updates and opens the apps of the Theatre Suite",

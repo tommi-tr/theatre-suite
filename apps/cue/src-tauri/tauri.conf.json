@@ -37,6 +37,9 @@
       "nsis"
     ],
     "publisher": "Theatre Suite",
+    "resources": {
+      "../../../packages/ui/licenses/fonts.txt": "licenses/fonts.txt"
+    },
     "copyright": "© 2026 Theatre Suite",
     "category": "Entertainment",
     "shortDescription": "The stage manager's digital prompt book: script, GOs and show control",
