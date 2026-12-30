@@ -30,13 +30,19 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
   "launcher-v0.4.5": { it: "Granvelo e Cue compaiono tra le app che puoi installare.", en: "Granvelo and Cue appear among the apps you can install." },
   "cantinella-v0.9.0": { it: "Versione completa: prove, disponibilità, costi e tournée.", en: "Complete version: rehearsals, availability, costs and touring." },
   "cue-v0.6.1": { it: "Prova di affidabilità nelle Impostazioni e registro della serata.", en: "Reliability test in Settings and a log of the evening." },
-  "granvelo-v0.6.1": { it: "Motore DMX condiviso con Cue; si usa come prima.", en: "DMX engine shared with Cue; it works as before." },
   "cue-v0.6.2": { it: "Nelle Impostazioni l'Arduino lascia il posto al controller PlayStation (in sviluppo); F13 resta valido come GO.", en: "In Settings the Arduino gives way to the PlayStation controller (in development); F13 still works as GO." },
   "granvelo-v0.6.2": { it: "Schema luci per americane, pagina per il telefono, banchi più comodi nello Show e nuove lampadine.", en: "Light plot by truss, a phone page, handier faders in Show and new bulb fixtures." },
 };
 
 /** The news of the site itself, newest first. One line for every version that people notice. */
 export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en: string; href: string }> = [
+  {
+    version: "0.7",
+    day: "2026-12-30",
+    it: "La storia di ogni app, versione per versione. Da qui si scarica solo il launcher, e un solo avviso spiega il primo avvio su Windows e su Mac.",
+    en: "The story of every app, version by version. Only the launcher is downloaded from here, and a single notice explains the first opening on Windows and Mac.",
+    href: "/novita/",
+  },
   {
     version: "0.6",
     day: "2026-12-23",

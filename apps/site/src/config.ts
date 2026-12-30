@@ -21,7 +21,7 @@ export const HIDDEN = true;
 /**
  * Downloads switch. While false the download buttons are still there but do nothing,
  * no link to an installer is written in the pages, and a notice
- * says there are no releases for now. Set it to true to turn the downloads back on
+ * says the downloads are not open yet. The versions in the News page are always shown. Set it to true to turn the downloads back on
  * (the site rebuilds by itself on Vercel after the change is committed).
  */
 export const DOWNLOADS_ENABLED = false;

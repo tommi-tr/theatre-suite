@@ -3,7 +3,6 @@ title: Scarica e installa
 description: Si parte da Theatre Suite, il launcher. Da lì installi le altre app, quando ti servono.
 section: Per iniziare
 order: 1
-next: il-tuo-primo-spettacolo
 ---
 
 1. **Scarica il launcher**
