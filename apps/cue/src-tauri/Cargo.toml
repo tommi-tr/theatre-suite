@@ -32,6 +32,7 @@ base64 = "0.23.1"
 # The engines shared with Diaframma and Granvelo (src/audio.rs, src/dmx.rs).
 audio-engine = { path = "../../../crates/audio-engine" }
 dmx-engine = { path = "../../../crates/dmx-engine" }
+sound-listen = { path = "../../../crates/sound-listen" }
 # Primary/secondary link (src/net): signed messages, pairing code, interface list for discovery.
 hmac = "0.13.0"
 # The pairing code (SPAKE2, RustCrypto): who records the exchange cannot try the codes on it.

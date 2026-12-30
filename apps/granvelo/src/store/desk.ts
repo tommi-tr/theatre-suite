@@ -1,6 +1,7 @@
 import { create } from "zustand";
+import { codeFx } from "@theatre-suite/show-files/granvelo/dynamic";
 import { History } from "@theatre-suite/core";
-import { applyColor, copyTargets, copyValues, deskUniverse, emptyValues, memoryValues, reconcileValues, saveMemoryValues, saveNewMemory, valuesDiffer, withChannel, withIntensity, withLinkedChannel } from "../model/desk";
+import { applyColor, codeDiffers, copyTargets, copyValues, deskUniverse, emptyValues, memoryValues, reconcileValues, saveMemoryValues, saveNewMemory, valuesDiffer, withChannel, withIntensity, withLinkedChannel } from "../model/desk";
 import { fadePayload, intensityMask } from "../model/enginePayload";
 import { aimTied, headChannels, headMoved, isHead, type Ties } from "../model/heads";
 import { dimmedUniverse } from "../model/looks";
@@ -24,6 +25,8 @@ import { sendFade, useOutput } from "./output";
  * - **Blind**: edits the values of another memory (`blind`) without touching the output nor the live values.
  * - **Points**: `ties` says which moving heads are tied to a point of the stage (as in a memory). A head moved by hand is
  *   untied (`loose` remembers from what, for the interface); when a point moves, the tied heads follow it here too.
+ * - **Code**: the lines of a dynamic memory (`light(1-4) = fire()`), next to the values and with the same life (saved with
+ *   them, in the history, in Blind). They go out with every `push`; the engine plays them over the faders.
  * - **Override**: a look that lasts while a button of the controller is held (one light alone, a group): it goes out in
  *   place of the faders, which do not change. GO, a memory, Blind end it.
  * - **Undo / redo**: the desk has its own small history of snapshots (values + memory on stage + blind values), with
@@ -39,6 +42,8 @@ interface Snapshot {
   ties: Ties;
   loose: Ties;
   blindTies: Ties | null;
+  code: string;
+  blindCode: string;
 }
 
 /** What goes out in place of the faders. */
@@ -50,6 +55,7 @@ export interface BlindState {
   modified: boolean;
   ties: Ties;
   loose: Ties;
+  code: string;
 }
 
 interface DeskStore {
@@ -67,6 +73,8 @@ interface DeskStore {
   /** Heads tied to a point of the stage (fixture → point), and the ones untied by moving them by hand. */
   ties: Ties;
   loose: Ties;
+  /** What moves by itself, over the faders ("" = nothing). */
+  code: string;
   override: Override | null;
   /** Memory selected in the list (the one Blind would edit); not necessarily on stage. */
   cursorId: Id | null;
@@ -92,6 +100,10 @@ interface DeskStore {
    * "no" = that light cannot take them; "missed" = the head does not reach the point.
    */
   copyTo: (from: Id, indexes: readonly number[] | null, to: Id) => "ok" | "no" | "missed";
+  /** Changes the code of the faders being edited (live, or the memory in Blind). */
+  setCode: (code: string) => void;
+  /** The effects start again from the beginning. */
+  restartCode: () => void;
   /** Points again the tied heads (after a recalculation of the memories). */
   reaim: () => void;
   /** Starts or ends (null) a look held by the controller. False when it cannot start (Blind, a transition). */
@@ -141,7 +153,7 @@ let lastAt = 0;
 
 const report = (e: unknown) => console.error("[desk]", e);
 
-const snap = (s: DeskStore): Snapshot => ({ values: s.values, liveMemoryId: s.liveMemoryId, blindValues: s.blind?.values ?? null, ties: s.ties, loose: s.loose, blindTies: s.blind?.ties ?? null });
+const snap = (s: DeskStore): Snapshot => ({ values: s.values, liveMemoryId: s.liveMemoryId, blindValues: s.blind?.values ?? null, ties: s.ties, loose: s.loose, blindTies: s.blind?.ties ?? null, code: s.code, blindCode: s.blind?.code ?? "" });
 
 function record(key?: string) {
   const now = Date.now();
@@ -161,7 +173,7 @@ function clearHistory() {
  * moved during a fade never makes the stage jump to the end of it. (A paused transition is still cut: holding it
  * would leave the faders without effect, e.g. in Banco, where the pause is not shown.)
  */
-function push() {
+function push(restart = false) {
   const s = useDesk.getState();
   const doc = useDoc.getState().doc;
   if (!s.active || s.blind || !doc) return;
@@ -171,13 +183,15 @@ function push() {
     out.setUniverse(patchValues(doc, s.override(doc, s.values)))?.catch?.(report);
     return;
   }
+  const played = codeFx(doc, s.values, s.code);
+  const fx = played && restart ? { ...played, restart } : played;
   const f = out.live.fade;
   if (f.active && !f.paused) {
     const rest = Math.max(0, f.total - f.elapsed);
-    out.fadeTo(fadePayload(doc, deskUniverse(doc, s.values), { fadeIn: rest, fadeOut: rest, delay: 0, moveInDark: false }))?.catch?.(report);
+    out.fadeTo(fadePayload(doc, deskUniverse(doc, s.values), { fadeIn: rest, fadeOut: rest, delay: 0, moveInDark: false }, fx))?.catch?.(report);
     return;
   }
-  out.setUniverse(deskUniverse(doc, s.values))?.catch?.(report);
+  out.setUniverse(deskUniverse(doc, s.values), fx)?.catch?.(report);
 }
 
 /** A transition is running in the engine (also paused): sending the faders now would cut it. */
@@ -199,16 +213,16 @@ function pushMaster() {
 const flags = () => ({ canUndo: history.canUndo, canRedo: history.canRedo });
 
 /** `modified` of the live desk and of Blind, from the values and the document. */
-function modifiedFlags(doc: GranveloDoc | null, values: FixtureValues, liveId: Id | null, blind: BlindState | null, ties: Ties) {
+function modifiedFlags(doc: GranveloDoc | null, values: FixtureValues, liveId: Id | null, blind: BlindState | null, ties: Ties, code: string) {
   const live = doc && liveId ? doc.memories.find((m) => m.id === liveId) : undefined;
   const bm = doc && blind ? doc.memories.find((m) => m.id === blind.memoryId) : undefined;
   return {
-    modified: !!(doc && live && (valuesDiffer(doc, values, live) || tiesDiffer(ties, live.points))),
-    blind: blind ? { ...blind, modified: !!(doc && bm && (valuesDiffer(doc, blind.values, bm) || tiesDiffer(blind.ties, bm.points))) } : null,
+    modified: !!(doc && live && (valuesDiffer(doc, values, live) || tiesDiffer(ties, live.points) || codeDiffers(code, live))),
+    blind: blind ? { ...blind, modified: !!(doc && bm && (valuesDiffer(doc, blind.values, bm) || tiesDiffer(blind.ties, bm.points) || codeDiffers(blind.code, bm))) } : null,
   };
 }
 
-const INITIAL = { active: false, values: {} as FixtureValues, fadeTarget: null as FixtureValues | null, liveMemoryId: null, modified: false, grandMaster: DMX_MAX, blind: null, ties: {} as Ties, loose: {} as Ties, override: null, cursorId: null, canUndo: false, canRedo: false };
+const INITIAL = { active: false, values: {} as FixtureValues, fadeTarget: null as FixtureValues | null, liveMemoryId: null, modified: false, grandMaster: DMX_MAX, blind: null, ties: {} as Ties, loose: {} as Ties, code: "", override: null, cursorId: null, canUndo: false, canRedo: false };
 
 export const useDesk = create<DeskStore>((set, get) => {
   /**
@@ -235,9 +249,9 @@ export const useDesk = create<DeskStore>((set, get) => {
     record(ties === on.ties ? key : undefined);
     if (s.blind) {
       const blind = { ...s.blind, values: next, ties, loose };
-      set({ blind: modifiedFlags(doc, s.values, s.liveMemoryId, blind, s.ties).blind, ...flags() });
+      set({ blind: modifiedFlags(doc, s.values, s.liveMemoryId, blind, s.ties, s.code).blind, ...flags() });
     } else {
-      set({ values: next, ties, loose, modified: modifiedFlags(doc, next, s.liveMemoryId, null, ties).modified, ...flags() });
+      set({ values: next, ties, loose, modified: modifiedFlags(doc, next, s.liveMemoryId, null, ties, s.code).modified, ...flags() });
       push();
     }
   };
@@ -331,10 +345,20 @@ export const useDesk = create<DeskStore>((set, get) => {
       if (!doc) return;
       const values = aimTied(doc, s.values, s.ties).values;
       const blind = s.blind ? { ...s.blind, values: aimTied(doc, s.blind.values, s.blind.ties).values } : null;
-      const f = modifiedFlags(doc, values, s.liveMemoryId, blind, s.ties);
+      const f = modifiedFlags(doc, values, s.liveMemoryId, blind, s.ties, s.code);
       set({ values, modified: f.modified, blind: f.blind });
       if (values !== s.values) push();
     },
+    setCode: (code) => {
+      const doc = useDoc.getState().doc;
+      const s = get();
+      if (!doc || code === (s.blind ?? s).code) return;
+      record("code");
+      if (s.blind) return set({ blind: modifiedFlags(doc, s.values, s.liveMemoryId, { ...s.blind, code }, s.ties, s.code).blind, ...flags() });
+      set({ code, modified: modifiedFlags(doc, s.values, s.liveMemoryId, null, s.ties, code).modified, ...flags() });
+      push();
+    },
+    restartCode: () => push(true),
     setOverride: (override) => {
       const s = get();
       if (override && (s.blind || !s.active || fading())) return false;
@@ -346,7 +370,7 @@ export const useDesk = create<DeskStore>((set, get) => {
     flicker: () => {
       const s = get();
       const doc = useDoc.getState().doc;
-      if (!doc || !s.active || s.blind || s.override || fading()) return;
+      if (!doc || !s.active || s.blind || s.override || s.code.trim() || fading()) return;
       const token = ++flickers;
       const step = (i: number) => {
         // Something else took the stage meanwhile (GO, a fader, Blind): leave it alone.
@@ -360,7 +384,7 @@ export const useDesk = create<DeskStore>((set, get) => {
       };
       step(0);
     },
-    resend: push,
+    resend: () => push(),
     detach: () => {
       if (get().blind || !get().liveMemoryId) return;
       record();
@@ -380,7 +404,7 @@ export const useDesk = create<DeskStore>((set, get) => {
       if (!doc || !m || get().blind) return;
       record();
       const values = memoryValues(doc, m);
-      set({ values, liveMemoryId: id, cursorId: id, modified: false, ties: m.points ?? {}, loose: {}, override: null, ...flags() });
+      set({ values, liveMemoryId: id, cursorId: id, modified: false, code: m.code ?? "", ties: m.points ?? {}, loose: {}, override: null, ...flags() });
       push();
     },
     restore: () => {
@@ -391,18 +415,18 @@ export const useDesk = create<DeskStore>((set, get) => {
       if (!doc || !m) return;
       const values = memoryValues(doc, m);
       record();
-      if (s.blind) set({ blind: { ...s.blind, values, modified: false, ties: m.points ?? {}, loose: {} }, ...flags() });
+      if (s.blind) set({ blind: { ...s.blind, values, modified: false, code: m.code ?? "", ties: m.points ?? {}, loose: {} }, ...flags() });
       else {
-        set({ values, modified: false, ties: m.points ?? {}, loose: {}, ...flags() });
+        set({ values, modified: false, code: m.code ?? "", ties: m.points ?? {}, loose: {}, ...flags() });
         push();
       }
     },
     save: () => {
       const s = get();
       const id = s.blind ? s.blind.memoryId : s.liveMemoryId;
-      const { values, ties } = s.blind ?? s;
+      const { values, ties, code } = s.blind ?? s;
       if (!id || !useDoc.getState().doc?.memories.some((m) => m.id === id)) return false;
-      useDoc.getState().change((d) => saveTies(saveMemoryValues(d, id, values), id, ties));
+      useDoc.getState().change((d) => saveTies(saveMemoryValues(d, id, values, code), id, ties));
       return true;
     },
     saveAsNew: (number, label) => {
@@ -410,7 +434,7 @@ export const useDesk = create<DeskStore>((set, get) => {
       if (s.blind) return false;
       let newId: Id | null = null;
       useDoc.getState().change((d) => {
-        const r = saveNewMemory(d, s.values, number, label, d.memories.find((m) => m.id === s.liveMemoryId)?.scenery ?? []);
+        const r = saveNewMemory(d, s.values, number, label, d.memories.find((m) => m.id === s.liveMemoryId)?.scenery ?? [], s.code);
         if (!r) return d;
         newId = r.id;
         return saveTies(r.doc, r.id, s.ties);
@@ -418,7 +442,7 @@ export const useDesk = create<DeskStore>((set, get) => {
       if (!newId) return false;
       set({ liveMemoryId: newId, cursorId: newId });
       const doc = useDoc.getState().doc;
-      set({ modified: modifiedFlags(doc, get().values, newId, null, get().ties).modified });
+      set({ modified: modifiedFlags(doc, get().values, newId, null, get().ties, get().code).modified });
       return true;
     },
     startBlind: (id) => {
@@ -427,7 +451,7 @@ export const useDesk = create<DeskStore>((set, get) => {
       if (!doc || !m) return "missing";
       get().setOverride(null);
       clearHistory();
-      set({ blind: { memoryId: id, values: memoryValues(doc, m), modified: false, ties: m.points ?? {}, loose: {} }, cursorId: id, ...flags() });
+      set({ blind: { memoryId: id, values: memoryValues(doc, m), modified: false, code: m.code ?? "", ties: m.points ?? {}, loose: {} }, cursorId: id, ...flags() });
       return "ok";
     },
     bringLive: (id) => {
@@ -436,11 +460,11 @@ export const useDesk = create<DeskStore>((set, get) => {
       if (!doc || !m || get().blind) return;
       record();
       const values = memoryValues(doc, m);
-      set({ values, fadeTarget: values, liveMemoryId: id, cursorId: id, modified: false, ties: m.points ?? {}, loose: {}, override: null, ...flags() });
+      set({ values, fadeTarget: values, liveMemoryId: id, cursorId: id, modified: false, code: m.code ?? "", ties: m.points ?? {}, loose: {}, override: null, ...flags() });
       const s = get();
       if (!s.active) return;
       const time = Math.max(0, doc.settings.defaultCrossfade);
-      sendFade(fadePayload(doc, deskUniverse(doc, values), { fadeIn: time, fadeOut: time, delay: 0, moveInDark: false }));
+      sendFade(fadePayload(doc, deskUniverse(doc, values), { fadeIn: time, fadeOut: time, delay: 0, moveInDark: false }, codeFx(doc, values, m.code)));
     },
     exitBlind: () => {
       if (!get().blind) return;
@@ -454,7 +478,7 @@ export const useDesk = create<DeskStore>((set, get) => {
       if (!doc || !m) return;
       clearHistory();
       const values = memoryValues(doc, m);
-      set({ values, fadeTarget: values, liveMemoryId: memoryId, modified: false, ties: m.points ?? {}, loose: {}, override: null, ...flags() });
+      set({ values, fadeTarget: values, liveMemoryId: memoryId, modified: false, code: m.code ?? "", ties: m.points ?? {}, loose: {}, override: null, ...flags() });
     },
     undo: () => {
       const prev = history.undo(snap(get()));
@@ -489,10 +513,10 @@ function restoreSnapshot(sn: Snapshot) {
   if (!doc) return;
   const values = reconcileValues(doc, sn.values);
   const liveMemoryId = sn.liveMemoryId && doc.memories.some((m) => m.id === sn.liveMemoryId) ? sn.liveMemoryId : null;
-  const blind = s.blind && sn.blindValues ? { ...s.blind, values: reconcileValues(doc, sn.blindValues), ties: knownTies(doc, sn.blindTies ?? {}), loose: {} } : s.blind;
+  const blind = s.blind && sn.blindValues ? { ...s.blind, values: reconcileValues(doc, sn.blindValues), ties: knownTies(doc, sn.blindTies ?? {}), loose: {}, code: sn.blindCode } : s.blind;
   const ties = knownTies(doc, sn.ties);
-  const f = modifiedFlags(doc, values, liveMemoryId, blind, ties);
-  useDesk.setState({ values, liveMemoryId, ties, loose: knownTies(doc, sn.loose), modified: f.modified, blind: f.blind, ...flags() });
+  const f = modifiedFlags(doc, values, liveMemoryId, blind, ties, sn.code);
+  useDesk.setState({ values, liveMemoryId, ties, loose: knownTies(doc, sn.loose), code: sn.code, modified: f.modified, blind: f.blind, ...flags() });
   push();
 }
 
@@ -515,6 +539,8 @@ useDoc.subscribe((s) => {
   const loaded = s.loadRev !== lastRev;
   const fixturesChanged = s.doc?.fixtures !== lastDoc?.fixtures;
   const groupsChanged = s.doc?.groups !== lastDoc?.groups;
+  // The code can speak of where the lights are on the stage.
+  const placesChanged = s.doc?.stage !== lastDoc?.stage || s.doc?.trusses !== lastDoc?.trusses;
   const pointsChanged = s.doc?.points !== lastDoc?.points || headsPosed(lastDoc, s.doc);
   lastDoc = s.doc;
   lastRev = s.loadRev;
@@ -529,10 +555,10 @@ useDoc.subscribe((s) => {
   const blindGone = d.blind && !doc.memories.some((m) => m.id === d.blind!.memoryId);
   const blind = blindGone ? null : d.blind ? { ...d.blind, ties: knownTies(doc, d.blind.ties), loose: knownTies(doc, d.blind.loose), values: aimed(reconcileValues(doc, d.blind.values), knownTies(doc, d.blind.ties)) } : null;
   const cursorId = d.cursorId && doc.memories.some((m) => m.id === d.cursorId) ? d.cursorId : null;
-  const f = modifiedFlags(doc, values, liveMemoryId, blind, ties);
+  const f = modifiedFlags(doc, values, liveMemoryId, blind, ties, d.code);
   useDesk.setState({ values, liveMemoryId, ties, loose: knownTies(doc, d.loose), modified: f.modified, blind: f.blind, cursorId });
   if (blindGone) clearHistory();
   if (fixturesChanged) pushMaster();
   // Only what changes the universe is resent: editing a transition or the order in the Show must not cut a fade.
-  if (fixturesChanged || groupsChanged || (pointsChanged && values !== d.values)) push();
+  if (fixturesChanged || groupsChanged || (placesChanged && d.code.trim()) || (pointsChanged && values !== d.values)) push();
 });

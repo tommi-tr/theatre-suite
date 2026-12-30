@@ -9,6 +9,7 @@
 mod dmx;
 mod remote;
 mod side;
+mod sound;
 mod storage;
 
 use tauri::{Emitter, Manager};
@@ -72,7 +73,10 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
             // Started idle: no port is opened until dmx_connect.
-            app.manage(dmx::start(app.handle().clone()));
+            // The ear opens only while an effect on stage follows the music.
+            let ear = sound_listen::Listener::start();
+            app.manage(dmx::start(app.handle().clone(), ear.clone()));
+            app.manage(ear);
             // Off until the user turns it on (Connections → Phone).
             app.manage(remote::Phone::start(app.handle().clone()));
             Ok(())
@@ -110,6 +114,9 @@ pub fn run() {
             dmx::dmx_grand_master,
             dmx::dmx_get_status,
             dmx::dmx_test_output,
+            sound::sound_devices,
+            sound::sound_set_source,
+            sound::sound_heard,
             remote::phone_enable,
             remote::phone_info,
             remote::phone_new_code,
@@ -124,6 +131,9 @@ pub fn run() {
         if let tauri::RunEvent::Exit = event {
             if let Some(engine) = handle.try_state::<dmx::DmxEngine>() {
                 engine.shutdown();
+            }
+            if let Some(ear) = handle.try_state::<sound_listen::Listener>() {
+                ear.stop();
             }
             storage::session_end(handle);
         }

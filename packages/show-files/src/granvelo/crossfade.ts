@@ -104,15 +104,15 @@ function progress(t: number, delay: number, duration: number): number {
 const isDark = (state: ArrayLike<number>, channels: number[]) => channels.length > 0 && channels.every((c) => state[c] === 0);
 
 /** The state of the universe `t` seconds after GO. `from`, `to` and the layout arrays must have the same length. */
-export function crossfadeAt(from: ArrayLike<number>, to: ArrayLike<number>, t: number, tr: Transition, layout: FadeLayout): Uint8Array {
+export function crossfadeAt(from: ArrayLike<number>, to: ArrayLike<number>, t: number, tr: Transition, layout: FadeLayout, shape: { from: ArrayLike<number>; to: ArrayLike<number> } = { from, to }): Uint8Array {
   const n = from.length;
   const out = new Uint8Array(n);
   const delay = Math.max(0, tr.delay);
   const fadeIn = Math.max(0, tr.fadeIn);
   const fadeOut = Math.max(0, tr.fadeOut);
-  const darkFrom = layout.moverIntensity.map((chs) => isDark(from, chs));
-  const darkTo = layout.moverIntensity.map((chs) => isDark(to, chs));
-  const dips = dippingHeads(from, to, tr, layout, darkFrom, darkTo);
+  const darkFrom = layout.moverIntensity.map((chs) => isDark(shape.from, chs));
+  const darkTo = layout.moverIntensity.map((chs) => isDark(shape.to, chs));
+  const dips = dippingHeads(shape.from, shape.to, tr, layout, darkFrom, darkTo);
   const half = Math.max(fadeIn, fadeOut) / 2;
   for (let ch = 0; ch < n; ch++) {
     const a = from[ch];
@@ -143,7 +143,7 @@ export function crossfadeAt(from: ArrayLike<number>, to: ArrayLike<number>, t: n
         continue;
       }
     }
-    const duration = layout.intensity[ch] === 1 ? (b > a ? fadeIn : fadeOut) : fadeIn;
+    const duration = layout.intensity[ch] === 1 ? (shape.to[ch] > shape.from[ch] ? fadeIn : fadeOut) : fadeIn;
     const p = progress(t, delay, duration);
     out[ch] = Math.floor(a + (b - a) * p + 0.5);
   }

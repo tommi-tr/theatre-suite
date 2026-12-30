@@ -17,5 +17,9 @@
   <string>Used to open your PowerPoint presentations and change slides during the show.</string>
   <key>NSCameraUsageDescription</key>
   <string>Used only if you project the picture of a camera.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Used only by the lights that follow the music. Nothing is recorded.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Used only by the lights that follow the music, if you choose a microphone. Nothing is recorded.</string>
 </dict>
 </plist>

@@ -1,5 +1,5 @@
 {
-  "about": "Shared vectors of the DMX engine: run by cargo test (src-tauri/src/dmx/core.rs, include_str!) and by vitest (src/lib/dmxSim.test.ts) so the native engine and the browser simulator stay identical. Each case is a list of steps at time t (seconds, never decreasing): a command ('do') or a check ('expect' = [channel 0-based, value] on the frame on the cable; 'under' = the same before the output master; 'fade' = whether a fade is running). Lists of [channel, value] are sparse: missing channels are 0. 'layout': 'all' = every channel is intensity.",
+  "about": "Shared vectors of the DMX engine: run by cargo test (src-tauri/src/dmx/core.rs, include_str!) and by vitest (src/lib/dmxSim.test.ts) so the native engine and the browser simulator stay identical. Each case is a list of steps at time t (seconds, never decreasing): a command ('do') or a check ('expect' = [channel 0-based, value] on the frame on the cable; 'under' = the same before the output master; 'fade' = whether a fade is running). Lists of [channel, value] are sparse: missing channels are 0. 'fx' = an effect (key, program: packages/light-code/src/ir.ts), 'sound' = what is heard from then on. 'layout': 'all' = every channel is intensity.",
   "cases": [
     {
       "name": "fade up and down on time, the end is exactly the target",
@@ -136,6 +136,85 @@
         { "t": 2, "expect": [[5, 99]] },
         { "t": 2, "do": "test", "channels": 0, "level": 255 },
         { "t": 2.5, "expect": [[0, 255]] }
+      ]
+    },
+    {
+      "name": "an effect moves over the still values, goes on with the same key, ends without it",
+      "steps": [
+        { "t": 5, "do": "setUniverse", "values": [[0, 100], [1, 50]], "fx": { "key": "a", "program": { "nodes": [{ "o": "t" }, { "o": "k", "v": 0.1 }, { "o": "mul", "a": [0, 1] }], "outs": [{ "ch": 0, "n": 2 }] } } },
+        { "t": 5, "expect": [[0, 0], [1, 50]] },
+        { "t": 6, "expect": [[0, 26], [1, 50]] },
+        { "t": 7, "do": "setUniverse", "values": [[1, 60]], "fx": { "key": "a", "program": { "nodes": [{ "o": "t" }, { "o": "k", "v": 0.1 }, { "o": "mul", "a": [0, 1] }], "outs": [{ "ch": 0, "n": 2 }] } } },
+        { "t": 7, "expect": [[0, 51], [1, 60]] },
+        { "t": 7, "do": "setUniverse", "values": [[1, 60]], "fx": { "key": "a", "restart": true, "program": { "nodes": [{ "o": "t" }, { "o": "k", "v": 0.1 }, { "o": "mul", "a": [0, 1] }], "outs": [{ "ch": 0, "n": 2 }] } } },
+        { "t": 7, "expect": [[0, 0]] },
+        { "t": 8, "do": "setUniverse", "values": [], "fx": { "key": "b", "program": { "nodes": [{ "o": "t" }, { "o": "k", "v": 0.1 }, { "o": "mul", "a": [0, 1] }], "outs": [{ "ch": 0, "n": 2 }] } } },
+        { "t": 9, "expect": [[0, 26], [1, 0]] },
+        { "t": 9, "do": "setUniverse", "values": [[0, 100]] },
+        { "t": 10, "expect": [[0, 100]] }
+      ]
+    },
+    {
+      "name": "fading to an effect takes the fade in, leaving it for the dark takes the fade out",
+      "steps": [
+        { "t": 0, "do": "fadeTo", "target": [[1, 200]], "transition": { "fadeIn": 2, "fadeOut": 1, "delay": 0, "moveInDark": false }, "layout": "all", "fx": { "key": "a", "program": { "nodes": [{ "o": "k", "v": 0.5 }], "outs": [{ "ch": 0, "n": 0 }] } } },
+        { "t": 1, "expect": [[0, 64], [1, 100]], "fade": true },
+        { "t": 2, "expect": [[0, 128], [1, 200]], "fade": false },
+        { "t": 3, "do": "fadeTo", "target": [], "transition": { "fadeIn": 2, "fadeOut": 1, "delay": 0, "moveInDark": false }, "layout": "all" },
+        { "t": 3.5, "expect": [[0, 64], [1, 100]] },
+        { "t": 4, "expect": [[0, 0], [1, 0]] },
+        { "t": 5, "expect": [[0, 0]], "fade": false }
+      ]
+    },
+    {
+      "name": "the same effect in the next memory does not start again, another one starts when its light comes up",
+      "steps": [
+        { "t": 0, "do": "setUniverse", "values": [], "fx": { "key": "a", "program": { "nodes": [{ "o": "t" }, { "o": "k", "v": 0.1 }, { "o": "mul", "a": [0, 1] }], "outs": [{ "ch": 0, "n": 2 }] } } },
+        { "t": 2, "do": "fadeTo", "target": [[1, 100]], "transition": { "fadeIn": 2, "fadeOut": 2, "delay": 0, "moveInDark": false }, "layout": "all", "fx": { "key": "a", "program": { "nodes": [{ "o": "t" }, { "o": "k", "v": 0.1 }, { "o": "mul", "a": [0, 1] }], "outs": [{ "ch": 0, "n": 2 }] } } },
+        { "t": 3, "expect": [[0, 77], [1, 50]] },
+        { "t": 5, "expect": [[0, 128], [1, 100]] },
+        { "t": 5, "do": "fadeTo", "target": [], "transition": { "fadeIn": 0, "fadeOut": 0, "delay": 2, "moveInDark": false }, "layout": "all", "fx": { "key": "b", "program": { "nodes": [{ "o": "t" }, { "o": "k", "v": 0.1 }, { "o": "mul", "a": [0, 1] }], "outs": [{ "ch": 0, "n": 2 }] } } },
+        { "t": 6, "expect": [[0, 153]] },
+        { "t": 8, "expect": [[0, 26]], "fade": false }
+      ]
+    },
+    {
+      "name": "a fade interrupted by another: what was coming in goes out from where it was",
+      "steps": [
+        { "t": 0, "do": "fadeTo", "target": [], "transition": { "fadeIn": 2, "fadeOut": 2, "delay": 0, "moveInDark": false }, "layout": "all", "fx": { "key": "a", "program": { "nodes": [{ "o": "k", "v": 0.5 }], "outs": [{ "ch": 0, "n": 0 }] } } },
+        { "t": 1, "do": "fadeTo", "target": [], "transition": { "fadeIn": 2, "fadeOut": 2, "delay": 0, "moveInDark": false }, "layout": "all" },
+        { "t": 1, "expect": [[0, 64]] },
+        { "t": 2, "expect": [[0, 32]] },
+        { "t": 3, "expect": [[0, 0]], "fade": false }
+      ]
+    },
+    {
+      "name": "stopping a fade keeps the mix, and the effect keeps moving in it",
+      "steps": [
+        { "t": 0, "do": "fadeTo", "target": [], "transition": { "fadeIn": 2, "fadeOut": 2, "delay": 0, "moveInDark": false }, "layout": "all", "fx": { "key": "a", "program": { "nodes": [{ "o": "t" }, { "o": "k", "v": 0.1 }, { "o": "mul", "a": [0, 1] }], "outs": [{ "ch": 0, "n": 2 }] } } },
+        { "t": 1, "do": "stopFade" },
+        { "t": 1, "expect": [[0, 13]], "fade": false },
+        { "t": 4, "expect": [[0, 51]], "fade": false }
+      ]
+    },
+    {
+      "name": "a moving head whose light is an effect counts as lit: it dips instead of swinging",
+      "steps": [
+        { "t": 0, "do": "setUniverse", "values": [[0, 200], [1, 10]] },
+        { "t": 0, "do": "fadeTo", "target": [[1, 90]], "transition": { "fadeIn": 2, "fadeOut": 2, "delay": 0, "moveInDark": true }, "layout": { "intensity": [1, 0], "mover": [-1, 0], "moverIntensity": [[0]] }, "fx": { "key": "a", "program": { "nodes": [{ "o": "k", "v": 0.5 }], "outs": [{ "ch": 0, "n": 0 }] } } },
+        { "t": 0.5, "expect": [[0, 100], [1, 10]] },
+        { "t": 1.5, "expect": [[0, 64], [1, 90]] },
+        { "t": 2, "expect": [[0, 128], [1, 90]] }
+      ]
+    },
+    {
+      "name": "an effect that listens follows the sound; the output master is applied after it",
+      "steps": [
+        { "t": 0, "do": "setUniverse", "values": [], "fx": { "key": "a", "program": { "nodes": [{ "o": "snd", "v": 1 }], "outs": [{ "ch": 0, "n": 0 }], "sound": true } } },
+        { "t": 0, "expect": [[0, 0]] },
+        { "t": 1, "sound": { "level": 0, "bass": 0.5, "mid": 0, "treble": 0, "beat": 0, "beats": 0 }, "expect": [[0, 128]] },
+        { "t": 1, "do": "grandMaster", "level": 128, "mask": [0] },
+        { "t": 1, "expect": [[0, 64]], "under": [[0, 128]] }
       ]
     }
   ]

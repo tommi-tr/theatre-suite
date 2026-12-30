@@ -1,7 +1,8 @@
+import { overlay, pretendSound, SILENCE, type Sound } from "@theatre-suite/light-code";
 import { crossfadeAt, transitionDuration, type FadeLayout } from "./crossfade";
 import { UNIVERSE_SIZE } from "./types";
 import { cleanSeconds, cleanTransition } from "./enginePayload";
-import { UNIVERSE_NUMBER, type EngineLayout, type EngineTransition, type FadePayload } from "./engine";
+import { UNIVERSE_NUMBER, type EngineFx, type EngineLayout, type EngineTransition, type FadePayload } from "./engine";
 import type { ConnectRequest, DmxApi, DmxDevice, DmxLive, DmxStatus, LinkState, MasterState, TestState } from "./dmxApi";
 
 /**
@@ -11,6 +12,7 @@ import type { ConnectRequest, DmxApi, DmxDevice, DmxLive, DmxStatus, LinkState, 
  *
  * Layers: playback (setUniverse / fadeTo, pause, resume, stopFade) → output master (Grand Master and Fade to
  * black on the intensity mask, Blackout) → test pattern (replaces everything while active).
+ * A dynamic memory is an effect over some channels of the playback (`EngineFx`), worked out at every frame.
  * value = floor(v × gm/255 × ftb + 0.5), as in the engine.
  */
 
@@ -18,17 +20,49 @@ export const SIM_PERIOD = 1 / 40;
 export const TEST_STEP = 1.5;
 export const TEST_RISE = 0.5;
 
-interface RunningFade {
-  id: number;
-  from: Uint8Array;
-  to: Uint8Array;
+interface Running {
+  fx: EngineFx;
+  since: number;
+}
+
+/** Still values, with an effect over some of them. */
+interface Look {
+  base: Uint8Array;
+  fx: Running | null;
+}
+
+/** Two sources, and how far from one to the other. `shape`: see core.rs. */
+interface Mix {
+  from: Source;
+  to: Look;
+  shape: { from: Uint8Array; to: Uint8Array };
   tr: EngineTransition;
   layout: FadeLayout;
   elapsed: number;
+}
+type Source = Look | Mix;
+
+interface RunningFade {
+  id: number;
+  mix: Mix;
   total: number;
   paused: boolean;
 }
 
+const MAX_DEPTH = 6;
+const isMix = (s: Source): s is Mix => "from" in s;
+const still = (base: Uint8Array): Look => ({ base, fx: null });
+const depth = (s: Source): number => (isMix(s) ? 1 + depth(s.from) : 0);
+const effects = (s: Source): Running[] => (isMix(s) ? [...effects(s.from), ...effects(s.to)] : s.fx ? [s.fx] : []);
+
+function valuesOf(s: Source, now: number, sound: Sound): Uint8Array {
+  if (isMix(s)) return crossfadeAt(valuesOf(s.from, now, sound), valuesOf(s.to, now, sound), s.elapsed, { ...s.tr, autoFollow: false }, s.layout, s.shape);
+  const out = new Uint8Array(s.base);
+  return s.fx ? overlay(s.fx.fx.program, Math.max(0, now - s.fx.since), sound, out) : out;
+}
+
+/** A fade kept where it is; still values if nothing moves in it. */
+const halfway = (m: Mix, now: number, sound: Sound): Source => (effects(m).length === 0 || depth(m.from) >= MAX_DEPTH ? still(valuesOf(m, now, sound)) : m);
 
 function toLayout(l: EngineLayout): FadeLayout {
   const intensity = new Uint8Array(UNIVERSE_SIZE).fill(1);
@@ -46,7 +80,8 @@ const bytes = (v: ArrayLike<number>) => {
 
 /** Mirror of the Rust `Core`: pure, driven by `advance(now)` (seconds). */
 export class SimCore {
-  private playback: Uint8Array = new Uint8Array(UNIVERSE_SIZE);
+  private playback: Source = still(new Uint8Array(UNIVERSE_SIZE));
+  private sound: Sound = SILENCE;
   private fade: RunningFade | null = null;
   private lastFadeId = 0;
   private doneId = 0;
@@ -63,7 +98,7 @@ export class SimCore {
     const dt = this.now !== null && now > this.now ? now - this.now : 0;
     if (this.now === null || now > this.now) this.now = now;
     if (dt > 0) {
-      if (this.fade && !this.fade.paused) this.fade.elapsed += dt;
+      if (this.fade && !this.fade.paused) this.fade.mix.elapsed += dt;
       if (this.ftbLevel !== this.ftbTarget) {
         const step = this.ftbRate * dt;
         this.ftbLevel = this.ftbLevel < this.ftbTarget ? Math.min(this.ftbTarget, this.ftbLevel + step) : Math.max(this.ftbTarget, this.ftbLevel - step);
@@ -74,17 +109,31 @@ export class SimCore {
   }
 
   private finishIfDone() {
-    if (this.fade && this.fade.elapsed >= this.fade.total) {
-      this.playback = this.fade.to;
+    if (this.fade && this.fade.mix.elapsed >= this.fade.total) {
+      this.playback = this.fade.mix.to;
       this.doneId = this.fade.id;
       this.fade = null;
     }
   }
 
   playbackNow(): Uint8Array {
-    if (!this.fade) return new Uint8Array(this.playback);
-    const f = this.fade;
-    return crossfadeAt(f.from, f.to, f.elapsed, { ...f.tr, autoFollow: false }, f.layout);
+    return valuesOf(this.fade?.mix ?? this.playback, this.now ?? 0, this.sound);
+  }
+
+  setSound(s: Sound) {
+    this.sound = s;
+  }
+
+  /** Is some effect on stage listening to the sound? */
+  listens(): boolean {
+    return effects(this.fade?.mix ?? this.playback).some((r) => r.fx.program.sound);
+  }
+
+  /** An effect that goes on if it is already there, or starts at `start`. */
+  private running(fx: EngineFx | null | undefined, start: number): Running | null {
+    if (!fx?.program.outs.length) return null;
+    const same = fx.restart ? undefined : effects(this.fade?.mix ?? this.playback).findLast((r) => r.fx.key === fx.key);
+    return { fx, since: same?.since ?? start };
   }
 
   frame(): Uint8Array {
@@ -103,18 +152,28 @@ export class SimCore {
     return out;
   }
 
-  setUniverse(values: ArrayLike<number>) {
+  setUniverse(values: ArrayLike<number>, fx?: EngineFx | null) {
+    const running = this.running(fx, this.now ?? 0);
     this.fade = null;
-    this.playback = bytes(values);
+    this.playback = { base: bytes(values), fx: running };
   }
 
-  fadeTo(target: ArrayLike<number>, tr: EngineTransition, layout: EngineLayout, id = 0): number {
-    const from = this.playbackNow();
+  fadeTo(target: ArrayLike<number>, tr: EngineTransition, layout: EngineLayout, id = 0, fx?: EngineFx | null): number {
+    const now = this.now ?? 0;
+    const t = cleanTransition(tr);
+    const running = this.running(fx, now + t.delay);
+    const base = bytes(target);
+    const shape = { from: this.playbackNow(), to: new Uint8Array(base) };
+    // What moves by itself is never "at 0" nor "the same as before" (core.rs).
+    for (const r of effects(this.fade?.mix ?? this.playback)) for (const o of r.fx.program.outs) shape.from[o.ch] = 1;
+    for (const o of running?.fx.program.outs ?? []) {
+      shape.from[o.ch] = Math.min(254, shape.from[o.ch]);
+      shape.to[o.ch] = 255;
+    }
+    const from = this.fade ? halfway(this.fade.mix, now, this.sound) : this.playback;
     const fid = id || this.lastFadeId + 1;
     this.lastFadeId = Math.max(this.lastFadeId, fid);
-    this.playback = new Uint8Array(from);
-    const t = cleanTransition(tr);
-    this.fade = { id: fid, from, to: bytes(target), tr: t, layout: toLayout(layout), elapsed: 0, total: transitionDuration(t), paused: false };
+    this.fade = { id: fid, mix: { from, to: { base, fx: running }, shape, tr: t, layout: toLayout(layout), elapsed: 0 }, total: transitionDuration(t), paused: false };
     this.finishIfDone();
     return fid;
   }
@@ -129,7 +188,7 @@ export class SimCore {
 
   stopFade() {
     if (!this.fade) return;
-    this.playback = this.playbackNow();
+    this.playback = halfway(this.fade.mix, this.now ?? 0, this.sound);
     this.fade = null;
   }
 
@@ -170,7 +229,7 @@ export class SimCore {
 
   fadeState() {
     const f = this.fade;
-    if (f) return { id: f.id, active: true, paused: f.paused, progress: f.total > 0 ? Math.min(1, Math.max(0, f.elapsed / f.total)) : 1, elapsed: Math.min(f.elapsed, f.total), total: f.total, doneId: this.doneId };
+    if (f) return { id: f.id, active: true, paused: f.paused, progress: f.total > 0 ? Math.min(1, Math.max(0, f.mix.elapsed / f.total)) : 1, elapsed: Math.min(f.mix.elapsed, f.total), total: f.total, doneId: this.doneId };
     return { id: this.lastFadeId, active: false, paused: false, progress: this.doneId > 0 ? 1 : 0, elapsed: 0, total: 0, doneId: this.doneId };
   }
 
@@ -240,6 +299,8 @@ export function createSimDmx(opts: SimOptions = {}): SimDmx {
   const tick = (at?: number) => {
     const now = at ?? clock();
     core.advance(now);
+    // Nothing can be heard here: a song that is not there.
+    core.setSound(pretendSound(now));
     const frame = core.frame();
     if (sending()) {
       framesSent++;
@@ -317,10 +378,10 @@ export function createSimDmx(opts: SimOptions = {}): SimDmx {
         if (sending()) tick();
       }),
     disconnect: () => act(() => setStatus({ state: "idle" })),
-    setUniverse: (values, universe) => inUniverse(universe, () => core.setUniverse(values)),
+    setUniverse: (values, fx, universe) => inUniverse(universe, () => core.setUniverse(values, fx)),
     fadeTo: (p: FadePayload) => {
       let id = 0;
-      return inUniverse(p.universe, () => (id = core.fadeTo(p.target, p.transition, p.layout))).then(() => id);
+      return inUniverse(p.universe, () => (id = core.fadeTo(p.target, p.transition, p.layout, 0, p.fx))).then(() => id);
     },
     pause: () => act(() => core.pause()),
     resume: () => act(() => core.resume()),

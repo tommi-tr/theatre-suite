@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { EngineFx } from "@theatre-suite/show-files/granvelo/engine";
 import { transitionDuration } from "../model/crossfade";
 import { dmxApi, isDemo, type ConnectRequest, type DmxApi, type DmxDevice, type DmxLive, type DmxStatus, type FadePayload } from "../lib/dmx";
 import { useSettings, type Settings } from "./settings";
@@ -43,7 +44,8 @@ interface OutputStore {
   useSimulated: () => Promise<void>;
   disconnect: () => Promise<void>;
   setProblemOpen: (open: boolean) => void;
-  setUniverse: (values: ArrayLike<number>) => Promise<void>;
+  /** Values at once, with the effect of a dynamic memory over them (none = the effect there was ends). */
+  setUniverse: (values: ArrayLike<number>, fx?: EngineFx | null) => Promise<void>;
   fadeTo: (payload: FadePayload) => Promise<number>;
   pause: () => Promise<void>;
   resume: () => Promise<void>;
@@ -137,7 +139,7 @@ export const useOutput = create<OutputStore>((set, get) => ({
     await (await api()).disconnect();
   },
   setProblemOpen: (problemOpen) => set({ problemOpen }),
-  setUniverse: async (values) => (await api()).setUniverse(values),
+  setUniverse: async (values, fx) => (await api()).setUniverse(values, fx),
   fadeTo: async (payload) => (await api()).fadeTo(payload),
   pause: async () => (await api()).pause(),
   resume: async () => (await api()).resume(),

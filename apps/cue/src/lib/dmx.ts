@@ -39,7 +39,7 @@ export const tauriDmx: DmxApi = {
   listDevices: () => invoke<DmxDevice[]>("dmx_list_devices"),
   connect: (request) => invoke("dmx_connect", { request }),
   disconnect: () => invoke("dmx_disconnect"),
-  setUniverse: (values, universe = UNIVERSE_NUMBER) => invoke("dmx_set_universe", { values: asBytes(values), universe }),
+  setUniverse: (values, fx = null, universe = UNIVERSE_NUMBER) => invoke("dmx_set_universe", { values: asBytes(values), fx, universe }),
   fadeTo: (p) => invoke<number>("dmx_fade_to", fadeToArgs(p)),
   pause: () => invoke("dmx_pause"),
   resume: () => invoke("dmx_resume"),
