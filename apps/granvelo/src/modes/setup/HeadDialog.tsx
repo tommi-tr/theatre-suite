@@ -283,7 +283,7 @@ function Calibrate({ fixture: f, run }: { fixture: Fixture; run: Run }) {
               <p>{t("You point the head at the corners of the stage, one after the other: nothing to put on the floor. Three are enough, the fourth makes it a little more precise.")}</p>
               <p className="gv-note">
                 <Icon name="info" size={14} />
-                <span>{t("In the drawing the stage is {w} × {d} m. If the real one is different, correct it first in Setup: the calibration counts on it.", { w: fmtNum(doc.stage.width, lang), d: fmtNum(doc.stage.depth, lang) })}</span>
+                <span>{t("In the drawing the stage is {w} × {d} m. If the real one is different, correct it first in the Stage page: the calibration counts on it.", { w: fmtNum(doc.stage.width, lang), d: fmtNum(doc.stage.depth, lang) })}</span>
               </p>
               <details className="gv-cal__other" open={!usual}>
                 <summary>{t("A corner cannot be seen? Use other places")}</summary>

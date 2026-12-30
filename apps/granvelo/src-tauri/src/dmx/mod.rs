@@ -23,7 +23,7 @@ pub fn start(app: AppHandle) -> DmxEngine {
 
 type Engine<'a> = tauri::State<'a, DmxEngine>;
 
-/// The serial ports of this computer, with the engine's guess (Settings → Uscita DMX).
+/// The serial ports of this computer, with the engine's guess (Connections → DMX cable).
 #[tauri::command(async)]
 pub fn dmx_list_devices(engine: Engine<'_>) -> Vec<DeviceInfo> {
     engine.list_devices()

@@ -3,7 +3,6 @@ import type { Dict } from "@theatre-suite/core";
 /** Italian: what came with Granvelo 0.7.0 (controller, new light plot). */
 export const itV09: Dict = {
   Controller: "Controller",
-  "{name} connected": "{name} collegato",
   "No controller seen": "Nessun controller visto",
   "Connect it by USB or Bluetooth and press any button on it.": "Collegalo con USB o Bluetooth e premi un tasto qualsiasi.",
   "Last button: {b}": "Ultimo tasto: {b}",

@@ -36,8 +36,28 @@
   flex: 1;
   min-width: 0;
 }
-.gv-dstage__view--plan {
+.gv-dstage__view + .gv-dstage__view {
   border-left: 1px solid var(--border);
+}
+/* The strip above the preview: view, groups and Main; Blind next to the window of the live stage. */
+.gv-deskstrip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.gv-blindlive {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.gv-blindlive__seg[data-blind] .ts-seg__btn[aria-pressed="true"] {
+  color: var(--pre);
+  background: var(--pre-soft);
+  box-shadow: inset 0 0 0 1px var(--pre-line);
 }
 .gv-desk__faders {
   flex-grow: 0;
@@ -45,6 +65,66 @@
   min-width: 0;
   min-height: 140px;
   display: flex;
+  flex-direction: column;
+}
+/* Copying a light or some faders. */
+.gv-copybar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  border-bottom: 1px solid var(--border);
+}
+.gv-copybar[data-on] {
+  background: var(--go-soft);
+}
+.gv-copybar__hint {
+  min-width: 0;
+  color: var(--text-3);
+}
+.gv-lcard {
+  position: relative;
+}
+.gv-lcard[data-copy="to"] {
+  border: 1px dashed var(--go);
+}
+.gv-lcard[data-copy="no"] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.gv-lcard[data-copy="from"] {
+  pointer-events: none;
+}
+.gv-lcard__copy {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 4px 8px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--go-ink);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: copy;
+}
+.gv-lcard__copy span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--go);
+}
+.gv-lcard__copy:hover {
+  background: color-mix(in srgb, var(--go) 14%, transparent);
 }
 .gv-desk__faders > .gv-faders {
   flex: 1;
@@ -123,12 +203,6 @@
 .gv-blindband__text {
   min-width: 0;
   color: var(--text);
-}
-.gv-blindbtn.ts-btn--on,
-.gv-blindbtn.ts-btn--on:hover {
-  color: var(--pre);
-  background: var(--pre-soft);
-  box-shadow: inset 0 0 0 1px var(--pre-line);
 }
 
 /* ---------- Faders area ---------- */
@@ -278,6 +352,28 @@
   border-radius: 3px;
   background: var(--text);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+/* The label and the number of a fader, when they choose it to be copied. */
+.gv-fader__pick {
+  flex: none;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gv-fader__pick:hover {
+  background: var(--surface-3);
+}
+.gv-fader__pick[aria-pressed="true"] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 .gv-fader__label {
   flex: none;
@@ -484,8 +580,60 @@
 
 .gv-picker {
   flex: none;
-  padding-bottom: 10px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--border);
+}
+.gv-picker > .ts-seg {
+  margin: 0 14px;
+}
+.gv-picker > .ts-btn {
+  margin: 0 14px;
+}
+.gv-picker__hint {
+  margin: 8px 14px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.gv-picker__swatch:disabled,
+.gv-picker__add:disabled,
+.gv-picker__custom[data-disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+.gv-picker__points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 1px 14px;
+}
+.gv-picker__point {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.gv-picker__point:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.gv-picker__point[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.gv-picker__point:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .gv-picker__row {
   display: flex;

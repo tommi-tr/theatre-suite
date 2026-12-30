@@ -68,6 +68,9 @@
   stroke: var(--gv-stage-edge);
   stroke-linecap: round;
 }
+.gv-stage2d__truss.is-selected line {
+  stroke: var(--accent);
+}
 .gv-stage2d__truss .gv-stage2d__trusshit {
   stroke: transparent;
 }

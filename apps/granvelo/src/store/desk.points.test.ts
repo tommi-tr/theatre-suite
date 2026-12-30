@@ -128,4 +128,23 @@ describe("a tied head that is moved in the drawing", () => {
     useDoc.getState().undo();
     expect(row()).toEqual(was);
   });
+
+  it("copying a tied head copies the point, not its pan and tilt; undo is one step", () => {
+    const other = { ...head, id: "h9", number: 9, address: 60, position: { x: -3, y: 5, z: 4 } };
+    useDoc.getState().change((d) => ({ ...d, fixtures: [...d.fixtures, other] }));
+    desk().tie(["h1"], lectern);
+    const before = desk().values.h9;
+    expect(desk().copyTo("h1", null, "p2")).toBe("no");
+    expect(desk().copyTo("h1", null, "h9")).toBe("ok");
+    expect(desk().ties).toEqual({ h1: lectern, h9: lectern });
+    expect(desk().values.h9[DIM]).toBe(desk().values.h1[DIM]);
+    expect(desk().values.h9[PAN]).not.toBe(desk().values.h1[PAN]);
+    expect(headLooksAt(doc().fixtures[2], doc(), desk().values.h9)!.x).toBeCloseTo(-2, 1);
+    desk().undo();
+    expect(desk()).toMatchObject({ ties: { h1: lectern }, values: { h9: before } });
+    // Only the dimmer: the head stays where it is.
+    expect(desk().copyTo("h1", [DIM], "h9")).toBe("ok");
+    expect(desk().ties).toEqual({ h1: lectern });
+    expect(desk().values.h9[PAN]).toBe(before[PAN]);
+  });
 });

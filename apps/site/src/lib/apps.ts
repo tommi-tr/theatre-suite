@@ -118,10 +118,10 @@ export const APPS: AppInfo[] = [
     role: "Le luci",
     accent: "#a3218a",
     accentDark: "#f06fcf",
-    summary: "Il banco luci: memorie, fader, uscita DMX.",
+    summary: "Il banco luci sul computer: dal disegno del palco al GO.",
     about: [
-      "Prepari le luci dello spettacolo in memorie e le mandi in scena dal banco o in modalità Show.",
-      "Con Blind modifichi una memoria senza che il palco cambi. L'uscita DMX passa da un cavo USB.",
+      "Disegni il palco, ci metti le luci e dai a ognuna il suo indirizzo DMX. Poi al banco crei le memorie, le metti in sequenza e la sera le mandi in scena con un GO.",
+      "Con Blind modifichi una memoria senza che il palco cambi, e il palco dal vivo si può tenere in una finestra a parte. Le luci si collegano con un cavo USB-DMX e si comandano anche dal telefono o con un controller.",
     ],
     logo: {
       stroke: 6.4,
@@ -130,7 +130,7 @@ export const APPS: AppInfo[] = [
         { d: "M20 62H36M42 34H58M64 50H80", color: "#c2349f" },
       ],
     },
-  en: { role: "Lighting", summary: "The lighting desk: memories, faders, DMX output.", about: ["You prepare the lighting of the show in memories and send them on stage from the desk or in Show mode.", "With Blind you edit a memory without the stage changing. The DMX output goes through a USB cable."] },
+  en: { role: "Lighting", summary: "The lighting desk on your computer: from the drawing of the stage to the GO.", about: ["You draw the stage, put the lights on it and give each one its DMX address. Then at the desk you make the memories, put them in sequence, and on the night you send them on stage with a GO.", "With Blind you edit a memory without the stage changing, and the live stage can stay in a window of its own. The lights are connected with a USB-DMX cable and can also be run from your phone or with a controller."] },
   },
   {
     slug: "video",

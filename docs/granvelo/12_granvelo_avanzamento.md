@@ -5,6 +5,18 @@
 ## Stato
 **Granvelo 0.9.3** (novità qui sotto; stabile **solo per Windows**, il Mac è fermo alla 0.7.0 e riprende dopo le prossime novità, per scelta di Tommaso). Prima: 0.9.2, 0.9.1 e 0.9.0, Beta provate da Tommaso su Windows. Storia: 0.6.0 sul ramo `granvelo-dev`. **Tutte le fasi (D, 0–5) sono fatte.** 322 test dell'interfaccia verdi in locale. Formato `.granvelo` **1**, mai cambiato. Provata dall'utente su Windows reale e con il cavo USB-DMX (dicembre 2026).
 
+## Prossima versione, non ancora numerata: sei pagine (30/12/2026; provata nel browser con l'uscita simulata, non su Windows né con luci vere)
+- **Sei pagine in alto al posto di Allestimento · Banco · Show**: Palco, Luci, Indirizzi, Banco, Sequenza, Show (Ctrl 1–6). Sono fasi, non passi obbligati: ciò che si cambia in una vale in tutte. In alto restano solo i pulsanti sempre attivi. Un punto ambra su Indirizzi avvisa di luci senza indirizzo o in conflitto.
+- **Connessioni** (in alto a sinistra): cavo DMX, telefono, controller e uscita simulata nello stesso posto; tolte dalle Impostazioni. Si dice sempre "controller"; le marche compaiono solo dove si scelgono i simboli dei tasti e nei passi del Bluetooth.
+- **Palco**: colonna a sinistra con misure, americane, scenografia, punti. Le americane nascono e si tolgono solo qui: trascinare una luce non ne crea più. `Canc` elimina ciò che è scelto.
+- **Luci**: elenco, aggiunta, posizione (Posiziona / Orienta), gruppi.
+- **Indirizzi**: mappa o schema luci, "Numera a clic", canali, taratura delle teste, Controllo luci, stampa. **Prova questa luce**: i suoi canali come fader, senza toccare le memorie; parte dal primo fader toccato e lasciando la luce o la pagina il palco torna com'era (`LightTest.tsx`, `trialUniverse`).
+- **Banco**: sopra l'anteprima si sceglie da dove guardare (pubblico, dall'alto, tutte e due, 3D), Gruppi e Main, e a destra **Dal vivo | Blind** accanto a **Finestra palco dal vivo**. **Copia**: clic sul nome = tutta la luce (solo su luci uguali), clic sulla scritta sotto un fader = solo quello (Ctrl: più di uno, su ogni luce che ha quei canali); poi clic sulle luci di arrivo, Esc finisce (`copy.ts`, `CopyBar.tsx`). A destra **Colore | Punti**: un clic manda lì le teste selezionate.
+- **Sequenza**: pagina propria. Una sola sequenza per spettacolo (deciso da Tommaso: per averne altre si copia il file).
+- **Show**: Controllo luci e Lock nella riga del GO; Dal vivo | Blind e finestra del palco nella riga del banco.
+- **Le memorie seguono le luci** quando si cambia un indirizzo. I file che le ricordavano per canale si convertono all'apertura; i valori su canali che nessuna luce usa si perdono. Tolta l'impostazione "Le memorie ricordano".
+- **Da provare**: tutto su Windows; "Prova questa luce" con il cavo e luci vere; uno spettacolo vero già fatto, controllando le memorie dopo l'apertura.
+
 ## Novità della 0.9.3 (30/12/2026; nate dalla prova della 0.9.2, provate nel browser)
 - **Striscia dello Show**: le schede si spostano tutte di un posto, nello stesso verso, e non si incrociano più. Quando la memoria pronta non è la vicina ("Dall'inizio", una scelta a mano) la striscia resta ferma e la transizione si riempie tra "In onda" e "Pronta". Prima, con la stessa memoria due volte nella striscia, restavano schede vecchie sotto le nuove (`stripStep` in `Nastro.tsx`).
 - **Uscire dall'emergenza**: `E` `E` anche per tornare allo spettacolo, scritto sul pulsante rosso. Per 1,5 secondi dopo l'ultima pressione che l'ha accesa `E` non conta: premerlo tante volte di fretta non la spegne.
@@ -84,11 +96,11 @@
 - **Palco 3D**: assi X Y Z in un angolo che girano col palco; tenendo premuto X, Y o Z mentre si sposta o si orienta una luce quella coordinata resta ferma.
 - **Controller PlayStation**: prima versione, completata nella 0.7.0.
 
-## Allestimento (fasi 1, 2 e 5)
+## Allestimento (fasi 1, 2 e 5; ora diviso nelle pagine Palco, Luci e Indirizzi)
 - Elenco luci per posizione, proprietà, indirizzi con conflitti in ambra, **Numera a clic**, mappa dei 512 canali, Controllo luci.
 - **Palco 3D** (three.js 0.187.0, caricato solo quando serve, ridisegnato solo quando cambia qualcosa) con viste Prospettiva / Pianta / Frontale; ripiego 2D automatico senza WebGL. Il palco è sempre scuro.
-- Strumenti **Sposta** (luci e, dalla 0.6.0, **americane**: un passo di Annulla per trascinamento), **Orienta**, **Scenografia**. **Selezione a riquadro**: Maiusc o Ctrl + trascina nel 3D, trascina e basta nel 2D. Le americane automatiche rimaste vuote dopo un trascinamento si tolgono da sole.
-- Soglie del trascinamento: sotto 0,5 m la luce va a terra; zona alta da max(2 m, 60% dell'altezza): un'americana entro 0,6 m di profondità e 1 m di altezza la aggancia, altrimenti sopra il palco ne nasce una nuova; in sala resta fluttuante.
+- Strumenti **Sposta** (luci e, dalla 0.6.0, **americane**: un passo di Annulla per trascinamento), **Orienta**, **Scenografia**. **Selezione a riquadro**: Maiusc o Ctrl + trascina nel 3D, trascina e basta nel 2D.
+- Soglie del trascinamento: sotto 0,5 m la luce va a terra; zona alta da max(2 m, 60% dell'altezza): un'americana entro 0,6 m di profondità e 1 m di altezza la aggancia, altrimenti resta fluttuante (le americane si creano nella pagina Palco).
 - **Scenografia per memoria**: Scenografia → "Scenografia di una memoria": i pezzi entrano, escono e si spostano memoria per memoria (il formato 1 lo prevedeva già). Si modifica in Allestimento, non dal Banco.
 - **Stampe per gli elettricisti** (pulsante "Stampa" e File → Stampa…): anteprima con Tutti / Schema / Elenco (dettaglio nelle novità della 0.7.0), stampa di sistema ("Microsoft Print to PDF" per il PDF).
 - **Dettaglio dell'anteprima**: Essenziale, Media, **Alta** (ombre della scenografia, fasci come nel fumo, alogeni più caldi quando si abbassano), **Automatica** (misura breve: al massimo 30 immagini o 2,5 s, su un palco di prova; sceglie il livello, lo salva sul computer, "Misura di nuovo" nelle Impostazioni).

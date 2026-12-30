@@ -3,7 +3,7 @@ import { parse, serialize } from "./file";
 import { aimHead, guessHead, aimRow, headDirection, headLooksAt, headModel, isHead, readHeadPosition, recalcTies, solveCalibration, withHeadPosition, type HeadModel } from "./heads";
 import { captureState, setMemoryBinding, stateValues } from "./memories";
 import { docWith, light } from "./testkit";
-import type { Memory, Vec3 } from "./types";
+import { DEFAULT_DOC_SETTINGS, type Memory, type Vec3 } from "./types";
 
 const DEG = Math.PI / 180;
 const at = (x: number, y: number, z = 0): Vec3 => ({ x, y, z });
@@ -119,7 +119,7 @@ describe("calibration", () => {
 
 describe("points of the stage in the memories", () => {
   const point = (id: string, p: Vec3) => ({ id, name: id, position: p });
-  const start = docWith([head], { points: [point("lectern", at(-2, 1, 1.5)), point("desk", at(2, 4, 1))], memories: [mem("m1", 1, { h1: "lectern" }), mem("m2", 2), mem("m3", 3, { h1: "desk" })], sequence: ["m1", "m2", "m3"] });
+  const start = docWith([head], { points: [point("lectern", at(-2, 1, 1.5)), point("desk", at(2, 4, 1))], memories: [mem("m1", 1, { h1: "lectern" }), mem("m2", 2), mem("m3", 3, { h1: "desk" })], sequence: ["m1", "m2", "m3"], settings: { ...DEFAULT_DOC_SETTINGS, memoryBinding: "address" } });
 
   for (const binding of ["address", "fixture"] as const)
     it(`only the memories tied to the point change (${binding})`, () => {

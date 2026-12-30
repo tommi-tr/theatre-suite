@@ -17,7 +17,6 @@ export const itV12: Dict = {
   "Front left corner": "Angolo davanti a sinistra",
   "Front right corner": "Angolo davanti a destra",
   "Goes through the lights, in the order of their numbers.": "Scorre le luci, in ordine di numero.",
-  "In the drawing the stage is {w} × {d} m. If the real one is different, correct it first in Setup: the calibration counts on it.": "Nel disegno il palco è {w} × {d} m. Se quello vero è diverso, prima correggilo in Allestimento: la taratura si basa su queste misure.",
   "It is a lot: check the corners, the measures of the stage, the travels and where the light is in the drawing, then do it again.": "È tanto: controlla gli angoli, le misure del palco, le corse e la posizione della luce nel disegno, poi rifai la taratura.",
   "It is on the corner": "È sull'angolo",
   "Keeps the colour light {n} has now in the palette of this show": "Tiene il colore che la luce {n} ha adesso nella tavolozza di questo spettacolo",

@@ -592,42 +592,19 @@ export function lightsToSync(doc: Pick<GranveloDoc, "fixtures">, id: Id): Id[] {
 /* ------------------------------------------------------------------ */
 
 /**
- * "Sposta" on the stage: each light goes to the point given (metres) and is hung, left floating or put on the floor
- * by the rules of `resolveDrop` (stage/geometry.ts): a truss nearby catches it, a light left high over the stage where
- * there is no truss creates one (the next lights of the same drop are caught by it), near the floor it stands on the
- * floor. The aim does not change. One call = one step of undo.
+ * "Sposta" on the stage: each light goes to the point given (metres) and is hung, left floating or put on the floor by the
+ * rules of `resolveDrop` (stage/geometry.ts): a truss nearby catches it, near the floor it stands on the floor. The aim does
+ * not change. One call = one step of undo.
  */
-export function dropLights(doc: GranveloDoc, moves: { id: Id; to: Vec3 }[]): { doc: GranveloDoc; newTrusses: Id[] } {
+export function dropLights(doc: GranveloDoc, moves: { id: Id; to: Vec3 }[]): GranveloDoc {
   let d = doc;
-  const newTrusses: Id[] = [];
   for (const m of moves) {
     const f = d.fixtures.find((x) => x.id === m.id);
     if (!f || ![m.to.x, m.to.y, m.to.z].every(Number.isFinite)) continue;
-    const drop = resolveDrop(d, f.mount, m.to);
-    let mount: Mount;
-    let position = drop.position;
-    if (drop.mount.kind === "newTruss") {
-      const made = addTruss(d, { y: drop.mount.y, z: drop.mount.z });
-      d = made.doc;
-      newTrusses.push(made.id);
-      mount = { kind: "truss", trussId: made.id };
-      position = { ...position, y: round2(drop.mount.y), z: round2(drop.mount.z) };
-    } else mount = drop.mount;
+    const { mount, position } = resolveDrop(d, f.mount, m.to);
     d = { ...d, fixtures: d.fixtures.map((x) => (x.id === m.id ? { ...x, mount, position } : x)) };
   }
-  return { doc: dropEmptiedTrusses(doc, d), newTrusses };
-}
-
-/**
- * Takes away the trusses with an automatic name (never the ones the user named) that had lights in `before` and have
- * none in `after`: a truss that was born from a drop disappears when its lights are dragged away. A truss that was
- * already empty is kept (it was made on purpose).
- */
-export function dropEmptiedTrusses(before: GranveloDoc, after: GranveloDoc): GranveloDoc {
-  const hung = (d: GranveloDoc, id: Id) => d.fixtures.some((f) => f.mount.kind === "truss" && f.mount.trussId === id);
-  const gone = after.trusses.filter((t) => t.name === null && hung(before, t.id) && !hung(after, t.id)).map((t) => t.id);
-  if (gone.length === 0) return after;
-  return { ...after, trusses: after.trusses.filter((t) => !gone.includes(t.id)) };
+  return d;
 }
 
 /** "Orienta": the aim point of each light given (metres). */

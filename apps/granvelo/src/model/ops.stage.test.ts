@@ -14,25 +14,17 @@ describe("dropLights", () => {
     const { doc, id } = base();
     const before = doc.fixtures[0].aim;
     const r = dropLights(doc, [{ id: "f1", to: { x: 1, y: 1.8, z: 4.4 } }]);
-    const f = r.doc.fixtures.find((x) => x.id === "f1")!;
+    const f = r.fixtures.find((x) => x.id === "f1")!;
     expect(f.mount).toEqual({ kind: "truss", trussId: id });
     expect(f.position).toEqual({ x: 1, y: 1.5, z: 4.5 });
     expect(f.aim).toEqual(before);
-    expect(r.newTrusses).toEqual([]);
   });
 
-  it("high over the stage with no truss: one new truss, shared by the lights of the same drop", () => {
+  it("high over the stage with no truss near it floats: trusses are made in Palco, not by a drop", () => {
     const { doc } = base();
-    const r = dropLights(doc, [
-      { id: "f1", to: { x: -1, y: 4, z: 4.2 } },
-      { id: "f2", to: { x: 1, y: 4.2, z: 4.3 } },
-    ]);
-    expect(r.newTrusses).toHaveLength(1);
-    expect(r.doc.trusses).toHaveLength(2);
-    const [a, b] = ["f1", "f2"].map((id) => r.doc.fixtures.find((x) => x.id === id)!);
-    expect(a.mount).toEqual({ kind: "truss", trussId: r.newTrusses[0] });
-    expect(b.mount).toEqual(a.mount);
-    expect(b.position.y).toBe(4);
+    const d = dropLights(doc, [{ id: "f1", to: { x: -1, y: 4, z: 4.2 } }]);
+    expect(d.trusses).toBe(doc.trusses);
+    expect(d.fixtures[0]).toMatchObject({ mount: { kind: "floating" }, position: { x: -1, y: 4, z: 4.2 } });
   });
 
   it("near the floor on the floor, elsewhere floating; other lights untouched", () => {
@@ -41,38 +33,19 @@ describe("dropLights", () => {
       { id: "f1", to: { x: 0, y: 2, z: 0.3 } },
       { id: "f2", to: { x: 0, y: -3, z: 5 } },
     ]);
-    expect(r.doc.fixtures[0]).toMatchObject({ mount: { kind: "floor" }, position: { x: 0, y: 2, z: 0 } });
-    expect(r.doc.fixtures[1]).toMatchObject({ mount: { kind: "floating" }, position: { x: 0, y: -3, z: 5 } });
-    expect(r.doc.fixtures[2]).toBe(doc.fixtures[2]);
+    expect(r.fixtures[0]).toMatchObject({ mount: { kind: "floor" }, position: { x: 0, y: 2, z: 0 } });
+    expect(r.fixtures[1]).toMatchObject({ mount: { kind: "floating" }, position: { x: 0, y: -3, z: 5 } });
+    expect(r.fixtures[2]).toBe(doc.fixtures[2]);
   });
 
-  it("an automatic truss left empty by the drag disappears; a named one or one that was already empty stays", () => {
-    const { doc, id } = base();
-    const hung = dropLights(doc, [{ id: "f1", to: { x: 0, y: 1.5, z: 4.5 } }]).doc;
-    expect(hung.trusses).toHaveLength(1);
-    const moved = dropLights(hung, [{ id: "f1", to: { x: 0, y: -3, z: 5 } }]);
-    expect(moved.doc.trusses).toHaveLength(0);
-    // named: kept
-    const named = { ...hung, trusses: hung.trusses.map((t) => ({ ...t, name: "Ribalta" })) };
-    expect(dropLights(named, [{ id: "f1", to: { x: 0, y: -3, z: 5 } }]).doc.trusses).toHaveLength(1);
-    // already empty (made on purpose): kept when other lights are moved
-    const other = addTruss(doc, { y: 4, z: 4.5 }).doc;
-    expect(dropLights(other, [{ id: "f1", to: { x: 0, y: -3, z: 5 } }]).doc.trusses).toHaveLength(2);
-    expect(id).toBeTruthy();
-  });
-
-  it("moving a light from one truss to another leaves the first one only if it still has lights", () => {
-    const d0 = addTruss(base().doc, { y: 4, z: 4.5 });
-    const d1 = dropLights(d0.doc, [{ id: "f1", to: { x: 0, y: 1.5, z: 4.5 } }, { id: "f2", to: { x: 1, y: 1.5, z: 4.5 } }]).doc;
-    const r = dropLights(d1, [{ id: "f1", to: { x: 0, y: 4, z: 4.5 } }]);
-    expect(r.doc.trusses).toHaveLength(2);
-    const r2 = dropLights(r.doc, [{ id: "f2", to: { x: 1, y: 4, z: 4.5 } }]);
-    expect(r2.doc.trusses.map((t) => t.y)).toEqual([4]);
+  it("a truss left without lights stays", () => {
+    const hung = dropLights(base().doc, [{ id: "f1", to: { x: 0, y: 1.5, z: 4.5 } }]);
+    expect(dropLights(hung, [{ id: "f1", to: { x: 0, y: -3, z: 5 } }]).trusses).toHaveLength(1);
   });
 
   it("ignores unknown lights and impossible points", () => {
     const { doc } = base();
-    expect(dropLights(doc, [{ id: "nope", to: { x: 0, y: 0, z: 0 } }, { id: "f1", to: { x: NaN, y: 0, z: 0 } }]).doc).toBe(doc);
+    expect(dropLights(doc, [{ id: "nope", to: { x: 0, y: 0, z: 0 } }, { id: "f1", to: { x: NaN, y: 0, z: 0 } }])).toBe(doc);
   });
 });
 
@@ -86,7 +59,7 @@ describe("aims", () => {
   });
   it("resetAim gives back the default aim of the place (a truss light uses the truss)", () => {
     const { doc, id } = base();
-    const hung = dropLights(doc, [{ id: "f1", to: { x: 1, y: 1.5, z: 4.5 } }]).doc;
+    const hung = dropLights(doc, [{ id: "f1", to: { x: 1, y: 1.5, z: 4.5 } }]);
     const d = resetAim(setAims(hung, { f1: { x: 3, y: 3, z: 3 }, f3: { x: 0, y: 0, z: 0 } }), ["f1", "f3"]);
     expect(d.fixtures[0].aim).toEqual(defaultAim({ x: 1, y: 1.5, z: 4.5 }, { kind: "truss", trussId: id }, d.stage));
     expect(d.fixtures[2].aim).toEqual({ x: 4, y: 2, z: 1.2 });

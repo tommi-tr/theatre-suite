@@ -371,8 +371,15 @@ textarea {
   cursor: pointer;
   white-space: nowrap;
 }
-.ts-seg__btn:hover {
+.ts-seg__btn:hover:not(:disabled) {
   color: var(--text);
+}
+.ts-seg__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ts-seg__mark {
+  margin-left: -2px;
 }
 .ts-seg__btn[aria-pressed="true"] {
   background: var(--surface-3);

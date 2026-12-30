@@ -1,7 +1,8 @@
 # 14 — Sito: download, guide, prove online
 
-## Stato attuale (30 dicembre 2026, sito 0.10.4)
-- **0.10.4**: Cerca non attacca più le parole (`scripts/search-index.mjs`), i risultati hanno il nome della pagina, il pulsante dice "Cancella" e l'avviso di ricerca non disponibile è per chi visita.
+## Stato attuale (30 dicembre 2026, sito 0.10.5)
+- **0.10.5**: Cerca non attacca più le parole (`scripts/search-index.mjs`), i risultati hanno il nome della pagina, il pulsante dice "Cancella" e l'avviso di ricerca non disponibile è per chi visita.
+- **0.10.4**: testi di Granvelo riscritti secondo il percorso dell'app (palco, luci, indirizzi, banco, sequenza, show). La riga in `changes.ts` si aggiunge quando esce la versione a sei pagine.
 - **0.10.3**: tutte le pagine hanno la stessa larghezza; dove c'è molto testo sta in due colonne, con righe corte.
 - **0.10.0**: **una sola pagina per scaricare e installare** (`/scarica/`: larga come le altre pagine; titolo e biglietto affiancati, poi tre passi; gli avvisi di Windows e Mac si aprono a richiesta, `#windows` e `#mac`, componente `InstallSteps.astro`). Le tre guide di installazione non hanno più pagine proprie (i vecchi indirizzi rimandano qui, `vercel.json`); "Guide" elenca solo le istruzioni delle app; dalla home è tolta la sezione con le guide. **Tema chiaro e scuro**: segue il computer, il pulsante accanto a IT/EN cambia e ricorda la scelta (`public/theme.js`, file esterno per le pagine con CSP). Sottotitoli larghi 34em (circa 70 caratteri). **SEO**: `sitemap.xml` (vuota finché `HIDDEN`), canonical e hreflang completi, anteprima per i link (`public/og.png`), dati strutturati su home e Domande, `noindex` sulle pagine vuote o di servizio.
 - **0.9.1**: nella home la sezione delle prove è tre righe di testo semplice accanto alla tabella in un riquadro bianco. Piè di pagina senza la riga sui caratteri. **Statistiche** (volute dall'utente il 30/12): Vercel Web Analytics, senza cookie, da `src/scripts/visits.ts`; manda solo l'indirizzo della pagina (via ciò che segue `?` e `#`) e **non si carica mai nelle pagine `tool`** (sessioni di prove: il link è una chiave). Lo dice la pagina Privacy.

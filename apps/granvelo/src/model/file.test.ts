@@ -17,8 +17,10 @@ function problemOf(text: string): string {
   return "ok";
 }
 
-/** The demo as raw JSON, to break it on purpose. */
-const raw = () => JSON.parse(serialize(demoDoc(), APP, NOW)) as Record<string, any>;
+/** A show whose memories remember the addresses, as in the files before 0.10. */
+const old = () => setMemoryBinding(demoDoc(), "address");
+/** It as raw JSON, to break it on purpose. */
+const raw = () => JSON.parse(serialize(old(), APP, NOW)) as Record<string, any>;
 
 describe("new document", () => {
   it("is an empty show on the default stage", () => {
@@ -26,7 +28,7 @@ describe("new document", () => {
     expect(d.title).toBe("Amleto");
     expect(d.stage).toEqual(DEFAULT_STAGE);
     expect(d.fixtures).toEqual([]);
-    expect(d.settings).toEqual({ memoryBinding: "address", defaultCrossfade: 3, emergencyMemoryId: null, emergencyLights: "white" });
+    expect(d.settings).toEqual({ memoryBinding: "fixture", defaultCrossfade: 3, emergencyMemoryId: null, emergencyLights: "white" });
     expect(newDocument().id).not.toBe(newDocument().id);
   });
   it("takes the stage size asked for", () => {
@@ -46,8 +48,8 @@ describe("file round trip", () => {
     expect(parse(text)).toEqual(doc);
   });
 
-  it("round-trips memories bound to the lights too", () => {
-    const doc = setMemoryBinding(demoDoc(), "fixture");
+  it("round-trips memories bound to the addresses too", () => {
+    const doc = old();
     expect(parse(serialize(doc, APP, NOW))).toEqual(doc);
   });
 
@@ -70,7 +72,7 @@ describe("file round trip", () => {
   });
 
   it("keeps the 512 values of a memory on one readable line", () => {
-    const text = serialize(demoDoc(), APP, NOW);
+    const text = serialize(old(), APP, NOW);
     expect(text).toMatch(/"dmx": \[\d+(, \d+){511}\]/);
     expect(text.endsWith("\n")).toBe(true);
   });

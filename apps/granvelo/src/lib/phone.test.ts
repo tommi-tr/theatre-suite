@@ -41,9 +41,9 @@ describe("phone view", () => {
     expect(v.groups).toHaveLength(doc.groups.length);
     expect(v.deskLive).toBe(true);
   });
-  it("is empty without a show and not live in Setup", () => {
+  it("is empty without a show and not live while the stage is being built", () => {
     expect(phoneView(inputs({ doc: null }), t).lights).toEqual([]);
-    expect(phoneView(inputs({ mode: "setup" }), t).deskLive).toBe(false);
+    expect(phoneView(inputs({ mode: "stage" }), t).deskLive).toBe(false);
   });
 });
 
@@ -54,11 +54,11 @@ describe("phone commands", () => {
     expect(runPhoneCommand({ action: "ch", id: "fx-01", i: 2, v: 300 }, ctx, h)).toBe(true);
     expect(h.setChannel).toHaveBeenCalledWith("fx-01", 2, 255);
   });
-  it("refuses faders with Lock, in emergency or in Setup", () => {
+  it("refuses faders with Lock, in emergency or outside Desk and Show", () => {
     const h = handlers();
     expect(runPhoneCommand({ action: "gm", v: 10 }, { ...ctx, locked: true }, h)).toBe(false);
     expect(runPhoneCommand({ action: "gm", v: 10 }, { ...ctx, emergency: true }, h)).toBe(false);
-    expect(runPhoneCommand({ action: "gm", v: 10 }, { ...ctx, mode: "setup" }, h)).toBe(false);
+    expect(runPhoneCommand({ action: "gm", v: 10 }, { ...ctx, mode: "stage" }, h)).toBe(false);
     expect(h.setGrandMaster).not.toHaveBeenCalled();
   });
   it("GO only in Show", () => {

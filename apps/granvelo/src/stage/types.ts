@@ -62,6 +62,10 @@ export interface StageViewProps {
   scenery?: readonly SceneryPlacement[] | "all";
   /** Selected scenery piece (outlined in the accent). */
   selectedScenery?: Id | null;
+  /** Selected truss (in the accent). */
+  selectedTruss?: Id | null;
+  /** The lights are only a reminder of where they are: faded, no conflicts (building the stage). */
+  fadedLights?: boolean;
   detail?: StageDetail;
   /** Points of the stage drawn stronger: chosen in the list, or the ones the selected heads are tied to. */
   hotPoints?: readonly Id[];

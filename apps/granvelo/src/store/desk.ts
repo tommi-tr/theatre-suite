@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import { History } from "@theatre-suite/core";
-import { applyColor, deskUniverse, emptyValues, memoryValues, reconcileValues, saveMemoryValues, saveNewMemory, valuesDiffer, withChannel, withIntensity, withLinkedChannel } from "../model/desk";
+import { applyColor, copyTargets, copyValues, deskUniverse, emptyValues, memoryValues, reconcileValues, saveMemoryValues, saveNewMemory, valuesDiffer, withChannel, withIntensity, withLinkedChannel } from "../model/desk";
 import { fadePayload, intensityMask } from "../model/enginePayload";
-import { aimTied, headMoved, isHead, type Ties } from "../model/heads";
+import { aimTied, headChannels, headMoved, isHead, type Ties } from "../model/heads";
 import { dimmedUniverse } from "../model/looks";
 import { headsPosed, saveTies, tiesDiffer } from "../model/points";
 import { patchValues, valuesOf } from "../model/universe";
@@ -86,6 +86,12 @@ interface DeskStore {
   apply: (change: (doc: GranveloDoc, values: FixtureValues) => FixtureValues, key?: string) => void;
   /** Ties heads to a point (they go there at once) or, with null, frees them where they are. Returns the heads that cannot reach it. */
   tie: (ids: readonly Id[], pointId: Id | null) => Id[];
+  /**
+   * Copies a light on another one (`indexes` null) or only some of its faders. When the position of a head tied to a point
+   * is copied, the other head is tied to the same point: the same pan and tilt would send it somewhere else.
+   * "no" = that light cannot take them; "missed" = the head does not reach the point.
+   */
+  copyTo: (from: Id, indexes: readonly number[] | null, to: Id) => "ok" | "no" | "missed";
   /** Points again the tied heads (after a recalculation of the memories). */
   reaim: () => void;
   /** Starts or ends (null) a look held by the controller. False when it cannot start (Blind, a transition). */
@@ -293,6 +299,31 @@ export const useDesk = create<DeskStore>((set, get) => {
         { ties, loose },
       );
       return missed;
+    },
+    copyTo: (from, indexes, to) => {
+      const doc = useDoc.getState().doc;
+      if (!doc || !copyTargets(doc, from, indexes).has(to)) return "no";
+      const on = get().blind ?? get();
+      const src = doc.fixtures.find((f) => f.id === from)!;
+      const c = headChannels(src);
+      const moves = !!c && (indexes === null || [c.pan, c.tilt].every((i) => indexes.includes(i)));
+      const point = moves ? on.ties[from] : undefined;
+      if (!point) {
+        edit((d, values) => copyValues(d, values, from, indexes, to));
+        return "ok";
+      }
+      const { [to]: _loose, ...loose } = on.loose;
+      let missed = false;
+      edit(
+        (d, values) => {
+          const r = aimTied(d, copyValues(d, values, from, indexes, to), { [to]: point });
+          missed = r.missed.length > 0;
+          return r.values;
+        },
+        undefined,
+        { ties: { ...on.ties, [to]: point }, loose },
+      );
+      return missed ? "missed" : "ok";
     },
     reaim: () => {
       const doc = useDoc.getState().doc;

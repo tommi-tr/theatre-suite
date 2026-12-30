@@ -11,9 +11,7 @@ export const itV11: Dict = {
   "From the audience": "Dalla platea",
   "Full screen": "Schermo intero",
   "Leave full screen": "Esci da schermo intero",
-  "Light {n} is not calibrated: on the real stage its spot may go another way. Calibrate it in Setup → Points.": "La luce {n} non è tarata: sul palco vero il suo punto può andare da un'altra parte. Tarala in Allestimento → Punti.",
   "Live stage": "Palco dal vivo",
-  "Live stage: what happens on stage, in a window of its own that you can take to a second screen": "Palco dal vivo: cosa accade in scena, in una finestra a parte che puoi portare su un secondo schermo",
   "No memory on stage": "Nessuna memoria in scena",
   "Nothing is arriving. Check that the controller is on, press another button, or close other programs that use it (Steam, for example).":
     "Non arriva nulla. Controlla che il controller sia acceso, prova un altro tasto, o chiudi altri programmi che lo usano (per esempio Steam).",

@@ -11,6 +11,7 @@ import { useDoc } from "../../store/doc";
 import { useSettings } from "../../store/settings";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
+import { lockedSays } from "../show/actions";
 import { lightName } from "../setup/common";
 import { currentLight, faderValue, holdText, memoryTitle, startPad, stopFor, usePad } from "./engine";
 import { appFocused, toggleSide, useSide } from "../../side/store";
@@ -153,8 +154,8 @@ export function PadChip() {
   return (
     <Chip
       state={!pad || !front ? "off" : "ok"}
-      text={!pad ? t("Controller not connected") : !front ? t("Controller waiting: click on Granvelo") : pad.name}
-      onClick={() => useUi.getState().openSettings("controller")}
+      text={!pad ? t("Controller not connected") : !front ? t("Controller waiting: click on Granvelo") : t("Controller connected")}
+      onClick={() => !lockedSays(t) && useUi.getState().openConnections("controller")}
       title={!pad ? t("Connect it by USB or Bluetooth and press any button on it.") : !front ? t("Another program is in front: the controller gives no commands, like the keyboard.") : t("The controller is connected. Click to see what each button does.")}
     />
   );

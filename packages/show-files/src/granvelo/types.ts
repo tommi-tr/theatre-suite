@@ -329,7 +329,7 @@ export interface GranveloDoc {
 export const DEFAULT_STAGE: Stage = { width: 8, depth: 6, height: 4.5 };
 
 export const DEFAULT_DOC_SETTINGS: DocSettings = {
-  memoryBinding: "address",
+  memoryBinding: "fixture",
   defaultCrossfade: 3,
   emergencyMemoryId: null,
   emergencyLights: "white",
