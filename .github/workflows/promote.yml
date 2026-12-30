@@ -2,6 +2,7 @@ name: Promote a beta
 
 # A beta that has been tried becomes the version for everybody: the same Windows files, nothing is built again. Betas have
 # no macOS app: it is built here, from the very commit of the beta, and until it is there the release stays a beta.
+# With `mac: later` the version becomes stable for Windows alone: on a Mac people keep the last one that has a macOS app.
 # Its code must already be in main, so that main is never behind what people have installed.
 
 on:
@@ -16,6 +17,11 @@ on:
         description: Version of the beta, for example 0.9.0
         type: string
         required: true
+      mac:
+        description: The macOS app (now = build it first, later = Windows only)
+        type: choice
+        options: [now, later]
+        default: now
       notes:
         description: New notes for the launcher (empty = the ones of the beta stay)
         type: string
@@ -51,7 +57,7 @@ jobs:
   macos:
     name: macOS app
     needs: check
-    if: needs.check.outputs.mac != 'true'
+    if: inputs.mac != 'later' && needs.check.outputs.mac != 'true'
     # The same computers as in app.yml: "Re-run failed jobs" asks for the other kind.
     runs-on: ${{ contains(fromJSON('[2, 4, 6, 8]'), fromJSON(github.run_attempt)) && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 90
@@ -91,7 +97,7 @@ jobs:
   promote:
     name: Beta → stable
     needs: [check, macos]
-    if: ${{ !cancelled() && needs.check.result == 'success' && (needs.macos.result == 'success' || needs.check.outputs.mac == 'true') }}
+    if: ${{ !cancelled() && needs.check.result == 'success' && (needs.macos.result == 'success' || needs.check.outputs.mac == 'true' || inputs.mac == 'later') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
