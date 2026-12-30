@@ -5,6 +5,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { HIDDEN, SITE_NAME, SITE_URL } from "../config";
 import { UI, otherPath, type Lang } from "../i18n";
+import { Analytics } from "@vercel/analytics/astro";
 
 interface Props {
   title?: string;
@@ -43,6 +44,7 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-
     <meta property="og:description" content={description ?? ui.defaultDescription} />
     <meta property="og:site_name" content={SITE_NAME} />
     {HIDDEN || tool ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <Analytics />
   </head>
   <body>
     <a class="skip" href="#main">{ui.skip}</a>
