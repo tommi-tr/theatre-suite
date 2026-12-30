@@ -3,8 +3,11 @@ name: Video · installers
 on:
   push:
     branches: [main]
+    paths-ignore: ["apps/site/**", "packages/rehearsals/**", "docs/**", "**/*.md"]
     tags: ["video-v*"]
+  # Changes to the website or to documents alone build no app.
   pull_request:
+    paths-ignore: ["apps/site/**", "packages/rehearsals/**", "docs/**", "**/*.md"]
   workflow_dispatch:
     inputs:
       release:

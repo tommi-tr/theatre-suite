@@ -117,3 +117,4 @@
 2026-12-30 · Launcher · Con le versioni Beta accese il controllo delle novità è a ogni apertura (chiesto da Tommaso): una Beta appena uscita non si vedeva fino al controllo settimanale. Il controllo settimanale spento vale anche qui.
 2026-12-30 · Tutte · Il Mac si costruisce solo per le versioni stabili, dopo le prove su Windows (chiesto da Tommaso: i Mac costano di più): niente build Mac su push e PR.
 - 30/12/2026 · Sito · Installazione tutta in `/scarica/` (tolte le tre pagine guida, con rimando dai vecchi indirizzi); tema chiaro/scuro che segue il computer.
+- 30/12/2026 · Tutte · Sito e app avanzano separati (chiesto da Tommaso): le modifiche al solo sito o ai documenti non avviano le build delle app. Stessa repository, niente ramo permanente per il sito.
