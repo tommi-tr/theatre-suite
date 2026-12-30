@@ -63,10 +63,6 @@ a {
   padding: 0 24px;
 }
 
-.wrap--narrow {
-  max-width: 808px;
-}
-
 .skip {
   position: absolute;
   left: -999px;
@@ -1544,4 +1540,41 @@ a.row:hover .row__name {
 /* Questions of very different length: the short ones in one column, the long ones in the other. */
 .faq--split {
   align-items: start;
+}
+
+/* Every page is as wide as the others: on a wide screen the text sits in columns, so lines stay short. */
+.plain p {
+  max-width: 40em;
+}
+
+@media (min-width: 900px) {
+  .apptop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 56px;
+    align-items: end;
+  }
+
+  .legal {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    column-gap: 56px;
+    align-items: start;
+  }
+
+  .legal > * {
+    grid-column: 2;
+  }
+
+  .legal > h2 {
+    grid-column: 1;
+  }
+
+  .legal > h2 + * {
+    margin-top: 48px;
+  }
+
+  .manual {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -47,7 +47,8 @@ const s = pick(
   title={`${app.name}: ${text.role.toLowerCase()}`}
   description={`${app.name}: ${text.summary} ${s.seo}`}
 >
-  <div class="wrap wrap--narrow">
+  <div class="wrap">
+    <div class="apptop">
     <div class="pagehead">
       <div class="eyebrow">{s.eyebrow} · {text.role}</div>
       <div class="apphead">
@@ -72,6 +73,7 @@ const s = pick(
 
     <div class="prose">
       {text.about.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
     </div>
 
 
