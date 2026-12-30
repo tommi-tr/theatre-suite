@@ -1,59 +1,41 @@
 ---
 import Base from "../layouts/Base.astro";
-import AppLogo from "../components/AppLogo.astro";
 import DownloadTicket from "../components/DownloadTicket.astro";
 import DownloadsNotice from "../components/DownloadsNotice.astro";
-import FirstOpening from "../components/FirstOpening.astro";
-import { APPS } from "../lib/apps";
+import InstallSteps from "../components/InstallSteps.astro";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
 const s = pick(
   lang,
   {
-    title: "Scarica",
-    desc: "Scarica Theatre Suite per Windows 10 e 11 e per Mac. Da lì installi le altre app.",
+    title: "Scarica e installa",
+    desc: "Scarica Theatre Suite, gratis per Windows 10 e 11 e per Mac, e installala in tre passi: cosa fare se Windows o il Mac ti avvisano.",
     h1: "Scarica Theatre Suite.",
-    lead: "Si parte dal launcher. Da lì installi le altre app, quando ti servono. Per Windows 10 e 11 a 64 bit, e per Mac da macOS 13.",
-    viaT: "Le app si installano dal launcher.",
-    viaP: "Apri Theatre Suite, scegli l'app e premi Installa. Da questo sito non devi scaricare nient'altro.",
-    guide: "Tutti i passi nella guida",
+    lead: "Scarichi un solo programma, il launcher: da lì installi le app, quando ti servono. Per Windows 10 e 11 a 64 bit e per Mac da macOS 13.",
+    faq: "Altre domande? Leggi le risposte →",
   },
   {
-    title: "Download",
-    desc: "Download Theatre Suite for Windows 10 and 11 and for Mac. From there you install the other apps.",
+    title: "Download and install",
+    desc: "Download Theatre Suite, free for Windows 10 and 11 and for Mac, and install it in three steps: what to do if Windows or the Mac warns you.",
     h1: "Download Theatre Suite.",
-    lead: "You start from the launcher. From there you install the other apps, when you need them. For 64-bit Windows 10 and 11, and for Mac from macOS 13.",
-    viaT: "Apps are installed from the launcher.",
-    viaP: "Open Theatre Suite, choose the app and press Install. You do not need to download anything else from this site.",
-    guide: "All the steps in the guide",
+    lead: "You download one program, the launcher: from there you install the apps, when you need them. For 64-bit Windows 10 and 11 and for Mac from macOS 13.",
+    faq: "Other questions? Read the answers →",
   },
 );
 ---
 
 <Base lang={lang} title={s.title} description={s.desc} current="scarica">
-  <div class="wrap">
+  <div class="wrap wrap--narrow dl">
     <div class="pagehead">
-      <div class="eyebrow">{s.title}</div>
       <h1 class="title">{s.h1}</h1>
       <p class="lead">{s.lead}</p>
+    </div>
+    <div class="dl__get">
+      <DownloadTicket lang={lang} />
       <DownloadsNotice lang={lang} />
     </div>
-
-    <div class="section dl-top">
-      <DownloadTicket lang={lang} />
-      <FirstOpening lang={lang} />
-    </div>
-
-    <section class="section">
-      <div class="via">
-        <div class="via__logos" aria-hidden="true">
-          {APPS.map((app) => <AppLogo app={app} size={44} />)}
-        </div>
-        <h2 class="via__t">{s.viaT}</h2>
-        <p class="via__p">{s.viaP}</p>
-        <p><a class="more" style="margin-top: 0" href={lp(lang, "/guide/scarica-e-installa/")}>{s.guide} →</a></p>
-      </div>
-    </section>
+    <InstallSteps lang={lang} />
+    <a class="more" href={lp(lang, "/domande/")}>{s.faq}</a>
   </div>
 </Base>

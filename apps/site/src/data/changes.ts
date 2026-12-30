@@ -41,6 +41,13 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
 /** The news of the site itself, newest first. One line for every version that people notice. */
 export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en: string; href: string }> = [
   {
+    version: "0.10",
+    day: "2026-12-30",
+    it: "Scaricare e installare sta in una pagina sola, in ordine. Il sito ha anche il tema scuro, che segue il computer.",
+    en: "Downloading and installing are on one page, in order. The site has a dark theme too, which follows your computer.",
+    href: "/scarica/",
+  },
+  {
     version: "0.9",
     day: "2026-12-30",
     it: "Prove online più veloci: gli attori scelgono solo il personaggio, le risposte stanno in una tabella compatta e le date si toccano sul calendario. C'è anche un esempio con dieci persone.",

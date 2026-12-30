@@ -4,7 +4,7 @@ import "../styles/site.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { HIDDEN, SITE_NAME, SITE_URL } from "../config";
-import { UI, otherPath, type Lang } from "../i18n";
+import { UI, lp, otherPath, type Lang } from "../i18n";
 
 interface Props {
   title?: string;
@@ -16,13 +16,20 @@ interface Props {
   lang?: Lang;
   /** Pages of a rehearsal session: the link holds a key, so nothing may read or repeat it. */
   tool?: boolean;
+  /** Structured data (schema.org) for the search engines. */
+  data?: Record<string, unknown>;
 }
 
-const { title, description, current = "", indexed = true, lang = "it", tool = false } = Astro.props;
+const { title, description, current = "", indexed = true, lang = "it", tool = false, data } = Astro.props;
 const ui = UI[lang];
 const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${ui.titleTail}`;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
-const other = new URL(otherPath(lang, Astro.url.pathname), SITE_URL).href;
+const itPath = lang === "it" ? Astro.url.pathname : otherPath(lang, Astro.url.pathname);
+const itUrl = new URL(itPath, SITE_URL).href;
+const enUrl = new URL(lp("en", itPath), SITE_URL).href;
+const image = new URL("/og.png", SITE_URL).href;
+// Pages kept out of the search engines: while the site is hidden, all of them.
+const noindex = HIDDEN || tool || !indexed;
 // Only files of the site itself run here, and they talk only to the site. (Not in development, where
 // Vite needs more.)
 const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'";
@@ -38,11 +45,30 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-
     <title>{fullTitle}</title>
     <meta name="description" content={description ?? ui.defaultDescription} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" hreflang={lang === "it" ? "en" : "it"} href={other} />
-    <meta property="og:title" content={title ?? SITE_NAME} />
+    <meta property="og:title" content={title ?? fullTitle} />
     <meta property="og:description" content={description ?? ui.defaultDescription} />
     <meta property="og:site_name" content={SITE_NAME} />
-    {HIDDEN || tool ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === "it" ? "it_IT" : "en_GB"} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {
+      noindex ? (
+        <meta name="robots" content={HIDDEN || tool ? "noindex, nofollow" : "noindex"} />
+      ) : (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="it" href={itUrl} />
+          <link rel="alternate" hreflang="en" href={enUrl} />
+          <link rel="alternate" hreflang="x-default" href={itUrl} />
+        </>
+      )
+    }
+    {data && <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />}
+    <script is:inline src="/theme.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">{ui.skip}</a>

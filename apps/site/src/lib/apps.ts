@@ -29,6 +29,8 @@ export interface AppInfo {
   role: string;
   /** Colour of the role text on a light background (accent of the app, light theme). */
   accent: string;
+  /** The same on a dark background. */
+  accentDark: string;
   /** One line. */
   summary: string;
   /** Short paragraphs for the page of the app. */
@@ -44,6 +46,7 @@ export const LAUNCHER: AppInfo = {
   tag: "launcher",
   role: "Il launcher",
   accent: "#14151a",
+  accentDark: "#ecedf0",
   summary: "La casa delle app: da qui le installi, le aggiorni e le apri.",
   about: [],
   logo: {
@@ -66,6 +69,7 @@ export const APPS: AppInfo[] = [
     tag: "diaframma",
     role: "Il suono",
     accent: "#5442e0",
+    accentDark: "#8e80ff",
     summary: "Musiche ed effetti con le dissolvenze giuste.",
     about: [
       "Prepari le tracce dello spettacolo con la forma d'onda, i punti di ingresso e di uscita e i marcatori.",
@@ -92,6 +96,7 @@ export const APPS: AppInfo[] = [
     tag: "bardo",
     role: "I copioni",
     accent: "#a9501f",
+    accentDark: "#e08a55",
     summary: "Scrivi e impagina il copione, con ogni versione.",
     about: [
       "Scrivi il copione con i modelli tipografici del teatro e lo impagini senza uscire dal programma.",
@@ -112,6 +117,7 @@ export const APPS: AppInfo[] = [
     tag: "granvelo",
     role: "Le luci",
     accent: "#a3218a",
+    accentDark: "#f06fcf",
     summary: "Il banco luci: memorie, fader, uscita DMX.",
     about: [
       "Prepari le luci dello spettacolo in memorie e le mandi in scena dal banco o in modalità Show.",
@@ -132,6 +138,7 @@ export const APPS: AppInfo[] = [
     tag: "video",
     role: "Le proiezioni",
     accent: "#0a7082",
+    accentDark: "#4cd6e6",
     summary: "Diapositive, immagini e video, in ordine e al momento giusto.",
     about: [
       "Metti in fila immagini, video, scritte e le diapositive di PowerPoint, e scegli come passare dall'una all'altra.",
@@ -152,6 +159,7 @@ export const APPS: AppInfo[] = [
     tag: "cue",
     role: "La regia dal vivo",
     accent: "#4b4840",
+    accentDark: "#b9b5aa",
     summary: "Un solo GO per luci, audio e video.",
     about: [
       "Segui il copione, scritto in Bardo o in PDF, e a ogni punto colleghi luci, audio e proiezioni già pronti: poi basta un GO.",
@@ -172,3 +180,6 @@ export const APPS: AppInfo[] = [
 export function appText(app: AppInfo, lang: "it" | "en") {
   return lang === "en" ? app.en : { role: app.role, summary: app.summary, about: app.about };
 }
+
+/** Colours of an app for the class "app-ink", which picks the one of the current theme. */
+export const inkStyle = (app: AppInfo): string => `--ink: ${app.accent}; --ink-dark: ${app.accentDark}`;

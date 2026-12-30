@@ -186,7 +186,8 @@ a {
   font-size: 19px;
   line-height: 1.55;
   color: var(--text-2);
-  max-width: 540px;
+  max-width: 34em;
+  text-wrap: pretty;
 }
 
 .section {
@@ -480,34 +481,15 @@ a.card:hover {
   color: var(--text-2);
 }
 
-.next {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  background: var(--text);
-  color: var(--surface);
-  border-radius: var(--r-xl);
-  padding: 22px 24px;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.next:hover {
-  background: var(--text-2);
-}
-
 /* ---------- FAQ ---------- */
 
 .faq {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 56px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr));
+  column-gap: 56px;
 }
 
 .faq__item {
-  flex: 1 1 440px;
   border-top: 1px solid var(--border);
   padding: 20px 0;
 }
@@ -673,15 +655,6 @@ a.card:hover {
   background: var(--surface-3);
   border-radius: var(--r-sm);
   padding: 1px 6px;
-}
-
-.guide-end {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 40px;
-  margin-top: 8px;
-  border-top: 1px solid var(--border);
 }
 
 /* ---------- Releases and checksums ---------- */
@@ -876,49 +849,6 @@ a.row:hover .row__name {
 .row__name--sm {
   font-size: 20px;
   min-width: 130px;
-}
-
-.dl-top {
-  padding-top: 40px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  align-items: stretch;
-}
-
-.dl-top .ticket {
-  flex: 0 1 460px;
-}
-
-.via {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 32px 0 8px;
-}
-
-.via__logos {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.via__logos::after {
-  content: "";
-}
-
-.via__t {
-  font-size: 40px;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  font-weight: 600;
-}
-
-.via__p {
-  font-size: 19px;
-  line-height: 1.5;
-  max-width: 560px;
-  color: var(--text-2);
 }
 
 .manual {
@@ -1316,38 +1246,6 @@ a.row:hover .row__name {
   }
 }
 
-/* One notice for the first opening on Windows and on Mac. */
-.opening {
-  flex: 1 1 420px;
-  margin-top: 0;
-  padding: 24px 26px;
-}
-
-.opening > .callout__t {
-  font-size: 18px;
-}
-
-.opening__cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 18px 28px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--sb-line);
-}
-
-.opening__os {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--sb);
-}
-
-.opening__says {
-  font-weight: 600;
-}
-
 /* News: the story of the apps, day by day. */
 .pick {
   padding-top: 6px;
@@ -1529,4 +1427,99 @@ a.row:hover .row__name {
   .answers {
     padding: 16px;
   }
+}
+
+/* ---------- Added in site 0.10 ---------- */
+
+.app-ink {
+  color: var(--ink);
+}
+
+[data-theme="dark"] .app-ink {
+  color: var(--ink-dark);
+}
+
+/* Download: one column, read from top to bottom. */
+.dl__get {
+  padding-top: 32px;
+}
+
+.dl .ticket {
+  max-width: 100%;
+}
+
+.install {
+  padding-top: 8px;
+}
+
+.install__more {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.install details {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  scroll-margin-top: 16px;
+}
+
+.install summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-weight: 600;
+}
+
+.install details[open] {
+  padding-bottom: 16px;
+}
+
+.install details > :not(summary) {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+.install details > p {
+  margin-top: 14px;
+  font-size: 16px;
+}
+
+.install details > p.shot-note {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* The theme button, beside the language. */
+.theme {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.theme:hover {
+  color: var(--text);
+}
+
+.theme[hidden],
+.theme svg {
+  display: none;
+}
+
+.theme:not([data-choice]) .theme__auto,
+.theme[data-choice="auto"] .theme__auto,
+.theme[data-choice="light"] .theme__light,
+.theme[data-choice="dark"] .theme__dark {
+  display: block;
+}
+
+.install ol {
+  margin-top: 20px;
 }

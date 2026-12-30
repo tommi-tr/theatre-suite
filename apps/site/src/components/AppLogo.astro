@@ -1,5 +1,5 @@
 ---
-import type { AppInfo } from "../lib/apps";
+import { INK, type AppInfo } from "../lib/apps";
 
 interface Props {
   app: AppInfo;
@@ -14,6 +14,8 @@ const { app, size = 48, label, bare = false } = Astro.props;
 // The line gets thicker as the tile gets smaller, like in the apps (02_design.md).
 const scale = app.slug === "launcher" ? 1 : size >= 48 ? 1 : size >= 32 ? 1.2 : 1.45;
 const strokeWidth = Number((app.logo.stroke * scale).toFixed(2));
+// Without the light tile the dark lines follow the text, or they vanish on the dark theme.
+const ink = (color: string) => (bare && color === INK ? "var(--text)" : color);
 ---
 
 <svg
@@ -27,7 +29,7 @@ const strokeWidth = Number((app.logo.stroke * scale).toFixed(2));
 >
   {!bare && <rect x="1" y="1" width="98" height="98" rx="23" fill="var(--tile)" stroke="var(--tile-border)" stroke-width="2"></rect>}
   <g fill="none" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round">
-    {app.logo.marks.map((m) => <path d={m.d} stroke={m.color}></path>)}
+    {app.logo.marks.map((m) => <path d={m.d} stroke={ink(m.color)}></path>)}
   </g>
-  {app.logo.dot && <circle cx={app.logo.dot.cx} cy={app.logo.dot.cy} r={app.logo.dot.r} fill={app.logo.dot.color}></circle>}
+  {app.logo.dot && <circle cx={app.logo.dot.cx} cy={app.logo.dot.cy} r={app.logo.dot.r} fill={ink(app.logo.dot.color)}></circle>}
 </svg>

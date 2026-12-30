@@ -1,0 +1,104 @@
+---
+import { pick, type Lang } from "../i18n";
+
+/** The three steps after the download. The warnings of Windows and of the Mac open on request. */
+const { lang } = Astro.props as { lang: Lang };
+// The pictures of the warnings are drawn by hand (HTML), not real screenshots.
+const s = pick(
+  lang,
+  {
+    h: "Come si installa",
+    s1: "Installa il file scaricato",
+    s1p: "Su <b>Windows</b> apri il file e segui le istruzioni. Su <b>Mac</b> apri il file <code>.dmg</code> e trascina Theatre Suite in Applicazioni. Non serve essere amministratore e gli altri programmi non vengono toccati.",
+    s2: "Il computer ti avvisa? È normale",
+    s2p: "Il programma non ha la «firma» a pagamento e Windows e Mac avvisano per prudenza. Succede solo alla prima installazione, alle altre pensa il launcher. Se il file viene da questo sito, puoi andare avanti.",
+    win: "Windows: «Windows ha protetto il PC»",
+    win1: "Clicca <b>Ulteriori informazioni</b>, il link sotto il messaggio.",
+    win2: "Clicca <b>Esegui comunque</b>: l'installazione parte.",
+    mac: "Mac: «Theatre Suite» non aperta",
+    mac1: "Apri Theatre Suite da Applicazioni e, all'avviso, premi <b>Fine</b> (non «Sposta nel Cestino»).",
+    mac2: "Vai in <b>Impostazioni di Sistema → Privacy e sicurezza</b>, scorri fino a Sicurezza e premi <b>Apri comunque</b>. Il pulsante resta per circa un'ora: se non c'è, ripeti il passo precedente.",
+    mac3: "Conferma con <b>Apri comunque</b> e con la password del Mac, o con l'impronta.",
+    s3: "Apri Theatre Suite e installa le app",
+    s3p: "Ogni app ha la sua scheda: premi <b>Installa</b> su quelle che ti servono. Da lì le apri, le aggiorni e, se una versione non ti convince, torni a quella di prima. Internet serve solo per scaricare: in sala lavori offline.",
+    winShot1: "<div class=\"winshot\" role=\"img\" aria-label=\"Windows ha protetto il PC\">\n<div class=\"winshot__body\">\n<div class=\"winshot__t\">Windows ha protetto il PC</div>\n<div class=\"winshot__p\">Microsoft Defender SmartScreen ha impedito l'avvio di un'app non riconosciuta. L'esecuzione di questa app potrebbe mettere a rischio il PC.</div>\n<span class=\"winshot__more is-target\">Ulteriori informazioni</span>\n<div class=\"winshot__btns\"><span class=\"winshot__btn\">Non eseguire</span></div>\n</div>",
+    winShot2: "<div class=\"winshot\" role=\"img\" aria-label=\"Windows ha protetto il PC\">\n<div class=\"winshot__body\">\n<div class=\"winshot__t\">Windows ha protetto il PC</div>\n<div class=\"winshot__p\">Microsoft Defender SmartScreen ha impedito l'avvio di un'app non riconosciuta. L'esecuzione di questa app potrebbe mettere a rischio il PC.</div>\n<div class=\"winshot__p\" style=\"margin-top:8px\">Nome app: Theatre.Suite_x64-setup.exe<br>Autore: Autore sconosciuto</div>\n<div class=\"winshot__btns\"><span class=\"winshot__btn winshot__btn--main is-target\">Esegui comunque</span><span class=\"winshot__btn\">Non eseguire</span></div>\n</div>",
+    winNote: "Illustrazione disegnata a mano: il tuo schermo può avere piccole differenze.",
+    macShot1: "<div class=\"macshot\" role=\"img\" aria-label=\"Avviso del Mac: Theatre Suite non aperta. Pulsanti Fine e Sposta nel Cestino\">\n<div class=\"macshot__t\">\"Theatre Suite\" non aperta</div>\n<div class=\"macshot__p\">Apple non può verificare che \"Theatre Suite\" non contenga malware che potrebbe danneggiare il Mac o compromettere la tua privacy.</div>\n<div class=\"macshot__btns\"><span class=\"macshot__btn macshot__btn--main is-target\">Fine</span><span class=\"macshot__btn\">Sposta nel Cestino</span></div>\n</div>",
+    macShot2: "<div class=\"macshot\" role=\"img\" aria-label=\"Impostazioni di Sistema, Privacy e sicurezza: pulsante Apri comunque\">\n<div class=\"macshot__t\">Sicurezza</div>\n<div class=\"macshot__p\">L'apertura di \"Theatre Suite\" è stata bloccata per proteggere il Mac.</div>\n<div class=\"macshot__btns macshot__btns--end\"><span class=\"macshot__btn is-target\">Apri comunque</span></div>\n</div>",
+    macNote: "Illustrazioni disegnate a mano: le parole possono cambiare un po' da una versione di macOS all'altra.",
+  },
+  {
+    h: "How to install it",
+    s1: "Install the file you downloaded",
+    s1p: "On <b>Windows</b> open the file and follow the instructions. On a <b>Mac</b> open the <code>.dmg</code> file and drag Theatre Suite to Applications. You do not need to be an administrator and your other programs are not touched.",
+    s2: "Does the computer warn you? That is normal",
+    s2p: "The program does not have the paid “signature”, and Windows and Mac warn as a precaution. It happens only on the first installation; the launcher takes care of the others. If the file comes from this site, you can go ahead.",
+    win: "Windows: “Windows protected your PC”",
+    win1: "Click <b>More info</b>, the link under the message.",
+    win2: "Click <b>Run anyway</b>: the installation starts.",
+    mac: "Mac: “Theatre Suite” Not Opened",
+    mac1: "Open Theatre Suite from Applications and, at the warning, press <b>Done</b> (not “Move to Trash”).",
+    mac2: "Go to <b>System Settings → Privacy &amp; Security</b>, scroll down to Security and press <b>Open Anyway</b>. The button stays for about an hour: if it is not there, repeat the step before.",
+    mac3: "Confirm with <b>Open Anyway</b> and your Mac password, or your fingerprint.",
+    s3: "Open Theatre Suite and install the apps",
+    s3p: "Every app has its card: press <b>Install</b> on the ones you need. From there you open them, update them and, if you do not like a version, go back to the one before. Internet is only for downloading: in the theatre you work offline.",
+    winShot1: "<div class=\"winshot\" role=\"img\" aria-label=\"Windows protected your PC\">\n<div class=\"winshot__body\">\n<div class=\"winshot__t\">Windows protected your PC</div>\n<div class=\"winshot__p\">Microsoft Defender SmartScreen prevented an unrecognised app from starting. Running this app might put your PC at risk.</div>\n<span class=\"winshot__more is-target\">More info</span>\n<div class=\"winshot__btns\"><span class=\"winshot__btn\">Don't run</span></div>\n</div>",
+    winShot2: "<div class=\"winshot\" role=\"img\" aria-label=\"Windows protected your PC\">\n<div class=\"winshot__body\">\n<div class=\"winshot__t\">Windows protected your PC</div>\n<div class=\"winshot__p\">Microsoft Defender SmartScreen prevented an unrecognised app from starting. Running this app might put your PC at risk.</div>\n<div class=\"winshot__p\" style=\"margin-top:8px\">App: Theatre.Suite_x64-setup.exe<br>Publisher: Unknown publisher</div>\n<div class=\"winshot__btns\"><span class=\"winshot__btn winshot__btn--main is-target\">Run anyway</span><span class=\"winshot__btn\">Don't run</span></div>\n</div>",
+    winNote: "Hand-drawn illustration: your screen may look slightly different.",
+    macShot1: "<div class=\"macshot\" role=\"img\" aria-label=\"Warning of the Mac: Theatre Suite not opened. Buttons Done and Move to Trash\">\n<div class=\"macshot__t\">\"Theatre Suite\" Not Opened</div>\n<div class=\"macshot__p\">Apple could not verify \"Theatre Suite\" is free of malware that may harm your Mac or compromise your privacy.</div>\n<div class=\"macshot__btns\"><span class=\"macshot__btn macshot__btn--main is-target\">Done</span><span class=\"macshot__btn\">Move to Trash</span></div>\n</div>",
+    macShot2: "<div class=\"macshot\" role=\"img\" aria-label=\"System Settings, Privacy and Security: button Open Anyway\">\n<div class=\"macshot__t\">Security</div>\n<div class=\"macshot__p\">\"Theatre Suite\" was blocked to protect your Mac.</div>\n<div class=\"macshot__btns macshot__btns--end\"><span class=\"macshot__btn is-target\">Open Anyway</span></div>\n</div>",
+    macNote: "Hand-drawn illustrations: the words may change a little from one version of macOS to another.",
+  },
+);
+---
+
+<section class="install prose">
+  <h2>{s.h}</h2>
+  <ol>
+    <li>
+      <p>{s.s1}</p>
+      <p set:html={s.s1p} />
+    </li>
+    <li>
+      <p>{s.s2}</p>
+      <p>{s.s2p}</p>
+      <div class="install__more">
+        <details id="windows">
+          <summary>{s.win}</summary>
+          <p set:html={s.win1} />
+          <Fragment set:html={s.winShot1} />
+          <p set:html={s.win2} />
+          <Fragment set:html={s.winShot2} />
+          <p class="shot-note">{s.winNote}</p>
+        </details>
+        <details id="mac">
+          <summary>{s.mac}</summary>
+          <p set:html={s.mac1} />
+          <Fragment set:html={s.macShot1} />
+          <p set:html={s.mac2} />
+          <Fragment set:html={s.macShot2} />
+          <p set:html={s.mac3} />
+          <p class="shot-note">{s.macNote}</p>
+        </details>
+      </div>
+    </li>
+    <li>
+      <p>{s.s3}</p>
+      <p set:html={s.s3p} />
+    </li>
+  </ol>
+</section>
+
+<script>
+  // A link to /scarica/#windows or #mac arrives with that warning already open.
+  const open = () => {
+    const part = location.hash && document.getElementById(location.hash.slice(1));
+    if (part instanceof HTMLDetailsElement) {
+      part.open = true;
+      part.scrollIntoView();
+    }
+  };
+  addEventListener("hashchange", open);
+  open();
+</script>

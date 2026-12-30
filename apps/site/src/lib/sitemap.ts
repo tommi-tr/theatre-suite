@@ -1,5 +1,4 @@
 import { APPS } from "./apps";
-import { guidesFor } from "./guides";
 import { lp, type Lang } from "../i18n";
 
 export interface MapLink {
@@ -22,9 +21,7 @@ export function siteMap(lang: Lang): MapGroup[] {
       title: en ? "Getting started" : "Per cominciare",
       links: [
         { href: lp(lang, "/"), label: "Home" },
-        { href: lp(lang, "/scarica/"), label: en ? "Download" : "Scarica" },
-        { href: lp(lang, "/prove/"), label: en ? "Rehearsals online" : "Prove online" },
-        { href: lp(lang, "/prove/esempio/"), label: en ? "Rehearsals: an example" : "Prove: un esempio" },
+        { href: lp(lang, "/scarica/"), label: en ? "Download and install" : "Scarica e installa" },
         { href: lp(lang, "/novita/"), label: en ? "News" : "Novità" },
       ],
     },
@@ -37,19 +34,17 @@ export function siteMap(lang: Lang): MapGroup[] {
       })),
     },
     {
-      title: en ? "Guides" : "Guide",
+      title: en ? "Rehearsals online" : "Prove online",
       links: [
-        {
-          href: lp(lang, "/guide/"),
-          label: en ? "All guides" : "Tutte le guide",
-          children: guidesFor(lang).map((g) => ({ href: lp(lang, `/guide/${g.slug}/`), label: g.title })),
-        },
+        { href: lp(lang, "/prove/"), label: en ? "Plan rehearsals" : "Organizza le prove" },
+        { href: lp(lang, "/prove/esempio/"), label: en ? "An example" : "Un esempio" },
       ],
     },
     {
       title: en ? "Help" : "Aiuto",
       links: [
         { href: lp(lang, "/domande/"), label: en ? "Frequently asked questions" : "Domande frequenti" },
+        { href: lp(lang, "/guide/"), label: en ? "All the instructions" : "Tutte le istruzioni" },
         { href: lp(lang, "/cerca/"), label: en ? "Search" : "Cerca" },
         { href: lp(lang, "/privacy/"), label: en ? "Privacy and terms" : "Privacy e condizioni" },
         { href: lp(lang, "/mappa/"), label: en ? "Site map" : "Mappa del sito" },
