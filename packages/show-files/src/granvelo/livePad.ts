@@ -1,12 +1,14 @@
 import { STICK_DEAD, type PadButton, type PadMonitor, type PadSticks } from "@theatre-suite/core";
 import { PAD_AT_REST, PAD_WORDS, type PadInput, type PadUse } from "@theatre-suite/light-code";
+import { liveKeys } from "./liveKeys";
 
 /**
- * The game controller for the dynamic memories on stage (`strike(circle)`, `knob(right)`…), for Granvelo and Cue.
+ * The hands on the dynamic memories on stage (`strike([circle, j])`, `follow()`…), for Granvelo and Cue: the game
+ * controller here, the keyboard and the mouse in liveKeys.ts.
  *
- * While such a memory is on stage it has the buttons and the sticks its code names: they do not give their usual
- * command. Except the ones that must always answer (GO and Emergency):
- * those keep their button, and the code does not get it.
+ * While such a memory is on stage it has the buttons, the letters and the sticks its code uses: they do not give their
+ * usual command. Except the ones that must always answer (GO and Emergency): those keep theirs, and the code does not
+ * get it.
  */
 
 export type { PadUse } from "@theatre-suite/light-code";
@@ -19,31 +21,34 @@ function clean(raw: number): number {
 }
 
 /** What the controller is doing, as the code wants it: up is positive. `not` = buttons the code does not get. */
-export function readPad(monitor: Pick<PadMonitor, "getState" | "stickPositions" | "triggers">, not: readonly (PadButton | null)[] = []): PadInput {
+export function readPad(monitor: Pick<PadMonitor, "getState" | "stickPositions">, not: readonly (PadButton | null)[] = []): PadInput {
   const s = monitor.stickPositions();
-  const { l2, r2 } = monitor.triggers();
-  const pull = (b: "l2" | "r2", v: number) => (not.includes(b) ? 0 : Math.round(Math.min(1, Math.max(0, v)) * 100) / 100);
   const down = monitor.getState().down.reduce((m, b) => {
     const k = not.includes(b) ? -1 : (PAD_WORDS as readonly string[]).indexOf(b);
     return k < 0 ? m : m | (1 << k);
   }, 0);
-  return { sticks: [clean(s.lx), -clean(s.ly) || 0, clean(s.rx), -clean(s.ry) || 0], triggers: [pull("l2", l2), pull("r2", r2)], down };
+  return { ...PAD_AT_REST, sticks: [clean(s.lx), -clean(s.ly) || 0, clean(s.rx), -clean(s.ry) || 0, 0, 0], down };
 }
 
-const same = (a: PadInput, b: PadInput) => a.down === b.down && a.sticks.every((v, i) => v === b.sticks[i]) && a.triggers.every((v, i) => v === b.triggers[i]);
+const same = (a: PadInput, b: PadInput) => a.down === b.down && a.keys === b.keys && a.sticks.every((v, i) => v === b.sticks[i]) && a.mouse.every((v, i) => v === b.mouse[i]);
 
 export interface LivePad {
   monitor: PadMonitor;
-  /** May it act now? When not, nobody is touching it. */
+  /** What the memory on stage uses. */
+  uses: () => readonly PadUse[];
+  /** May the hands act now? When not, nobody is touching anything. */
   may: () => boolean;
-  /** The buttons that keep their command. */
+  /** Is the controller switched on? */
+  pad: () => boolean;
+  /** The buttons that keep their command, and the letters. */
   kept: () => readonly (PadButton | null)[];
+  keptKeys: () => readonly string[];
   send: (p: PadInput) => void;
 }
 
 const EVERY_MS = 20;
 
-/** Sends the controller to the lights, when it changes, until the returned function is called. */
+/** Sends what the hands do to the lights, when it changes, until the returned function is called. */
 export function startLivePad(o: LivePad): () => void {
   // Somebody must be interested, or the controller is not read.
   const stop = o.monitor.subscribe(() => {});
@@ -55,17 +60,21 @@ export function startLivePad(o: LivePad): () => void {
     told = p;
     o.send(p);
   };
-  const timer = setInterval(() => {
+  const look = () => {
     const now = readPad(o.monitor, o.kept());
-    if (!o.may()) {
-      void_ = now.down;
-      return tell(PAD_AT_REST);
-    }
+    if (!o.may() || !o.pad()) void_ = now.down;
+    if (!o.may()) return tell(PAD_AT_REST);
     void_ &= now.down;
-    tell({ ...now, down: now.down & ~void_ });
-  }, EVERY_MS);
+    const { arrows, keys, mouse } = liveKeys.now();
+    const [lx, ly, rx, ry] = o.pad() ? now.sticks : PAD_AT_REST.sticks;
+    tell({ sticks: [lx, ly, rx, ry, ...arrows], down: now.down & ~void_, keys, mouse });
+  };
+  // A touch may be shorter than the wait between two looks.
+  const rest = liveKeys.start({ uses: o.uses, may: o.may, kept: o.keptKeys, changed: look });
+  const timer = setInterval(look, EVERY_MS);
   return () => {
     clearInterval(timer);
+    rest();
     stop();
     tell(PAD_AT_REST);
   };
@@ -74,7 +83,7 @@ export function startLivePad(o: LivePad): () => void {
 /** The commands of the buttons, without the buttons the memory on stage has taken. `keeps`: this command never gives its button. */
 export function freeButtons<A extends string>(map: Record<A, PadButton | null>, uses: readonly PadUse[], keeps: (a: A) => boolean): Record<A, PadButton | null> {
   if (!uses.length) return map;
-  return Object.fromEntries((Object.entries(map) as [A, PadButton | null][]).map(([a, b]) => [a, b && !keeps(a) && (uses as readonly string[]).includes(b) ? null : b])) as Record<A, PadButton | null>;
+  return Object.fromEntries((Object.entries(map) as [A, PadButton | null][]).map(([a, b]) => [a, b && !keeps(a) && uses.includes(b) ? null : b])) as Record<A, PadButton | null>;
 }
 
 /** The buttons of the commands that never give theirs. */

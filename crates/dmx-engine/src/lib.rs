@@ -16,6 +16,7 @@
 //! Only one program at a time can hold a DMX port: if another one has it, connecting ends in
 //! [`engine::LinkState::Error`] with [`discovery::ErrorCode::Busy`].
 
+pub mod aim;
 pub mod core;
 pub mod discovery;
 pub mod driver;

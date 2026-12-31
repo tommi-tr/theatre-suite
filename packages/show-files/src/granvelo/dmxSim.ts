@@ -1,4 +1,4 @@
-import { overlay, PAD_AT_REST, Play, pretendSound, SILENCE, type PadInput, type Sound } from "@theatre-suite/light-code";
+import { overlay, PAD_AT_REST, Play, pretendSound, programChannels, SILENCE, type PadInput, type Sound } from "@theatre-suite/light-code";
 import { crossfadeAt, transitionDuration, type FadeLayout } from "./crossfade";
 import { UNIVERSE_SIZE } from "./types";
 import { cleanSeconds, cleanTransition } from "./enginePayload";
@@ -128,7 +128,7 @@ export class SimCore {
     this.sound = s;
   }
 
-  /** The controller did something: every effect on stage that uses it knows. */
+  /** The hands did something: every effect on stage that uses it knows. */
   setPad(p: PadInput) {
     this.pad = p;
     for (const r of effects(this.fade?.mix ?? this.playback)) r.play.set(p);
@@ -141,7 +141,7 @@ export class SimCore {
 
   /** An effect that goes on if it is already there, or starts at `start`. */
   private running(fx: EngineFx | null | undefined, start: number): Running | null {
-    if (!fx?.program.outs.length) return null;
+    if (!fx || !programChannels(fx.program).length) return null;
     const same = fx.restart ? undefined : effects(this.fade?.mix ?? this.playback).findLast((r) => r.fx.key === fx.key);
     if (same) return { fx, since: same.since, play: same.play.goOn(fx.program) };
     return { fx, since: start, play: new Play(fx.program, this.now ?? 0, start, this.pad) };
@@ -176,10 +176,10 @@ export class SimCore {
     const base = bytes(target);
     const shape = { from: this.playbackNow(), to: new Uint8Array(base) };
     // What moves by itself is never "at 0" nor "the same as before" (core.rs).
-    for (const r of effects(this.fade?.mix ?? this.playback)) for (const o of r.fx.program.outs) shape.from[o.ch] = 1;
-    for (const o of running?.fx.program.outs ?? []) {
-      shape.from[o.ch] = Math.min(254, shape.from[o.ch]);
-      shape.to[o.ch] = 255;
+    for (const r of effects(this.fade?.mix ?? this.playback)) for (const ch of programChannels(r.fx.program)) shape.from[ch] = 1;
+    for (const ch of running ? programChannels(running.fx.program) : []) {
+      shape.from[ch] = Math.min(254, shape.from[ch]);
+      shape.to[ch] = 255;
     }
     const from = this.fade ? halfway(this.fade.mix, now, this.sound) : this.playback;
     const fid = id || this.lastFadeId + 1;

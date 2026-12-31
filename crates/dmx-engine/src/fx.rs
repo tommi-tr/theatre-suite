@@ -4,10 +4,12 @@
 //! numbers (`packages/light-code`); this file only evaluates it, so new effects never need a change here. It is an exact
 //! mirror of `packages/light-code/src/ir.ts` and runs the same file of examples (`packages/light-code/vectors.json`).
 //!
-//! Everything is a pure function of the seconds since the effect started, of the sound and of the controller (`pad.rs`),
-//! except `Sum`, which adds up along the way: a speed that changes while it plays goes faster from there on (`Play`).
+//! Everything is a pure function of the seconds since the effect started, of the sound and of the hands (`pad.rs`), except
+//! two (`Play`): `Sum`, which adds up along the way (a speed that changes while it plays goes faster from there on), and
+//! `Move`, a value pushed by a stick that stays where it is left.
 //! "Random" is a hash of a seed and a number, so any two computers show the same light at the same moment.
 
+use super::aim::{Aim, PanTilt};
 use super::fade::UNIVERSE;
 use super::pad::{PadInput, PadState};
 use serde::Deserialize;
@@ -23,6 +25,7 @@ pub enum Op {
     Snd,
     Pad,
     Sum,
+    Move,
     Add,
     Sub,
     Mul,
@@ -37,7 +40,6 @@ pub enum Op {
     If,
     Abs,
     Floor,
-    Sqrt,
     Sin,
     Cos,
     Exp,
@@ -51,7 +53,8 @@ pub struct Node {
     /// Nodes it reads: always before it in the list.
     #[serde(default)]
     pub a: Vec<u32>,
-    /// Value of a constant; which sound for `Snd`, what of the controller for `Pad`, which total for `Sum`.
+    /// Value of a constant; which sound for `Snd`, what of the hands for `Pad`, which place for `Sum`
+    /// and `Move`.
     #[serde(default)]
     pub v: f64,
 }
@@ -67,6 +70,9 @@ pub struct Out {
 pub struct Program {
     pub nodes: Vec<Node>,
     pub outs: Vec<Out>,
+    /// The moving heads that follow a point.
+    #[serde(default)]
+    pub aims: Vec<Aim>,
     /// Some node listens to the sound.
     #[serde(default)]
     pub sound: bool,
@@ -95,20 +101,26 @@ pub struct Sound {
     pub beats: f64,
 }
 
-/// An effect while it plays: what it remembers of the controller, and its totals (`Sum`).
+/// An effect while it plays: what it remembers of the hands, its totals and where its heads are turned.
 #[derive(Clone, Debug)]
 pub struct Play {
     pad: PadState,
     sums: Vec<f64>,
+    /// Not a number = still where it starts.
+    moves: Vec<f64>,
+    /// With the pan channel of each head, to know it again.
+    heads: Vec<(i32, PanTilt)>,
     last: f64,
 }
 
 impl Play {
-    /// `now` = the clock; `input` = what the controller is doing when the effect starts.
+    /// `now` = the clock; `input` = what the hands are doing when the effect starts.
     pub fn new(program: &Program, now: f64, input: PadInput) -> Self {
         let mut play = Play {
             pad: PadState::new(now, input),
             sums: Vec::new(),
+            moves: Vec::new(),
+            heads: Vec::new(),
             last: now,
         };
         play.go_on(program);
@@ -117,9 +129,19 @@ impl Play {
 
     /// The same effect goes on with a new program (its faders changed): it keeps what it knew.
     pub fn go_on(&mut self, program: &Program) {
-        let sums = program.nodes.iter().filter(|n| n.o == Op::Sum);
-        let len = sums.map(|n| n.v as usize + 1).max().unwrap_or(0);
-        self.sums.resize(len.min(MAX_NODES), 0.0);
+        let places = |o: Op| {
+            let of = program.nodes.iter().filter(|n| n.o == o);
+            let len = of.map(|n| n.v as usize + 1).max().unwrap_or(0);
+            len.min(MAX_NODES)
+        };
+        self.sums.resize(places(Op::Sum), 0.0);
+        self.moves.resize(places(Op::Move), f64::NAN);
+        let was = std::mem::take(&mut self.heads);
+        let heads = program.aims.iter().enumerate().map(|(k, a)| {
+            let same = was.get(k).filter(|h| h.0 == a.pan);
+            (a.pan, same.map_or(a.near, |h| h.1))
+        });
+        self.heads = heads.collect();
     }
 
     pub fn set(&mut self, input: PadInput) {
@@ -135,13 +157,28 @@ impl Play {
         let dt = t - (self.last - since).max(0.0);
         self.last = now;
         self.pad.advance(now);
-        if self.sums.is_empty() || dt <= 0.0 {
+        let still = self.sums.is_empty() && self.moves.is_empty() && self.heads.is_empty();
+        if still || dt <= 0.0 {
             return;
         }
         let v = program.evaluate(t, sound, self);
-        for n in program.nodes.iter().filter(|n| n.o == Op::Sum) {
-            if let (Some(sum), Some(&x)) = (self.sums.get_mut(n.v as usize), n.a.first()) {
-                *sum += v[x as usize] * dt;
+        for (head, a) in self.heads.iter_mut().zip(&program.aims) {
+            head.1 = a.turned(&v, head.1);
+        }
+        for (i, n) in program.nodes.iter().enumerate() {
+            let arg = |k: usize| n.a.get(k).map_or(0.0, |&x| v[x as usize]);
+            if n.o == Op::Sum {
+                if let Some(sum) = self.sums.get_mut(n.v as usize) {
+                    *sum += arg(0) * dt;
+                }
+            } else if n.o == Op::Move
+                && let Some(at) = self.moves.get_mut(n.v as usize)
+            {
+                *at = share(if arg(2) != 0.0 {
+                    arg(3)
+                } else {
+                    v[i] + arg(0) * dt
+                });
             }
         }
     }
@@ -178,6 +215,11 @@ pub fn noise(seed: f64, x: f64) -> f64 {
     let f = x - i;
     let a = rnd(seed, i);
     a + (rnd(seed, i + 1.0) - a) * (f * f * (3.0 - 2.0 * f))
+}
+
+/// Between 0 and 1 (not a number = 0).
+fn share(x: f64) -> f64 {
+    if x > 0.0 { x.min(1.0) } else { 0.0 }
 }
 
 fn truth(b: bool) -> f64 {
@@ -233,19 +275,12 @@ fn apply(o: Op, a: f64, b: f64, c: f64) -> f64 {
         }
         Op::Abs => a.abs(),
         Op::Floor => a.floor(),
-        Op::Sqrt => {
-            if a > 0.0 {
-                a.sqrt()
-            } else {
-                0.0
-            }
-        }
         Op::Sin => a.sin(),
         Op::Cos => a.cos(),
         Op::Exp => (if a < 50.0 { a } else { 50.0 }).exp(),
         Op::Rnd => rnd(a, b),
         Op::Noise => noise(a, b),
-        Op::K | Op::T | Op::Snd | Op::Pad | Op::Sum => 0.0,
+        Op::K | Op::T | Op::Snd | Op::Pad | Op::Sum | Op::Move => 0.0,
     }
 }
 
@@ -269,19 +304,26 @@ impl Program {
             return Err("the code of the memory is too long".into());
         }
         let ok = self.nodes.iter().enumerate().all(|(i, n)| {
-            n.a.len() <= 3
+            n.a.len() <= 4
                 && n.a.iter().all(|&x| (x as usize) < i)
-                && (n.o != Op::Sum || (n.v >= 0.0 && n.v < MAX_NODES as f64))
+                && (!matches!(n.o, Op::Sum | Op::Move) || (n.v >= 0.0 && n.v < MAX_NODES as f64))
         });
         let outs = self
             .outs
             .iter()
             .all(|o| (o.n as usize) < self.nodes.len() && (o.ch as usize) < UNIVERSE);
-        if ok && outs {
+        let aims = self.aims.iter().all(|a| a.check(self.nodes.len()));
+        if ok && outs && aims {
             Ok(())
         } else {
             Err("the code of the memory is damaged".into())
         }
+    }
+
+    /// Every channel it moves.
+    pub fn channels(&self) -> impl Iterator<Item = usize> + '_ {
+        let outs = self.outs.iter().map(|o| o.ch as usize);
+        outs.chain(self.aims.iter().flat_map(Aim::channels))
     }
 
     /// The value of every node, `t` seconds after the start.
@@ -307,6 +349,10 @@ impl Program {
                 },
                 Op::Pad => play.pad.read(n.v),
                 Op::Sum => play.sums.get(n.v as usize).copied().unwrap_or(0.0),
+                Op::Move => match play.moves.get(n.v as usize) {
+                    Some(at) if !at.is_nan() => *at,
+                    _ => share(arg(1)),
+                },
                 o => apply(o, arg(0), arg(1), arg(2)),
             });
         }
@@ -320,6 +366,9 @@ impl Program {
             if let (Some(u), Some(x)) = (universe.get_mut(o.ch as usize), v.get(o.n as usize)) {
                 *u = to_dmx(*x);
             }
+        }
+        for (a, head) in self.aims.iter().zip(&play.heads) {
+            a.write(a.turned(&v, head.1), universe);
         }
     }
 }
@@ -410,6 +459,15 @@ mod tests {
         assert!(p(r#"{"nodes":[{"o":"t"}],"outs":[{"ch":0,"n":1}]}"#).is_err());
         assert!(p(r#"{"nodes":[{"o":"t"}],"outs":[{"ch":512,"n":0}]}"#).is_err());
         assert!(p(r#"{"nodes":[{"o":"boom"}],"outs":[]}"#).is_err());
+        let aim = |x: u32, pan: i32| {
+            let head = r#"{"position":{"x":0,"y":0,"z":4},"rotation":[1,0,0,0,1,0,0,0,1],"panSign":1,"tiltZero":0,"panRange":540,"tiltRange":270}"#;
+            p(&format!(
+                r#"{{"nodes":[{{"o":"t"}}],"outs":[],"aims":[{{"x":{x},"y":0,"z":0,"pan":{pan},"panFine":-1,"tilt":1,"tiltFine":-1,"head":{head},"near":{{"pan":0.5,"tilt":0.5}}}}]}}"#
+            ))
+        };
+        assert!(aim(0, 0).is_ok());
+        assert!(aim(1, 0).is_err());
+        assert!(aim(0, 512).is_err());
     }
 
     #[test]

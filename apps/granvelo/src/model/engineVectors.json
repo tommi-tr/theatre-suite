@@ -220,11 +220,11 @@
     {
       "name": "an effect played with the controller: the button acts, and a new level of the same code does not forget it",
       "steps": [
-        { "t": 0, "pad": { "sticks": [0, 0, 0, 0], "triggers": [0, 0], "down": 2 } },
+        { "t": 0, "pad": { "sticks": [0, 0, 0, 0, 0, 0], "down": 2, "keys": 0, "mouse": [0, -1, 0] } },
         { "t": 0, "do": "setUniverse", "values": [], "fx": { "key": "a", "program": { "nodes": [{ "o": "pad", "v": 101 }, { "o": "pad", "v": 401 }, { "o": "k", "v": 0.1 }, { "o": "mul", "a": [1, 2] }], "outs": [{ "ch": 0, "n": 0 }, { "ch": 1, "n": 3 }], "pad": ["circle"] } } },
         { "t": 0, "expect": [[0, 0], [1, 0]] },
-        { "t": 1, "pad": { "sticks": [0, 0, 0, 0], "triggers": [0, 0], "down": 0 } },
-        { "t": 2, "pad": { "sticks": [0, 0, 0, 0], "triggers": [0, 0], "down": 2 }, "expect": [[0, 255], [1, 26]] },
+        { "t": 1, "pad": { "sticks": [0, 0, 0, 0, 0, 0], "down": 0, "keys": 0, "mouse": [0, -1, 0] } },
+        { "t": 2, "pad": { "sticks": [0, 0, 0, 0, 0, 0], "down": 2, "keys": 0, "mouse": [0, -1, 0] }, "expect": [[0, 255], [1, 26]] },
         { "t": 3, "do": "setUniverse", "values": [[2, 9]], "fx": { "key": "a", "program": { "nodes": [{ "o": "pad", "v": 101 }, { "o": "pad", "v": 401 }, { "o": "k", "v": 0.2 }, { "o": "mul", "a": [1, 2] }], "outs": [{ "ch": 0, "n": 0 }, { "ch": 1, "n": 3 }], "pad": ["circle"] } } },
         { "t": 3, "expect": [[0, 255], [1, 51], [2, 9]] }
       ]

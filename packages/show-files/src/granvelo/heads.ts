@@ -1,3 +1,4 @@
+import { aimHead, type HeadModel } from "@theatre-suite/light-code";
 import { lightPosition } from "./stage";
 import { stateValues, captureState } from "./memories";
 import { valuesOf } from "./universe";
@@ -15,21 +16,13 @@ import type { Fixture, FixtureValues, GranveloDoc, HeadCalibration, HeadSample, 
  *   and the direction of pan come out of those readings.
  */
 
+export { aimHead, type HeadAim, type HeadModel } from "@theatre-suite/light-code";
+
 const DEG = Math.PI / 180;
 type M3 = number[];
 
 export const DEFAULT_HEAD: Readonly<HeadSetup> = { panRange: 540, tiltRange: 270 };
 export const headSetup = (f: Pick<Fixture, "head">): HeadSetup => f.head ?? DEFAULT_HEAD;
-
-export interface HeadModel {
-  position: Vec3;
-  rotation: M3;
-  panSign: 1 | -1;
-  /** Degrees at the middle of the travel. */
-  tiltZero: number;
-  panRange: number;
-  tiltRange: number;
-}
 
 const sub = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 const len = (v: Vec3) => Math.hypot(v.x, v.y, v.z);
@@ -38,8 +31,6 @@ const unit = (v: Vec3): Vec3 => {
   return l < 1e-9 ? { x: 0, y: 0, z: -1 } : { x: v.x / l, y: v.y / l, z: v.z / l };
 };
 const mul = (m: M3, v: Vec3): Vec3 => ({ x: m[0] * v.x + m[1] * v.y + m[2] * v.z, y: m[3] * v.x + m[4] * v.y + m[5] * v.z, z: m[6] * v.x + m[7] * v.y + m[8] * v.z });
-/** Transposed = inverse of a rotation. */
-const mulT = (m: M3, v: Vec3): Vec3 => ({ x: m[0] * v.x + m[3] * v.y + m[6] * v.z, y: m[1] * v.x + m[4] * v.y + m[7] * v.z, z: m[2] * v.x + m[5] * v.y + m[8] * v.z });
 const mm = (a: M3, b: M3): M3 => {
   const o: M3 = [];
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.push(a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c]);
@@ -155,41 +146,6 @@ export function modelLooksAt(m: HeadModel, p: { pan: number; tilt: number }): Ve
   let k = REACH;
   if (d.z < -0.05 && o.z > 0.05) k = Math.min(20, o.z / -d.z);
   return { x: o.x + d.x * k, y: o.y + d.y * k, z: Math.max(0, o.z + d.z * k) };
-}
-
-export interface HeadAim {
-  pan: number;
-  tilt: number;
-  /** False: the point is outside the travel of the head; pan and tilt are the nearest it can do. */
-  reached: boolean;
-}
-
-/**
- * Pan and tilt that look at `target`. There are usually several ways (half a turn of pan with the tilt over the top, a
- * whole turn more): the one that moves the head least from `near` is chosen, so it never swings around for nothing.
- */
-export function aimHead(m: HeadModel, target: Vec3, near: { pan: number; tilt: number } = { pan: 0.5, tilt: 0.5 }): HeadAim {
-  const u = mulT(m.rotation, unit(sub(target, m.position)));
-  const th = Math.acos(Math.min(1, Math.max(-1, -u.z))) / DEG;
-  const straight = Math.hypot(u.x, u.y) < 1e-4;
-  const phi = straight ? null : (m.panSign * Math.atan2(u.y, u.x)) / DEG;
-  let best: { aim: HeadAim; over: number; move: number } | null = null;
-  const consider = (panDeg: number, tiltDeg: number) => {
-    const pan = panDeg / m.panRange + 0.5;
-    const tilt = (tiltDeg - m.tiltZero) / m.tiltRange + 0.5;
-    const over = Math.max(0, -pan, pan - 1) * m.panRange + Math.max(0, -tilt, tilt - 1) * m.tiltRange;
-    const move = Math.abs(pan - near.pan) * m.panRange + Math.abs(tilt - near.tilt) * m.tiltRange;
-    const clear = over < 1e-6;
-    if (best && (over > best.over + 1e-6 || (Math.abs(over - best.over) <= 1e-6 && move >= best.move))) return;
-    best = { aim: { pan: Math.min(1, Math.max(0, pan)), tilt: Math.min(1, Math.max(0, tilt)), reached: clear }, over, move };
-  };
-  for (const [side, tilt] of [
-    [0, th],
-    [180, -th],
-  ])
-    for (const turn of [-720, -360, 0, 360, 720])
-      for (const t of [tilt - 360, tilt, tilt + 360]) consider(phi === null ? (near.pan - 0.5) * m.panRange : phi + side + turn, t);
-  return best!.aim;
 }
 
 /** The values of a light with pan and tilt on `target` (null: not a moving head). */

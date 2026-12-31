@@ -370,7 +370,8 @@ impl Core {
 
     /// An effect that goes on if it is already there, or starts at `start`.
     fn running(&self, fx: Option<Fx>, start: f64) -> Option<Running> {
-        let fx = fx.filter(|f| !f.program.outs.is_empty() && f.program.check().is_ok())?;
+        let fx =
+            fx.filter(|f| f.program.channels().next().is_some() && f.program.check().is_ok())?;
         let before = self.effects();
         let same = before.iter().rev().find(|r| !fx.restart && r.key == fx.key);
         let (since, play) = match same {
@@ -425,14 +426,14 @@ impl Core {
         // What moves by itself is never "at 0" nor "the same as before" (see `crossfade_into`): going
         // to an effect takes the fade in, leaving one for the dark takes the fade out.
         for r in self.effects() {
-            for o in &r.program.outs {
-                shape_from[o.ch as usize] = 1;
+            for ch in r.program.channels() {
+                shape_from[ch] = 1;
             }
         }
         if let Some(r) = &fx {
-            for o in &r.program.outs {
-                shape_from[o.ch as usize] = shape_from[o.ch as usize].min(254);
-                shape_to[o.ch as usize] = 255;
+            for ch in r.program.channels() {
+                shape_from[ch] = shape_from[ch].min(254);
+                shape_to[ch] = 255;
             }
         }
         let from = match self.fade.take() {

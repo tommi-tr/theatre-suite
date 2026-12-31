@@ -35,7 +35,7 @@ class Player {
     this.play = this.fresh();
   }
   private fresh() {
-    return new Play(this.code.program, 0, 0, undefined, pretendPad);
+    return new Play(this.code.program, 0, 0, undefined, pretendPad(this.code.program.pad));
   }
   set(code: Compiled) {
     this.code = code;

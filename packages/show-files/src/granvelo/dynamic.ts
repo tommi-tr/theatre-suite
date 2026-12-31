@@ -1,9 +1,10 @@
-import { Play, compile, overlay, pretendPad, pretendSound, type Compiled, type Rig } from "@theatre-suite/light-code";
+import { Play, compile, overlay, pretendPad, pretendSound, programChannels, type Compiled, type Rig, type RigHead } from "@theatre-suite/light-code";
 import type { EngineFx } from "./engine";
 import { isOnOff } from "./fixtureTypes";
+import { headLooksAt, headModel, headSetup, readHeadPosition } from "./heads";
 import { intensityMaskOf, litCount, stateUniverse, stateValues } from "./memories";
 import { lightPosition } from "./stage";
-import type { FixtureValues, GranveloDoc, Id, Memory } from "./types";
+import type { Fixture, FixtureValues, GranveloDoc, Id, Memory } from "./types";
 import { fixtureFactors, valuesOf } from "./universe";
 
 /**
@@ -17,6 +18,16 @@ type CodeDoc = Pick<GranveloDoc, "fixtures" | "groups" | "stage" | "trusses">;
 
 /** A memory with something written in its code. */
 export const isDynamic = (m: { code?: string }): boolean => !!m.code?.trim();
+
+/** How a moving head is mounted and where it looks now; undefined for the other lights. */
+function rigHead(f: Fixture, doc: CodeDoc, row: readonly number[]): RigHead | undefined {
+  const near = readHeadPosition(f, row);
+  const at = headLooksAt(f, doc, row);
+  if (!near || !at) return undefined;
+  const [x, y] = [at.x / doc.stage.width + 0.5, at.y / doc.stage.depth];
+  const onStage = at.z < 0.01 && x >= 0 && x <= 1 && y >= 0 && y <= 1;
+  return { model: headModel(f, doc), calibrated: !!headSetup(f).calibration, near, looksAt: onStage ? { x, y } : null };
+}
 
 /** The lights as the code sees them. `values` = the ones on the faders; `groups` false = the groups are not applied. */
 export function codeRig(doc: CodeDoc, values: FixtureValues, groups = true): Rig {
@@ -37,9 +48,11 @@ export function codeRig(doc: CodeDoc, values: FixtureValues, groups = true): Rig
         factor: groups ? (factors.get(f.id) ?? 1) : 1,
         x: share(at.x + doc.stage.width / 2, doc.stage.width),
         y: share(at.y, doc.stage.depth),
+        head: rigHead(f, doc, valuesOf(f, values)),
       };
     }),
     groups: doc.groups.map((g) => ({ name: g.name, ids: g.fixtureIds })),
+    stage: { width: doc.stage.width, depth: doc.stage.depth },
   };
 }
 
@@ -58,7 +71,7 @@ const recent: { code: string; values: FixtureValues; fixtures: unknown; lists: u
 export function codeFx(doc: CodeDoc, values: FixtureValues, code: string | undefined): EngineFx | null {
   if (!code?.trim()) return null;
   const { program } = compileFor(doc, values, code);
-  return program.outs.length ? { key: code.trim(), program } : null;
+  return programChannels(program).length ? { key: code.trim(), program } : null;
 }
 
 export const memoryFx = (doc: CodeDoc, memory: Pick<Memory, "state" | "code">): EngineFx | null => (isDynamic(memory) ? codeFx(doc, stateValues(doc, memory.state), memory.code) : null);
@@ -86,9 +99,9 @@ export function memoryPicture(doc: CodeDoc, memory: Pick<Memory, "state" | "code
   const mask = intensityMaskOf(doc);
   let out = still;
   let best = -1;
-  const play = new Play(program, 0, 0, undefined, pretendPad);
+  const play = new Play(program, 0, 0, undefined, pretendPad(program.pad));
   for (const t of MOMENTS) {
-    // The same time for the controller, which is pretended like the music.
+    // The same time for the hands, which are pretended like the music.
     play.advance(t, pretendSound(t));
     const u = overlay(program, t, pretendSound(t), new Uint8Array(still), play);
     const light = u.reduce((s, v, i) => s + (mask[i] ? v : 0), 0);

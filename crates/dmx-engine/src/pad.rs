@@ -1,32 +1,46 @@
-//! The game controller for the dynamic memories: what it gives now, and what an effect remembers of it since it started
-//! (where a knob was left, when a button was pressed, how fast somebody is tapping).
+//! The hands that play a dynamic memory: the game controller, the letters and the arrows of the keyboard, the mouse on
+//! the drawing of the stage. What they do now, and what an effect remembers of them since it started (when a button was
+//! pressed, how fast somebody is tapping).
 //!
-//! The interface sends only what the controller is doing (`PadInput`); every effect on stage keeps its own `PadState`,
-//! moved at every frame, so a memory always starts the same way. An exact mirror of `packages/light-code/src/pad.ts`:
-//! the same file of examples is run by both.
+//! The interface sends only what the hands are doing (`PadInput`); every effect on stage keeps its own `PadState`, so a
+//! memory always starts the same way. An exact mirror of `packages/light-code/src/pad.ts`: the same file of examples is
+//! run by both.
 
 use serde::Deserialize;
 
 /// Cross, circle, square, triangle, L1, R1, L2, R2, share, options, L3, R3, up, down, left, right.
-const BUTTONS: usize = 16;
+const FROM_KEYS: usize = 16;
+/// The click on the drawing of the stage, after the letters.
+const CLICK: usize = 26;
+const BUTTONS: usize = FROM_KEYS + CLICK + 1;
 
-/// What the controller is doing.
+/// What the hands are doing.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
 pub struct PadInput {
-    /// Left and right stick, across and up: −1 … 1, right and up are positive, 0 at rest.
-    pub sticks: [f64; 4],
-    /// L2 and R2, 0–1.
-    pub triggers: [f64; 2],
-    /// One bit for each button that is down.
+    /// Left stick, right stick and arrows, each across and up: −1 … 1, right and up are positive, 0 at rest.
+    pub sticks: [f64; 6],
+    /// One bit for each button of the controller that is down.
     pub down: u32,
+    /// One bit for each letter that is down, and the click.
+    pub keys: u32,
+    /// Where the mouse is on the drawing of the stage while its button is down, 0–1: from the left, from the front (−1 =
+    /// the drawing does not say it) and how high in the picture.
+    pub mouse: [f64; 3],
+}
+
+impl PadInput {
+    fn is_down(&self, b: usize) -> bool {
+        let bits = if b < FROM_KEYS {
+            self.down >> b
+        } else {
+            self.keys >> (b - FROM_KEYS)
+        };
+        bits & 1 == 1
+    }
 }
 
 /// "Never pressed": a very long time ago.
 const NEVER: f64 = 1e6;
-/// How much of the travel (−1 … 1) a second does, with the stick fully tilted.
-const TRAVEL: f64 = 1.2;
-/// From here on a stick points at a colour.
-const POINTS: f64 = 0.5;
 /// Two presses further apart than this are not a rhythm.
 const RHYTHM: f64 = 3.0;
 
@@ -34,12 +48,8 @@ const RHYTHM: f64 = 3.0;
 pub struct PadState {
     now: f64,
     input: PadInput,
-    /// −1 … 1, moved by the sticks and left where they are.
-    kept: [f64; 4],
-    /// The last direction of each stick on the colour wheel, 0–1; −1 = not touched yet.
-    hue: [f64; 2],
     /// Only the buttons pressed after the effect started.
-    held: u32,
+    held: [bool; BUTTONS],
     at: [f64; BUTTONS],
     up: [f64; BUTTONS],
     count: [f64; BUTTONS],
@@ -47,14 +57,12 @@ pub struct PadState {
 }
 
 impl PadState {
-    /// `input` = what the controller is doing when the effect starts: a button already down does not count.
+    /// `input` = what the hands are doing when the effect starts: a button already down does not count.
     pub fn new(now: f64, input: PadInput) -> Self {
         PadState {
             now,
             input,
-            kept: [0.0; 4],
-            hue: [-1.0; 2],
-            held: 0,
+            held: [false; BUTTONS],
             at: [-NEVER; BUTTONS],
             up: [-NEVER; BUTTONS],
             count: [0.0; BUTTONS],
@@ -62,47 +70,30 @@ impl PadState {
         }
     }
 
-    /// Time goes on, with the sticks where they are.
     pub fn advance(&mut self, now: f64) {
-        let dt = now - self.now;
-        if dt.is_nan() || dt <= 0.0 {
-            return;
-        }
-        self.now = now;
-        for (kept, s) in self.kept.iter_mut().zip(self.input.sticks) {
-            if s != 0.0 {
-                *kept = (*kept + s * s.abs() * TRAVEL * dt).clamp(-1.0, 1.0);
-            }
+        if now > self.now {
+            self.now = now;
         }
     }
 
-    /// The controller did something.
+    /// The hands did something.
     pub fn set(&mut self, input: PadInput) {
-        let before = self.input.down;
+        let before = self.input;
         self.input = input;
         for b in 0..BUTTONS {
-            let bit = 1 << b;
-            if input.down & bit != 0 && before & bit == 0 {
+            let down = input.is_down(b);
+            if down && !before.is_down(b) {
                 let gap = self.now - self.at[b];
                 if gap <= RHYTHM {
                     self.gap[b] = gap;
                 }
                 self.at[b] = self.now;
                 self.count[b] += 1.0;
-                self.held |= bit;
-            } else if input.down & bit == 0 && self.held & bit != 0 {
-                self.held &= !bit;
+                self.held[b] = true;
+            } else if !down && self.held[b] {
+                self.held[b] = false;
                 self.up[b] = self.now;
             }
-        }
-        for (k, hue) in self.hue.iter_mut().enumerate() {
-            let (x, y) = (input.sticks[k * 2], input.sticks[k * 2 + 1]);
-            if (x * x + y * y).sqrt() < POINTS {
-                continue;
-            }
-            // Up = red, then clockwise, as when the stick chooses a colour on the desk.
-            let turn = x.atan2(y) / (std::f64::consts::PI * 2.0);
-            *hue = if turn < 0.0 { turn + 1.0 } else { turn };
         }
     }
 
@@ -113,18 +104,18 @@ impl PadState {
         } else {
             return 0.0;
         };
+        let held = |b: usize| if self.held[b] { 1.0 } else { 0.0 };
         match v {
-            0..4 => self.input.sticks[v],
-            4..6 => self.input.triggers[v - 4],
-            6..10 => self.kept[v - 6],
-            10..12 => self.hue[v - 10],
+            0..6 => self.input.sticks[v],
+            6..9 => self.input.mouse[v - 6],
+            9 => held(FROM_KEYS + CLICK),
             _ => {
                 let b = v % 100;
                 if b >= BUTTONS {
                     return 0.0;
                 }
                 match v / 100 {
-                    1 => ((self.held >> b) & 1) as f64,
+                    1 => held(b),
                     2 => (self.now - self.at[b]).min(NEVER),
                     3 => (self.now - self.up[b]).min(NEVER),
                     4 => self.count[b],
