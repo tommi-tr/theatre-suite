@@ -1,0 +1,48 @@
+# Ex machina: nomi e identità
+
+Aggiornato il 31 dicembre 2026. **Proposta, non applicata.** Piano: `piano.md`.
+
+## Suite
+**Ex machina** (maiuscola solo la E). Lo stesso nome ha il launcher.
+Descrizione IT: «Suite di software per il teatro amatoriale»
+Descrizione EN: «Software suite for amateur theatre»
+
+## App, sempre in quest'ordine
+| Oggi | Nome | File | Colore scuro / chiaro |
+|---|---|---|---|
+| Bardo | **Textus** | `.extex` | #F2955E / #A9501F |
+| Diaframma | **Sonus** | `.exson` | #8E80FF / #5442E0 |
+| Granvelo | **Lux** | `.exlux` | #F06FCF / #A3218A |
+| Video | **Imago** | `.exima` | #4CD6E6 / #0A7886 |
+| Cue | **Actus** | `.exact` | #E2DED4 / #4B4840 |
+| Launcher (Theatre Suite) | **Ex machina** | nessuno | neutro |
+
+Cantinella non viene pubblicata: è fuori dall'identità.
+
+### Descrizioni (identiche nel launcher e nel sito)
+| App | Italiano | Inglese |
+|---|---|---|
+| Textus | Scrivi il copione, per impaginarlo basta un clic | Write the script: one click lays it out |
+| Sonus | Prepara e modifica tutte le musiche, per le prove e per lo spettacolo | Prepare and edit all the music, for rehearsals and for the show |
+| Lux | Il tuo banco luci digitale, dal disegno del palco al GO | Your digital lighting desk, from the drawing of the stage to the GO |
+| Imago | Slide, immagini e video proiettati al momento giusto | Slides, pictures and videos projected at the right moment |
+| Actus | Un solo GO, dal copione, per luci, audio e video | One GO, from the script, for lights, audio and video |
+| Ex machina (launcher) | Gestisci gli aggiornamenti di tutte le app da questo launcher | Manage the updates of all the apps from this launcher |
+
+## Regole delle icone
+- Corrispondono sempre all'estetica interna dell'app (guardare `packages/ui` prima di disegnare).
+- Pezzi veri delle app. Nessuna parola.
+- Tessera scura #0E0F12 per tutte, bordo #383C46.
+- Sfumature leggerissime in colori e bianchi; niente bagliori.
+- Disegno al 62–66% dell'icona, 68% nelle piccole (fino a 32 px).
+- Geist, colori Grafite e accenti delle app: invariati.
+- **Logo di suite e launcher**: la machina vista da davanti, **cinque tiri**, uno per app nell'ordine delle app, convergenti in un cerchio bianco; dietro le funi verticali con ombra scura sfumata. L'insieme richiama una M.
+
+Il nome «Atrium» per il launcher è scartato: non va usato da nessuna parte.
+
+Bocciati: antica Grecia esplicita, vasi, lettere scolpite, dèi, sipario, un fader solo grande, box inclinati, troppi elementi distinti, 7 o più tiri.
+
+## Da controllare prima di pubblicare
+- «Ex Machina» è usato da altri (compagnia di Robert Lepage, un'azienda di app TV, una domanda di Gaijin Games). Ex Machina Soundworks ha il marchio «EX MACHINA» registrato negli USA in classe 9 (software). «MACHINA» è in classe 9 a Ionic Security. Serve una verifica seria, anche UE e Italia.
+- Omonimi di Textus, Sonus, Lux, Imago, Actus non verificati (Tommaso sa dell'editor Textus).
+- Estensioni: solo una ricerca rapida.
