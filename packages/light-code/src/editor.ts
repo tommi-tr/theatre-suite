@@ -1,5 +1,5 @@
 import { FUNCTIONS, LIBRARY, VALUES, type Fn, type Param } from "./library";
-import { PAD_WORDS, STICK_WORDS, TRIGGER_WORDS } from "./pad";
+import { PAD_WORDS, STICK_WORDS } from "./pad";
 import { TARGET_WORDS, tokenize, type Token } from "./parse";
 import { COLORS } from "./values";
 
@@ -70,8 +70,8 @@ export interface Help {
   to: number;
 }
 
-/** The parts of the controller a characteristic can be; empty when it is something else. */
-const controls = (p: Param): readonly string[] => (p.type === "button" ? PAD_WORDS : p.type === "stick" ? STICK_WORDS : p.type === "trigger" ? TRIGGER_WORDS : []);
+/** What of the hands a characteristic can be (the letters of the keyboard are too many to list); empty when it is something else. */
+const controls = (p: Param): readonly string[] => (p.type === "button" ? [...PAD_WORDS, "click"] : p.type === "stick" ? STICK_WORDS : []);
 
 const word = (s: string): Hint => ({ insert: s, label: s, back: 0 });
 
@@ -125,7 +125,7 @@ export function helpAt(source: string, cursor: number, known: { groups?: readonl
     const names = [...source.matchAll(/^[ \t]*([\p{L}_][\p{L}\p{N}_]*)[ \t]*(\([^()\n]*\))?[ \t]*=/gmu)].map((m) => ({ name: m[1].toLowerCase(), call: !!m[2] })).filter((x) => !(x.name in TARGET_WORDS));
     const params = inside && !top!.param ? inside.params.filter((p) => !top!.used.has(p.name)) : [];
     // Which button, which stick: they are written without a name, once.
-    const chosen = !!top && tokens.some((x) => x !== typing && x.start > top.at && (PAD_WORDS as readonly string[]).includes(x.text));
+    const chosen = !!top && tokens.some((x) => x !== typing && x.start > top.at && inside?.params.some((p) => controls(p).includes(x.text)));
     const colorsFirst = param?.type === "color" || param?.type === "colors";
     const colors = Object.keys(COLORS).map(word);
     const calls = LIBRARY.map((f): Hint => ({ insert: `${f.name}()`, label: f.name, back: 1 }));

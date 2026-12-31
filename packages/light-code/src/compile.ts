@@ -1,5 +1,6 @@
-import { Builder, evaluate, padUses, pretendSound, prune, TooHeavy, type Out, type Program } from "./ir";
-import { PAD_WORDS, pretendPad, STICK_WORDS, TRIGGER_WORDS } from "./pad";
+import { Builder, evaluate, padUses, Play, pretendSound, prune, TooHeavy, type Out, type Program } from "./ir";
+import { type Aim, type HeadModel, type PanTilt } from "./aim";
+import { BUTTON_WORDS, byDevice, pretendPad, STICK_WORDS } from "./pad";
 import { each, FUNCTIONS, hsv, VALUES, type Args, type Ctx, type Fn, type Param } from "./library";
 import { CodeError, parse, TARGET_WORDS, type Expr, type Problem, type Statement, type Target } from "./parse";
 import { C, COLORS, hexToRgb, isColor, isNumber, N, type Val } from "./values";
@@ -33,11 +34,25 @@ export interface RigLight {
   /** Place on the stage: 0 left – 1 right seen from the audience, 0 front – 1 back. */
   x?: number;
   y?: number;
+  /** A moving head whose mounting is known: `follow` turns it. */
+  head?: RigHead;
+}
+
+export interface RigHead {
+  model: HeadModel;
+  /** Its real mounting was measured; when not, it is only the one of the drawing. */
+  calibrated: boolean;
+  /** Pan and tilt on the faders. */
+  near: PanTilt;
+  /** The place of the stage it looks at there (0–1 from the left and from the front), when it is on the stage. */
+  looksAt: { x: number; y: number } | null;
 }
 
 export interface Rig {
   lights: readonly RigLight[];
   groups: readonly { name: string; ids: readonly string[] }[];
+  /** Metres; missing = a stage of a common size. */
+  stage?: { width: number; depth: number };
 }
 
 export interface Message extends Problem {
@@ -88,10 +103,13 @@ export const PARTS: Record<string, string> = {
 const RESERVED = new Set(["t", "pi", "fader", ...Object.keys(TARGET_WORDS)]);
 const YES_NO: Record<string, number> = { yes: 1, on: 1, true: 1, no: 0, off: 0, false: 0 };
 
-/** What can be named of the controller, by the type of the characteristic. */
-const CONTROLS: Record<string, readonly string[]> = { button: PAD_WORDS, stick: STICK_WORDS, trigger: TRIGGER_WORDS };
-/** The names on an Xbox controller. */
-const XBOX: Record<string, string> = { a: "cross", b: "circle", x: "square", y: "triangle", lb: "l1", rb: "r1", lt: "l2", rt: "r2", view: "share", menu: "options" };
+/** What can be named, by the type of the characteristic. A single letter is always a key of the keyboard. */
+const CONTROLS: Record<string, readonly string[]> = { button: BUTTON_WORDS, stick: STICK_WORDS };
+/** Other names of the same buttons: those of an Xbox controller. */
+const ALSO: Record<string, string> = { lb: "l1", rb: "r1", lt: "l2", rt: "r2", view: "share", menu: "options" };
+/** The list without the letters, which are said in words. */
+const LETTERS = "a-z";
+const controlList = (words: readonly string[]) => [...words.filter((w) => w.length > 1), ...(words.includes("a") ? [LETTERS] : [])].join(", ");
 
 /** The nearest word, for "did you mean…?"; null when nothing is close. */
 export function nearest(word: string, words: Iterable<string>): string | null {
@@ -120,8 +138,8 @@ export function nearest(word: string, words: Iterable<string>): string | null {
 
 /** Words of one's own language that come naturally: the answer is the one to write, not "I do not know it". */
 const ITALIAN: Record<string, string> = {
-  fuoco: "fire", candela: "candle", brace: "embers", braci: "embers", fulmine: "lightning", fulmini: "lightning", lampi: "lightning", tempesta: "lightning", temporale: "lightning", acqua: "water", nuvole: "clouds", alba: "sunrise", tramonto: "sunset",
-  televisione: "television", televisore: "television", traffico: "traffic", auto: "traffic", semaforo: "semaphore", polizia: "police", ambulanza: "police", faro: "beacon", treno: "train", allarme: "alarm", esplosione: "explosion", fuochi: "fireworks",
+  fuoco: "fire", candela: "candle", fulmine: "lightning", fulmini: "lightning", lampi: "lightning", tempesta: "lightning", temporale: "lightning", acqua: "water", nuvole: "clouds", alba: "sunrise", tramonto: "sunset",
+  televisione: "television", televisore: "television", traffico: "traffic", auto: "traffic", semaforo: "semaphore", polizia: "police", ambulanza: "police", seguipersona: "follow", segui: "follow", allarme: "alarm", esplosione: "explosion", fuochi: "fireworks",
   strobo: "strobe", natale: "christmas", stelle: "twinkle", discoteca: "disco", onda: "wave", respiro: "breathe", cuore: "heartbeat", battito: "heartbeat", lampeggio: "blink", inseguimento: "chase", caso: "rand", casuale: "rand", arcobaleno: "rainbow", dissolvenza: "fade", seno: "sin", coseno: "cos", se: "if",
   rosso: "red", verde: "green", blu: "blue", bianco: "white", nero: "black", giallo: "yellow", arancione: "orange", ambra: "amber", oro: "gold", caldo: "warm", freddo: "cold", rosa: "pink", viola: "violet", azzurro: "cyan", ciano: "cyan",
   velocita: "speed", "velocità": "speed", colore: "color", colori: "colors", "intensità": "level", ascolta: "listen", tempo: "t", musica: "sound",
@@ -151,13 +169,17 @@ export function compile(source: string, rig: Rig): Compiled {
   const { statements, problems } = parse(source);
   const messages: Message[] = problems.map((p) => ({ ...p, level: "error" }));
   const said = new Set<string>();
+  let quiet = false;
   const warn = (code: string, at: { line: number; start: number; end: number }, params?: Problem["params"]) => {
     const key = `${code}:${at.start}:${JSON.stringify(params ?? {})}`;
-    if (said.has(key)) return;
+    if (quiet || said.has(key)) return;
     said.add(key);
     messages.push({ level: "warning", code, params, line: at.line, start: at.start, end: at.end });
   };
   const num = (v: number) => new N(b, b.k(v));
+  const stage = { width: Math.max(1, rig.stage?.width ?? 10), depth: Math.max(1, rig.stage?.depth ?? 8) };
+  /** The heads that a line turns towards a point (0–1 of the stage), while the line is being worked out. */
+  let turning = new Map<RigLight, { x: N; y: N }>();
   let steps = 0;
 
   /* ---------------- Names given by who writes ---------------- */
@@ -316,7 +338,7 @@ export function compile(source: string, rig: Rig): Compiled {
     }
     const given = new Map<string, Val>();
     const places = new Map<string, Expr>();
-    const picks = new Map<string, number>();
+    const picks = new Map<string, number[]>();
     const all: Val[] = [];
     // Flags can stand anywhere without counting: strobe(random, 5).
     const slots = f.params.filter((p) => p.type !== "flag");
@@ -333,12 +355,8 @@ export function compile(source: string, rig: Rig): Compiled {
       if (a.name) byName = true;
       const part = a.name ? f.params.find((x) => x.name === a.name) : slots[at];
       if (part && part.type in CONTROLS) {
-        // The name of something on the controller: only here, so "left" and "up" stay free elsewhere.
-        const words = CONTROLS[part.type];
-        const said = word ? (XBOX[word] ?? word) : "";
-        const k = words.indexOf(said);
-        if (k < 0) return fail("noControl", a.value, { list: words.join(", ") });
-        picks.set(part.name, k);
+        // The names of what the hands do: only here, so "left" and "k" stay free elsewhere.
+        picks.set(part.name, picked(part, a.value));
         if (!a.name) at++;
         continue;
       }
@@ -359,17 +377,27 @@ export function compile(source: string, rig: Rig): Compiled {
 
   /** The default of a parameter, written in the language itself. */
   const defaults = new Map<string, Expr>();
-  const defaultOf = (p: Param, sc: Scope): Val => {
-    let e = defaults.get(p.def!);
+  const written = (def: string): Expr => {
+    let e = defaults.get(def);
     if (!e) {
-      const s = parse(`d = ${p.def}`).statements[0];
+      const s = parse(`d = ${def}`).statements[0];
       e = (s as Extract<Statement, { k: "let" }>).value;
-      defaults.set(p.def!, e);
+      defaults.set(def, e);
     }
-    return value(e, { ...sc, locals: null, lets: new Map() });
+    return e;
+  };
+  const defaultOf = (p: Param, sc: Scope): Val => value(written(p.def!), { ...sc, locals: null, lets: new Map() });
+
+  const picked = (p: Param, e: Expr): number[] => {
+    const words = CONTROLS[p.type];
+    const items = e.k === "list" && e.items.length ? e.items : [e];
+    return items.map((x) => {
+      const at = x.k === "name" ? words.indexOf(ALSO[x.name] ?? x.name) : -1;
+      return at < 0 ? fail("noControl", x, { list: controlList(words) }) : at;
+    });
   };
 
-  const argsOf = (f: Fn, e: Expr, given: Map<string, Val>, places: Map<string, Expr>, picks: Map<string, number>, all: Val[], id: number, sc: Scope): Args => {
+  const argsOf = (f: Fn, e: Expr, given: Map<string, Val>, places: Map<string, Expr>, picks: Map<string, number[]>, all: Val[], id: number, sc: Scope): Args => {
     const any = (name: string): Val => {
       const v = given.get(name);
       if (v !== undefined) return v;
@@ -386,9 +414,9 @@ export function compile(source: string, rig: Rig): Compiled {
         return Array.isArray(v) && name !== "values" ? fail("wantOne", where(name)) : v;
       },
       has: (name) => given.has(name),
-      pick: (name) => {
+      picks: (name) => {
         const p = f.params.find((q) => q.name === name)!;
-        return picks.get(name) ?? CONTROLS[p.type].indexOf(p.def!);
+        return picks.get(name) ?? picked(p, written(p.def!));
       },
       n: (name) => asNumber(any(name), where(name)),
       flag: (name) => {
@@ -413,8 +441,36 @@ export function compile(source: string, rig: Rig): Compiled {
     num,
     snd: (k) => new N(b, b.snd(k)),
     pad: (k) => new N(b, b.pad(k)),
+    move: (speed, start, jump, to) => new N(b, b.move(speed.n, start.n, jump.n, to.n)),
+    stage,
+    person: person(),
+    aim: sc.place.light?.head ? (x, y) => void turning.set(sc.place.light!, { x, y }) : null,
     hint: (code) => warn(code, e),
   });
+
+  /** Does it come to calling `name`, also through names and functions of one's own? */
+  const calls = (e: Expr, name: string, seen = new Set<string>()): boolean => {
+    if (e.k === "list") return e.items.some((x) => calls(x, name, seen));
+    if (e.k === "op") return calls(e.a, name, seen) || calls(e.b, name, seen);
+    if (e.k === "neg") return calls(e.a, name, seen);
+    if (e.k !== "name" && e.k !== "call") return false;
+    if (e.k === "call" && e.args.some((a) => calls(a.value, name, seen))) return true;
+    if (seen.has(e.name)) return false;
+    seen.add(e.name);
+    const mine = lets.get(e.name) ?? defs.get(e.name)?.value;
+    return mine ? calls(mine, name, seen) : FUNCTIONS.get(e.name)?.name === name;
+  };
+
+  /** Where the person to follow is at the start: where the first head that follows looks, or in the middle. The same for every line. */
+  let someone: { x: number; y: number } | null = null;
+  const person = () => {
+    if (someone) return someone;
+    // The warnings about these lights are said by their line.
+    quiet = true;
+    const heads = statements.flatMap((s) => (s.k === "set" && calls(s.value, "follow") ? s.targets.flatMap((g) => (g.kind === "dmx" ? [] : lightsOf(g))) : []));
+    quiet = false;
+    return (someone = heads.find((l) => l.head?.looksAt)?.head!.looksAt ?? { x: 0.5, y: 0.5 });
+  };
 
   const scope = (place: Place): Scope => ({ place, locals: null, salt: 0, depth: 0, lets: new Map() });
 
@@ -424,6 +480,7 @@ export function compile(source: string, rig: Rig): Compiled {
   /** White given to a light that has no colour on the faders: any line that says something about its colour wins. */
   const weak = new Map<number, number>();
   const controlled = new Map<string, Set<number>>();
+  const aims = new Map<string, Aim>();
 
   const intensity = (l: RigLight): number[] => {
     const dim = l.channels.flatMap((c, i) => (c === "dimmer" ? [i] : []));
@@ -437,9 +494,39 @@ export function compile(source: string, rig: Rig): Compiled {
     if (intensity(l).includes(index)) v = v.clamp().mul(l.factor ?? 1);
     if (l.onOff && l.channels[index] === "dimmer") v = v.lt(0.5).inv();
     into.set(ch, v.n);
+    // The last line wins, also over a head that was following.
+    if (/^(pan|tilt)/.test(l.channels[index])) aims.delete(l.id);
+    follows(l, index);
+  };
+
+  const follows = (l: RigLight, index: number) => {
     let set = controlled.get(l.id);
     if (!set) controlled.set(l.id, (set = new Set()));
     set.add(index);
+  };
+
+  /** From now on a head looks at a point of the stage (0–1), on the floor. */
+  const turn = (l: RigLight, p: { x: N; y: N }) => {
+    if (l.address === null || !l.head) return;
+    const ch = (fn: string) => {
+      const k = l.channels.indexOf(fn);
+      const at = l.address! - 1 + k;
+      if (k < 0 || at >= 512) return -1;
+      out.delete(at);
+      follows(l, k);
+      return at;
+    };
+    aims.set(l.id, {
+      x: p.x.sub(0.5).mul(stage.width).n,
+      y: p.y.mul(stage.depth).n,
+      z: 0,
+      pan: ch("pan"),
+      panFine: ch("panFine"),
+      tilt: ch("tilt"),
+      tiltFine: ch("tiltFine"),
+      head: l.head.model,
+      near: l.head.near,
+    });
   };
 
   const each1 = (l: RigLight, fn: string, v: N, into = out) => l.channels.forEach((c, i) => c === fn && put(l, i, v, into));
@@ -554,6 +641,7 @@ export function compile(source: string, rig: Rig): Compiled {
   for (const s of statements) {
     if (s.k !== "set") continue;
     const seen: number[] = [];
+    turning = new Map();
     try {
       const parts = s.targets.map((g) => {
         if (g.part !== null && g.kind === "dmx") return fail("dmxPart", g);
@@ -579,6 +667,9 @@ export function compile(source: string, rig: Rig): Compiled {
         }
       });
       todo.forEach((f) => f());
+      for (const [l, p] of turning) turn(l, p);
+      const rough = [...turning.keys()].filter((l) => !l.head!.calibrated);
+      if (rough.length) warn("roughHead", s, { list: rough.map((l) => l.number).join(", ") });
       watch.push({ line: s.line, start: s.start, end: s.end, nodes: s.targets.some((g) => g.part === "pan" || g.part === "tilt") ? [] : seen });
     } catch (e) {
       if (e instanceof TooHeavy) {
@@ -650,11 +741,12 @@ export function compile(source: string, rig: Rig): Compiled {
   for (const [ch, n] of weak) if (!out.has(ch)) out.set(ch, n);
   // A light with a strong channel and a weak one: `controlled` already has both.
   const outs: Out[] = [...out].sort((p, q) => p[0] - q[0]).map(([ch, n]) => ({ ch, n }));
-  const small = prune(b.nodes, outs);
+  const small = prune(b.nodes, outs, [...aims.values()]);
   const uses = padUses(small.nodes);
   messages.sort((p, q) => p.line - q.line || p.start - q.start);
   for (const l of byId.values()) if (!controlled.get(l.id)?.size) controlled.delete(l.id);
-  return { program: { ...small, sound: small.nodes.some((x) => x.o === "snd"), ...(uses.length ? { pad: uses } : {}) }, messages, controlled, watch, nodes: b.nodes };
+  const program: Program = { nodes: small.nodes, outs: small.outs, ...(small.aims.length ? { aims: small.aims } : {}), sound: small.nodes.some((x) => x.o === "snd"), ...(uses.length ? { pad: uses } : {}) };
+  return { program, messages, controlled, watch, nodes: b.nodes };
 }
 
 /**
@@ -664,21 +756,26 @@ export function compile(source: string, rig: Rig): Compiled {
 export function advice(c: Compiled): Message[] {
   const low = new Array<number>(c.watch.length).fill(0);
   const high = new Array<number>(c.watch.length).fill(0);
-  let into: Float64Array | undefined;
   let moments = 0;
-  for (let t = 0.013; t < 120; t += t < 20 ? 0.093 : 0.71) {
-    into = evaluate({ nodes: c.nodes }, t, pretendSound(t), { pad: pretendPad(t) }, into);
-    moments++;
-    c.watch.forEach((w, k) => {
-      let top = 0;
-      let bottom = 0;
-      for (const n of w.nodes) {
-        if (into![n] > top) top = into![n];
-        if (into![n] < bottom) bottom = into![n];
-      }
-      if (top > high[k]) high[k] = top;
-      if (bottom < -0.05) low[k]++;
-    });
+  // One device at a time: a line may be played only with the keys, another only with the controller.
+  for (const uses of byDevice(c.program.pad ?? [])) {
+    let into: Float64Array | undefined;
+    const play = new Play({ nodes: c.nodes }, 0, 0, undefined, pretendPad(uses));
+    for (let t = 0.013; t < 120; t += t < 20 ? 0.093 : 0.71) {
+      play.advance(t, pretendSound(t));
+      into = evaluate({ nodes: c.nodes }, t, pretendSound(t), play, into);
+      moments++;
+      c.watch.forEach((w, k) => {
+        let top = 0;
+        let bottom = 0;
+        for (const n of w.nodes) {
+          if (into![n] > top) top = into![n];
+          if (into![n] < bottom) bottom = into![n];
+        }
+        if (top > high[k]) high[k] = top;
+        if (bottom < -0.05) low[k]++;
+      });
+    }
   }
   return c.watch.flatMap((w, k): Message[] => {
     if (!w.nodes.length) return [];

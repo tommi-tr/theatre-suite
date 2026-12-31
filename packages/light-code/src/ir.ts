@@ -1,3 +1,4 @@
+import { aimChannels, aimHead, writeAim, type Aim, type PanTilt } from "./aim";
 import { NO_PAD, PAD_AT_REST, PadState, padUse, type PadInput, type PadReader, type PadUse } from "./pad";
 
 /**
@@ -8,17 +9,20 @@ import { NO_PAD, PAD_AT_REST, PadState, padUse, type PadInput, type PadReader, t
  * the engine that drives the lights (`crates/dmx-engine/src/fx.rs`) knows only this short list and never has to change
  * when a new effect is added. This file is the reference; the Rust one mirrors it, and `vectors.json` is run by both.
  *
- * Everything is a pure function of the time since the memory started (`t`), of the sound and of the controller (pad.ts),
- * except "sum", which adds up along the way: `t * speed` with a speed that changes while it plays (a stick, the music)
- * must go faster from there on, not jump to where it would be if it had always been that fast. "Random" is a hash of a seed and a number: the same moment always gives the same light, on any computer.
+ * Everything is a pure function of the time since the memory started (`t`), of the sound and of the hands that play
+ * (pad.ts), except two: "sum", which adds up along the way (`t * speed` with a speed that changes while it plays must go
+ * faster from there on, not jump to where it would be if it had always been that fast), and "move", a value pushed by a
+ * stick that stays where it is left. "Random" is a hash of a seed and a number: the same moment always gives the same
+ * light, on any computer.
  */
 
 export type Op =
   | "k" // a constant (v)
   | "t" // seconds since the memory started
   | "snd" // the sound: v = 0 level, 1 bass, 2 mid, 3 treble, 4 beat (1 on the beat, then falls), 5 number of beats
-  | "pad" // the controller: v says what of it (see PAD in pad.ts)
+  | "pad" // the hands: v says what of them (see PAD in pad.ts)
   | "sum" // (x) → how much x adds up to in time, a second of 1 = 1; v = its place in `Play.sums`
+  | "move" // (speed, start, jump, to) → 0 … 1: it leaves from `start`, moves by `speed` a second, and is `to` while `jump` is not 0; v = its place in `Play.moves`
   | "add"
   | "sub"
   | "mul"
@@ -33,7 +37,6 @@ export type Op =
   | "if" // a ≠ 0 ? b : c
   | "abs"
   | "floor"
-  | "sqrt" // of a negative number = 0
   | "sin"
   | "cos"
   | "exp"
@@ -44,7 +47,7 @@ export interface Node {
   o: Op;
   /** Nodes it reads (always before it in the list). */
   a?: number[];
-  /** Value of a constant; which sound for "snd", what of the controller for "pad", which total for "sum". */
+  /** Value of a constant; which sound for "snd", what of the hands for "pad", which place for "sum" and "move". */
   v?: number;
 }
 
@@ -58,11 +61,16 @@ export interface Out {
 export interface Program {
   nodes: Node[];
   outs: Out[];
+  /** The moving heads that follow a point; missing = none. */
+  aims?: Aim[];
   /** Some node listens to the sound. */
   sound: boolean;
-  /** What it uses of the controller; missing = nothing. */
+  /** What it uses of the controller, the keyboard and the mouse; missing = nothing. */
   pad?: PadUse[];
 }
+
+/** Every channel a program moves. */
+export const programChannels = (p: Pick<Program, "outs" | "aims">): number[] => [...p.outs.map((o) => o.ch), ...(p.aims ?? []).flatMap(aimChannels)];
 
 export interface Sound {
   level: number;
@@ -141,8 +149,6 @@ export function apply(o: Op, a: number, b: number, c: number): number {
       return Math.abs(a);
     case "floor":
       return Math.floor(a);
-    case "sqrt":
-      return a > 0 ? Math.sqrt(a) : 0;
     case "sin":
       return Math.sin(a);
     case "cos":
@@ -160,11 +166,14 @@ export function apply(o: Op, a: number, b: number, c: number): number {
 
 const SOUND_KEYS = ["level", "bass", "mid", "treble", "beat", "beats"] as const;
 
-/** What a program knows besides the time and the sound. Without `sums`, "sum" is as if its number had never changed. */
+/** What a program knows besides the time and the sound. Without them, "sum" is as if its number had never changed, and "move" is where it starts. */
 export interface Live {
   pad: PadReader;
   sums?: ArrayLike<number>;
+  moves?: ArrayLike<number>;
+  heads?: readonly PanTilt[];
 }
+const share = (x: number) => (x > 0 ? (x < 1 ? x : 1) : 0);
 const ALONE: Live = { pad: NO_PAD };
 
 /** The value of every node at a moment. `into` is reused when it has the right size. */
@@ -177,7 +186,10 @@ export function evaluate(p: Pick<Program, "nodes">, t: number, sound: Sound = SI
     else if (n.o === "snd") v[i] = sound[SOUND_KEYS[n.v ?? 0] ?? "level"];
     else if (n.o === "pad") v[i] = live.pad(n.v ?? 0);
     else if (n.o === "sum") v[i] = live.sums ? (live.sums[n.v ?? 0] ?? 0) : t * v[n.a![0]];
-    else {
+    else if (n.o === "move") {
+      const at = live.moves?.[n.v ?? 0] ?? Number.NaN;
+      v[i] = Number.isNaN(at) ? share(v[n.a![1]]) : at;
+    } else {
       const a = n.a!;
       v[i] = apply(n.o, v[a[0]], a.length > 1 ? v[a[1]] : 0, a.length > 2 ? v[a[2]] : 0);
     }
@@ -192,34 +204,46 @@ export const toDmx = (x: number): number => (x > 0 ? (x < 1 ? Math.floor(x * 255
 export function overlay(p: Program, t: number, sound: Sound, universe: Uint8Array, live: Live = ALONE): Uint8Array {
   const v = evaluate(p, t, sound, live);
   for (const { ch, n } of p.outs) if (ch >= 0 && ch < universe.length) universe[ch] = toDmx(v[n]);
+  p.aims?.forEach((a, k) => writeAim(a, aimOf(a, v, live.heads?.[k]), universe));
   return universe;
 }
 
+/** Where a head turns now, by the way nearest to where it was. */
+const aimOf = (a: Aim, v: ArrayLike<number>, near: PanTilt = a.near) => aimHead(a.head, { x: v[a.x], y: v[a.y], z: a.z }, near);
+
 /**
- * An effect while it plays: what it remembers of the controller, and its totals. `now` is any clock in seconds, `since`
+ * An effect while it plays: what it remembers of the hands, its totals and where its heads are turned. `now` is any clock in seconds, `since`
  * the moment the effect starts (it may still have to come). Mirrored by `Play` in `fx.rs`.
  */
 export class Play implements Live {
   private state: PadState;
   readonly sums: Float64Array;
+  /** Not a number = still where it starts. */
+  readonly moves: Float64Array;
+  heads: PanTilt[];
   private last: number;
-  /** `pretend`: a controller that is not there (previews), instead of the one told with `set`. */
+  /** `pretend`: hands that are not there (previews), instead of the ones told with `set`. */
   constructor(
-    private readonly program: Pick<Program, "nodes">,
+    private readonly program: Pick<Program, "nodes" | "aims">,
     now: number,
     private readonly since: number,
     input: PadInput = PAD_AT_REST,
     private readonly pretend?: (t: number) => PadReader,
   ) {
+    const places = (o: Op) => new Float64Array(program.nodes.reduce((n, x) => (x.o === o ? Math.max(n, (x.v ?? 0) + 1) : n), 0));
     this.state = new PadState(now, input);
-    this.sums = new Float64Array(program.nodes.reduce((n, x) => (x.o === "sum" ? Math.max(n, (x.v ?? 0) + 1) : n), 0));
+    this.sums = places("sum");
+    this.moves = places("move").fill(Number.NaN);
+    this.heads = (program.aims ?? []).map((a) => a.near);
     this.last = now;
   }
 
   /** The same effect goes on with a new program (its faders changed): it keeps what it knew. */
-  goOn(program: Pick<Program, "nodes">): Play {
+  goOn(program: Pick<Program, "nodes" | "aims">): Play {
     const next = new Play(program, this.last, this.since, PAD_AT_REST, this.pretend);
     next.sums.set(this.sums.subarray(0, next.sums.length));
+    next.moves.set(this.moves.subarray(0, next.moves.length));
+    next.heads = next.heads.map((h, k) => (this.program.aims?.[k]?.pan === program.aims![k].pan ? this.heads[k] : h));
     next.state = this.state;
     return next;
   }
@@ -238,9 +262,16 @@ export class Play implements Live {
     const dt = t - Math.max(0, this.last - this.since);
     this.last = now;
     this.state.advance(now);
-    if (!this.sums.length || dt <= 0) return;
+    if (!(this.sums.length || this.moves.length || this.heads.length) || dt <= 0) return;
     const v = evaluate(this.program, t, sound, this);
-    for (const n of this.program.nodes) if (n.o === "sum") this.sums[n.v ?? 0] += v[n.a![0]] * dt;
+    this.heads = this.heads.map((h, k) => {
+      const { pan, tilt } = aimOf(this.program.aims![k], v, h);
+      return { pan, tilt };
+    });
+    this.program.nodes.forEach((n, i) => {
+      if (n.o === "sum") this.sums[n.v ?? 0] += v[n.a![0]] * dt;
+      else if (n.o === "move") this.moves[n.v ?? 0] = share(v[n.a![2]] !== 0 ? v[n.a![3]] : v[i] + v[n.a![0]] * dt);
+    });
   }
 }
 
@@ -253,11 +284,12 @@ export class TooHeavy extends Error {}
 export class Builder {
   readonly nodes: Node[] = [];
   private readonly seen = new Map<string, number>();
-  /** Nodes that change with the music or the controller. */
+  /** Nodes that change with the music or the hands. */
   private readonly live = new Set<number>();
   /** Nodes that are the time, or the time by a number that never changes: which number. */
   private readonly slope = new Map<number, number>();
   private sums = 0;
+  private moves = 0;
   sound = false;
 
   private put(key: string, node: Node): number {
@@ -288,6 +320,11 @@ export class Builder {
 
   pad(v: number): number {
     return this.put(`p${v}`, { o: "pad", v });
+  }
+
+  move(...a: [speed: number, start: number, jump: number, to: number]): number {
+    const key = `move:${a.join()}`;
+    return this.seen.get(key) ?? this.put(key, { o: "move", a, v: this.moves++ });
   }
 
   /** The value of a node when it is a constant. */
@@ -335,13 +372,14 @@ export class Builder {
   }
 }
 
-/** What of the controller some nodes use. */
+/** What some nodes use of the controller, the keyboard and the mouse. */
 export const padUses = (nodes: readonly Node[]): PadUse[] => [...new Set(nodes.flatMap((n) => (n.o === "pad" ? [padUse(n.v ?? 0)] : [])))];
 
 /** Only the nodes the outputs need, in the same order. */
-export function prune(nodes: readonly Node[], outs: readonly Out[]): { nodes: Node[]; outs: Out[] } {
+export function prune(nodes: readonly Node[], outs: readonly Out[], aims: readonly Aim[] = []): { nodes: Node[]; outs: Out[]; aims: Aim[] } {
   const keep = new Uint8Array(nodes.length);
   for (const o of outs) keep[o.n] = 1;
+  for (const a of aims) keep[a.x] = keep[a.y] = 1;
   for (let i = nodes.length - 1; i >= 0; i--) if (keep[i]) nodes[i].a?.forEach((x) => (keep[x] = 1));
   const at = new Int32Array(nodes.length).fill(-1);
   const out: Node[] = [];
@@ -350,5 +388,5 @@ export function prune(nodes: readonly Node[], outs: readonly Out[]): { nodes: No
     at[i] = out.length;
     out.push(n.a ? { ...n, a: n.a.map((x) => at[x]) } : n);
   });
-  return { nodes: out, outs: outs.map((o) => ({ ch: o.ch, n: at[o.n] })) };
+  return { nodes: out, outs: outs.map((o) => ({ ch: o.ch, n: at[o.n] })), aims: aims.map((a) => ({ ...a, x: at[a.x], y: at[a.y] })) };
 }

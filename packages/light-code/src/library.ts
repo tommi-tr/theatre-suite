@@ -1,4 +1,4 @@
-import { PAD } from "./pad";
+import { MOUSE, PAD } from "./pad";
 import { C, N, type Val } from "./values";
 
 /**
@@ -9,7 +9,7 @@ import { C, N, type Val } from "./values";
  * brightness: the colour stays the one on the faders). It is a pure function of time: see ir.ts.
  */
 
-export type ParamType = "number" | "time" | "flag" | "color" | "colors" | "values" | "button" | "stick" | "trigger";
+export type ParamType = "number" | "time" | "flag" | "color" | "colors" | "values" | "button" | "stick";
 export type Lang = "en" | "it";
 
 export interface Param {
@@ -25,7 +25,7 @@ export const GROUPS = {
   nature: { en: "Nature", it: "Natura" },
   city: { en: "City and objects", it: "Città e oggetti" },
   party: { en: "Party and music", it: "Festa e musica" },
-  live: { en: "Live, with the controller", it: "Dal vivo, con il controller" },
+  live: { en: "Live: controller, keyboard, mouse", it: "Dal vivo: controller, tastiera, mouse" },
   move: { en: "Up, down, on, off", it: "Su, giù, acceso, spento" },
   colour: { en: "Colours", it: "Colori" },
   math: { en: "Mathematics", it: "Matematica" },
@@ -57,8 +57,15 @@ export interface Ctx {
   pos: number;
   num: (v: number) => N;
   snd: (which: number) => N;
-  /** Something of the controller: see PAD in pad.ts. */
+  /** Something of the controller, the keyboard or the mouse: see PAD in pad.ts. */
   pad: (which: number) => N;
+  /** A value 0–1 that moves by `speed` a second from `start` and stays where it is left; while `jump` is not 0 it is `to`. */
+  move: (speed: N, start: N, jump: N, to: N) => N;
+  /** The stage, in metres, and the person to follow when the memory starts (0–1: from the left, from the front). */
+  stage: { width: number; depth: number };
+  person: { x: number; y: number };
+  /** Only for a moving head: from now on it looks at this place of the stage (0–1). */
+  aim: ((x: N, y: N) => void) | null;
   /** Something to tell who writes, without stopping. */
   hint: (code: string) => void;
 }
@@ -68,8 +75,8 @@ export interface Args {
   has: (name: string) => boolean;
   n: (name: string) => N;
   flag: (name: string) => boolean;
-  /** Which button, stick or trigger: its place in the list. */
-  pick: (name: string) => number;
+  /** Which buttons or sticks: their places in the list (BUTTON_WORDS, STICK_WORDS). */
+  picks: (name: string) => number[];
   color: (name: string) => C;
   colors: (name: string) => C[];
   /** The positional values, as they are. */
@@ -80,6 +87,8 @@ export interface Args {
 }
 
 const TAU = Math.PI * 2;
+/** Metres a second of the point of `follow`, with the stick all the way: somebody who runs. */
+const PACE = 3;
 
 /* ------------------------------------------------------------------ */
 /* Pieces used by many                                                  */
@@ -170,17 +179,44 @@ const sound = (name: string, which: number, en: string, it: string): Fn => ({
 
 const math1 = (name: string, en: string, it: string, example: string, f: (v: N) => N): Fn => ({ name, group: "math", gives: "number", params: [x], en, it, examples: [example], run: (a) => f(a.n("x")) });
 
-const button = (def: string): Param => ({ name: "button", type: "button", def, en: "which button of the controller", it: "quale pulsante del controller" });
-const stick = (def: string): Param => ({ name: "stick", type: "stick", def, en: "which stick: left or right", it: "quale levetta: left (sinistra) o right (destra)" });
-const across: Param = { name: "across", type: "flag", en: "the stick moves left and right, instead of up and down", it: "la levetta va a sinistra e a destra, invece che su e giù" };
+const button = (def: string): Param => ({ name: "button", type: "button", def, en: "what you press: a button of the controller, a letter of the keyboard, click; or some of them, in square brackets", it: "che cosa premi: un pulsante del controller, una lettera della tastiera, click; o più d'uno, tra parentesi quadre" });
+const stick: Param = { name: "stick", type: "stick", def: "[right, arrows, mouse]", en: "what moves it: left or right (the sticks), arrows (the keyboard), mouse (dragged on the drawing of the stage)", it: "che cosa la muove: left o right (le levette), arrows (le frecce della tastiera), mouse (trascinato sul disegno del palco)" };
+const across: Param = { name: "across", type: "flag", en: "left and right, instead of up and down", it: "a sinistra e a destra, invece che su e giù" };
 const from0 = { ...min("0"), en: "the value at the bottom", it: "il valore in basso" };
 const to1 = { ...max, en: "the value at the top", it: "il valore in alto" };
-/** A stick that stays where it is left, 0–1, from where it starts. */
-const kept = (a: Args, c: Ctx, sideways: boolean): N => {
-  const k = c.pad(PAD.kept + a.pick("stick") * 2 + (sideways ? 0 : 1));
-  const start = a.n("start").clamp();
-  return k.lt(0).if(start.mul(k.add(1)), start.inv().mul(k).add(start));
+
+/** Several buttons as if they were one: what was pressed, by whichever hand. */
+const presses = (a: Args, c: Ctx) => {
+  const list = a.picks("button");
+  const read = (what: number) => list.map((b) => c.pad(what + b));
+  const since = read(PAD.since);
+  const least = (v: N[]) => v.reduce((p, q) => p.min(q));
+  return {
+    count: read(PAD.count).reduce((p, q) => p.add(q)),
+    held: read(PAD.held).reduce((p, q) => p.max(q)),
+    since: least(since),
+    up: least(read(PAD.up)),
+    /** Of the one pressed last. */
+    gap: read(PAD.gap).reduce((p, q, i) => since[i].lt(least(since.slice(0, i))).if(q, p)),
+  };
 };
+
+/**
+ * A value 0–1 moved by hand, that stays where it is left. `travel`: how much of it a second does, all the way. With the
+ * mouse it goes where the mouse is in the picture; `depth`: how far back it is on the stage, when the picture says it.
+ */
+const steered = (a: Args, c: Ctx, axis: 0 | 1, travel: number, start: N, depth = false): N => {
+  const list = a.picks("stick");
+  const mouse = list.includes(MOUSE);
+  // The last part of the way is the fast one: small movements are precise.
+  const speeds = list.filter((k) => k !== MOUSE).map((k) => c.pad(PAD.stick + k * 2 + axis)).map((s) => s.mul(s.abs()).mul(travel));
+  const speed = speeds.length ? speeds.reduce((p, q) => p.add(q)) : c.num(0);
+  if (!mouse) return c.move(speed, start, c.num(0), c.num(0));
+  const to = c.pad(PAD.mouse + (axis === 0 ? 0 : depth ? 1 : 2));
+  const drag = c.pad(PAD.mouse + 3);
+  return c.move(speed, start, depth ? drag.min(to.lt(0).inv()) : drag, to);
+};
+
 /** What a flash of lightning does after it starts, `d` seconds ago: some quick strokes and a tail. `k` tells one from the other. */
 const strokes = (d: N, k: N, s: (k: number) => N): N => {
   const second = s(1).rnd(k).mul(0.1).add(0.08);
@@ -260,20 +296,6 @@ export const LIBRARY: Fn[] = [
     },
   },
   {
-    name: "embers",
-    group: "nature",
-    gives: "color",
-    params: [speed, level, colors("[#5a0800, #ff3a00]"), seed],
-    en: "What is left of a fire: dark reds that glow slowly.",
-    it: "Le braci: rossi scuri che respirano piano.",
-    examples: ["light(1-4) = embers()"],
-    run: (a, c) => {
-      const t = c.t.mul(a.n("speed"));
-      const v = a.seed(0).noise(t.mul(0.5)).mul(0.75).add(a.seed(1).noise(t.mul(1.7)).mul(0.25));
-      return gradient(a.colors("colors"), v).mul(v.lerp(0.25, 0.85).mul(a.n("level")));
-    },
-  },
-  {
     name: "lightning",
     aliases: ["storm"],
     group: "nature",
@@ -348,21 +370,6 @@ export const LIBRARY: Fn[] = [
     it: "Dal giorno alla notte, una volta sola. Alla fine le luci sono spente.",
     examples: ["light(1-4) = sunset(2min)"],
     run: (a, c) => gradient(SUN(c), c.t.div(a.n("duration")).inv()).mul(a.n("level")),
-  },
-  {
-    name: "aurora",
-    group: "nature",
-    gives: "color",
-    params: [speed, level, colors("[#00ff88, #00b3c8, #7a2bff]"), seed],
-    en: "Northern lights: veils of green, blue and violet that drift from light to light.",
-    it: "L'aurora boreale: veli verdi, azzurri e viola che scivolano da una luce all'altra.",
-    examples: ["light(1-8) = aurora()"],
-    run: (a, c) => {
-      const t = c.t.mul(a.n("speed"));
-      const p = a.seed(0, true).noise(t.mul(0.16).add(c.pos * 1.6));
-      const v = a.seed(1, true).noise(t.mul(0.3).sub(c.pos * 2.2).add(100));
-      return gradient(a.colors("colors"), p.sub(0.15).mul(1.45)).mul(v.lerp(0.2, 1).mul(a.n("level")));
-    },
   },
 
   /* ---------------- City and objects ---------------- */
@@ -460,20 +467,6 @@ export const LIBRARY: Fn[] = [
     },
   },
   {
-    name: "beacon",
-    aliases: ["lighthouse"],
-    group: "city",
-    gives: "color",
-    params: [time("period", "2s", "seconds of one turn", "secondi di un giro"), { ...colorOr("the colour", "il colore"), def: "amber" }, level, { name: "width", type: "number", def: "1", en: "2 = a beam twice as wide", it: "2 = un fascio largo il doppio" }],
-    en: "A lamp that turns: a breakdown truck, a lighthouse. The beam goes round from light to light.",
-    it: "Una luce che gira: il carro attrezzi, il faro. Il fascio passa da una luce all'altra.",
-    examples: ["light(1-4) = beacon()", "light(1-4) = beacon(period=6s, color=white)"],
-    run: (a, c) => {
-      const v = c.t.div(a.n("period")).sub(c.i / c.n).mul(TAU).cos().max(0).pow(c.num(8).div(a.n("width").max(0.1)));
-      return a.color("color").mul(v.mul(a.n("level")));
-    },
-  },
-  {
     name: "neon",
     group: "city",
     gives: "either",
@@ -488,83 +481,6 @@ export const LIBRARY: Fn[] = [
       const buzz = s(2).rnd(t.mul(14).floor()).lt(0.5).if(1, 0.06);
       const v = r.lt(0.6).if(s(3).noise(t.mul(12)).mul(0.08).inv(), r.lt(0.78).if(0.03, buzz));
       return painted(a, v.mul(a.n("level")));
-    },
-  },
-  {
-    name: "flicker",
-    aliases: ["badbulb"],
-    group: "city",
-    gives: "either",
-    params: [{ name: "amount", type: "number", def: "0.5", en: "0 = never, 1 = all the time", it: "0 = mai, 1 = di continuo" }, speed, level, faderColor, sync, seed],
-    en: "A bulb with a bad contact: steady, then a few seconds of trembling.",
-    it: "Una lampadina che fa contatto male: ferma, poi qualche secondo di tremolio.",
-    examples: ["light(1) = flicker()", "light(1) = flicker(amount=0.9, speed=1.5)"],
-    run: (a, c) => {
-      const s = (k: number) => a.seed(k, a.flag("sync"));
-      const t = c.t.mul(a.n("speed"));
-      const bad = s(0).rnd(cut(t, 1.3, s(1))).lt(a.n("amount"));
-      const v = bad.if(s(2).rnd(t.mul(16).floor()).mul(0.85).add(0.1), s(3).noise(t.mul(5)).mul(0.06).inv());
-      return painted(a, v.mul(a.n("level")));
-    },
-  },
-  {
-    name: "cinema",
-    aliases: ["projector"],
-    group: "city",
-    gives: "either",
-    params: [faderColor, speed, level, seed],
-    en: "The old film projector: a quick, light tremble and some darker frames.",
-    it: "Il vecchio proiettore del cinema: un tremolio veloce e leggero, e qualche fotogramma più scuro.",
-    examples: ["light(1) = cinema(color=#fff4dc)"],
-    run: (a, c) => {
-      const f = c.t.mul(a.n("speed")).mul(16).floor();
-      const v = a.seed(0, true).rnd(f).mul(0.22).inv().sub(a.seed(1, true).rnd(f.div(3).floor()).lt(0.08).mul(0.35));
-      return painted(a, v.mul(a.n("level")));
-    },
-  },
-  {
-    name: "welding",
-    group: "city",
-    gives: "color",
-    params: [speed, { ...colorOr("the colour of the sparks", "il colore delle scintille"), def: "#cfe4ff" }, level, sync, seed],
-    en: "A welder at work: bursts of violent, irregular flashes, then a pause.",
-    it: "Un saldatore al lavoro: raffiche di lampi violenti e irregolari, poi una pausa.",
-    examples: ["light(1) = welding()"],
-    run: (a, c) => {
-      const s = (k: number) => a.seed(k, a.flag("sync"));
-      const t = c.t.mul(a.n("speed"));
-      const on = s(0).rnd(cut(t, 1.7, s(1))).lt(0.6);
-      return a.color("color").mul(on.mul(s(2).rnd(t.mul(22).floor()).pow(1.5).mul(0.85).add(0.15)).mul(a.n("level")));
-    },
-  },
-  {
-    name: "train",
-    group: "city",
-    gives: "color",
-    params: [speed, { ...colorOr("the colour", "il colore"), def: "#ffe6b0" }, level],
-    en: "The windows of a train going by (or the lamps of a tunnel, seen from the train).",
-    it: "I finestrini di un treno che passa (o le lampade di una galleria, viste dal treno).",
-    examples: ["light(1-4) = train(speed=1.5)"],
-    run: (a, c) => {
-      const p = c.t.mul(a.n("speed")).mul(1.6).sub(c.pos * 1.4).mul(TAU).cos();
-      return a.color("color").mul(p.mul(1.6).add(0.1).clamp().mul(a.n("level")));
-    },
-  },
-  {
-    name: "paparazzi",
-    aliases: ["photographers"],
-    group: "city",
-    gives: "color",
-    params: [time("every", "1s", "for each light, about how much time between two flashes", "per ogni luce, ogni quanto scatta, più o meno"), { ...colorOr("the colour", "il colore"), def: "#f0f5ff" }, level, seed],
-    en: "Camera flashes from every side, at random.",
-    it: "I flash dei fotografi da ogni parte, a caso.",
-    examples: ["light(1-6) = paparazzi()"],
-    run: (a, c) => {
-      const len = a.n("every").max(0.2);
-      const u = c.t.div(len);
-      const k = u.floor();
-      const d = u.sub(k).sub(a.seed(0).rnd(k).mul(0.75)).mul(len);
-      return a.color("color").mul(d.lt(0).if(0, d.sub(0.05).max(0).mul(-22).exp()).mul(a.seed(1).rnd(k).lt(0.65)).mul(a.n("level")));
     },
   },
   {
@@ -700,68 +616,44 @@ export const LIBRARY: Fn[] = [
   },
   sound("sound", 0, "How loud the music is now, 0–1.", "Quanto è forte la musica adesso, 0–1."),
   sound("bass", 1, "The low sounds: drums, bass.", "I suoni bassi: cassa, basso."),
-  sound("mid", 2, "The middle sounds: voices, guitars.", "I suoni medi: voci, chitarre."),
-  sound("treble", 3, "The high sounds: cymbals.", "I suoni acuti: piatti."),
   sound("beat", 4, "1 on every beat of the music, then it falls.", "1 a ogni battito della musica, poi scende."),
-  {
-    name: "vu",
-    aliases: ["meter"],
-    group: "party",
-    gives: "color",
-    params: [colors("[#00ff40, yellow, red]"), { name: "gain", type: "number", def: "1", en: "2 = twice as sensitive", it: "2 = il doppio più sensibile" }, level],
-    en: "The bars of a stereo: the louder the music, the more lights come on.",
-    it: "Le barre dello stereo: più la musica è forte, più luci si accendono.",
-    examples: ["light(1-8) = vu()"],
-    run: (a, c) => gradient(a.colors("colors"), c.num(c.pos)).mul(c.snd(0).mul(a.n("gain")).mul(c.n).sub(c.i).clamp().mul(a.n("level"))),
-  },
 
   /* ---------------- Live, with the controller ---------------- */
   {
     name: "knob",
     group: "live",
     gives: "number",
-    params: [stick("right"), { name: "start", type: "number", def: "50%", en: "where it is when the memory starts, 0–1", it: "dov'è quando parte la memoria, 0–1" }, from0, to1, across],
-    en: "A knob moved by a stick: push it up or down, and when you let go it stays there. It can be the value of anything: how bright, how fast, how wide.",
-    it: "Una manopola mossa con una levetta: la spingi su o giù, e quando la lasci resta lì. Può essere il valore di qualsiasi cosa: quanta luce, quanto veloce, quanto largo.",
-    examples: ["light(1-4) = fire(level=knob())", "light(1-8) = chase(color=cyan) * knob(start=80%)", "light(1-8) = fire(speed=knob(right, min=0.3, max=4))"],
-    run: (a, c) => between(a, kept(a, c, a.flag("across"))),
-  },
-  {
-    name: "trigger",
-    group: "live",
-    gives: "number",
-    params: [{ name: "which", type: "trigger", def: "r2", en: "which trigger: l2 or r2", it: "quale grilletto: l2 o r2" }, { ...from0, en: "the value when it is released", it: "il valore quando è rilasciato" }, { ...to1, en: "the value when it is pulled all the way", it: "il valore quando è premuto fino in fondo" }],
-    en: "How far a trigger is pulled: the light follows your finger, and goes back when you let go.",
-    it: "Quanto è premuto un grilletto: la luce segue il dito, e torna indietro quando lo lasci.",
-    examples: ["light(1-8) = red * trigger()", "light(1-4) = fire(level=trigger(l2, min=20%))"],
-    run: (a, c) => between(a, c.pad(PAD.trigger + a.pick("which"))),
+    params: [stick, { name: "start", type: "number", def: "50%", en: "where it is when the memory starts, 0–1", it: "dov'è quando parte la memoria, 0–1" }, from0, to1, across],
+    en: "A knob: you move it up or down with the stick, the arrows or the mouse, and when you let go it stays there. It can be the value of anything: how bright, how fast, how wide.",
+    it: "Una manopola: la muovi su o giù con la levetta, le frecce o il mouse, e quando la lasci resta lì. Può essere il valore di qualsiasi cosa: quanta luce, quanto veloce, quanto largo.",
+    examples: ["light(1-4) = fire(level=knob())", "light(1-8) = chase(color=cyan) * knob(start=80%)", "light(1-8) = fire(speed=knob([right, arrows], min=0.3, max=4))"],
+    run: (a, c) => between(a, steered(a, c, a.flag("across") ? 0 : 1, 0.6, a.n("start"))),
   },
   {
     name: "strike",
     group: "live",
     gives: "color",
-    params: [button("circle"), { ...colorOr("the colour of the flash", "il colore del lampo"), def: "#e4ecff" }, level, { ...sync, en: "the same strength on every light", it: "la stessa forza su ogni luce" }, seed],
+    params: [button("[circle, j]"), { ...colorOr("the colour of the flash", "il colore del lampo"), def: "#e4ecff" }, level, { ...sync, en: "the same strength on every light", it: "la stessa forza su ogni luce" }, seed],
     en: "Lightning on command: a stroke every time you press the button, never twice the same.",
     it: "Un fulmine a comando: un lampo ogni volta che premi il pulsante, mai due uguali.",
-    examples: ["light(1-8) = strike()", "light(1-8) = #0a1a40 * 0.3 + strike(circle)"],
+    examples: ["light(1-8) = strike()", "light(1-8) = #0a1a40 * 0.3 + strike([circle, click])"],
     run: (a, c) => {
-      const b = a.pick("button");
-      const k = c.pad(PAD.count + b);
+      const { count: k, since } = presses(a, c);
       const s = (q: number) => a.seed(q, true);
       const mine = a.flag("sync") ? c.num(1) : a.seed(5).rnd(k).mul(0.5).add(0.5);
-      return a.color("color").mul(strokes(c.pad(PAD.since + b), k, s).mul(mine).mul(a.n("level")));
+      return a.color("color").mul(strokes(since, k, s).mul(mine).mul(a.n("level")));
     },
   },
   {
     name: "flash",
     group: "live",
     gives: "either",
-    params: [button("circle"), faderColor, time("fade", "0.6s", "how long it takes to go out", "quanto ci mette a spegnersi"), { ...level }],
+    params: [button("[circle, j]"), faderColor, time("fade", "0.6s", "how long it takes to go out", "quanto ci mette a spegnersi"), { ...level }],
     en: "A flash every time you press the button, then it goes out.",
     it: "Un colpo di luce ogni volta che premi il pulsante, poi si spegne.",
-    examples: ["light(1-4) = flash(circle, color=red)", "light(1-8) = blue * 30% + flash(square, color=white, fade=2s)"],
+    examples: ["light(1-4) = flash(color=red)", "light(1-8) = blue * 30% + flash([r1, k], color=white, fade=2s)"],
     run: (a, c) => {
-      const left = c.pad(PAD.since + a.pick("button")).div(a.n("fade").max(0.03)).inv().clamp();
+      const left = presses(a, c).since.div(a.n("fade").max(0.03)).inv().clamp();
       return painted(a, left.mul(left).mul(a.n("level")));
     },
   },
@@ -769,30 +661,29 @@ export const LIBRARY: Fn[] = [
     name: "hold",
     group: "live",
     gives: "either",
-    params: [button("square"), faderColor, time("in", "0s", "how long it takes to come on", "quanto ci mette ad accendersi"), time("out", "0.3s", "how long it takes to go out", "quanto ci mette a spegnersi"), { ...level }],
+    params: [button("[square, g]"), faderColor, time("in", "0s", "how long it takes to come on", "quanto ci mette ad accendersi"), time("out", "0.3s", "how long it takes to go out", "quanto ci mette a spegnersi"), { ...level }],
     en: "On while you hold the button down.",
     it: "Acceso finché tieni premuto il pulsante.",
-    examples: ["light(1-4) = hold(square)", "light(1-4) = hold(l1, color=amber, in=1s, out=3s)"],
+    examples: ["light(1-4) = hold()", "light(1-4) = hold(l1, color=amber, in=1s, out=3s)"],
     run: (a, c) => {
-      const b = a.pick("button");
-      const [since, up] = [c.pad(PAD.since + b), c.pad(PAD.up + b)];
+      const { held, since, up } = presses(a, c);
       const rise = (d: N) => d.div(a.n("in").max(0.001)).clamp();
       const fall = up.div(a.n("out").max(0.001)).inv().clamp();
-      return painted(a, c.pad(PAD.held + b).if(rise(since), rise(since.sub(up)).mul(fall)).mul(a.n("level")));
+      return painted(a, held.if(rise(since), rise(since.sub(up)).mul(fall)).mul(a.n("level")));
     },
   },
   {
     name: "toggle",
     group: "live",
     gives: "either",
-    params: [button("triangle"), faderColor, time("fade", "0.3s", "how long it takes to change", "quanto ci mette a cambiare"), { name: "on", type: "flag", en: "it starts on", it: "all'inizio è acceso" }, { ...level }],
+    params: [button("[triangle, h]"), faderColor, time("fade", "0.3s", "how long it takes to change", "quanto ci mette a cambiare"), { name: "on", type: "flag", en: "it starts on", it: "all'inizio è acceso" }, { ...level }],
     en: "One press turns it on, the next one off.",
     it: "Una pressione lo accende, la successiva lo spegne.",
-    examples: ["light(1-4) = toggle(triangle)", "light(1-8) = toggle(triangle, on) * fire()"],
+    examples: ["light(1-4) = toggle()", "light(1-8) = toggle(l1, on) * fire()"],
     run: (a, c) => {
-      const b = a.pick("button");
-      const p = c.pad(PAD.since + b).div(a.n("fade").max(0.001)).clamp();
-      const odd = c.pad(PAD.count + b).add(a.flag("on") ? 1 : 0).mod(2);
+      const { count, since } = presses(a, c);
+      const p = since.div(a.n("fade").max(0.001)).clamp();
+      const odd = count.add(a.flag("on") ? 1 : 0).mod(2);
       return painted(a, odd.if(p, p.inv()).mul(a.n("level")));
     },
   },
@@ -802,16 +693,15 @@ export const LIBRARY: Fn[] = [
     gives: "either",
     params: [
       { name: "values", type: "values", def: "[red, blue, green, gold]", en: "the list, in square brackets: colours, numbers or effects", it: "l'elenco, tra parentesi quadre: colori, numeri o effetti" },
-      button("triangle"),
+      button("[triangle, h]"),
       time("fade", "0.5s", "how long to go to the next (0 = at once)", "quanto ci mette a passare al successivo (0 = di colpo)"),
     ],
     en: "A list you go through yourself: every press goes to the next, and after the last comes the first.",
     it: "Un elenco che scorri tu: ogni pressione passa al successivo, e dopo l'ultimo torna il primo.",
-    examples: ["light(1-8) = next([red, blue, green])", "light(1-8) = next([fire(), water(), aurora()], square, fade=2s)"],
+    examples: ["light(1-8) = next([red, blue, green])", "light(1-8) = next([fire(), water(), lightning()], [square, g], fade=2s)"],
     run: (a, c) => {
-      const b = a.pick("button");
-      const k = c.pad(PAD.count + b);
-      const p = c.pad(PAD.since + b).div(a.n("fade").max(0.001)).clamp();
+      const { count: k, since } = presses(a, c);
+      const p = since.div(a.n("fade").max(0.001)).clamp();
       const at = along(a.any("values"), c);
       return each(at(k.sub(1).max(0)), at(k), (u, v) => p.lerp(u, v));
     },
@@ -820,61 +710,34 @@ export const LIBRARY: Fn[] = [
     name: "tap",
     group: "live",
     gives: "either",
-    params: [button("circle"), faderColor, time("every", "120bpm", "the rhythm before you tap yours", "il ritmo prima che tu batta il tuo"), min("0"), max],
+    params: [button("[circle, j]"), faderColor, time("every", "120bpm", "the rhythm before you tap yours", "il ritmo prima che tu batta il tuo"), min("0"), max],
     en: "Tap the button in time with the music, twice or more: the lights go on beating at your rhythm.",
     it: "Batti il pulsante a tempo con la musica, due volte o più: le luci continuano a pulsare al tuo ritmo.",
-    examples: ["light(1-8) = tap()", "light(1-8) = tap(circle, color=magenta, min=10%)"],
+    examples: ["light(1-8) = tap()", "light(1-8) = tap(color=magenta, min=10%)"],
     run: (a, c) => {
-      const b = a.pick("button");
-      const gap = c.pad(PAD.gap + b);
+      const { count, since, gap } = presses(a, c);
       const len = gap.lt(0.01).if(a.n("every"), gap).max(0.1);
-      const from = c.pad(PAD.count + b).lt(1).if(c.t, c.pad(PAD.since + b));
+      const from = count.lt(1).if(c.t, since);
       return painted(a, between(a, from.div(len).frac().mul(-2.8).exp()));
     },
   },
   {
-    name: "pickcolor",
-    aliases: ["colorwheel"],
-    group: "live",
-    gives: "color",
-    params: [stick("left"), { name: "start", type: "color", def: "white", en: "the colour before you touch the stick", it: "il colore prima che tocchi la levetta" }, level],
-    en: "The colour is where the stick points: up red, right green, left blue and violet. When you let go it stays.",
-    it: "Il colore è dove punta la levetta: in alto rosso, a destra verde, a sinistra blu e viola. Quando la lasci resta quello.",
-    examples: ["light(1-8) = pickcolor()", "light(1-8) = pickcolor(left, start=blue) * wave(3s, min=30%)"],
-    run: (a, c) => {
-      const hue = c.pad(PAD.hue + a.pick("stick"));
-      return hsv(c, hue, 1, 1).zip(a.color("start"), (u, v) => hue.lt(0).if(v, u)).mul(a.n("level"));
-    },
-  },
-  {
     name: "follow",
+    aliases: ["followspot"],
     group: "live",
     gives: "either",
-    params: [stick("left"), { name: "width", type: "number", def: "2", en: "how many lights on at a time", it: "quante luci accese alla volta" }, faderColor, { name: "start", type: "number", def: "50%", en: "where it is when the memory starts: 0 the first light, 1 the last", it: "dov'è quando parte la memoria: 0 la prima luce, 1 l'ultima" }],
-    en: "A light you carry from one lamp to the other with the stick, left and right: to follow somebody who walks.",
-    it: "Una luce che porti da un faro all'altro con la levetta, a sinistra e a destra: per seguire chi cammina.",
-    examples: ["light(1-8) = follow()", "light(1-8) = blue * 20% + follow(left, width=3, color=warm)"],
-    run: (a, c) => painted(a, a.n("width").add(1).div(2).sub(kept(a, c, true).mul(c.n - 1).sub(c.i).abs()).clamp()),
-  },
-  {
-    name: "stick",
-    group: "live",
-    gives: "number",
-    params: [stick("left"), across],
-    en: "Where a stick is, for formulas: 0 at rest, 1 all the way up (or right), −1 all the way down (or left).",
-    it: "Dov'è una levetta, per le formule: 0 a riposo, 1 tutta in su (o a destra), −1 tutta in giù (o a sinistra).",
-    examples: ["light(1-4) = abs(stick(left))", "light(1-4) = 0.5 + 0.5 * stick(right, across)"],
-    run: (a, c) => c.pad(PAD.stick + a.pick("stick") * 2 + (a.flag("across") ? 0 : 1)),
-  },
-  {
-    name: "presses",
-    group: "live",
-    gives: "number",
-    params: [button("circle")],
-    en: "How many times a button was pressed since the memory started, for formulas.",
-    it: "Quante volte è stato premuto un pulsante da quando è partita la memoria, per le formule.",
-    examples: ["light(1-8) = i <= presses(circle)"],
-    run: (a, c) => c.pad(PAD.count + a.pick("button")),
+    params: [stick, { name: "width", type: "number", def: "2", en: "for the fixed lights: how many on at a time", it: "per le luci fisse: quante accese alla volta" }, faderColor, { name: "start", type: "number", en: "where it starts across the stage: 0 left, 1 right. Without it, where the first moving head looks, or the middle", it: "da dove parte lungo il palco: 0 sinistra, 1 destra. Se manca, da dove guarda la prima testa mobile, o dal centro" }],
+    en: "The followspot: with the right stick, the arrows or the mouse you move a point on the stage, behind somebody who walks. Moving heads turn to look at it; the fixed lights come on one after the other as it passes.",
+    it: "Il seguipersona: con la levetta destra, le frecce o il mouse sposti un punto sul palco, dietro a chi cammina. Le teste mobili si girano a guardarlo; le luci fisse si accendono una dopo l'altra al suo passaggio.",
+    examples: ["light(1-8) = follow()", "light(1-8) = blue * 20% + follow(right, width=3, color=warm)"],
+    run: (a, c) => {
+      const x = steered(a, c, 0, PACE / c.stage.width, a.has("start") ? a.n("start") : c.num(c.person.x));
+      if (c.aim) {
+        c.aim(x, steered(a, c, 1, PACE / c.stage.depth, c.num(c.person.y), true));
+        return painted(a, c.num(1));
+      }
+      return painted(a, a.n("width").add(1).div(2).sub(x.mul(c.n - 1).sub(c.i).abs()).clamp());
+    },
   },
 
   /* ---------------- Up, down, on, off ---------------- */
@@ -965,26 +828,6 @@ export const LIBRARY: Fn[] = [
     },
   },
   {
-    name: "triangle",
-    group: "move",
-    gives: "either",
-    params: [time("period", "2s", "seconds of one up and down", "secondi di una salita e discesa"), min("0"), max, spread, faderColor],
-    en: "Up and down in a straight line.",
-    it: "Su e giù in linea retta.",
-    examples: ["light(1-4) = triangle(2s)"],
-    run: (a, c) => painted(a, between(a, c.t.div(a.n("period")).sub(a.n("spread").mul(c.i / c.n)).frac().mul(2).sub(1).abs().inv())),
-  },
-  {
-    name: "saw",
-    group: "move",
-    gives: "either",
-    params: [time("period", "2s", "seconds of one rise", "secondi di una salita"), min("0"), max, spread, faderColor],
-    en: "It rises, and falls all at once. With min=1, max=0 it does the opposite.",
-    it: "Sale, e cade di colpo. Con min=1, max=0 fa il contrario.",
-    examples: ["light(1-4) = saw(2s)"],
-    run: (a, c) => painted(a, between(a, c.t.div(a.n("period")).sub(a.n("spread").mul(c.i / c.n)).frac())),
-  },
-  {
     name: "rand",
     aliases: ["random"],
     group: "move",
@@ -1029,19 +872,6 @@ export const LIBRARY: Fn[] = [
     run: (a, c) => {
       const p = c.t.sub(a.n("after")).div(a.n("duration").max(0.001)).clamp();
       return each(a.any("from"), a.any("to"), (u, v) => p.lerp(u, v));
-    },
-  },
-  {
-    name: "after",
-    group: "move",
-    gives: "either",
-    params: [time("start", "5s", "when, from the start of the memory", "quando, dall'inizio della memoria"), { name: "value", type: "values", def: "1", en: "what happens from then on", it: "che cosa succede da lì in poi" }, { name: "before", type: "values", def: "0", en: "what there is until then", it: "che cosa c'è fino ad allora" }],
-    en: "First one thing, then another from a given moment.",
-    it: "Prima una cosa, poi un'altra da un certo momento.",
-    examples: ["light(1-4) = after(10s, fire(), before=candle())"],
-    run: (a, c) => {
-      const yet = c.t.lt(a.n("start"));
-      return each(a.any("value"), a.any("before"), (u, v) => yet.if(v, u));
     },
   },
   {
@@ -1108,21 +938,6 @@ export const LIBRARY: Fn[] = [
     run: (a) => new C(a.n("red").div(255), a.n("green").div(255), a.n("blue").div(255)),
   },
   {
-    name: "hsv",
-    aliases: ["hsb"],
-    group: "colour",
-    gives: "color",
-    params: [
-      { name: "hue", type: "number", def: "0", en: "the colour on the wheel, 0–360: 0 red, 120 green, 240 blue", it: "il colore sulla ruota, 0–360: 0 rosso, 120 verde, 240 blu" },
-      { name: "saturation", type: "number", def: "1", en: "0 = white, 1 = full colour", it: "0 = bianco, 1 = colore pieno" },
-      { name: "value", type: "number", def: "1", en: "how bright, 0–1", it: "quanta luce, 0–1" },
-    ],
-    en: "A colour from its place on the colour wheel: easy to make it turn.",
-    it: "Un colore dalla sua posizione sulla ruota dei colori: comodo per farlo girare.",
-    examples: ["light(1-4) = hsv(20 * t, 1, 1)", "light(1-4) = hsv(200 + 30 * sin(t), 0.8, 1)"],
-    run: (a, c) => hsv(c, a.n("hue").div(360), a.n("saturation").clamp(), a.n("value").max(0)),
-  },
-  {
     name: "kelvin",
     group: "colour",
     gives: "color",
@@ -1161,28 +976,13 @@ export const LIBRARY: Fn[] = [
     examples: ["light(1-8) = gradient(pos, [blue, magenta, orange])"],
     run: (a) => gradient(a.colors("colors"), a.n("x")),
   },
-  {
-    name: "brightness",
-    group: "colour",
-    gives: "number",
-    params: [{ name: "color", type: "color", def: "white", en: "a colour", it: "un colore" }],
-    en: "How bright a colour is, 0–1: takes the light of an effect without its colours.",
-    it: "Quanta luce fa un colore, 0–1: prende la luce di un effetto senza i suoi colori.",
-    examples: ["light(1-4) = blue * brightness(fire())"],
-    run: (a) => a.color("color").peak(),
-  },
 
   /* ---------------- Mathematics ---------------- */
   wavy("sin", "Il seno. Con un numero tra parentesi è quello della matematica; senza, una luce che sale e scende.", "The sine. With a number in the brackets it is the one of mathematics; without, a light that goes up and down.", 0),
   wavy("cos", "Il coseno: come il seno, ma parte dal massimo.", "The cosine: as the sine, but it starts from the top.", Math.PI / 2),
-  math1("tan", "The tangent.", "La tangente.", "light(1) = abs(tan(t / 4)) / 5", (v) => v.sin().div(v.cos())),
   math1("abs", "The number without its sign.", "Il numero senza il segno.", "light(1) = abs(sin(t))", (v) => v.abs()),
-  math1("sqrt", "The square root.", "La radice quadrata.", "light(1) = sqrt(wave(4s))", (v) => v.sqrt()),
-  math1("exp", "e to the power of x.", "e elevato a x.", "light(1) = exp(-t / 3)", (v) => v.exp()),
   math1("floor", "The whole number just below.", "Il numero intero appena sotto.", "light(1) = floor(t) / 10", (v) => v.floor()),
-  math1("ceil", "The whole number just above.", "Il numero intero appena sopra.", "light(1) = ceil(wave(4s) * 4) / 4", (v) => v.neg().floor().neg()),
   math1("round", "The nearest whole number.", "Il numero intero più vicino.", "light(1) = round(wave(4s))", (v) => v.add(0.5).floor()),
-  math1("frac", "Only the part after the point: it makes anything start over.", "Solo la parte dopo la virgola: fa ricominciare da capo.", "light(1) = frac(t / 2)", (v) => v.frac()),
   extreme("min", "The smallest of the values.", "Il più piccolo dei valori.", "light(1) = min(t / 10, 0.8)"),
   extreme("max", "The largest of the values: two effects together, without adding up.", "Il più grande dei valori: due effetti insieme, senza sommarsi.", "light(1-4) = max(candle(), lightning())"),
   {
@@ -1194,40 +994,6 @@ export const LIBRARY: Fn[] = [
     it: "Il resto di x diviso y.",
     examples: ["light(1-4) = mod(floor(t) + i, 2)"],
     run: (a) => a.n("x").mod(a.n("y")),
-  },
-  {
-    name: "pow",
-    group: "math",
-    gives: "number",
-    params: [x, { name: "y", type: "number", def: "2", en: "the power", it: "l'esponente" }],
-    en: "x to the power of y. The same as x ^ y.",
-    it: "x elevato a y. È come scrivere x ^ y.",
-    examples: ["light(1) = pow(wave(2s), 3)"],
-    run: (a) => a.n("x").pow(a.n("y")),
-  },
-  {
-    name: "clamp",
-    group: "math",
-    gives: "number",
-    params: [x, { ...min("0"), en: "never below this", it: "mai sotto questo" }, { ...max, en: "never above this", it: "mai sopra questo" }],
-    en: "The number, kept between two others.",
-    it: "Il numero, tenuto fra altri due.",
-    examples: ["light(1) = clamp(sin(t) * 2, 0.1, 0.9)"],
-    run: (a) => a.n("x").clamp(a.n("min"), a.n("max")),
-  },
-  {
-    name: "smooth",
-    aliases: ["smoothstep"],
-    group: "math",
-    gives: "number",
-    params: [x, { name: "from", type: "number", def: "0", en: "where it starts to rise", it: "dove comincia a salire" }, { name: "to", type: "number", def: "1", en: "where it gets to 1", it: "dove arriva a 1" }],
-    en: "0 before, 1 after, and a gentle passage between the two.",
-    it: "0 prima, 1 dopo, e in mezzo un passaggio dolce.",
-    examples: ["light(1) = smooth(t, 2, 6)"],
-    run: (a) => {
-      const p = a.n("x").sub(a.n("from")).div(a.n("to").sub(a.n("from"))).clamp();
-      return p.mul(p).mul(p.mul(-2).add(3));
-    },
   },
   {
     name: "if",
