@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useLang, useT } from "@theatre-suite/core";
 import { Button, Icon } from "@theatre-suite/ui";
 import { isDynamic, memoryLit, memoryPicture } from "@theatre-suite/show-files/granvelo/dynamic";
@@ -116,12 +116,18 @@ const MemoryRow = memo(function MemoryRow({ doc, m, live, blind, cursor, dirty, 
   const t = useT();
   const lang = useLang();
   const [editing, setEditing] = useState<"name" | "number" | null>(null);
+  // The memory just made, or put on stage from elsewhere (controller, phone), is never below the fold.
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (cursor || live) row.current?.scrollIntoView?.({ block: "nearest" });
+  }, [cursor, live]);
   const values = useMemo(() => memoryPicture(doc, m), [doc.fixtures, m.state, m.code]);
   const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery]);
   const lit = memoryLit(doc, m);
   const meta = [lit === 1 ? t("1 light on") : t("{n} lights on", { n: lit }), transitionParts(t, lang, m.transition).main].join(" · ");
   return (
     <li
+      ref={row}
       className="gv-mrow"
       data-live={live ? "" : undefined}
       data-blind={blind ? "" : undefined}
