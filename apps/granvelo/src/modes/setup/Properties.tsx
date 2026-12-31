@@ -47,7 +47,7 @@ function useEdit() {
 type PropsTab = "light" | "place" | "groups";
 type Page = "lights" | "addresses";
 
-/** Right column of Luci (what the light is, where it is, its groups) and of Indirizzi (address, test, channels, calibration). */
+/** Right column of Luci (what the light is, its calibration if it is a moving head, where it is, its groups) and of DMX (address, test, channels). */
 export function Properties({ page }: { page: Page }) {
   const t = useT();
   // The tab stays the same when the selection changes.
@@ -115,6 +115,7 @@ function Body({ page, fixtures, doc, tab, onTab }: { page: Page; fixtures: Fixtu
   const typeId = common(fixtures, (f) => f.typeId);
   const sym = fixtureType(typeId ?? fixtures[0].typeId);
   const problems = useMemo(() => addressProblems(doc), [doc]);
+  const heads = byNumber(fixtures.filter(isHead));
   const unusedAll = fixtures.every((f) => f.unused);
   const unusedSome = fixtures.some((f) => f.unused);
 
@@ -219,6 +220,14 @@ function Body({ page, fixtures, doc, tab, onTab }: { page: Page; fixtures: Fixtu
         </label>
       </Section>
 
+      {heads.length ? (
+        <Section title={t("Moving head")}>
+          {heads.map((f) => (
+            <HeadLine key={f.id} f={f} />
+          ))}
+          <p className="gv-su-hint">{t("Calibrated, a head really looks at the points of the stage.")}</p>
+        </Section>
+      ) : null}
       <Section title={t("In this production")}>
         <div className="gv-su-switch">
           <Switch checked={unusedAll} label={t("Not used in this production")} onChange={(v) => edit((d) => setUnused(d, ids, v))} />
@@ -281,24 +290,15 @@ function Body({ page, fixtures, doc, tab, onTab }: { page: Page; fixtures: Fixtu
   );
 }
 
-/** Indirizzi: the address, trying the light, its channels and, for a moving head, its calibration. */
+/** DMX: the address, trying the light, its channels. */
 function AddressBody({ fixtures, doc, edit, problemCount }: { fixtures: Fixture[]; doc: GranveloDoc; edit: Edit; problemCount: number }) {
   const t = useT();
   const one = fixtures.length === 1 ? fixtures[0] : null;
-  const heads = byNumber(fixtures.filter(isHead));
   return (
     <>
       <Section title={t("DMX address")} hint={t("The DMX address is the number you set on the keypad behind the light.")}>
         {one ? <AddressOne f={one} doc={doc} edit={edit} /> : <AddressMany fixtures={fixtures} doc={doc} edit={edit} problemCount={problemCount} />}
       </Section>
-      {heads.length ? (
-        <Section title={t("Moving head")}>
-          {heads.map((f) => (
-            <HeadLine key={f.id} f={f} />
-          ))}
-          <p className="gv-su-hint">{t("Calibrated, a head really looks at the points of the stage.")}</p>
-        </Section>
-      ) : null}
       {one ? <LightTest key={one.id} f={one} /> : null}
       <Section title={t("Channels")}>
         {one ? <ChannelsEditor f={one} /> : <p className="gv-su-hint">{t("Select a single light to try it and to change the order and function of its channels.")}</p>}

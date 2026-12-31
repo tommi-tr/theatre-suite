@@ -310,12 +310,12 @@ describe("a dynamic memory that uses the controller", () => {
     const before = setUniverse.mock.calls.length;
     down = ["circle"];
     run(60);
-    expect(pad).toHaveBeenLastCalledWith({ sticks: [0, 0, 0, 0], triggers: [0, 0], down: 2 });
+    expect(pad).toHaveBeenLastCalledWith({ sticks: [0, 0, 0, 0, 0, 0], down: 2, keys: 0, mouse: [0, -1, 0] });
     expect(usePad.getState().look).toBeNull();
     down = [];
     run(60);
     stick([0, -1, 0, 0], 400);
-    expect(pad.mock.calls).toContainEqual([{ sticks: [0, 1, 0, 0], triggers: [0, 0], down: 0 }]);
+    expect(pad.mock.calls).toContainEqual([{ sticks: [0, 1, 0, 0, 0, 0], down: 0, keys: 0, mouse: [0, -1, 0] }]);
     expect(setUniverse.mock.calls.length).toBe(before); // the colour of the light did not change
     tap("r1");
     expect(useUi.getState().fixtureId).toBe("c3");

@@ -25,7 +25,7 @@ export function symbolStateOf(f: Fixture, problems: AddressProblems, selected: b
 
 /**
  * The list of lights, by position, with multi-selection, keyboard and inline rename. In Luci lights are added, copied and
- * deleted here; in Indirizzi they are numbered and checked.
+ * deleted here; in DMX they are numbered and checked.
  */
 export function LightsList({ page }: { page: "lights" | "addresses" }) {
   const t = useT();
@@ -311,7 +311,7 @@ function LightRow({ page, f, doc, problems, selected, cursor, onClick }: { page:
           <span className="gv-light__type ts-ellipsis">{t(type.name)}</span>
         </span>
         <span className={`gv-light__addr${bad ? " gv-light__addr--conflict" : ""}`}>
-          {needsCalibration(f) ? (
+          {page === "lights" && needsCalibration(f) ? (
             <button
               type="button"
               className="gv-light__todo"

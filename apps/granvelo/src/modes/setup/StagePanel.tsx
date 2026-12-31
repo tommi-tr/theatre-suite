@@ -11,7 +11,8 @@ import { useStageDetail } from "../../store/previewDetail";
 import { useUi } from "../../store/ui";
 import { StageView, lightPosition, webglAvailable, resolveDrop, type DragAxes, type OnStagePress, type PressInfo, type StageCamera, type StageDrag } from "../../stage";
 import { trussName, useSelectedIds } from "./common";
-import { commitPoint } from "./PointsPanel";
+import { isHead } from "../../model/heads";
+import { HeadsSection, commitPoint, needsCalibration } from "./PointsPanel";
 import { previewPoint } from "../../model/points";
 import { useSetup, type StageTool } from "./store";
 
@@ -21,7 +22,7 @@ const SHOWS_LIGHT = new Set(["connected", "simulated", "lost"]);
 /**
  * The centre of Palco and Luci: the stage (3D, or 2D on computers without 3D) and the views Prospettiva / Pianta /
  * Frontale. In Palco trusses, scenery and points are moved and the lights are only a faded reminder; in Luci the lights
- * are placed and aimed (Posiziona, Orienta) and everything else stays still. Every change goes through the document store
+ * are placed and aimed (Posiziona, Orienta), the moving heads are calibrated, and everything else stays still. Every change goes through the document store
  * (one step of undo per drag); while dragging, the stage shows a preview of the document.
  */
 export function StagePanel({ page }: { page: "stage" | "lights" }) {
@@ -29,13 +30,18 @@ export function StagePanel({ page }: { page: "stage" | "lights" }) {
   const lang = useLang();
   const doc = useDoc((s) => s.doc)!;
   const selected = useSelectedIds();
-  const tool = useSetup((s) => s.tool);
+  const chosen = useSetup((s) => s.tool);
   const camera = useSetup((s) => s.camera);
   const sceneryId = useSetup((s) => s.sceneryId);
   const pointId = useSetup((s) => s.pointId);
   const memoryId = useSetup((s) => s.sceneryMemoryId);
   const trussId = useSetup((s) => s.editingTrussId);
   const building = page === "stage";
+  // The calibration is here and not with the addresses: it says how a head is mounted, and stays when the address changes.
+  const heads = useMemo(() => doc.fixtures.filter(isHead), [doc.fixtures]);
+  const todo = heads.filter(needsCalibration).length;
+  const tool: StageTool = chosen === "heads" && !heads.length ? "move" : chosen;
+  const calibrating = !building && tool === "heads";
   const detail = useStageDetail();
   const values = useOutput((s) => (SHOWS_LIGHT.has(s.status.link.state) ? s.under : undefined));
   const [preview, setPreview] = useState<GranveloDoc | null>(null);
@@ -256,49 +262,56 @@ export function StagePanel({ page }: { page: "stage" | "lights" }) {
             options={[
               { value: "move", label: t("Place") },
               { value: "aim", label: t("Aim") },
+              ...(heads.length ? [{ value: "heads" as const, label: t("Calibrate the heads"), mark: todo ? (todo === 1 ? t("1 head to calibrate") : t("{n} heads to calibrate", { n: todo })) : undefined }] : []),
             ]}
           />
         )}
         <span className="ts-spacer" />
-        <Segmented<StageCamera>
-          ariaLabel={t("View")}
-          small
-          value={cam}
-          onChange={(v) => useSetup.getState().setCamera(v)}
-          options={[
-            ...(can3D ? [{ value: "perspective" as const, label: t("Perspective") }] : []),
-            { value: "plan", label: t("Plan") },
-            { value: "front", label: t("Front") },
-          ]}
-        />
+        {calibrating ? null : (
+          <Segmented<StageCamera>
+            ariaLabel={t("View")}
+            small
+            value={cam}
+            onChange={(v) => useSetup.getState().setCamera(v)}
+            options={[
+              ...(can3D ? [{ value: "perspective" as const, label: t("Perspective") }] : []),
+              { value: "plan", label: t("Plan") },
+              { value: "front", label: t("Front") },
+            ]}
+          />
+        )}
       </div>
-      <div className="gv-su-stageview">
-        <StageView
-          doc={shown}
-          camera={cam}
-          values={values}
-          selected={building ? undefined : selected}
-          fadedLights={building}
-          scenery={sceneryOfMemory}
-          selectedScenery={building ? sceneryId : null}
-          selectedTruss={building ? trussId : null}
-          detail={detail}
-          hotPoints={hot}
-          drawnAim
-          showAims={!building && tool === "aim"}
-          pick={pick}
-          onPress={onPress}
-          onBox={building ? undefined : onBox}
-          onNo3D={() => setNo3D(true)}
-          className="gv-su-stagebox"
-        />
-        {readout ? <div className="gv-su-readout">{readout}</div> : null}
-        <p className="gv-su-stagehint">
-          {hint}
-          {cam === "perspective" ? <span className="gv-su-stagehint__nav"> {t("Mouse: left turns, right moves, wheel zooms.")}</span> : null}
-          <span className="gv-su-stagehint__nav"> {t("Hold X, Y or Z while dragging: that coordinate stays still.")}</span>
-        </p>
-      </div>
+      {calibrating ? (
+        <HeadsSection />
+      ) : (
+        <div className="gv-su-stageview">
+          <StageView
+            doc={shown}
+            camera={cam}
+            values={values}
+            selected={building ? undefined : selected}
+            fadedLights={building}
+            scenery={sceneryOfMemory}
+            selectedScenery={building ? sceneryId : null}
+            selectedTruss={building ? trussId : null}
+            detail={detail}
+            hotPoints={hot}
+            drawnAim
+            showAims={!building && tool === "aim"}
+            pick={pick}
+            onPress={onPress}
+            onBox={building ? undefined : onBox}
+            onNo3D={() => setNo3D(true)}
+            className="gv-su-stagebox"
+          />
+          {readout ? <div className="gv-su-readout">{readout}</div> : null}
+          <p className="gv-su-stagehint">
+            {hint}
+            {cam === "perspective" ? <span className="gv-su-stagehint__nav"> {t("Mouse: left turns, right moves, wheel zooms.")}</span> : null}
+            <span className="gv-su-stagehint__nav"> {t("Hold X, Y or Z while dragging: that coordinate stays still.")}</span>
+          </p>
+        </div>
+      )}
     </section>
   );
 }

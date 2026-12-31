@@ -3,7 +3,6 @@ import { useT } from "@theatre-suite/core";
 import { Button, Segmented } from "@theatre-suite/ui";
 import { listOrder } from "../model/ops";
 import { LightPlot } from "../plot/LightPlot";
-import { isHead } from "../model/heads";
 import { useDoc } from "../store/doc";
 import { useUi } from "../store/ui";
 import { isTyping, questionOpen } from "./desk/parts";
@@ -11,7 +10,6 @@ import { AddDialog } from "./setup/AddDialog";
 import { AddressMap } from "./setup/AddressMap";
 import { HeadDialog } from "./setup/HeadDialog";
 import { LightsList, numberClick } from "./setup/LightsList";
-import { HeadsSection, needsCalibration } from "./setup/PointsPanel";
 import { NumberingBar } from "./setup/NumberingBar";
 import { Properties } from "./setup/Properties";
 import { StageColumn } from "./setup/StageColumn";
@@ -23,7 +21,7 @@ import "./setup/setup.css";
 
 /**
  * The three pages where the show is put together: Palco (size, trusses, scenery, points), Luci (which lights, where they
- * are, where they point) and Indirizzi (DMX addresses, light plot, trying each light). Everything edits the document
+ * are, where they point, how the heads are mounted) and DMX (light plot, addresses, trying each light). Everything edits the document
  * through the store (undo/redo, "changed" mark), so what is changed in one page is changed in all the others.
  */
 export function PlacesMode({ page }: { page: "stage" | "lights" | "addresses" }) {
@@ -45,7 +43,7 @@ export function PlacesMode({ page }: { page: "stage" | "lights" | "addresses" })
 
   // Keyboard, wherever the focus is in the page (the list handles its own keys first).
   // Palco: Canc deletes what is selected. Luci: Canc deletes, Ctrl D duplicates, Ins adds, M / O choose the tool.
-  // Luci and Indirizzi: Ctrl A selects all, F2 renames. Everywhere: Esc deselects.
+  // Luci and DMX: Ctrl A selects all, F2 renames. Everywhere: Esc deselects.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || questionOpen() || isTyping(e.target) || useUi.getState().dialog) return;
@@ -125,17 +123,14 @@ export function PlacesMode({ page }: { page: "stage" | "lights" | "addresses" })
   );
 }
 
-/** Indirizzi, centre: the map of the 512 addresses, the light plot or the moving heads to calibrate; light check and print. */
+/** DMX, centre: the light plot or the map of the 512 addresses; light check and print. */
 function AddressesCentre() {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
   const selected = useSelectedIds();
-  const chosen = useSetup((s) => s.centre);
+  const centre = useSetup((s) => s.centre);
   const numbering = useSetup((s) => s.numbering);
   const none = doc.fixtures.length === 0;
-  const heads = doc.fixtures.filter(isHead);
-  const todo = heads.filter(needsCalibration).length;
-  const centre = chosen === "heads" && !heads.length ? "map" : chosen;
   return (
     <main className={`gv-su-centre${centre === "plot" ? " gv-su-centre--stage" : ""}`}>
       <div className="gv-su-stage gv-su-stage__row">
@@ -145,9 +140,8 @@ function AddressesCentre() {
           value={centre}
           onChange={(v) => useSetup.getState().setCentre(v)}
           options={[
-            { value: "map", label: t("Address map") },
             { value: "plot", label: t("Light plot") },
-            ...(heads.length ? [{ value: "heads" as const, label: t("Calibrate the heads"), mark: todo ? (todo === 1 ? t("1 head to calibrate") : t("{n} heads to calibrate", { n: todo })) : undefined }] : []),
+            { value: "map", label: t("Address map") },
           ]}
         />
         <span className="ts-spacer" />
@@ -167,8 +161,6 @@ function AddressesCentre() {
       </div>
       {centre === "plot" ? (
         <LightPlot />
-      ) : centre === "heads" ? (
-        <HeadsSection />
       ) : (
           <AddressMap
             doc={doc}

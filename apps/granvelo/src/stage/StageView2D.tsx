@@ -19,7 +19,7 @@ const NONE: readonly string[] = [];
  * Units of the drawing = metres.
  */
 export function StageView2D(props: StageViewProps & { view: View2D }) {
-  const { doc, view, values, selected = NONE, scenery = "all", selectedScenery = null, selectedTruss = null, fadedLights = false, detail = "medium", showAims, drawnAim = false, hotPoints = NONE, pick = {}, onPress, onBox, margin, compact, className, label } = props;
+  const { doc, view, values, selected = NONE, scenery = "all", selectedScenery = null, selectedTruss = null, fadedLights = false, detail = "medium", showAims, drawnAim = false, hotPoints = NONE, pick = {}, onPress, onPlay, onBox, margin, compact, className, label } = props;
   const t = useT();
   const uid = useId().replace(/:/g, "");
   const svgRef = useRef<SVGSVGElement>(null);
@@ -27,6 +27,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
   const frozen = useRef<Box2 | null>(null);
   const boxing = useRef<{ from: { x: number; y: number }; info: PressInfo; pointer: number; moved: boolean } | null>(null);
   const [box, setBox] = useState<Box2 | null>(null);
+  const playing = useRef<number | null>(null);
 
   const lights = useMemo(() => stageLights(doc, values, selected, !compact && !fadedLights, detail === "high", drawnAim), [doc, values, selected, compact, detail, drawnAim, fadedLights]);
   const pieces = useMemo(() => sceneryOnStage(doc, scenery), [doc, scenery]);
@@ -61,10 +62,21 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
     return { kind: v.slice(0, i), id: v.slice(i + 1) } as StageHit;
   };
 
+  const play = (e: { clientX: number; clientY: number }) => {
+    const p = toWorld(e, { x: 0, y: 0, z: 0 });
+    if (p) onPlay?.({ x: p.x, y: view === "plan" ? p.y : null, up: view === "plan" ? p.y / depth : p.z / height });
+  };
+
   const onPointerDown = (e: RPointerEvent<SVGSVGElement>) => {
     if (!onPress || e.button !== 0) return;
     const hit = hitOf(e.target);
     const info = { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey };
+    if (onPlay && hit.kind !== "light" && !info.ctrl && !info.shift) {
+      playing.current = e.pointerId;
+      svgRef.current?.setPointerCapture(e.pointerId);
+      play(e);
+      return;
+    }
     const drag = onPress(hit, info);
     if (!drag) {
       // Nothing to grab: a drag on empty space draws a box that selects the lights inside it.
@@ -100,6 +112,7 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
     return { x: p.x, y: p.y };
   };
   const onPointerMove = (e: RPointerEvent<SVGSVGElement>) => {
+    if (playing.current !== null) return e.pointerId === playing.current ? play(e) : undefined;
     const bx = boxing.current;
     if (bx && e.pointerId === bx.pointer) {
       const p = svgPoint(e);
@@ -117,6 +130,10 @@ export function StageView2D(props: StageViewProps & { view: View2D }) {
     if (to) d.drag.move(to, d.axes);
   };
   const finish = (e: { clientX: number; clientY: number } | null) => {
+    if (playing.current !== null) {
+      playing.current = null;
+      return onPlay?.(null);
+    }
     const bx = boxing.current;
     if (bx) {
       boxing.current = null;

@@ -263,7 +263,7 @@ export function Shell() {
 const PAGE_TABS: SegmentedOption<Page>[] = [
   { value: "stage", label: "Stage", icon: "stage" },
   { value: "lights", label: "Lights", icon: "bulb" },
-  { value: "addresses", label: "Addresses", icon: "grid" },
+  { value: "addresses", label: "DMX", icon: "grid" },
   { value: "desk", label: "Desk", icon: "bench" },
   { value: "sequence", label: "Sequence", icon: "listNum" },
   { value: "show", label: "Show (mode)", icon: "curtain" },

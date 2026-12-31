@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useT } from "@theatre-suite/core";
 import { isDynamic } from "@theatre-suite/show-files/granvelo/dynamic";
+import { liveKeys } from "@theatre-suite/show-files/granvelo/liveKeys";
 import { heldUniverse, shownUniverse } from "../../model/desk";
 import { applyMasters } from "../../model/universe";
 import { useDesk } from "../../store/desk";
@@ -9,7 +10,7 @@ import { useOutput } from "../../store/output";
 import { useStageDetail } from "../../store/previewDetail";
 import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
-import { StageView, StageView2D, type OnStagePress, type StageCamera } from "../../stage";
+import { StageView, StageView2D, type OnStagePress, type StageCamera, type StageTouch } from "../../stage";
 import { selectLight } from "./DeskFaders";
 import { scrollCardIntoView } from "./parts";
 import { usePlayed } from "../code/usePlayed";
@@ -54,6 +55,9 @@ export function DeskStage() {
     } else if (hit.kind === "empty" && !info.shift && !info.ctrl) useUi.getState().setSelection([]);
     return null;
   };
+  // The dynamic memory on stage may be played with the mouse, here.
+  const withMouse = useOutput((s) => liveKeys.wantsMouse(s.padUses));
+  const onPlay = (at: StageTouch | null) => liveKeys.drag(at && { x: at.x / doc.stage.width + 0.5, depth: at.y === null ? null : at.y / doc.stage.depth, up: at.up });
   const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery, points: doc.points }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery, doc.points]);
   const ties = useDesk((s) => (s.blind ? s.blind.ties : s.ties));
   // The points the selected heads are tied to stand out.
@@ -74,6 +78,7 @@ export function DeskStage() {
           hotPoints={hotPoints}
           pick={PICK}
           onPress={onPress}
+          onPlay={withMouse && !blind ? onPlay : undefined}
           className="gv-dstage__view"
           label={camera === "plan" ? t("Stage seen from above") : camera === "front" ? t("Stage seen from the audience") : t("Stage in 3D")}
         />

@@ -44,7 +44,7 @@ export function applyReport(t: TFunc, run: (d: GranveloDoc) => RecalcReport, key
 
 export const commitPoint = (t: TFunc, id: Id, to: Vec3, key?: string) => applyReport(t, (d) => movePoint(d, id, to), key);
 
-/** Palco, the points: the places of the stage the moving heads follow (heads are calibrated in Indirizzi). */
+/** Palco, the points: the places of the stage the moving heads follow (heads are calibrated in Luci). */
 export function PointsPanel() {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
@@ -161,7 +161,7 @@ function PointEditor({ doc, point }: { doc: GranveloDoc; point: StagePoint }) {
 /** Used, with an address, and never aimed at the marks of this stage. */
 export const needsCalibration = (f: Fixture): boolean => isHead(f) && !f.unused && f.address !== null && !headSetup(f).calibration;
 
-/** Indirizzi: every moving head of the show and its calibration (it needs the real light, so an address). */
+/** Luci: every moving head of the show and its calibration (it needs the real light, so an address). */
 export function HeadsSection() {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;

@@ -870,11 +870,27 @@ export default function StageView3D(props: StageView3DProps) {
     return rc.ray.intersectPlane(plane, out) ? fromThree(out) : null;
   }
 
+  const playing = useRef<number | null>(null);
+  /** Where the mouse is on the floor; seen from the audience, only across. */
+  function play(e: { clientX: number; clientY: number }) {
+    const front = ctxRef.current?.mode === "front";
+    const p = planePoint(e, { x: 0, y: 0, z: 0 }, front ? "xz" : "xy");
+    if (p) propsRef.current.onPlay?.({ x: p.x, y: front ? null : p.y, up: (ndc(e).y + 1) / 2 });
+  }
+
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     const p = propsRef.current;
     if (!p.onPress || e.button !== 0) return;
     const hit = hitAt(e);
     const info = { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey };
+    if (p.onPlay && hit.kind !== "light" && !info.ctrl && !info.shift) {
+      e.stopPropagation();
+      e.preventDefault();
+      playing.current = e.pointerId;
+      boxRef.current?.setPointerCapture(e.pointerId);
+      play(e);
+      return;
+    }
     if (hit.kind === "empty" && p.onBox && (info.shift || info.ctrl)) {
       // Shift or Ctrl + drag on empty space: a box that selects lights (a plain drag turns or moves the view).
       const r = boxRef.current!.getBoundingClientRect();
@@ -929,6 +945,7 @@ export default function StageView3D(props: StageView3DProps) {
   }
 
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (playing.current !== null) return e.pointerId === playing.current ? play(e) : undefined;
     const d = dragRef.current;
     if (!d) {
       // Hover: say what can be grabbed.
@@ -957,6 +974,10 @@ export default function StageView3D(props: StageView3DProps) {
   }
 
   function finish(e: { clientX: number; clientY: number } | null) {
+    if (playing.current !== null) {
+      playing.current = null;
+      return propsRef.current.onPlay?.(null);
+    }
     const d = dragRef.current;
     if (!d) return;
     if (d.box) {

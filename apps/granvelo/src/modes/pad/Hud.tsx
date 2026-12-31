@@ -57,7 +57,20 @@ export function PadHud() {
   const readyId = useShow((s) => s.show.readyId);
   const uses = useOutput((s) => s.padUses);
   const { pad } = usePadState();
-  if (!active || !doc) return null;
+  if (!doc) return null;
+  const hands = uses.length ? (
+    <span className="gv-hud__cell gv-hud__live" title={t("The dynamic memory on stage is played with these: until it leaves they do not give their usual command.")}>
+      <Icon name="sparkle" size={13} />
+      <span className="ts-ellipsis">{t("You play the lights with {uses}", { uses: padUsesText(t, uses, { pad: active, stage: mode === "desk" }, pad?.kind) })}</span>
+    </span>
+  ) : null;
+  // Without a controller there is only the keyboard and the mouse to tell.
+  if (!active)
+    return hands ? (
+      <div className="gv-hud" role="status">
+        {hands}
+      </div>
+    ) : null;
   const on = desk.blind ?? desk;
   const f = currentLight(doc);
   const stop = f && stopFor(f, chosen, !!doc.points?.length);
@@ -105,12 +118,7 @@ export function PadHud() {
           {tied ? tied.name : t("untied from {point}", { point: loose!.name })}
         </span>
       ) : null}
-      {uses.length ? (
-        <span className="gv-hud__cell gv-hud__live" title={t("The dynamic memory on stage is played with these: until it leaves they do not give their usual command.")}>
-          <Icon name="sparkle" size={13} />
-          <span className="ts-ellipsis">{t("You play the lights with {uses}", { uses: padUsesText(t, uses, pad?.kind) })}</span>
-        </span>
-      ) : null}
+      {hands}
       {fine ? <span className="gv-hud__badge">{t("Fine")}</span> : null}
       {look ? <span className="gv-hud__badge">{look === "solo" ? t("Only this light") : t("Only its group")}</span> : null}
       {locked ? (

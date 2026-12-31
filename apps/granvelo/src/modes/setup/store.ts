@@ -4,12 +4,12 @@ import { useDoc } from "../../store/doc";
 import type { NumberingState } from "./numbering";
 import type { StageCamera } from "../../stage/types";
 
-/** What the centre of Indirizzi shows: the map of the 512 DMX addresses, the light plot, or the moving heads to calibrate. */
-export type AddressCentre = "map" | "plot" | "heads";
-/** The tools above the stage in Luci. */
-export type StageTool = "move" | "aim";
+/** What the centre of the DMX page shows: the light plot, or the map of the 512 addresses. */
+export type AddressCentre = "plot" | "map";
+/** What is done in the centre of Luci: the lights placed and aimed on the stage, or the moving heads calibrated. */
+export type StageTool = "move" | "aim" | "heads";
 
-/** State of Palco, Luci and Indirizzi that is not part of the document (and not shared with other modes). */
+/** State of Palco, Luci and DMX that is not part of the document (and not shared with other modes). */
 interface SetupStore {
   /** The "add lights" dialog is open. */
   addOpen: boolean;
@@ -56,7 +56,7 @@ export const useSetup = create<SetupStore>((set) => ({
   editingTrussId: null,
   numbering: null,
   numberingAsk: false,
-  centre: "map",
+  centre: "plot",
   tool: "move",
   camera: "perspective",
   sceneryId: null,

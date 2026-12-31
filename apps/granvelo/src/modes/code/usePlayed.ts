@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { pads, usePadState } from "@theatre-suite/core";
-import { Play, overlay, pretendPad, pretendSound } from "@theatre-suite/light-code";
+import { Play, overlay, pretendPad, pretendSound, programChannels } from "@theatre-suite/light-code";
 import { compileFor } from "@theatre-suite/show-files/granvelo/dynamic";
 import { readPad } from "@theatre-suite/show-files/granvelo/livePad";
 import { deskUniverse } from "../../model/desk";
@@ -29,7 +29,7 @@ export function usePlayed(doc: GranveloDoc, values: FixtureValues | null, code: 
     if (!values || !on) return setOut(null);
     const { program } = compileFor(doc, values, code);
     const still = deskUniverse(doc, values);
-    if (!program.outs.length) return setOut(null);
+    if (!programChannels(program).length) return setOut(null);
     // What the hands did is kept when the code changes. The clock of the effect starts from zero.
     const rest = pads.subscribe(() => {});
     play.current = play.current?.goOn(program) ?? null;
@@ -41,7 +41,7 @@ export function usePlayed(doc: GranveloDoc, values: FixtureValues | null, code: 
       last = now;
       const t = Math.max(0, (now - since.current) / 1000);
       const sound = pretendSound(t);
-      const p = (play.current ??= new Play(program, t, 0, connected ? readPad(pads) : undefined, connected ? undefined : pretendPad));
+      const p = (play.current ??= new Play(program, t, 0, connected ? readPad(pads) : undefined, connected ? undefined : pretendPad(program.pad)));
       p.advance(t, sound);
       if (connected) p.set(readPad(pads));
       setOut(applyMasters({ fixtures: doc.fixtures, groups: [] }, overlay(program, t, sound, new Uint8Array(still), p), { grandMaster }));

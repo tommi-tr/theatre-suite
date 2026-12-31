@@ -61,8 +61,22 @@ export const DEFAULT_PAD_MAP: PadMap = {
 /** GO and Emergency always answer: a dynamic memory played with the controller cannot take their button. */
 export const keepsButton = (a: PadAction) => a === "go" || a === "emergency";
 
-/** What of the controller a dynamic memory uses, in words: "○, L2, left stick". */
-export const padUsesText = (t: TFunc, uses: readonly PadUse[], kind?: PadKind): string => uses.map((u) => (u === "leftStick" ? t("left stick") : u === "rightStick" ? t("right stick") : padButtonName(u, kind))).join(", ");
+/** The letter of the Emergency: a dynamic memory never gets it (the GO is the space bar). */
+export const KEPT_KEYS: readonly string[] = ["e"];
+
+/** Is it a letter or the arrows, and not something of the controller? */
+export const isKey = (u: PadUse) => /^([a-z]|arrows)$/.test(u);
+const byMouse = (u: PadUse) => u === "mouse" || u === "click";
+
+/**
+ * What a dynamic memory is played with, in words: "○, J, right stick, arrows". Only what can be used now: `pad` = there
+ * is a controller, `stage` = there is the drawing of the stage for the mouse. When nothing can, everything is said.
+ */
+export function padUsesText(t: TFunc, uses: readonly PadUse[], now: { pad: boolean; stage: boolean }, kind?: PadKind): string {
+  const words: Record<string, string> = { leftStick: t("left stick"), rightStick: t("right stick"), arrows: t("arrow keys"), mouse: t("mouse on the stage"), click: t("click on the stage") };
+  const usable = uses.filter((u) => (byMouse(u) ? now.stage : isKey(u) || now.pad));
+  return (usable.length ? usable : uses).map((u) => words[u] ?? (isKey(u) ? u.toUpperCase() : padButtonName(u as PadButton, kind))).join(", ");
+}
 
 /** They change the whole stage at once, or lose the place in the show: held for one second (rule of the suite). */
 const HELD: readonly PadAction[] = ["top", "blackout", "ftb", "emergency"];

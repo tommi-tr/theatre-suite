@@ -5,7 +5,7 @@ import { dmxApi } from "../lib/dmx";
 import type { PadAction } from "../model/pad";
 import { useSettings } from "../store/settings";
 
-/** What of the controller the dynamic memory on stage uses: while it is there, it is not for the usual commands. */
+/** What the dynamic memory on stage is played with: while it is there, that is not for the usual commands. */
 export const usePadLive = create<{ uses: readonly PadUse[] }>(() => ({ uses: [] }));
 
 export const setPadUses = (uses: readonly PadUse[]) => {
@@ -15,7 +15,13 @@ export const setPadUses = (uses: readonly PadUse[]) => {
 /** The GO and Emergenza always answer: a dynamic memory cannot take their button. */
 export const keepsButton = (a: PadAction) => a === "go" || a === "emergency";
 
-/** The controller plays the lights while a memory on stage asks for it, until the returned function is called. */
+/** The letters of the GO and of Emergenza, as the keys are set now. */
+const keptKeys = (): string[] => {
+  const { keymap } = useSettings.getState().settings;
+  return [...keymap.go, ...keymap.emergency].flatMap((c) => (/^[A-Z]$/.test(c) ? [c.toLowerCase()] : []));
+};
+
+/** The controller and the keyboard play the lights while a memory on stage asks for it, until the returned function is called. */
 export function followPadUses(may: () => boolean): () => void {
   let live: (() => void) | null = null;
   const follow = () => {
@@ -27,7 +33,10 @@ export function followPadUses(may: () => boolean): () => void {
     }
     live = startLivePad({
       monitor: pads,
+      uses: () => usePadLive.getState().uses,
       may,
+      pad: () => useSettings.getState().settings.gamepad,
+      keptKeys,
       kept: () => keptButtons(useSettings.getState().settings.padButtons, keepsButton),
       send: (p) =>
         void dmxApi()

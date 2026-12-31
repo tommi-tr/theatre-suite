@@ -28,10 +28,10 @@ interface PadStore {
 }
 export const usePadStore = create<PadStore>(() => ({ hold: null, lost: null }));
 
-const blockNow = (): PadBlock | null => {
+const blockNow = (on = useSettings.getState().settings.gamepad): PadBlock | null => {
   const ui = useUi.getState();
   return padBlock({
-    on: useSettings.getState().settings.gamepad,
+    on,
     mode: useDoc.getState().show ? ui.mode : "",
     dialog: !!ui.dialog || !!document.querySelector(".ts-overlay"),
     unavailable: ui.mode === "show" && shortcutsOff(),
@@ -124,7 +124,7 @@ export function usePad() {
         scroll.set(which === "left" ? s.ly : which === "right" ? s.ry : 0);
       },
     });
-    const stopLive = followPadUses(() => blockNow() === null && useUi.getState().mode === "show");
+    const stopLive = followPadUses(() => blockNow(true) === null && useUi.getState().mode === "show");
     return () => {
       stop();
       stopLive();

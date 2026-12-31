@@ -1261,15 +1261,13 @@
   margin-top: 0;
 }
 
-/* Indirizzi → the moving heads: all of them, with what is left to do. */
+/* Luci → the moving heads: all of them, with what is left to do. */
 .gv-heads {
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 20px 22px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--surface);
+  overflow: auto;
 }
 .gv-heads__intro {
   display: flex;

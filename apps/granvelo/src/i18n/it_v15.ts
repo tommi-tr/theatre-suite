@@ -59,8 +59,12 @@ export const itV15: Dict = {
   "You play it with {uses}": "La suoni con {uses}",
   "You play the lights with {uses}": "Suoni le luci con {uses}",
   "The dynamic memory on stage is played with these: until it leaves they do not give their usual command.": "La memoria dinamica sul palco si suona con questi: finché c'è, non danno il loro solito comando.",
-  "{b} is the GO or the Emergency on your controller, and stays so: write another button.": "{b} sul tuo controller è il GO o l'Emergenza, e resta tale: scrivi un altro pulsante.",
-  "no controller now: this picture pretends one": "nessun controller ora: questa immagine ne finge uno",
+  "{b} already gives the GO or the Emergency, and stays so: write another one.": "{b} dà già il GO o l'Emergenza, e resta così: scrivine un altro.",
+  "for the keys, click outside the text first": "per i tasti, prima clicca fuori dal testo",
+  "arrow keys": "frecce della tastiera",
+  "mouse on the stage": "mouse sul palco",
+  "click on the stage": "clic sul palco",
+  "this picture pretends the hands": "in questa immagine le mani sono finte",
   // Connections
   "Back to the work": "Torna al lavoro",
   "From a microphone": "Da un microfono",
@@ -73,7 +77,7 @@ export const itV15: Dict = {
   "Connect the cable": "Collega il cavo",
   "Work without the cable": "Lavora senza cavo",
   "Stop simulating": "Smetti di simulare",
-  // Addresses → the moving heads
+  // Lights → the moving heads
   "Calibrate the heads": "Taratura teste",
   "1 head to calibrate": "1 testa da tarare",
   "{n} heads to calibrate": "{n} teste da tarare",

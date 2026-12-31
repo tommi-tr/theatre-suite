@@ -6,7 +6,7 @@ import { advice, forAI, helpAt, messageText, writeHint, type Fn } from "@theatre
 import { codeFx, codeRig, compileFor } from "@theatre-suite/show-files/granvelo/dynamic";
 import { SoundChoice, SoundMeter } from "../../common/SoundPane";
 import { copyText } from "../../lib/dmx";
-import { keepsButton, padUsesText } from "../../lib/pad";
+import { KEPT_KEYS, isKey, keepsButton, padUsesText } from "../../lib/pad";
 import { deskUniverse, emptyValues, memoryNumberFree, memoryValues, saveMemoryCode, saveNewMemory } from "../../model/desk";
 import { nextMemoryNumber } from "../../model/memories";
 import { DMX_MAX, type FixtureValues, type Id } from "../../model/types";
@@ -87,13 +87,13 @@ export function CodeDialog() {
     if (help.fn) setChosen(help.fn);
   }, [help.fn]);
 
-  /* ---- the controller it is played with ---- */
+  /* ---- the hands it is played with ---- */
   const { pad } = usePadState();
   const padOn = useSettings((s) => s.settings.gamepad);
   const padMap = useSettings((s) => s.settings.padMap);
   const uses = compiled.program.pad ?? [];
-  // The button of the GO stays the GO.
-  const taken = keptButtons(padMap, keepsButton).filter((b) => (uses as readonly string[]).includes(b));
+  // The button of the GO stays the GO, and so does the letter of the Emergency.
+  const taken = [...keptButtons(padMap, keepsButton).filter((b) => uses.includes(b)).map((b) => padButtonName(b, pad?.kind)), ...KEPT_KEYS.filter((k) => uses.includes(k)).map((k) => k.toUpperCase())];
 
   /* ---- the picture ---- */
   const played = usePlayed(doc, values, code, DMX_MAX, restart);
@@ -323,10 +323,10 @@ export function CodeDialog() {
               <Icon name="gamepad" size={15} />
               <span>
                 {taken.length
-                  ? t("{b} is the GO or the Emergency on your controller, and stays so: write another button.", { b: taken.map((b) => padButtonName(b, pad?.kind)).join(", ") })
-                  : t("You play it with {uses}", { uses: padUsesText(t, uses, pad?.kind) })}
+                  ? t("{b} already gives the GO or the Emergency, and stays so: write another one.", { b: taken.join(", ") })
+                  : t("You play it with {uses}", { uses: padUsesText(t, uses, { pad: true, stage: true }, pad?.kind) })}
               </span>
-              {pad && padOn ? null : <span className="ts-muted">{t("no controller now: this picture pretends one")}</span>}
+              <span className="ts-muted">{trying ? (uses.some(isKey) ? t("for the keys, click outside the text first") : null) : pad && padOn ? null : t("this picture pretends the hands")}</span>
             </div>
           ) : null}
           <Segmented<"effects" | "manual">

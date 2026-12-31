@@ -50,7 +50,7 @@ export const itV14: Dict = {
   "Go to Stage": "Vai a Palco",
   "Go to the Desk": "Vai al Banco",
 
-  // Indirizzi
+  // DMX
   "Here you check the DMX address of every light. Add the lights first.": "Qui controlli l'indirizzo DMX di ogni luce. Prima aggiungi le luci.",
   "Click a light in the list or on the map: here you give it its address, try it and set its channels.": "Fai clic su una luce, nell'elenco o sulla mappa: qui le dai l'indirizzo, la provi e ne sistemi i canali.",
   "Then click the lights, in the list or on the plot, one after the other: each gets the next address.": "Poi fai clic sulle luci, nell'elenco o sullo schema, una dopo l'altra: ognuna prende l'indirizzo successivo.",
@@ -66,10 +66,10 @@ export const itV14: Dict = {
   "It is only a test: no memory changes. When you choose another light or leave this page, the stage goes back as it was.": "È solo una prova: nessuna memoria cambia. Quando scegli un'altra luce o lasci la pagina, il palco torna com'era.",
   "In the drawing the stage is {w} × {d} m. If the real one is different, correct it first in the Stage page: the calibration counts on it.":
     "Nel disegno il palco è {w} × {d} m. Se quello vero è diverso, prima correggilo nella pagina Palco: la taratura si basa su queste misure.",
-  "Light {n} is not calibrated: on the real stage its spot may go another way. Calibrate it in the Addresses page.": "La luce {n} non è tarata: sul palco vero il suo punto può andare da un'altra parte. Tarala nella pagina Indirizzi.",
+  "Light {n} is not calibrated: on the real stage its spot may go another way. Calibrate it in the Lights page.": "La luce {n} non è tarata: sul palco vero il suo punto può andare da un'altra parte. Tarala nella pagina Luci.",
   "The lights that do not work stay marked in the list of lights. To remove the mark, select the light in the Lights page.": "Le luci che non funzionano restano segnate nell'elenco delle luci. Per togliere il segno, seleziona la luce nella pagina Luci.",
-  "1 light shares its channels with another one (address conflict): see the map in the Addresses page.": "1 luce condivide i canali con un'altra (conflitto di indirizzi): guarda la mappa nella pagina Indirizzi.",
-  "{n} lights share channels with other lights (address conflict): see the map in the Addresses page.": "{n} luci condividono i canali con altre (conflitto di indirizzi): guarda la mappa nella pagina Indirizzi.",
+  "1 light shares its channels with another one (address conflict): see the map in the DMX page.": "1 luce condivide i canali con un'altra (conflitto di indirizzi): guarda la mappa nella pagina DMX.",
+  "{n} lights share channels with other lights (address conflict): see the map in the DMX page.": "{n} luci condividono i canali con altre (conflitto di indirizzi): guarda la mappa nella pagina DMX.",
 
   // Banco
   Above: "Dall'alto",
