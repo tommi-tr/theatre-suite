@@ -123,3 +123,6 @@
 - 30/12/2026 · Granvelo · Le americane si creano e si tolgono solo nella pagina Palco, non più trascinando una luce; luci aggiunte ed eliminate solo nella pagina Luci.
 - 30/12/2026 · Granvelo, Cue, Sito · Memorie dinamiche (chieste da Tommaso): un solo linguaggio in `packages/light-code`, da cui nascono editor, manuale sul sito e istruzioni per le AI; il motore DMX calcola gli effetti da solo, senza essere riscritto (misurato: 0,14% del tempo di un fotogramma). Parole del linguaggio solo in inglese: quelle italiane danno un suggerimento.
 - 30/12/2026 · Sito · Anche con il sito nascosto, un'AI può leggere il manuale delle memorie dinamiche (`robots.txt`); le pagine restano `noindex`.
+- 31/12/2026 · Granvelo · Connessioni è una pagina al pari delle altre, non una finestra; la taratura delle teste è una vista di Indirizzi, sempre in vista; i canali DMX si leggono e si danno solo in Indirizzi (chiesto da Tommaso).
+- 31/12/2026 · Granvelo, Cue · Le memorie dinamiche sono della memoria intera, mai della singola luce, e vincono sui valori DMX (chiesto da Tommaso). Alcune si suonano dal vivo con il controller: i tasti che nominano sono loro finché sono in scena, tranne GO ed Emergenza.
+- 31/12/2026 · Tutte · Nei testi non si nominano le intelligenze artificiali da usare (chiesto da Tommaso).

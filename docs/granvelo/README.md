@@ -57,7 +57,7 @@ src/stage/       the stage, reusable (Palco, Luci, Banco, Show, live stage windo
   StageView2D.tsx  SVG plan / front (also thumbnails, `compact`; the fallback without WebGL)
   StageView3D.tsx  three.js, lazy chunk; StageView.tsx = host (3D if possible, else 2D + note)
 src/modes/       the six pages: PlacesMode (Palco, Luci, Indirizzi: `page` prop, parts in setup/), DeskMode, SequenceMode,
-                 ShowMode; common/Connections + ConnectionsDialog = DMX cable, phone, controller;
+                 ShowMode; ConnectionsMode = the Connections page (DMX cable, phone, controller, music; `ui.page`), common/Connections = its button and the output banner;
                  check/ = Controllo luci dialog (opened with ui.openDialog("check"), also for Show);
                  desk/ = Banco: Fader, Faders (LightCards, Masters: props only), DeskFaders (store-connected), DeskStage,
                  MemoryPanel (on stage box + list), ColorPicker (Palette: colours, points), copy + CopyBar, BlindButton (DeskStrip, BlindAndLive, BlindBand), actions (questions), desk.css;
@@ -175,6 +175,7 @@ negative → 0 (`cleanSeconds`); `null` from JSON is 0 in Rust. **Shared vectors
 | `dmx_fade_to_black {seconds}` / `dmx_release_black {seconds}` | `fadeToBlack` / `releaseBlack` | |
 | `dmx_grand_master {level,mask?,universe?}` | `setGrandMaster` | mask = `intensityMask(doc)` |
 | `dmx_test_output {on,channels?,level?}` | `startTest` / `stopTest` | level 128; ignores Blackout, FTB and GM |
+| `dmx_pad {input}` | `pad` | what the hands do on the controller, for the dynamic memories played live; only when it changes |
 | `dmx_get_status` | (init) | snapshot |
 | events `dmx-status` (at once), `dmx-progress` (≤ 10/s), `dmx-output` (≤ 20/s) | subscribed by `init` | only when they change |
 
