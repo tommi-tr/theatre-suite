@@ -14,4 +14,4 @@ export const STAGE: Rig = {
 };
 
 /** Functions that flash: their lamps wait for a click (some people are harmed by quick flashes). */
-export const FLASHES = new Set(["lightning", "strobe", "paparazzi", "welding", "explosion", "alarm", "police", "disco", "fireworks", "flicker", "television", "sound", "bass", "beat", "treble", "neon", "after", "brightness"]);
+export const FLASHES = new Set(["lightning", "strobe", "explosion", "alarm", "police", "disco", "fireworks", "television", "neon"]);
