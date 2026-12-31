@@ -3,6 +3,7 @@
  * Pure: no lights, no screen, no files. Used by Granvelo (editor, output), Cue (output) and the website (manual).
  */
 export * from "./ir";
+export * from "./pad";
 export * from "./parse";
 export * from "./values";
 export * from "./library";

@@ -1,3 +1,4 @@
+import type { PadInput } from "@theatre-suite/light-code";
 import type { EngineFx, FadePayload } from "./engine";
 
 /**
@@ -113,6 +114,8 @@ export interface DmxApi {
   setUniverse(values: ArrayLike<number>, fx?: EngineFx | null, universe?: number): Promise<void>;
   /** Starts a transition from the current values; resolves to its id. */
   fadeTo(payload: FadePayload): Promise<number>;
+  /** What the controller is doing, for the dynamic memories that use it. */
+  pad(input: PadInput): Promise<void>;
   pause(): Promise<void>;
   resume(): Promise<void>;
   stopFade(): Promise<void>;

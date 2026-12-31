@@ -21,7 +21,8 @@
 //!    channels 1…N one at a time, each rising gently to `level` and holding, everything else at 0.
 
 use super::fade::{Layout, Transition, UNIVERSE, clean_seconds, crossfade_into};
-use super::fx::{Fx, Program, Sound};
+use super::fx::{Fx, Play, Program, Sound};
+use super::pad::PadInput;
 use serde::Serialize;
 
 pub type Universe = [u8; UNIVERSE];
@@ -36,6 +37,7 @@ struct Running {
     program: Program,
     /// The moment it started.
     since: f64,
+    play: Play,
 }
 
 /// Still values, with an effect over some of them.
@@ -79,7 +81,7 @@ impl Look {
         let mut out = *self.base;
         if let Some(fx) = &self.fx {
             fx.program
-                .overlay((now - fx.since).max(0.0), sound, &mut out);
+                .overlay((now - fx.since).max(0.0), sound, &fx.play, &mut out);
         }
         out
     }
@@ -104,6 +106,13 @@ impl Source {
         match self {
             Source::Look(l) => out.extend(&l.fx),
             Source::Halfway(m) => m.effects(out),
+        }
+    }
+
+    fn each_effect(&mut self, f: &mut impl FnMut(&mut Running)) {
+        match self {
+            Source::Look(l) => l.fx.iter_mut().for_each(f),
+            Source::Halfway(m) => m.each_effect(f),
         }
     }
 
@@ -135,6 +144,11 @@ impl Mix {
     fn effects<'a>(&'a self, out: &mut Vec<&'a Running>) {
         self.from.effects(out);
         out.extend(&self.to.fx);
+    }
+
+    fn each_effect(&mut self, f: &mut impl FnMut(&mut Running)) {
+        self.from.each_effect(f);
+        self.to.fx.iter_mut().for_each(f);
     }
 
     /// Kept where it is; still values if nothing moves in it.
@@ -194,6 +208,7 @@ pub struct Core {
     /// What is on stage, or was when the running fade started.
     playback: Source,
     sound: Sound,
+    pad: PadInput,
     fade: Option<RunningFade>,
     last_fade_id: u64,
     done_id: u64,
@@ -219,6 +234,7 @@ impl Core {
         Core {
             playback: Source::still([0; UNIVERSE]),
             sound: Sound::default(),
+            pad: PadInput::default(),
             fade: None,
             last_fade_id: 0,
             done_id: 0,
@@ -254,6 +270,8 @@ impl Core {
             f.mix.elapsed += dt;
         }
         self.finish_fade_if_done();
+        let sound = self.sound;
+        self.each_effect(&mut |r| r.play.advance(&r.program, r.since, now, &sound));
         if self.ftb_level != self.ftb_target {
             let step = self.ftb_rate * dt;
             self.ftb_level = if self.ftb_level < self.ftb_target {
@@ -328,6 +346,19 @@ impl Core {
         out
     }
 
+    fn each_effect(&mut self, f: &mut impl FnMut(&mut Running)) {
+        match &mut self.fade {
+            None => self.playback.each_effect(f),
+            Some(fade) => fade.mix.each_effect(f),
+        }
+    }
+
+    /// The controller did something: every effect on stage that uses it knows.
+    pub fn set_pad(&mut self, pad: PadInput) {
+        self.pad = pad;
+        self.each_effect(&mut |r| r.play.set(pad));
+    }
+
     /// Is some effect on stage listening to the sound?
     pub fn listens(&self) -> bool {
         self.effects().iter().any(|r| r.program.sound)
@@ -340,16 +371,21 @@ impl Core {
     /// An effect that goes on if it is already there, or starts at `start`.
     fn running(&self, fx: Option<Fx>, start: f64) -> Option<Running> {
         let fx = fx.filter(|f| !f.program.outs.is_empty() && f.program.check().is_ok())?;
-        let since = self
-            .effects()
-            .iter()
-            .rev()
-            .find(|r| !fx.restart && r.key == fx.key)
-            .map_or(start, |r| r.since);
+        let before = self.effects();
+        let same = before.iter().rev().find(|r| !fx.restart && r.key == fx.key);
+        let (since, play) = match same {
+            Some(r) => {
+                let mut play = r.play.clone();
+                play.go_on(&fx.program);
+                (r.since, play)
+            }
+            None => (start, Play::new(&fx.program, self.clock(), self.pad)),
+        };
         Some(Running {
             key: fx.key,
             program: fx.program,
             since,
+            play,
         })
     }
 
@@ -819,6 +855,9 @@ mod tests {
                 let fx: Option<Fx> = serde_json::from_value(step["fx"].clone()).unwrap();
                 if !step["sound"].is_null() {
                     c.set_sound(serde_json::from_value(step["sound"].clone()).unwrap());
+                }
+                if !step["pad"].is_null() {
+                    c.set_pad(serde_json::from_value(step["pad"].clone()).unwrap());
                 }
                 if let Some(d) = step["do"].as_str() {
                     match d {

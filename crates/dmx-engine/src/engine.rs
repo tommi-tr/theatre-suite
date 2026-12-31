@@ -34,6 +34,7 @@ use super::driver::{Driver, Kind, OpenDmxDriver, PERIOD, ProDriver, SimDriver, p
 use super::fade::{Layout, Transition, UNIVERSE};
 use super::fx::{Ears, Fx};
 use super::hires::HighResTimer;
+use super::pad::PadInput;
 
 /// How to connect.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -73,6 +74,8 @@ pub enum Cmd {
         id: u64,
         fx: Option<Fx>,
     },
+    /// What the controller is doing, for the effects that use it.
+    Pad(PadInput),
     Pause,
     Resume,
     StopFade,
@@ -615,6 +618,7 @@ impl Worker {
             } => {
                 self.core.fade_to(&target, transition, layout, id, fx);
             }
+            Cmd::Pad(pad) => self.core.set_pad(pad),
             Cmd::Pause => self.core.pause(),
             Cmd::Resume => self.core.resume(),
             Cmd::StopFade => self.core.stop_fade(),

@@ -12,6 +12,7 @@ use dmx_engine::discovery::DeviceInfo;
 use dmx_engine::engine::ConnectRequest;
 use dmx_engine::fade::{Layout, Transition};
 use dmx_engine::fx::Fx;
+use dmx_engine::pad::PadInput;
 use dmx_engine::{EventSink, Snapshot, seconds};
 
 /// Starts the engine; its events go to the interface, and its effects hear through `ear`.
@@ -69,6 +70,12 @@ pub fn dmx_fade_to(
 #[tauri::command]
 pub fn dmx_pause(engine: Engine<'_>) -> Result<(), String> {
     engine.pause()
+}
+
+/// What the controller is doing, for the dynamic memories that use it.
+#[tauri::command]
+pub fn dmx_pad(engine: Engine<'_>, input: PadInput) -> Result<(), String> {
+    engine.set_pad(input)
 }
 
 #[tauri::command]

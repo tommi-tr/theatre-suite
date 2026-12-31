@@ -4,10 +4,12 @@
 //! numbers (`packages/light-code`); this file only evaluates it, so new effects never need a change here. It is an exact
 //! mirror of `packages/light-code/src/ir.ts` and runs the same file of examples (`packages/light-code/vectors.json`).
 //!
-//! Everything is a pure function of the seconds since the effect started and of the sound: no state between frames.
+//! Everything is a pure function of the seconds since the effect started, of the sound and of the controller (`pad.rs`),
+//! except `Sum`, which adds up along the way: a speed that changes while it plays goes faster from there on (`Play`).
 //! "Random" is a hash of a seed and a number, so any two computers show the same light at the same moment.
 
 use super::fade::UNIVERSE;
+use super::pad::{PadInput, PadState};
 use serde::Deserialize;
 
 /// The longest program accepted (the compiler stops at 40 000).
@@ -19,6 +21,8 @@ pub enum Op {
     K,
     T,
     Snd,
+    Pad,
+    Sum,
     Add,
     Sub,
     Mul,
@@ -47,7 +51,7 @@ pub struct Node {
     /// Nodes it reads: always before it in the list.
     #[serde(default)]
     pub a: Vec<u32>,
-    /// Value of a constant; which sound for `Snd`.
+    /// Value of a constant; which sound for `Snd`, what of the controller for `Pad`, which total for `Sum`.
     #[serde(default)]
     pub v: f64,
 }
@@ -89,6 +93,58 @@ pub struct Sound {
     pub treble: f64,
     pub beat: f64,
     pub beats: f64,
+}
+
+/// An effect while it plays: what it remembers of the controller, and its totals (`Sum`).
+#[derive(Clone, Debug)]
+pub struct Play {
+    pad: PadState,
+    sums: Vec<f64>,
+    last: f64,
+}
+
+impl Play {
+    /// `now` = the clock; `input` = what the controller is doing when the effect starts.
+    pub fn new(program: &Program, now: f64, input: PadInput) -> Self {
+        let mut play = Play {
+            pad: PadState::new(now, input),
+            sums: Vec::new(),
+            last: now,
+        };
+        play.go_on(program);
+        play
+    }
+
+    /// The same effect goes on with a new program (its faders changed): it keeps what it knew.
+    pub fn go_on(&mut self, program: &Program) {
+        let sums = program.nodes.iter().filter(|n| n.o == Op::Sum);
+        let len = sums.map(|n| n.v as usize + 1).max().unwrap_or(0);
+        self.sums.resize(len.min(MAX_NODES), 0.0);
+    }
+
+    pub fn set(&mut self, input: PadInput) {
+        self.pad.set(input);
+    }
+
+    /// Time goes on. `since` = when the effect starts (it may still have to come).
+    pub fn advance(&mut self, program: &Program, since: f64, now: f64, sound: &Sound) {
+        if now.is_nan() || now <= self.last {
+            return;
+        }
+        let t = (now - since).max(0.0);
+        let dt = t - (self.last - since).max(0.0);
+        self.last = now;
+        self.pad.advance(now);
+        if self.sums.is_empty() || dt <= 0.0 {
+            return;
+        }
+        let v = program.evaluate(t, sound, self);
+        for n in program.nodes.iter().filter(|n| n.o == Op::Sum) {
+            if let (Some(sum), Some(&x)) = (self.sums.get_mut(n.v as usize), n.a.first()) {
+                *sum += v[x as usize] * dt;
+            }
+        }
+    }
 }
 
 /// Where the sound comes from (`crates/sound-listen` in the apps). Called by the engine at every frame: never blocks.
@@ -189,7 +245,7 @@ fn apply(o: Op, a: f64, b: f64, c: f64) -> f64 {
         Op::Exp => (if a < 50.0 { a } else { 50.0 }).exp(),
         Op::Rnd => rnd(a, b),
         Op::Noise => noise(a, b),
-        Op::K | Op::T | Op::Snd => 0.0,
+        Op::K | Op::T | Op::Snd | Op::Pad | Op::Sum => 0.0,
     }
 }
 
@@ -212,11 +268,11 @@ impl Program {
         if self.nodes.len() > MAX_NODES {
             return Err("the code of the memory is too long".into());
         }
-        let ok = self
-            .nodes
-            .iter()
-            .enumerate()
-            .all(|(i, n)| n.a.len() <= 3 && n.a.iter().all(|&x| (x as usize) < i));
+        let ok = self.nodes.iter().enumerate().all(|(i, n)| {
+            n.a.len() <= 3
+                && n.a.iter().all(|&x| (x as usize) < i)
+                && (n.o != Op::Sum || (n.v >= 0.0 && n.v < MAX_NODES as f64))
+        });
         let outs = self
             .outs
             .iter()
@@ -228,8 +284,8 @@ impl Program {
         }
     }
 
-    /// Writes the channels of the program over `universe`, `t` seconds after its start.
-    pub fn overlay(&self, t: f64, sound: &Sound, universe: &mut [u8]) {
+    /// The value of every node, `t` seconds after the start.
+    fn evaluate(&self, t: f64, sound: &Sound, play: &Play) -> Vec<f64> {
         let mut v = Vec::with_capacity(self.nodes.len());
         for n in &self.nodes {
             let arg = |i: usize| {
@@ -249,9 +305,17 @@ impl Program {
                     5 => sound.beats,
                     _ => sound.level,
                 },
+                Op::Pad => play.pad.read(n.v),
+                Op::Sum => play.sums.get(n.v as usize).copied().unwrap_or(0.0),
                 o => apply(o, arg(0), arg(1), arg(2)),
             });
         }
+        v
+    }
+
+    /// Writes the channels of the program over `universe`, `t` seconds after its start.
+    pub fn overlay(&self, t: f64, sound: &Sound, play: &Play, universe: &mut [u8]) {
+        let v = self.evaluate(t, sound, play);
         for o in &self.outs {
             if let (Some(u), Some(x)) = (universe.get_mut(o.ch as usize), v.get(o.n as usize)) {
                 *u = to_dmx(*x);
@@ -287,9 +351,44 @@ mod tests {
                 let t = f["t"].as_f64().unwrap();
                 let expected: Vec<u8> = serde_json::from_value(f["out"].clone()).unwrap();
                 let mut out = vec![0u8; expected.len()];
-                program.overlay(t, &sound, &mut out);
+                let play = Play::new(&program, t, PadInput::default());
+                program.overlay(t, &sound, &play, &mut out);
                 for (ch, (a, b)) in out.iter().zip(&expected).enumerate() {
                     // sin and exp may differ in the last digit between the two languages.
+                    assert!(
+                        a.abs_diff(*b) <= 1,
+                        "{code}: t = {t}, channel {ch}: {a} instead of {b}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn agrees_with_the_editor_on_the_controller() {
+        let v: serde_json::Value = serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../packages/light-code/vectors.json"
+        )))
+        .unwrap();
+        let live = v["live"].as_array().unwrap();
+        assert!(live.len() >= 10);
+        for p in live {
+            let code = p["code"].as_str().unwrap();
+            let program: Program = serde_json::from_value(p["program"].clone()).unwrap();
+            program.check().unwrap();
+            let mut play = Play::new(&program, 0.0, PadInput::default());
+            for s in p["steps"].as_array().unwrap() {
+                let t = s["t"].as_f64().unwrap();
+                let sound: Sound = serde_json::from_value(s["sound"].clone()).unwrap();
+                play.advance(&program, 0.0, t, &sound);
+                if !s["pad"].is_null() {
+                    play.set(serde_json::from_value(s["pad"].clone()).unwrap());
+                }
+                let expected: Vec<u8> = serde_json::from_value(s["out"].clone()).unwrap();
+                let mut out = vec![0u8; expected.len()];
+                program.overlay(t, &sound, &play, &mut out);
+                for (ch, (a, b)) in out.iter().zip(&expected).enumerate() {
                     assert!(
                         a.abs_diff(*b) <= 1,
                         "{code}: t = {t}, channel {ch}: {a} instead of {b}"

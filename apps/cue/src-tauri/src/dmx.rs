@@ -18,6 +18,7 @@ use dmx_engine::discovery::DeviceInfo;
 use dmx_engine::engine::ConnectRequest;
 use dmx_engine::fade::{Layout, Transition};
 use dmx_engine::fx::Fx;
+use dmx_engine::pad::PadInput;
 use dmx_engine::{DmxEngine, EventSink, Snapshot, seconds};
 use sound_listen::{Listener, Source};
 
@@ -107,6 +108,12 @@ pub fn dmx_fade_to(app: AppHandle, target: Vec<u8>, transition: Transition, layo
 #[tauri::command]
 pub fn dmx_pause(app: AppHandle) -> Result<(), String> {
     engine(&app).pause()
+}
+
+/// What the controller is doing, for the dynamic memories that use it.
+#[tauri::command]
+pub fn dmx_pad(app: AppHandle, input: PadInput) -> Result<(), String> {
+    engine(&app).set_pad(input)
 }
 
 #[tauri::command]

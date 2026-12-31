@@ -1,4 +1,4 @@
-import { overlay, pretendSound, SILENCE, type Sound } from "@theatre-suite/light-code";
+import { overlay, PAD_AT_REST, Play, pretendSound, SILENCE, type PadInput, type Sound } from "@theatre-suite/light-code";
 import { crossfadeAt, transitionDuration, type FadeLayout } from "./crossfade";
 import { UNIVERSE_SIZE } from "./types";
 import { cleanSeconds, cleanTransition } from "./enginePayload";
@@ -23,6 +23,7 @@ export const TEST_RISE = 0.5;
 interface Running {
   fx: EngineFx;
   since: number;
+  play: Play;
 }
 
 /** Still values, with an effect over some of them. */
@@ -58,7 +59,7 @@ const effects = (s: Source): Running[] => (isMix(s) ? [...effects(s.from), ...ef
 function valuesOf(s: Source, now: number, sound: Sound): Uint8Array {
   if (isMix(s)) return crossfadeAt(valuesOf(s.from, now, sound), valuesOf(s.to, now, sound), s.elapsed, { ...s.tr, autoFollow: false }, s.layout, s.shape);
   const out = new Uint8Array(s.base);
-  return s.fx ? overlay(s.fx.fx.program, Math.max(0, now - s.fx.since), sound, out) : out;
+  return s.fx ? overlay(s.fx.fx.program, Math.max(0, now - s.fx.since), sound, out, s.fx.play) : out;
 }
 
 /** A fade kept where it is; still values if nothing moves in it. */
@@ -82,6 +83,7 @@ const bytes = (v: ArrayLike<number>) => {
 export class SimCore {
   private playback: Source = still(new Uint8Array(UNIVERSE_SIZE));
   private sound: Sound = SILENCE;
+  private pad: PadInput = PAD_AT_REST;
   private fade: RunningFade | null = null;
   private lastFadeId = 0;
   private doneId = 0;
@@ -99,6 +101,8 @@ export class SimCore {
     if (this.now === null || now > this.now) this.now = now;
     if (dt > 0) {
       if (this.fade && !this.fade.paused) this.fade.mix.elapsed += dt;
+      this.finishIfDone();
+      for (const r of effects(this.fade?.mix ?? this.playback)) r.play.advance(now, this.sound);
       if (this.ftbLevel !== this.ftbTarget) {
         const step = this.ftbRate * dt;
         this.ftbLevel = this.ftbLevel < this.ftbTarget ? Math.min(this.ftbTarget, this.ftbLevel + step) : Math.max(this.ftbTarget, this.ftbLevel - step);
@@ -124,6 +128,12 @@ export class SimCore {
     this.sound = s;
   }
 
+  /** The controller did something: every effect on stage that uses it knows. */
+  setPad(p: PadInput) {
+    this.pad = p;
+    for (const r of effects(this.fade?.mix ?? this.playback)) r.play.set(p);
+  }
+
   /** Is some effect on stage listening to the sound? */
   listens(): boolean {
     return effects(this.fade?.mix ?? this.playback).some((r) => r.fx.program.sound);
@@ -133,7 +143,8 @@ export class SimCore {
   private running(fx: EngineFx | null | undefined, start: number): Running | null {
     if (!fx?.program.outs.length) return null;
     const same = fx.restart ? undefined : effects(this.fade?.mix ?? this.playback).findLast((r) => r.fx.key === fx.key);
-    return { fx, since: same?.since ?? start };
+    if (same) return { fx, since: same.since, play: same.play.goOn(fx.program) };
+    return { fx, since: start, play: new Play(fx.program, this.now ?? 0, start, this.pad) };
   }
 
   frame(): Uint8Array {
@@ -383,6 +394,7 @@ export function createSimDmx(opts: SimOptions = {}): SimDmx {
       let id = 0;
       return inUniverse(p.universe, () => (id = core.fadeTo(p.target, p.transition, p.layout, 0, p.fx))).then(() => id);
     },
+    pad: (input) => act(() => core.setPad(input)),
     pause: () => act(() => core.pause()),
     resume: () => act(() => core.resume()),
     stopFade: () => act(() => core.stopFade()),

@@ -1,3 +1,5 @@
+import { NO_PAD, PAD_AT_REST, PadState, padUse, type PadInput, type PadReader, type PadUse } from "./pad";
+
 /**
  * What the code of a dynamic memory becomes before it reaches the lights: a flat list of small operations on numbers
  * ("nodes", each one reading nodes before it) and, for some DMX channels, the node that gives their value (0–1).
@@ -6,14 +8,17 @@
  * the engine that drives the lights (`crates/dmx-engine/src/fx.rs`) knows only this short list and never has to change
  * when a new effect is added. This file is the reference; the Rust one mirrors it, and `vectors.json` is run by both.
  *
- * Everything is a pure function of the time since the memory started (`t`) and of the sound: no state from one frame to
- * the next. "Random" is a hash of a seed and a number: the same moment always gives the same light, on any computer.
+ * Everything is a pure function of the time since the memory started (`t`), of the sound and of the controller (pad.ts),
+ * except "sum", which adds up along the way: `t * speed` with a speed that changes while it plays (a stick, the music)
+ * must go faster from there on, not jump to where it would be if it had always been that fast. "Random" is a hash of a seed and a number: the same moment always gives the same light, on any computer.
  */
 
 export type Op =
   | "k" // a constant (v)
   | "t" // seconds since the memory started
   | "snd" // the sound: v = 0 level, 1 bass, 2 mid, 3 treble, 4 beat (1 on the beat, then falls), 5 number of beats
+  | "pad" // the controller: v says what of it (see PAD in pad.ts)
+  | "sum" // (x) → how much x adds up to in time, a second of 1 = 1; v = its place in `Play.sums`
   | "add"
   | "sub"
   | "mul"
@@ -39,7 +44,7 @@ export interface Node {
   o: Op;
   /** Nodes it reads (always before it in the list). */
   a?: number[];
-  /** Value of a constant; which sound for "snd". */
+  /** Value of a constant; which sound for "snd", what of the controller for "pad", which total for "sum". */
   v?: number;
 }
 
@@ -55,6 +60,8 @@ export interface Program {
   outs: Out[];
   /** Some node listens to the sound. */
   sound: boolean;
+  /** What it uses of the controller; missing = nothing. */
+  pad?: PadUse[];
 }
 
 export interface Sound {
@@ -153,14 +160,23 @@ export function apply(o: Op, a: number, b: number, c: number): number {
 
 const SOUND_KEYS = ["level", "bass", "mid", "treble", "beat", "beats"] as const;
 
+/** What a program knows besides the time and the sound. Without `sums`, "sum" is as if its number had never changed. */
+export interface Live {
+  pad: PadReader;
+  sums?: ArrayLike<number>;
+}
+const ALONE: Live = { pad: NO_PAD };
+
 /** The value of every node at a moment. `into` is reused when it has the right size. */
-export function evaluate(p: Pick<Program, "nodes">, t: number, sound: Sound = SILENCE, into?: Float64Array): Float64Array {
+export function evaluate(p: Pick<Program, "nodes">, t: number, sound: Sound = SILENCE, live: Live = ALONE, into?: Float64Array): Float64Array {
   const v = into?.length === p.nodes.length ? into : new Float64Array(p.nodes.length);
   for (let i = 0; i < p.nodes.length; i++) {
     const n = p.nodes[i];
     if (n.o === "k") v[i] = n.v ?? 0;
     else if (n.o === "t") v[i] = t;
     else if (n.o === "snd") v[i] = sound[SOUND_KEYS[n.v ?? 0] ?? "level"];
+    else if (n.o === "pad") v[i] = live.pad(n.v ?? 0);
+    else if (n.o === "sum") v[i] = live.sums ? (live.sums[n.v ?? 0] ?? 0) : t * v[n.a![0]];
     else {
       const a = n.a!;
       v[i] = apply(n.o, v[a[0]], a.length > 1 ? v[a[1]] : 0, a.length > 2 ? v[a[2]] : 0);
@@ -173,10 +189,59 @@ export function evaluate(p: Pick<Program, "nodes">, t: number, sound: Sound = SI
 export const toDmx = (x: number): number => (x > 0 ? (x < 1 ? Math.floor(x * 255 + 0.5) : 255) : 0);
 
 /** Writes the channels of a program over `universe` at a moment. */
-export function overlay(p: Program, t: number, sound: Sound, universe: Uint8Array): Uint8Array {
-  const v = evaluate(p, t, sound);
+export function overlay(p: Program, t: number, sound: Sound, universe: Uint8Array, live: Live = ALONE): Uint8Array {
+  const v = evaluate(p, t, sound, live);
   for (const { ch, n } of p.outs) if (ch >= 0 && ch < universe.length) universe[ch] = toDmx(v[n]);
   return universe;
+}
+
+/**
+ * An effect while it plays: what it remembers of the controller, and its totals. `now` is any clock in seconds, `since`
+ * the moment the effect starts (it may still have to come). Mirrored by `Play` in `fx.rs`.
+ */
+export class Play implements Live {
+  private state: PadState;
+  readonly sums: Float64Array;
+  private last: number;
+  /** `pretend`: a controller that is not there (previews), instead of the one told with `set`. */
+  constructor(
+    private readonly program: Pick<Program, "nodes">,
+    now: number,
+    private readonly since: number,
+    input: PadInput = PAD_AT_REST,
+    private readonly pretend?: (t: number) => PadReader,
+  ) {
+    this.state = new PadState(now, input);
+    this.sums = new Float64Array(program.nodes.reduce((n, x) => (x.o === "sum" ? Math.max(n, (x.v ?? 0) + 1) : n), 0));
+    this.last = now;
+  }
+
+  /** The same effect goes on with a new program (its faders changed): it keeps what it knew. */
+  goOn(program: Pick<Program, "nodes">): Play {
+    const next = new Play(program, this.last, this.since, PAD_AT_REST, this.pretend);
+    next.sums.set(this.sums.subarray(0, next.sums.length));
+    next.state = this.state;
+    return next;
+  }
+
+  get pad(): PadReader {
+    return this.pretend ? this.pretend(Math.max(0, this.last - this.since)) : this.state.read;
+  }
+
+  set(input: PadInput): void {
+    this.state.set(input);
+  }
+
+  advance(now: number, sound: Sound): void {
+    if (!(now > this.last)) return;
+    const t = Math.max(0, now - this.since);
+    const dt = t - Math.max(0, this.last - this.since);
+    this.last = now;
+    this.state.advance(now);
+    if (!this.sums.length || dt <= 0) return;
+    const v = evaluate(this.program, t, sound, this);
+    for (const n of this.program.nodes) if (n.o === "sum") this.sums[n.v ?? 0] += v[n.a![0]] * dt;
+  }
 }
 
 /** Too many operations for a frame: the compiler refuses such a program. */
@@ -188,6 +253,11 @@ export class TooHeavy extends Error {}
 export class Builder {
   readonly nodes: Node[] = [];
   private readonly seen = new Map<string, number>();
+  /** Nodes that change with the music or the controller. */
+  private readonly live = new Set<number>();
+  /** Nodes that are the time, or the time by a number that never changes: which number. */
+  private readonly slope = new Map<number, number>();
+  private sums = 0;
   sound = false;
 
   private put(key: string, node: Node): number {
@@ -195,8 +265,11 @@ export class Builder {
     if (known !== undefined) return known;
     if (this.nodes.length >= MAX_NODES) throw new TooHeavy();
     this.nodes.push(node);
-    this.seen.set(key, this.nodes.length - 1);
-    return this.nodes.length - 1;
+    const at = this.nodes.length - 1;
+    this.seen.set(key, at);
+    if (node.o === "snd" || node.o === "pad" || node.a?.some((x) => this.live.has(x))) this.live.add(at);
+    if (node.o === "t") this.slope.set(at, 1);
+    return at;
   }
 
   k(v: number): number {
@@ -211,6 +284,10 @@ export class Builder {
   snd(v: number): number {
     this.sound = true;
     return this.put(`s${v}`, { o: "snd", v });
+  }
+
+  pad(v: number): number {
+    return this.put(`p${v}`, { o: "pad", v });
   }
 
   /** The value of a node when it is a constant. */
@@ -234,9 +311,32 @@ export class Builder {
     }
     if (o === "sub" && c[1] === 0) return a[0];
     if (o === "div" && c[1] === 1) return a[0];
+    if (o === "mul" || o === "div") {
+      const [p, q] = a;
+      const time = this.slope.has(p) ? p : o === "mul" && this.slope.has(q) ? q : null;
+      if (time !== null) {
+        const by = time === p ? q : p;
+        const slope = this.slope.get(time)!;
+        // The time by a speed that changes: see "sum" above.
+        if (this.live.has(by)) {
+          const x = o === "mul" ? this.op("mul", by, this.k(slope)) : this.op("div", this.k(slope), by);
+          const key = `sum:${x}`;
+          return this.seen.get(key) ?? this.put(key, { o: "sum", a: [x], v: this.sums++ });
+        }
+        const c1 = this.known(by);
+        if (c1 !== null) {
+          const n = this.put(`${o}:${a.join()}`, { o, a });
+          this.slope.set(n, o === "mul" ? slope * c1 : c1 === 0 ? 0 : slope / c1);
+          return n;
+        }
+      }
+    }
     return this.put(`${o}:${a.join()}`, { o, a });
   }
 }
+
+/** What of the controller some nodes use. */
+export const padUses = (nodes: readonly Node[]): PadUse[] => [...new Set(nodes.flatMap((n) => (n.o === "pad" ? [padUse(n.v ?? 0)] : [])))];
 
 /** Only the nodes the outputs need, in the same order. */
 export function prune(nodes: readonly Node[], outs: readonly Out[]): { nodes: Node[]; outs: Out[] } {

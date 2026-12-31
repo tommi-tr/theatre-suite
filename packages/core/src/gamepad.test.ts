@@ -362,6 +362,23 @@ describe("a controller whose layout is not known", () => {
     b.press("Cheap pad", 20, "circle"); // its second button
     expect(got).toEqual(["press cross"]);
   });
+  it("how far the triggers are pulled: from the button, or from the axis that was learned", () => {
+    const b = bench();
+    const m = createPadMonitor(b.src);
+    m.listen({ enabled: () => true, onEvent: () => {} });
+    b.connect("DualSense");
+    const pulled = (value: number) => ({ buttons: PAD_BUTTONS.map((x) => ({ pressed: x === "r2" && value > 0.2, touched: false, value: x === "r2" ? value : 0 })) });
+    b.tilt("DualSense", 20, [0, 0, 0, 0], pulled(0.4));
+    expect(m.triggers()).toEqual({ l2: 0, r2: 0.4 });
+    b.unplug();
+    expect(m.triggers()).toEqual({ l2: 0, r2: 0 });
+    m.setLayouts({ "Cheap pad": { buttons: { l2: { axis: 2, value: 1 }, r2: { button: 3 } }, sticks: {} } });
+    b.connect("Cheap pad", { mapping: "", axes: [0, 0, -1, 0] });
+    b.tilt("Cheap pad", 20, [0, 0, 0, 0], { mapping: "" });
+    expect(m.triggers()).toEqual({ l2: 0.5, r2: 0 });
+    b.tilt("Cheap pad", 20, [0, 0, -1, 0], { mapping: "" });
+    expect(m.triggers()).toEqual({ l2: 0, r2: 0 });
+  });
   it("a button that was not learned works where the browser knows it is, unless that place is of another", () => {
     const l = { buttons: { cross: { button: 1 }, circle: { button: 0 } }, sticks: {} };
     const raw = { buttons: PAD_BUTTONS.map((b) => b === "touchpad" || b === "circle"), axes: [] };

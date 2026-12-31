@@ -34,6 +34,7 @@ const TEXT: Record<string, { en: string; it: string }> = {
   dmxRange: { en: "DMX channels go from 1 to 512.", it: "I canali DMX vanno da 1 a 512." },
   dmxPart: { en: "After dmx() no dot: each channel is already a single thing.", it: "Dopo dmx() niente punto: ogni canale è già una cosa sola." },
   tooHeavy: { en: "This code asks for too many calculations. Make it shorter.", it: "Questo codice chiede troppi calcoli. Accorcialo." },
+  noControl: { en: "Here goes the name of something on the controller: {list}.", it: "Qui ci va il nome di un comando del controller: {list}." },
   noLightNumber: { en: "There is no light {n} in this show.", it: "In questo spettacolo non c'è la luce {n}." },
   noLightName: { en: "No light is called “{name}”.", it: "Nessuna luce si chiama “{name}”." },
   noLightNear: { en: "No light is called “{name}”. Did you mean “{near}”?", it: "Nessuna luce si chiama “{name}”. Volevi dire “{near}”?" },

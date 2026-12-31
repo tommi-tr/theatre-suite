@@ -23,6 +23,7 @@ pub mod engine;
 pub mod fade;
 pub mod fx;
 mod hires;
+pub mod pad;
 #[cfg(test)]
 mod tests;
 
@@ -41,6 +42,7 @@ use engine::{
 };
 use fade::{Layout, Transition, UNIVERSE};
 use fx::{Ears, Fx};
+use pad::PadInput;
 
 /// Where the engine sends its events: `(event name, JSON payload)`. The app forwards them to
 /// its interface (in a Tauri app: `app.emit(event, payload)`). Called from the engine's
@@ -235,6 +237,11 @@ impl DmxEngine {
             fx,
         })?;
         Ok(id)
+    }
+
+    /// What the controller is doing, for the effects that use it (sent when it changes).
+    pub fn set_pad(&self, pad: PadInput) -> Result<(), String> {
+        self.send(Cmd::Pad(pad))
     }
 
     /// Freezes the running fade where it is.
