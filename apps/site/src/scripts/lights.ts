@@ -1,4 +1,4 @@
-import { advice, cleanPaste, compile, highlight, messageText, overlay, pretendSound, type Compiled, type Lang } from "@theatre-suite/light-code";
+import { advice, cleanPaste, compile, highlight, messageText, overlay, Play, pretendPad, pretendSound, type Compiled, type Lang } from "@theatre-suite/light-code";
 import { STAGE } from "../lib/lamps";
 
 /** The manual of the dynamic memories: the lamps that move, and the box where the code can be tried. */
@@ -21,6 +21,8 @@ function paint(el: HTMLElement, u: Uint8Array, k: number) {
 class Player {
   private lamps: HTMLElement[];
   private code: Compiled;
+  /** What the controller has done so far: here there is none, so one is pretended. */
+  private play: Play;
   private since = 0;
   playing = false;
   seen = false;
@@ -30,12 +32,20 @@ class Player {
   ) {
     this.lamps = [...el.querySelectorAll<HTMLElement>("i")];
     this.code = compile(source, STAGE);
+    this.play = this.fresh();
+  }
+  private fresh() {
+    return new Play(this.code.program, 0, 0, undefined, pretendPad);
   }
   set(code: Compiled) {
     this.code = code;
+    this.play = this.play.goOn(code.program);
   }
   start(again = false) {
-    if (again || !this.playing) this.since = performance.now();
+    if (again || !this.playing) {
+      this.since = performance.now();
+      this.play = this.fresh();
+    }
     this.playing = true;
     this.el.dataset.playing = "";
     wake();
@@ -47,7 +57,8 @@ class Player {
   }
   draw(now: number) {
     const t = Math.max(0, now - this.since) / 1000;
-    const u = overlay(this.code.program, t, pretendSound(t), new Uint8Array(512));
+    this.play.advance(t, pretendSound(t));
+    const u = overlay(this.code.program, t, pretendSound(t), new Uint8Array(512), this.play);
     this.lamps.forEach((l, k) => paint(l, u, k));
   }
 }

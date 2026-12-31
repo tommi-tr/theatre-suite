@@ -1,4 +1,5 @@
-import { Builder, evaluate, pretendSound, prune, TooHeavy, type Out, type Program } from "./ir";
+import { Builder, evaluate, padUses, pretendSound, prune, TooHeavy, type Out, type Program } from "./ir";
+import { PAD_WORDS, pretendPad, STICK_WORDS, TRIGGER_WORDS } from "./pad";
 import { each, FUNCTIONS, hsv, VALUES, type Args, type Ctx, type Fn, type Param } from "./library";
 import { CodeError, parse, TARGET_WORDS, type Expr, type Problem, type Statement, type Target } from "./parse";
 import { C, COLORS, hexToRgb, isColor, isNumber, N, type Val } from "./values";
@@ -86,6 +87,11 @@ export const PARTS: Record<string, string> = {
 /** Words that cannot be given to a value or a function of one's own. */
 const RESERVED = new Set(["t", "pi", "fader", ...Object.keys(TARGET_WORDS)]);
 const YES_NO: Record<string, number> = { yes: 1, on: 1, true: 1, no: 0, off: 0, false: 0 };
+
+/** What can be named of the controller, by the type of the characteristic. */
+const CONTROLS: Record<string, readonly string[]> = { button: PAD_WORDS, stick: STICK_WORDS, trigger: TRIGGER_WORDS };
+/** The names on an Xbox controller. */
+const XBOX: Record<string, string> = { a: "cross", b: "circle", x: "square", y: "triangle", lb: "l1", rb: "r1", lt: "l2", rt: "r2", view: "share", menu: "options" };
 
 /** The nearest word, for "did you mean…?"; null when nothing is close. */
 export function nearest(word: string, words: Iterable<string>): string | null {
@@ -310,6 +316,7 @@ export function compile(source: string, rig: Rig): Compiled {
     }
     const given = new Map<string, Val>();
     const places = new Map<string, Expr>();
+    const picks = new Map<string, number>();
     const all: Val[] = [];
     // Flags can stand anywhere without counting: strobe(random, 5).
     const slots = f.params.filter((p) => p.type !== "flag");
@@ -324,6 +331,17 @@ export function compile(source: string, rig: Rig): Compiled {
       }
       if (!a.name && byName) return fail("nameArgs", a.value);
       if (a.name) byName = true;
+      const part = a.name ? f.params.find((x) => x.name === a.name) : slots[at];
+      if (part && part.type in CONTROLS) {
+        // The name of something on the controller: only here, so "left" and "up" stay free elsewhere.
+        const words = CONTROLS[part.type];
+        const said = word ? (XBOX[word] ?? word) : "";
+        const k = words.indexOf(said);
+        if (k < 0) return fail("noControl", a.value, { list: words.join(", ") });
+        picks.set(part.name, k);
+        if (!a.name) at++;
+        continue;
+      }
       const v = value(a.value, sc);
       if (f.rest) {
         if (a.name) return fail("noParam", a.value, { name, param: a.name, list: "–" });
@@ -336,7 +354,7 @@ export function compile(source: string, rig: Rig): Compiled {
       given.set(p.name, v);
       places.set(p.name, a.value);
     }
-    return f.run(argsOf(f, e, given, places, all, id, sc), ctxOf(e, sc));
+    return f.run(argsOf(f, e, given, places, picks, all, id, sc), ctxOf(e, sc));
   };
 
   /** The default of a parameter, written in the language itself. */
@@ -351,7 +369,7 @@ export function compile(source: string, rig: Rig): Compiled {
     return value(e, { ...sc, locals: null, lets: new Map() });
   };
 
-  const argsOf = (f: Fn, e: Expr, given: Map<string, Val>, places: Map<string, Expr>, all: Val[], id: number, sc: Scope): Args => {
+  const argsOf = (f: Fn, e: Expr, given: Map<string, Val>, places: Map<string, Expr>, picks: Map<string, number>, all: Val[], id: number, sc: Scope): Args => {
     const any = (name: string): Val => {
       const v = given.get(name);
       if (v !== undefined) return v;
@@ -368,6 +386,10 @@ export function compile(source: string, rig: Rig): Compiled {
         return Array.isArray(v) && name !== "values" ? fail("wantOne", where(name)) : v;
       },
       has: (name) => given.has(name),
+      pick: (name) => {
+        const p = f.params.find((q) => q.name === name)!;
+        return picks.get(name) ?? CONTROLS[p.type].indexOf(p.def!);
+      },
       n: (name) => asNumber(any(name), where(name)),
       flag: (name) => {
         const v = given.get(name);
@@ -390,6 +412,7 @@ export function compile(source: string, rig: Rig): Compiled {
     pos: sc.place.n > 1 ? sc.place.i / (sc.place.n - 1) : 0.5,
     num,
     snd: (k) => new N(b, b.snd(k)),
+    pad: (k) => new N(b, b.pad(k)),
     hint: (code) => warn(code, e),
   });
 
@@ -628,9 +651,10 @@ export function compile(source: string, rig: Rig): Compiled {
   // A light with a strong channel and a weak one: `controlled` already has both.
   const outs: Out[] = [...out].sort((p, q) => p[0] - q[0]).map(([ch, n]) => ({ ch, n }));
   const small = prune(b.nodes, outs);
+  const uses = padUses(small.nodes);
   messages.sort((p, q) => p.line - q.line || p.start - q.start);
   for (const l of byId.values()) if (!controlled.get(l.id)?.size) controlled.delete(l.id);
-  return { program: { ...small, sound: small.nodes.some((x) => x.o === "snd") }, messages, controlled, watch, nodes: b.nodes };
+  return { program: { ...small, sound: small.nodes.some((x) => x.o === "snd"), ...(uses.length ? { pad: uses } : {}) }, messages, controlled, watch, nodes: b.nodes };
 }
 
 /**
@@ -643,7 +667,7 @@ export function advice(c: Compiled): Message[] {
   let into: Float64Array | undefined;
   let moments = 0;
   for (let t = 0.013; t < 120; t += t < 20 ? 0.093 : 0.71) {
-    into = evaluate({ nodes: c.nodes }, t, pretendSound(t), into);
+    into = evaluate({ nodes: c.nodes }, t, pretendSound(t), { pad: pretendPad(t) }, into);
     moments++;
     c.watch.forEach((w, k) => {
       let top = 0;
