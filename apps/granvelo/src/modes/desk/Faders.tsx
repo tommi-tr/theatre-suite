@@ -50,14 +50,12 @@ export interface LightCardsProps {
   /** The channels a dynamic memory moves, light by light, and where they are now (null = not on stage). */
   controlled?: ReadonlyMap<Id, ReadonlySet<number>>;
   moving?: FixtureValues | null;
-  /** Opens the code on a light (Banco). */
-  onCode?: (id: Id) => void;
 }
 
 /** What the single fader of the compact density moves: the intensity, or the first channel of a light that has none (smoke). */
 export const compactTarget = (f: Pick<Fixture, "channels">): "intensity" | "first" => (intensityIndexes(f).length ? "intensity" : "first");
 
-export function LightCards({ fixtures, values, selection, density, units, onSelect, onChannel, onIntensity, points = [], ties = {}, loose = {}, onTie, current = null, disabled = false, picked = null, onPick, copy = null, controlled, moving = null, onCode }: LightCardsProps) {
+export function LightCards({ fixtures, values, selection, density, units, onSelect, onChannel, onIntensity, points = [], ties = {}, loose = {}, onTie, current = null, disabled = false, picked = null, onPick, copy = null, controlled, moving = null }: LightCardsProps) {
   const t = useT();
   if (density === "mini") return null;
   const sel = new Set(selection);
@@ -100,11 +98,6 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
                 </span>
               </button>
             ) : null}
-            {onCode && density === "extended" && !off ? (
-              <button type="button" className="gv-lcard__code" data-on={moved ? "" : undefined} title={moved ? t("This light moves by itself: open its code") : t("Make this light move by itself: fire, lightning, music…")} aria-label={t("Code of light {n}", { n: f.number })} onClick={() => onCode(f.id)}>
-                <Icon name="sparkle" size={13} />
-              </button>
-            ) : null}
             <button
               type="button"
               className="gv-lcard__head"
@@ -114,7 +107,7 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
               {density !== "narrow" ? <FixtureSymbol kind={type.symbol} state={off ? "unused" : "normal"} rotate={symbolRotation(f)} size={density === "compact" ? 18 : 22} lens={lens} /> : null}
               <span className="gv-lcard__num">{f.number}</span>
               {density === "extended" ? <span className="gv-lcard__name ts-ellipsis">{name}</span> : null}
-              {moved && !(onCode && density === "extended") ? (
+              {moved ? (
                 <span className="gv-movemark" title={t("Moves by itself")}>
                   <Icon name="sparkle" size={11} />
                 </span>

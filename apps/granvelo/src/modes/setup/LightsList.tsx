@@ -13,6 +13,7 @@ import { switchMode } from "../show/actions";
 import { deleteLights, duplicateLights } from "./actions";
 import { FieldNumber, conflictSentences, lightName, placeTitle, symbolRotation, useSelectedIds } from "./common";
 import { clickLight, startNumbering } from "./numbering";
+import { needsCalibration } from "./PointsPanel";
 import { beginNumbering, commitNumbering, useSetup } from "./store";
 
 export function symbolStateOf(f: Fixture, problems: AddressProblems, selected: boolean): SymbolState {
@@ -139,7 +140,7 @@ export function LightsList({ page }: { page: "lights" | "addresses" }) {
             data-numbering={numbering ? "" : undefined}
           >
             {groups.map((g) => (
-              <PlaceSection key={g.key.kind === "truss" ? g.key.trussId : g.key.kind} group={g} doc={doc} problems={problems} selected={selected} cursor={cursor} onRowClick={onRowClick} />
+              <PlaceSection key={g.key.kind === "truss" ? g.key.trussId : g.key.kind} page={page} group={g} doc={doc} problems={problems} selected={selected} cursor={cursor} onRowClick={onRowClick} />
             ))}
           </div>
         </>
@@ -236,6 +237,7 @@ function AddressToolbar() {
 }
 
 function PlaceSection({
+  page,
   group,
   doc,
   problems,
@@ -243,6 +245,7 @@ function PlaceSection({
   cursor,
   onRowClick,
 }: {
+  page: "lights" | "addresses";
   group: PlaceGroup;
   doc: GranveloDoc;
   problems: AddressProblems;
@@ -270,7 +273,7 @@ function PlaceSection({
       ) : (
         <ul className="gv-lightlist">
           {group.fixtures.map((f) => (
-            <LightRow key={f.id} f={f} doc={doc} problems={problems} selected={selected.has(f.id)} cursor={cursor === f.id} onClick={onRowClick} />
+            <LightRow key={f.id} page={page} f={f} doc={doc} problems={problems} selected={selected.has(f.id)} cursor={cursor === f.id} onClick={onRowClick} />
           ))}
         </ul>
       )}
@@ -278,7 +281,7 @@ function PlaceSection({
   );
 }
 
-function LightRow({ f, doc, problems, selected, cursor, onClick }: { f: Fixture; doc: GranveloDoc; problems: AddressProblems; selected: boolean; cursor: boolean; onClick: (e: MouseEvent, id: Id) => void }) {
+function LightRow({ page, f, doc, problems, selected, cursor, onClick }: { page: "lights" | "addresses"; f: Fixture; doc: GranveloDoc; problems: AddressProblems; selected: boolean; cursor: boolean; onClick: (e: MouseEvent, id: Id) => void }) {
   const t = useT();
   const type = fixtureType(f.typeId);
   const renaming = useSetup((s) => s.renamingId) === f.id;
@@ -308,8 +311,24 @@ function LightRow({ f, doc, problems, selected, cursor, onClick }: { f: Fixture;
           <span className="gv-light__type ts-ellipsis">{t(type.name)}</span>
         </span>
         <span className={`gv-light__addr${bad ? " gv-light__addr--conflict" : ""}`}>
+          {needsCalibration(f) ? (
+            <button
+              type="button"
+              className="gv-light__todo"
+              tabIndex={-1}
+              aria-label={t("Calibrate")}
+              title={t("Head still to calibrate: click to do it")}
+              onClick={(e) => {
+                e.stopPropagation();
+                useSetup.getState().openHead(f.id);
+              }}
+            >
+              <Icon name="pin" size={13} />
+            </button>
+          ) : null}
+          {/* The addresses belong to the page of the addresses; in Luci only what does not work shows. */}
           {bad ? <Icon name="alert" size={12} /> : null}
-          {f.address === null ? "—" : fmtAddress(f.address)}
+          {page === "lights" ? null : f.address === null ? "—" : fmtAddress(f.address)}
           {f.broken ? (
             <span className="gv-light__broken" role="img" aria-label={t("Marked as not working by the light check.")} title={t("Marked as not working by the light check.")}>
               <Icon name="x" size={9} strokeWidth={3.2} />

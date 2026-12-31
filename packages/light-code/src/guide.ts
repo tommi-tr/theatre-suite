@@ -55,7 +55,7 @@ export const MANUAL: Section[] = [
       { k: "code", code: "dmx(1-16) = rand(speed=0.7)", see: { en: "Four PARs with four channels each: random brightness and colours.", it: "Quattro PAR da quattro canali: intensità e colori a caso." } },
       { k: "p", text: { en: "The order counts: in effects that run, `light(4-1)` runs the other way. The lines are read from the top: if two speak of the same light, the last one wins.", it: "L'ordine conta: negli effetti che corrono, `light(4-1)` corre al contrario. Le righe si leggono dall'alto: se due parlano della stessa luce, vince l'ultima." } },
       { k: "code", code: "light(1-4) = fire()\nlight(4) = candle()", see: { en: "Fire on the first three, a candle on the fourth.", it: "Fuoco sulle prime tre, una candela sulla quarta." } },
-      { k: "p", text: { en: "The lights you do not name stay as they are on the faders of the memory.", it: "Le luci che non nomini restano come sono sui cursori della memoria." } },
+      { k: "p", text: { en: "The code belongs to the whole memory: the lights it names follow the code instead of the levels of their channels; the ones you do not name stay as they are on the faders of the memory.", it: "Il codice vale per tutta la memoria: le luci che nomini seguono il codice al posto dei livelli dei loro canali; quelle che non nomini restano come sono sui cursori della memoria." } },
     ],
   },
   {
@@ -104,6 +104,30 @@ export const MANUAL: Section[] = [
       { k: "code", code: "light(1-4) = after(10s, fire(), before=candle())", see: { en: "A candle; after ten seconds, a fire.", it: "Una candela; dopo dieci secondi, un fuoco." } },
       { k: "p", text: { en: "A thing used more than once can be given a name:", it: "A una cosa usata più volte puoi dare un nome:" } },
       { k: "code", code: "night = #102050 * 40%\nlight(1-3) = night\nlight(4) = night + tv(level=60%)", see: { en: "Night, and in a corner a television.", it: "Notte, e in un angolo un televisore." } },
+    ],
+  },
+  {
+    id: "live",
+    title: { en: "Played live, with the controller", it: "Suonate dal vivo, con il controller" },
+    blocks: [
+      { k: "p", text: { en: "Some functions listen to a game controller (PlayStation, Xbox or similar) connected to the computer: during the show you play the lights with your hands. Without a controller the same memory works, and stays as nobody was touching it.", it: "Alcune funzioni ascoltano un controller da videogioco (PlayStation, Xbox o simili) collegato al computer: durante lo spettacolo suoni le luci con le mani. Senza controller la stessa memoria funziona, e resta come se nessuno la toccasse." } },
+      { k: "code", code: "light(1-8) = #0a1a40 * 0.3 + strike(circle)", see: { en: "Night; every press of ○ is a stroke of lightning.", it: "Notte; ogni pressione di ○ è un fulmine." } },
+      { k: "code", code: "light(1-8) = fire(speed=knob(right, min=0.3, max=4), level=trigger(l2, min=30%))", see: { en: "A fire you stir: the right stick makes it quicker, L2 makes it flare.", it: "Un fuoco che attizzi tu: la levetta destra lo rende più svelto, L2 lo fa divampare." } },
+      { k: "code", code: "light(1-8) = blue * 20% + follow(left, width=3, color=warm)", see: { en: "A light you carry along the stage with the left stick, behind somebody who walks.", it: "Una luce che porti lungo il palco con la levetta sinistra, dietro a chi cammina." } },
+      { k: "code", code: "light(1-8) = next([fire(), water(), aurora()], triangle, fade=2s)", see: { en: "Every press of △ goes to the next one.", it: "Ogni pressione di △ passa al successivo." } },
+      {
+        k: "table",
+        head: [{ en: "You write", it: "Scrivi" }, { en: "PlayStation", it: "PlayStation" }, { en: "Xbox", it: "Xbox" }],
+        rows: [
+          ["`cross` `circle` `square` `triangle`", "✕ ○ □ △", "A B X Y"],
+          ["`l1` `r1`", "L1 R1", "LB RB"],
+          ["`l2` `r2`", "L2 R2", "LT RT"],
+          ["`left` `right`", { en: "the sticks", it: "le levette" }, { en: "the sticks", it: "le levette" }],
+          ["`l3` `r3`", { en: "the sticks, pressed", it: "le levette, premute" }, { en: "the sticks, pressed", it: "le levette, premute" }],
+          ["`up` `down`", { en: "the arrows", it: "le frecce" }, { en: "the arrows", it: "le frecce" }],
+        ],
+      },
+      { k: "p", text: { en: "Where a button is wanted, `left` and `right` are the arrows. While the memory is on stage, the buttons and sticks its code names are only for the lights: they do not give their usual command. The buttons of **GO** and of **Emergency** never change: usually GO is ✕, so choose another one for the effects.", it: "Dove serve un pulsante, `left` e `right` sono le frecce. Finché la memoria è sul palco, i pulsanti e le levette nominati nel codice servono solo alle luci: non danno il loro solito comando. I pulsanti del **GO** e dell'**Emergenza** non cambiano mai: di solito il GO è ✕, quindi per gli effetti scegline un altro." } },
     ],
   },
   {
@@ -194,6 +218,7 @@ Scrivi il codice di una memoria dinamica per Granvelo, un programma che comanda 
 - Usa **solo** ciò che è descritto qui sotto: non è Python né JavaScript, non esistono cicli, punti e virgola o altre funzioni.
 - Una riga per ogni gruppo di luci: a sinistra dell'= quali luci, a destra che cosa fanno. Parti dalle funzioni pronte (\`fire\`, \`tv\`, \`traffic\`…); scrivi formule solo se non bastano.
 - Decimali con il punto. Intensità da 0 a 1. Tempi con l'unità (\`2s\`, \`120bpm\`). Commenti con \`//\`, in italiano, brevi.
+- Se la persona vuole comandare l'effetto dal vivo, usa le funzioni del controller (\`strike\`, \`knob\`, \`trigger\`…). Non usare \`cross\`: di solito è il GO.
 - Se non sai quali luci usare, scrivi \`all\` o chiedi i numeri delle luci.
 - Lampi e strobo veloci possono far male a chi soffre di epilessia fotosensibile: se li usi, ricordalo.
 `
@@ -205,6 +230,7 @@ Write the code of a dynamic memory for Granvelo, a program that controls the lig
 - Use **only** what is described below: it is not Python or JavaScript, there are no loops, semicolons or other functions.
 - One line for each set of lights: on the left of the = which lights, on the right what they do. Start from the ready-made functions (\`fire\`, \`tv\`, \`traffic\`…); write formulas only when they are not enough.
 - Decimals with the point. Brightness from 0 to 1. Times with their unit (\`2s\`, \`120bpm\`). Comments with \`//\`, short.
+- If the person wants to play the effect live, use the functions of the controller (\`strike\`, \`knob\`, \`trigger\`…). Do not use \`cross\`: it is usually the GO.
 - If you do not know which lights to use, write \`all\` or ask for the numbers of the lights.
 - Fast flashes and strobes can harm people with photosensitive epilepsy: if you use them, say so.
 `;
@@ -226,7 +252,7 @@ export function describeRig(rig: Rig, lang: Lang): string {
   return [`# ${it ? "Le luci di questo spettacolo" : "The lights of this show"}`, lines.join("\n") || (it ? "Non c'è ancora nessuna luce." : "There are no lights yet."), ...(groups.length ? [`## ${it ? "Gruppi" : "Groups"}`, groups.join("\n")] : [])].join("\n\n") + "\n";
 }
 
-/** Everything to paste into Claude, ChatGPT, Gemini…; without a rig, for the website. */
+/** Everything to paste into an artificial intelligence; without a rig, for the website. */
 export function forAI(lang: Lang, rig?: Rig): string {
   return [rulesForAI(lang), ...(rig ? [describeRig(rig, lang)] : []), manual(lang)].join("\n");
 }

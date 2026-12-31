@@ -3,9 +3,6 @@ import type { Dict } from "@theatre-suite/core";
 /** Dynamic memories: the code, the effects, the sound they follow. */
 export const itV15: Dict = {
   // Cards, memories
-  "This light moves by itself: open its code": "Questa luce si muove da sola: apri il suo codice",
-  "Make this light move by itself: fire, lightning, music…": "Fai muovere questa luce da sola: fuoco, fulmini, musica…",
-  "Code of light {n}": "Codice della luce {n}",
   "Moves by itself": "Si muove da sola",
   "Dynamic: its lights move by themselves": "Dinamica: le sue luci si muovono da sole",
   "Open the code": "Apri il codice",
@@ -28,7 +25,7 @@ export const itV15: Dict = {
   "What you wrote has not been used yet: it will be lost.": "Quello che hai scritto non è ancora stato usato: andrà perso.",
   "Leave it": "Lascia",
   "Go on writing": "Continua a scrivere",
-  "The instructions of the language and the list of your lights, for Claude, ChatGPT, Gemini…": "Le istruzioni del linguaggio e l'elenco delle tue luci, per Claude, ChatGPT, Gemini…",
+  "The instructions of the language and the list of your lights, ready to paste": "Le istruzioni del linguaggio e l'elenco delle tue luci, pronte da incollare",
   "Have an AI write it": "Fallo scrivere a un'AI",
   "The instructions are copied. Paste them in a chat with an AI, say what you want in your own words (“a storm on the back lights, a candle on the table”), then paste its answer here.":
     "Le istruzioni sono copiate. Incollale in una chat con un'AI, di' che cosa vuoi con parole tue (“una tempesta sulle luci in fondo, una candela sul tavolo”), poi incolla qui la sua risposta.",
@@ -56,6 +53,34 @@ export const itV15: Dict = {
   "Look for an effect": "Cerca un effetto",
   "No effect with this name.": "Nessun effetto con questo nome.",
   "Write it in the code": "Scrivilo nel codice",
+  // Played with the controller
+  "left stick": "levetta sinistra",
+  "right stick": "levetta destra",
+  "You play it with {uses}": "La suoni con {uses}",
+  "You play the lights with {uses}": "Suoni le luci con {uses}",
+  "The dynamic memory on stage is played with these: until it leaves they do not give their usual command.": "La memoria dinamica sul palco si suona con questi: finché c'è, non danno il loro solito comando.",
+  "{b} is the GO or the Emergency on your controller, and stays so: write another button.": "{b} sul tuo controller è il GO o l'Emergenza, e resta tale: scrivi un altro pulsante.",
+  "no controller now: this picture pretends one": "nessun controller ora: questa immagine ne finge uno",
+  // Connections
+  "Back to the work": "Torna al lavoro",
+  "From a microphone": "Da un microfono",
+  "From this computer": "Da questo computer",
+  "The lights receive nothing.": "Le luci non ricevono niente.",
+  "The lights are connected": "Le luci sono collegate",
+  "No cable: the output is simulated": "Senza cavo: l'uscita è simulata",
+  "What you do on the Desk and in the Show reaches the real lights.": "Quello che fai nel Banco e nello Show arriva alle luci vere.",
+  "Everything works and you see it on the drawn stage, but nothing reaches the real lights. It is for preparing the show at home.": "Tutto funziona e lo vedi sul palco disegnato, ma niente arriva alle luci vere. Serve per preparare lo spettacolo a casa.",
+  "Connect the cable": "Collega il cavo",
+  "Work without the cable": "Lavora senza cavo",
+  "Stop simulating": "Smetti di simulare",
+  // Addresses → the moving heads
+  "Calibrate the heads": "Taratura teste",
+  "1 head to calibrate": "1 testa da tarare",
+  "{n} heads to calibrate": "{n} teste da tarare",
+  "The heads are calibrated": "Le teste sono tarate",
+  "Start the calibration": "Inizia la taratura",
+  "Calibrate them again": "Rifai la taratura",
+  "Head still to calibrate: click to do it": "Testa ancora da tarare: clicca per farlo",
   // Connections → Music
   Music: "Musica",
   "What the lights listen to": "Che cosa ascoltano le luci",

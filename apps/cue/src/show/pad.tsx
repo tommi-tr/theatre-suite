@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { create } from "zustand";
 import { padCommands, pads, usePadState, useT, type PadButton, type TFunc } from "@theatre-suite/core";
+import { freeButtons, freeSticks } from "@theatre-suite/show-files/granvelo/livePad";
 import { AlertBand, PadChip as Chip, PadHoldBar } from "@theatre-suite/ui";
 import { sortGos } from "../model/gos";
 import { padActionLabel, padBlock, padKindOf, padWorksIn, stickScrollPx, type PadAction, type PadBlock } from "../model/pad";
@@ -10,6 +11,7 @@ import { useDoc } from "../store/doc";
 import { logEvent } from "../store/evening";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
+import { followPadUses, keepsButton, usePadLive } from "./padLive";
 import { runShowAction, shortcutsOff } from "./commands";
 import { setReserved } from "./run";
 
@@ -109,20 +111,23 @@ export function usePad() {
       map: () => {
         const map = useSettings.getState().settings.padButtons;
         const mode = useUi.getState().mode;
-        if (mode === "show") return map;
+        if (mode === "show") return freeButtons(map, usePadLive.getState().uses, keepsButton);
         return Object.fromEntries(Object.entries(map).map(([a, b]) => [a, padWorksIn(a as PadAction, mode) ? b : null])) as typeof map;
       },
       kind: padKindOf,
       run: (a) => void run(t, a),
       end: (a) => a === "reserve" && setReserved(false),
       onHold: (hold) => usePadStore.setState({ hold }),
-      onSticks: (s) => {
+      onSticks: (all) => {
+        const s = useUi.getState().mode === "show" ? freeSticks(all, usePadLive.getState().uses) : all;
         const which = useSettings.getState().settings.padStick;
         scroll.set(which === "left" ? s.ly : which === "right" ? s.ry : 0);
       },
     });
+    const stopLive = followPadUses(() => blockNow() === null && useUi.getState().mode === "show");
     return () => {
       stop();
+      stopLive();
       scroll.stop();
     };
   }, [t]);

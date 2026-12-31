@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createSimDmx, SimCore, TEST_RISE } from "./dmxSim";
 import type { EngineLayout, EngineTransition } from "./dmx";
-import type { Sound } from "@theatre-suite/light-code";
+import type { PadInput, Sound } from "@theatre-suite/light-code";
 import type { EngineFx } from "@theatre-suite/show-files/granvelo/engine";
 import vectors from "../model/engineVectors.json";
 
@@ -150,6 +150,7 @@ interface Step {
   values?: Pair[];
   fx?: EngineFx;
   sound?: Sound;
+  pad?: PadInput;
   target?: Pair[];
   transition?: EngineTransition;
   layout?: "all" | EngineLayout;
@@ -179,6 +180,7 @@ describe("shared engine vectors (browser simulator = native engine)", () => {
       for (const s of c.steps) {
         core.advance(s.t);
         if (s.sound) core.setSound(s.sound);
+        if (s.pad) core.setPad(s.pad);
         switch (s.do) {
           case undefined:
             break;

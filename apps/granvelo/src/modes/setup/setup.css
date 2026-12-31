@@ -303,11 +303,6 @@
   align-items: baseline;
   gap: 4px 14px;
 }
-.gv-map__title {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-}
 .gv-map__summary {
   font-size: 12.5px;
   color: var(--text-2);
@@ -1141,19 +1136,6 @@
 }
 
 /* Above the address map: the light chosen, and the way back to the light plot. */
-.gv-su-jump {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  font-size: 12.5px;
-}
-.gv-su-jump b {
-  font-weight: 600;
-}
 
 /* ---------------- Points of the stage, moving heads ---------------- */
 .gv-headline {
@@ -1277,4 +1259,64 @@
 .gv-su-column .gv-su-box > .gv-sec:first-child {
   border-top: 0;
   margin-top: 0;
+}
+
+/* Indirizzi → the moving heads: all of them, with what is left to do. */
+.gv-heads {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.gv-heads__intro {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.gv-heads__intro > div {
+  flex: 1;
+  max-width: 640px;
+}
+.gv-heads__intro h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.gv-heads__intro p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.gv-heads__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.gv-heads__list > li {
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--border);
+}
+.gv-headline__state[data-state="none"] {
+  color: var(--sb);
+}
+/* In the list of the lights: this head is still to calibrate. */
+.gv-light__todo {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--sb);
+  cursor: pointer;
+}
+.gv-light__todo:hover {
+  background: var(--surface-3);
 }

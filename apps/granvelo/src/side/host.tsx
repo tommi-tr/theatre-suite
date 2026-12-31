@@ -13,7 +13,7 @@ import { effectiveDetail } from "../store/previewDetail";
 import { useSettings } from "../store/settings";
 import { useShow } from "../store/show";
 import { useUi } from "../store/ui";
-import { lockedSays } from "../modes/show/actions";
+import { openConnections } from "../modes/show/actions";
 import { hearSides, tellSide, type StageInfo } from "./link";
 import { closeSides, useSide } from "./store";
 import type { StageDoc } from "../stage/scene";
@@ -87,7 +87,7 @@ export function SideHost() {
         }
         case "phone":
           if (isTauri) void appWindow.setFocus().catch(() => {});
-          return void (lockedSays(t) || useUi.getState().openConnections("phone"));
+          return openConnections(t, "phone");
         case "seen":
           return useSettings.getState().update({ stageSeen: m.seen });
       }

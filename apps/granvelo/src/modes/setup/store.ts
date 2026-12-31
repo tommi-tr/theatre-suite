@@ -4,8 +4,8 @@ import { useDoc } from "../../store/doc";
 import type { NumberingState } from "./numbering";
 import type { StageCamera } from "../../stage/types";
 
-/** What the centre of Indirizzi shows: the map of the 512 DMX addresses, or the light plot. */
-export type AddressCentre = "map" | "plot";
+/** What the centre of Indirizzi shows: the map of the 512 DMX addresses, the light plot, or the moving heads to calibrate. */
+export type AddressCentre = "map" | "plot" | "heads";
 /** The tools above the stage in Luci. */
 export type StageTool = "move" | "aim";
 
@@ -22,8 +22,6 @@ interface SetupStore {
   /** Where the next "Numera a clic" starts, before it is started: asked in a small popover. */
   numberingAsk: boolean;
   centre: AddressCentre;
-  /** The address map was opened from a light on the light plot: it offers the way back. */
-  fromPlot: boolean;
   tool: StageTool;
   camera: StageCamera;
   /** Scenery piece selected in Palco. */
@@ -41,7 +39,7 @@ interface SetupStore {
   setPointNews: (n: { text: string; warn: boolean; doc: GranveloDoc } | null) => void;
   openHead: (id: Id | null, then?: Id[]) => void;
   setAddOpen: (v: boolean) => void;
-  setCentre: (c: AddressCentre, fromPlot?: boolean) => void;
+  setCentre: (c: AddressCentre) => void;
   setTool: (t: StageTool) => void;
   setCamera: (c: StageCamera) => void;
   setSceneryId: (id: Id | null) => void;
@@ -59,7 +57,6 @@ export const useSetup = create<SetupStore>((set) => ({
   numbering: null,
   numberingAsk: false,
   centre: "map",
-  fromPlot: false,
   tool: "move",
   camera: "perspective",
   sceneryId: null,
@@ -72,7 +69,7 @@ export const useSetup = create<SetupStore>((set) => ({
   setPointNews: (pointNews) => set({ pointNews }),
   openHead: (headId, headQueue = []) => set({ headId, headQueue }),
   setAddOpen: (addOpen) => set({ addOpen }),
-  setCentre: (centre, fromPlot = false) => set({ centre, fromPlot }),
+  setCentre: (centre) => set({ centre }),
   setTool: (tool) => set({ tool }),
   setCamera: (camera) => set({ camera }),
   setSceneryId: (sceneryId) => set(sceneryId ? { sceneryId, pointId: null, editingTrussId: null } : { sceneryId }),

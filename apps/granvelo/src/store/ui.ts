@@ -2,18 +2,20 @@ import { create } from "zustand";
 import type { Id } from "../model/types";
 
 /** The six pages, in the order of the work (selector at the top centre). None has to be finished before the next. */
-export type Mode = "stage" | "lights" | "addresses" | "desk" | "sequence" | "show";
-export const MODES: readonly Mode[] = ["stage", "lights", "addresses", "desk", "sequence", "show"];
+export type Page = "stage" | "lights" | "addresses" | "desk" | "sequence" | "show";
+/** The pages, and the one of the connections (button at the top left). */
+export type Mode = Page | "connections";
+export const PAGES: readonly Page[] = ["stage", "lights", "addresses", "desk", "sequence", "show"];
 
-export type DialogKind = "settings" | "connections" | "versions" | "newShow" | "check" | "print" | "groups" | "code";
+export type DialogKind = "settings" | "versions" | "newShow" | "check" | "print" | "groups" | "code";
 
 /** Categories of the Settings window (10_granvelo.md, "Impostazioni"). */
 export type SettingsTab = "general" | "preview" | "memories" | "test" | "about";
 /** What can be connected to Granvelo. */
 export type ConnectionTab = "dmx" | "phone" | "controller" | "sound";
 
-/** What the window of the code writes: the desk (live or Blind), a saved memory, or a new one. `start`: a line to begin with. */
-export type CodeTarget = { kind: "desk"; start?: string } | { kind: "memory"; id: Id } | { kind: "new" };
+/** What the window of the code writes: the memory on the desk (live or Blind), a saved one, or a new one. */
+export type CodeTarget = { kind: "desk" } | { kind: "memory"; id: Id } | { kind: "new" };
 
 export interface Toast {
   message: string;
@@ -24,6 +26,8 @@ export type BannerKind = "crashRestored" | "crashRestoreAvailable";
 
 interface UiStore {
   mode: Mode;
+  /** Where the page of the connections goes back to. */
+  page: Page;
   dialog: DialogKind | null;
   settingsTab: SettingsTab;
   connectionTab: ConnectionTab;
@@ -42,7 +46,8 @@ interface UiStore {
   setMode: (m: Mode) => void;
   openDialog: (kind: DialogKind) => void;
   openSettings: (tab?: SettingsTab) => void;
-  openConnections: (tab?: ConnectionTab) => void;
+  setConnectionTab: (tab: ConnectionTab) => void;
+  leaveConnections: () => void;
   openCode: (target: CodeTarget) => void;
   setSequenceFocus: (id: Id | null) => void;
   setSettingsTab: (tab: SettingsTab) => void;
@@ -57,6 +62,7 @@ interface UiStore {
 
 export const useUi = create<UiStore>((set) => ({
   mode: "stage",
+  page: "stage",
   dialog: null,
   settingsTab: "general",
   connectionTab: "dmx",
@@ -67,10 +73,11 @@ export const useUi = create<UiStore>((set) => ({
   selection: [],
   anchorId: null,
   sequenceFocusId: null,
-  setMode: (mode) => set({ mode }),
+  setMode: (mode) => set(mode === "connections" ? { mode } : { mode, page: mode }),
   openDialog: (dialog) => set({ dialog }),
   openSettings: (tab) => set((s) => ({ dialog: "settings", settingsTab: tab ?? s.settingsTab })),
-  openConnections: (tab) => set((s) => ({ dialog: "connections", connectionTab: tab ?? s.connectionTab })),
+  setConnectionTab: (connectionTab) => set({ connectionTab }),
+  leaveConnections: () => set((s) => ({ mode: s.page })),
   openCode: (codeTarget) => set({ dialog: "code", codeTarget }),
   setSequenceFocus: (sequenceFocusId) => set({ sequenceFocusId }),
   setSettingsTab: (settingsTab) => set({ settingsTab }),

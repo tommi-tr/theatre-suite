@@ -423,3 +423,6 @@
     flex-basis: 220px;
   }
 }
+.gv-code__try[data-warn] {
+  color: var(--sb);
+}

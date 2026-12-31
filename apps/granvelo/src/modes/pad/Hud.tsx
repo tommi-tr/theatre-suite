@@ -2,16 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { usePadState, useT } from "@theatre-suite/core";
 import { Button, Icon, PadChip as Chip, PadHoldBar } from "@theatre-suite/ui";
 import { fmtLevel } from "../../lib/format";
-import { SHORT_HOLD_MS, padPress } from "../../lib/pad";
+import { SHORT_HOLD_MS, padPress, padUsesText } from "../../lib/pad";
 import { channelColor, channelLabel } from "../../model/fixtureTypes";
 import { isHead, pointOf } from "../../model/heads";
 import { valuesOf } from "../../model/universe";
 import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
+import { useOutput } from "../../store/output";
 import { useSettings } from "../../store/settings";
 import { useShow } from "../../store/show";
 import { useUi } from "../../store/ui";
-import { lockedSays } from "../show/actions";
+import { openConnections } from "../show/actions";
 import { lightName } from "../setup/common";
 import { currentLight, faderValue, holdText, memoryTitle, startPad, stopFor, usePad } from "./engine";
 import { appFocused, toggleSide, useSide } from "../../side/store";
@@ -54,6 +55,8 @@ export function PadHud() {
   const desk = useDesk();
   const locked = useShow((s) => s.locked);
   const readyId = useShow((s) => s.show.readyId);
+  const uses = useOutput((s) => s.padUses);
+  const { pad } = usePadState();
   if (!active || !doc) return null;
   const on = desk.blind ?? desk;
   const f = currentLight(doc);
@@ -100,6 +103,12 @@ export function PadHud() {
         <span className="gv-hud__cell" data-tied={tied ? "" : undefined} data-loose={loose ? "" : undefined}>
           <Icon name={tied ? "link" : "alert"} size={13} />
           {tied ? tied.name : t("untied from {point}", { point: loose!.name })}
+        </span>
+      ) : null}
+      {uses.length ? (
+        <span className="gv-hud__cell gv-hud__live" title={t("The dynamic memory on stage is played with these: until it leaves they do not give their usual command.")}>
+          <Icon name="sparkle" size={13} />
+          <span className="ts-ellipsis">{t("You play the lights with {uses}", { uses: padUsesText(t, uses, pad?.kind) })}</span>
         </span>
       ) : null}
       {fine ? <span className="gv-hud__badge">{t("Fine")}</span> : null}
@@ -155,7 +164,7 @@ export function PadChip() {
     <Chip
       state={!pad || !front ? "off" : "ok"}
       text={!pad ? t("Controller not connected") : !front ? t("Controller waiting: click on Granvelo") : t("Controller connected")}
-      onClick={() => !lockedSays(t) && useUi.getState().openConnections("controller")}
+      onClick={() => openConnections(t, "controller")}
       title={!pad ? t("Connect it by USB or Bluetooth and press any button on it.") : !front ? t("Another program is in front: the controller gives no commands, like the keyboard.") : t("The controller is connected. Click to see what each button does.")}
     />
   );

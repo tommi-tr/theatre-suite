@@ -1,4 +1,4 @@
-import { compile, overlay, pretendSound, type Compiled, type Rig } from "@theatre-suite/light-code";
+import { Play, compile, overlay, pretendPad, pretendSound, type Compiled, type Rig } from "@theatre-suite/light-code";
 import type { EngineFx } from "./engine";
 import { isOnOff } from "./fixtureTypes";
 import { intensityMaskOf, litCount, stateUniverse, stateValues } from "./memories";
@@ -86,8 +86,11 @@ export function memoryPicture(doc: CodeDoc, memory: Pick<Memory, "state" | "code
   const mask = intensityMaskOf(doc);
   let out = still;
   let best = -1;
+  const play = new Play(program, 0, 0, undefined, pretendPad);
   for (const t of MOMENTS) {
-    const u = overlay(program, t, pretendSound(t), new Uint8Array(still));
+    // The same time for the controller, which is pretended like the music.
+    play.advance(t, pretendSound(t));
+    const u = overlay(program, t, pretendSound(t), new Uint8Array(still), play);
     const light = u.reduce((s, v, i) => s + (mask[i] ? v : 0), 0);
     if (light > best) {
       best = light;

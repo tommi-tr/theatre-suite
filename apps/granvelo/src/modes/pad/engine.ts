@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { padButtonName, padCommands, pads, STICKS_AT_REST, type PadButton, type PadSticks, type TFunc } from "@theatre-suite/core";
-import { FINE, SPOT_SPEEDS, SHORT_HOLD_MS, padActionLabel, padBlock, padMapOf, padPress, stickColour, type PadAction, type PadBlock } from "../../lib/pad";
+import { FINE, SPOT_SPEEDS, SHORT_HOLD_MS, keepsButton, padActionLabel, padBlock, padMapOf, padPress, stickColour, type PadAction, type PadBlock } from "../../lib/pad";
+import { freeButtons, freeSticks, keptButtons, startLivePad } from "@theatre-suite/show-files/granvelo/livePad";
 import { isOnOff } from "../../model/fixtureTypes";
 import { hasRaisedFaders } from "../../model/deskRaised";
 import { byNumber, intensityOf, withIntensity } from "../../model/desk";
@@ -523,6 +524,9 @@ function run(t: TFunc, a: PadAction) {
   }
 }
 
+const uses = () => useOutput.getState().padUses;
+const mapNow = (short: boolean) => freeButtons(padMapOf(settings().padMap, short), uses(), keepsButton);
+
 const blockNow = (): PadBlock | null => padBlock({ on: settings().gamepad, dialog: !!useUi.getState().dialog || questionOpen(), focused: appFocused() });
 
 /** The controller works until the returned function is called (Banco and Show). */
@@ -535,7 +539,7 @@ export function startPad(t: TFunc): () => void {
   const stops = [
     padCommands<PadAction>({
       ...common,
-      map: () => padMapOf(settings().padMap, false),
+      map: () => mapNow(false),
       kind: (a) => (padPress(a) === "hold" ? "hold" : padPress(a) === "while" ? "while" : "press"),
       end: (a) => {
         if (a === "solo" || a === "group") endLook(a);
@@ -545,12 +549,30 @@ export function startPad(t: TFunc): () => void {
         }
       },
       onSticks: (s) => {
-        sticks = s;
+        sticks = freeSticks(s, uses());
         moving(t);
       },
     }),
-    padCommands<PadAction>({ ...common, map: () => padMapOf(settings().padMap, true), kind: () => "hold", holdMs: SHORT_HOLD_MS }),
+    padCommands<PadAction>({ ...common, map: () => mapNow(true), kind: () => "hold", holdMs: SHORT_HOLD_MS }),
   ];
+  // A dynamic memory that uses the controller: it gets what its code names, also while its code is being written.
+  let live: (() => void) | null = null;
+  const follow = () => {
+    if (!!live === uses().length > 0) return;
+    if (live) {
+      live();
+      live = null;
+      return;
+    }
+    live = startLivePad({
+      monitor: pads,
+      may: () => settings().gamepad && appFocused() && !questionOpen() && [null, "code"].includes(useUi.getState().dialog),
+      kept: () => keptButtons(settings().padMap, keepsButton),
+      send: (p) => void useOutput.getState().pad(p).catch(() => {}),
+    });
+  };
+  follow();
+  stops.push(useOutput.subscribe(follow), () => live?.());
   return () => {
     for (const stop of stops) stop();
     sticks = STICKS_AT_REST;

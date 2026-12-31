@@ -3,7 +3,7 @@ import { useT } from "@theatre-suite/core";
 import { Button, Segmented } from "@theatre-suite/ui";
 import { listOrder } from "../model/ops";
 import { LightPlot } from "../plot/LightPlot";
-import { PlotJumpBar } from "../plot/PlotJumpBar";
+import { isHead } from "../model/heads";
 import { useDoc } from "../store/doc";
 import { useUi } from "../store/ui";
 import { isTyping, questionOpen } from "./desk/parts";
@@ -11,6 +11,7 @@ import { AddDialog } from "./setup/AddDialog";
 import { AddressMap } from "./setup/AddressMap";
 import { HeadDialog } from "./setup/HeadDialog";
 import { LightsList, numberClick } from "./setup/LightsList";
+import { HeadsSection, needsCalibration } from "./setup/PointsPanel";
 import { NumberingBar } from "./setup/NumberingBar";
 import { Properties } from "./setup/Properties";
 import { StageColumn } from "./setup/StageColumn";
@@ -124,16 +125,19 @@ export function PlacesMode({ page }: { page: "stage" | "lights" | "addresses" })
   );
 }
 
-/** Indirizzi, centre: the map of the 512 addresses or the light plot; light check and print. */
+/** Indirizzi, centre: the map of the 512 addresses, the light plot or the moving heads to calibrate; light check and print. */
 function AddressesCentre() {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
   const selected = useSelectedIds();
-  const centre = useSetup((s) => s.centre);
+  const chosen = useSetup((s) => s.centre);
   const numbering = useSetup((s) => s.numbering);
   const none = doc.fixtures.length === 0;
+  const heads = doc.fixtures.filter(isHead);
+  const todo = heads.filter(needsCalibration).length;
+  const centre = chosen === "heads" && !heads.length ? "map" : chosen;
   return (
-    <main className={`gv-su-centre${centre === "map" ? "" : " gv-su-centre--stage"}`}>
+    <main className={`gv-su-centre${centre === "plot" ? " gv-su-centre--stage" : ""}`}>
       <div className="gv-su-stage gv-su-stage__row">
         <Segmented<AddressCentre>
           ariaLabel={t("What the centre shows")}
@@ -143,6 +147,7 @@ function AddressesCentre() {
           options={[
             { value: "map", label: t("Address map") },
             { value: "plot", label: t("Light plot") },
+            ...(heads.length ? [{ value: "heads" as const, label: t("Calibrate the heads"), mark: todo ? (todo === 1 ? t("1 head to calibrate") : t("{n} heads to calibrate", { n: todo })) : undefined }] : []),
           ]}
         />
         <span className="ts-spacer" />
@@ -162,9 +167,9 @@ function AddressesCentre() {
       </div>
       {centre === "plot" ? (
         <LightPlot />
+      ) : centre === "heads" ? (
+        <HeadsSection />
       ) : (
-        <>
-          <PlotJumpBar />
           <AddressMap
             doc={doc}
             selected={selected}
@@ -175,7 +180,6 @@ function AddressesCentre() {
               else ui.setSelection([id], id, id);
             }}
           />
-        </>
       )}
       <NumberingBar />
     </main>

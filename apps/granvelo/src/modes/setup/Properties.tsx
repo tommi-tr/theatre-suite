@@ -28,7 +28,7 @@ import { useDoc } from "../../store/doc";
 import { useUi } from "../../store/ui";
 import { deleteLights, duplicateLights, warnNewProblems } from "./actions";
 import { isHead } from "../../model/heads";
-import { HeadLine, HeadsSection } from "./PointsPanel";
+import { HeadLine } from "./PointsPanel";
 import { LightTest } from "./LightTest";
 import { ChannelsEditor } from "./ChannelsEditor";
 import { FieldNumber, Section, channelRange, common, conflictSentences, lightName, symbolRotation, trussName, useSelectedIds } from "./common";
@@ -72,7 +72,6 @@ function NoSelection({ count, page }: { count: number; page: Page }) {
   const t = useT();
   if (page === "addresses")
     return (
-      <>
         <div className="gv-su-none">
           <span className="gv-su-none__icon" aria-hidden="true">
             <Icon name="grid" size={22} />
@@ -80,10 +79,6 @@ function NoSelection({ count, page }: { count: number; page: Page }) {
           <h3 className="gv-su-none__title">{count === 0 ? t("Nothing to edit yet") : t("Select a light")}</h3>
           {count > 0 ? <p className="gv-su-none__text">{t("Click a light in the list or on the map: here you give it its address, try it and set its channels.")}</p> : null}
         </div>
-        <div className="gv-propsbox gv-su-box">
-          <HeadsSection />
-        </div>
-      </>
     );
   return (
     <div className="gv-su-none">
@@ -296,10 +291,6 @@ function AddressBody({ fixtures, doc, edit, problemCount }: { fixtures: Fixture[
       <Section title={t("DMX address")} hint={t("The DMX address is the number you set on the keypad behind the light.")}>
         {one ? <AddressOne f={one} doc={doc} edit={edit} /> : <AddressMany fixtures={fixtures} doc={doc} edit={edit} problemCount={problemCount} />}
       </Section>
-      {one ? <LightTest key={one.id} f={one} /> : null}
-      <Section title={t("Channels")}>
-        {one ? <ChannelsEditor f={one} /> : <p className="gv-su-hint">{t("Select a single light to try it and to change the order and function of its channels.")}</p>}
-      </Section>
       {heads.length ? (
         <Section title={t("Moving head")}>
           {heads.map((f) => (
@@ -308,6 +299,10 @@ function AddressBody({ fixtures, doc, edit, problemCount }: { fixtures: Fixture[
           <p className="gv-su-hint">{t("Calibrated, a head really looks at the points of the stage.")}</p>
         </Section>
       ) : null}
+      {one ? <LightTest key={one.id} f={one} /> : null}
+      <Section title={t("Channels")}>
+        {one ? <ChannelsEditor f={one} /> : <p className="gv-su-hint">{t("Select a single light to try it and to change the order and function of its channels.")}</p>}
+      </Section>
     </>
   );
 }

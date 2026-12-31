@@ -158,28 +158,36 @@ function PointEditor({ doc, point }: { doc: GranveloDoc; point: StagePoint }) {
   );
 }
 
+/** Used, with an address, and never aimed at the marks of this stage. */
+export const needsCalibration = (f: Fixture): boolean => isHead(f) && !f.unused && f.address !== null && !headSetup(f).calibration;
+
 /** Indirizzi: every moving head of the show and its calibration (it needs the real light, so an address). */
 export function HeadsSection() {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
   const heads = byNumber(doc.fixtures.filter(isHead));
-  const ready = heads.filter((f) => !f.unused && f.address !== null).map((f) => f.id);
-  if (!heads.length) return null;
+  const ready = heads.filter((f) => !f.unused && f.address !== null);
+  // First the ones still to do; when all are done, all of them again (another theatre).
+  const todo = ready.filter(needsCalibration);
+  const run = (todo.length ? todo : ready).map((f) => f.id);
   return (
-    <Section title={t("Moving heads")}>
-      <p className="gv-su-hint">{t("To hit the points for real, each head must be calibrated once in every theatre: you aim it at three marks on the floor, and from those Granvelo works out how it is mounted. Then it finds every point by itself.")}</p>
-      {ready.length > 1 ? (
-        <Button variant="sm" icon="pin" onClick={() => useSetup.getState().openHead(ready[0], ready.slice(1))}>
-          {t("Calibrate them all, one after the other")}
+    <section className="gv-heads" aria-label={t("Moving heads")}>
+      <div className="gv-heads__intro">
+        <div>
+          <h3>{todo.length === 0 ? t("The heads are calibrated") : todo.length === 1 ? t("1 head to calibrate") : t("{n} heads to calibrate", { n: todo.length })}</h3>
+          <p>{t("To hit the points for real, each head must be calibrated once in every theatre: you aim it at three marks on the floor, and from those Granvelo works out how it is mounted. Then it finds every point by itself.")}</p>
+        </div>
+        <Button variant={todo.length ? "primary" : "tool"} icon="pin" disabled={!run.length} onClick={() => useSetup.getState().openHead(run[0], run.slice(1))}>
+          {todo.length ? t("Start the calibration") : t("Calibrate them again")}
         </Button>
-      ) : null}
-      <ul className="gv-su-pieces">
+      </div>
+      <ul className="gv-heads__list">
         {heads.map((f) => (
-          <li key={f.id} className="gv-su-pieceRow">
+          <li key={f.id}>
             <HeadLine f={f} />
           </li>
         ))}
       </ul>
-    </Section>
+    </section>
   );
 }

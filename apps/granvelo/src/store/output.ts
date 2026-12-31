@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { PadInput, PadUse } from "@theatre-suite/light-code";
 import type { EngineFx } from "@theatre-suite/show-files/granvelo/engine";
 import { transitionDuration } from "../model/crossfade";
 import { dmxApi, isDemo, type ConnectRequest, type DmxApi, type DmxDevice, type DmxLive, type DmxStatus, type FadePayload } from "../lib/dmx";
@@ -33,6 +34,8 @@ interface OutputStore {
   live: DmxLive;
   output: Uint8Array;
   under: Uint8Array;
+  /** What of the controller the dynamic memory on stage uses: while it is there, it is not for the usual commands. */
+  padUses: readonly PadUse[];
   devices: DmxDevice[];
   devicesLoading: boolean;
   /** Set when "Connetti" found no cable or failed: the chip explains what to do. Cleared by the next connect. */
@@ -47,6 +50,8 @@ interface OutputStore {
   /** Values at once, with the effect of a dynamic memory over them (none = the effect there was ends). */
   setUniverse: (values: ArrayLike<number>, fx?: EngineFx | null) => Promise<void>;
   fadeTo: (payload: FadePayload) => Promise<number>;
+  /** What the controller is doing, for the dynamic memories that use it. */
+  pad: (input: PadInput) => Promise<void>;
   pause: () => Promise<void>;
   resume: () => Promise<void>;
   stopFade: () => Promise<void>;
@@ -76,6 +81,13 @@ async function api(): Promise<DmxApi> {
   return engine!;
 }
 
+const NOTHING: readonly PadUse[] = [];
+/** What the effect that goes on stage uses of the controller; the same list as before when it did not change. */
+function usesOf(before: readonly PadUse[], fx: EngineFx | null | undefined) {
+  const now = fx?.program.pad ?? NOTHING;
+  return { padUses: now.join() === before.join() ? before : now };
+}
+
 const report = (e: unknown) => console.error("[dmx]", e);
 
 export const useOutput = create<OutputStore>((set, get) => ({
@@ -85,6 +97,7 @@ export const useOutput = create<OutputStore>((set, get) => ({
   live: LIVE0,
   output: new Uint8Array(512),
   under: new Uint8Array(512),
+  padUses: NOTHING,
   devices: [],
   devicesLoading: false,
   problemOpen: false,
@@ -139,8 +152,15 @@ export const useOutput = create<OutputStore>((set, get) => ({
     await (await api()).disconnect();
   },
   setProblemOpen: (problemOpen) => set({ problemOpen }),
-  setUniverse: async (values, fx) => (await api()).setUniverse(values, fx),
-  fadeTo: async (payload) => (await api()).fadeTo(payload),
+  setUniverse: async (values, fx) => {
+    set(usesOf(get().padUses, fx));
+    await (await api()).setUniverse(values, fx);
+  },
+  fadeTo: async (payload) => {
+    set(usesOf(get().padUses, payload.fx));
+    return (await api()).fadeTo(payload);
+  },
+  pad: async (input) => (await api()).pad(input),
   pause: async () => (await api()).pause(),
   resume: async () => (await api()).resume(),
   stopFade: async () => (await api()).stopFade(),

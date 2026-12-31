@@ -1,4 +1,5 @@
-import { readPadLayout, readPadMap, type PadButton, type PadLayout, type TFunc } from "@theatre-suite/core";
+import { padButtonName, readPadLayout, readPadMap, type PadButton, type PadKind, type PadLayout, type TFunc } from "@theatre-suite/core";
+import type { PadUse } from "@theatre-suite/light-code";
 
 /**
  * The game controller in Granvelo: which command each button gives, the same in Banco and in Show. One button, one command,
@@ -56,6 +57,12 @@ export const DEFAULT_PAD_MAP: PadMap = {
   ftb: null,
   emergency: null,
 };
+
+/** GO and Emergency always answer: a dynamic memory played with the controller cannot take their button. */
+export const keepsButton = (a: PadAction) => a === "go" || a === "emergency";
+
+/** What of the controller a dynamic memory uses, in words: "○, L2, left stick". */
+export const padUsesText = (t: TFunc, uses: readonly PadUse[], kind?: PadKind): string => uses.map((u) => (u === "leftStick" ? t("left stick") : u === "rightStick" ? t("right stick") : padButtonName(u, kind))).join(", ");
 
 /** They change the whole stage at once, or lose the place in the show: held for one second (rule of the suite). */
 const HELD: readonly PadAction[] = ["top", "blackout", "ftb", "emergency"];

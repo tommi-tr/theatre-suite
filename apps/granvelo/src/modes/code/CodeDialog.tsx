@@ -1,10 +1,12 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { useLang, useT } from "@theatre-suite/core";
+import { padButtonName, useLang, usePadState, useT } from "@theatre-suite/core";
+import { keptButtons } from "@theatre-suite/show-files/granvelo/livePad";
 import { Button, Dialog, Icon, Segmented, Switch, confirmYesNo } from "@theatre-suite/ui";
 import { advice, forAI, helpAt, messageText, writeHint, type Fn } from "@theatre-suite/light-code";
 import { codeFx, codeRig, compileFor } from "@theatre-suite/show-files/granvelo/dynamic";
 import { SoundChoice, SoundMeter } from "../../common/SoundPane";
 import { copyText } from "../../lib/dmx";
+import { keepsButton, padUsesText } from "../../lib/pad";
 import { deskUniverse, emptyValues, memoryNumberFree, memoryValues, saveMemoryCode, saveNewMemory } from "../../model/desk";
 import { nextMemoryNumber } from "../../model/memories";
 import { DMX_MAX, type FixtureValues, type Id } from "../../model/types";
@@ -12,6 +14,7 @@ import { StageView2D, type OnStagePress } from "../../stage";
 import { useDesk } from "../../store/desk";
 import { useDoc } from "../../store/doc";
 import { useOutput } from "../../store/output";
+import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
 import { selectLight } from "../desk/DeskFaders";
 import { CodeField, type CodeFieldHandle } from "./CodeField";
@@ -51,11 +54,7 @@ export function CodeDialog() {
   const deskMemory = doc.memories.find((m) => m.id === (desk.blind ? desk.blind.memoryId : desk.liveMemoryId)) ?? null;
   const memory = target.kind === "memory" ? (doc.memories.find((m) => m.id === target.id) ?? null) : target.kind === "desk" ? deskMemory : null;
   const [first] = useState(() => (target.kind === "desk" ? on.code : target.kind === "memory" ? (memory?.code ?? "") : ""));
-  const [code, setCode] = useState(() => {
-    const start = target.kind === "desk" ? target.start : undefined;
-    return start ? (first.trim() ? `${first.trimEnd()}\n${start}` : start) : first;
-  });
-  const [began] = useState(code);
+  const [code, setCode] = useState(first);
   const [cursor, setCursor] = useState(code.length);
   const [others, setOthers] = useState<"off" | "now">("off");
   const [number, setNumber] = useState(() => String(nextMemoryNumber(doc)));
@@ -87,6 +86,14 @@ export function CodeDialog() {
   useEffect(() => {
     if (help.fn) setChosen(help.fn);
   }, [help.fn]);
+
+  /* ---- the controller it is played with ---- */
+  const { pad } = usePadState();
+  const padOn = useSettings((s) => s.settings.gamepad);
+  const padMap = useSettings((s) => s.settings.padMap);
+  const uses = compiled.program.pad ?? [];
+  // The button of the GO stays the GO.
+  const taken = keptButtons(padMap, keepsButton).filter((b) => (uses as readonly string[]).includes(b));
 
   /* ---- the picture ---- */
   const played = usePlayed(doc, values, code, DMX_MAX, restart);
@@ -143,7 +150,7 @@ export function CodeDialog() {
   const asNew = target.kind === "new" || (target.kind === "desk" && !memory);
   const close = () => useUi.getState().closeDialog();
   const ask = async () => {
-    if (code.trim() !== began.trim() && code.trim() !== first.trim()) {
+    if (code.trim() !== first.trim()) {
       const leave = await confirmYesNo({ title: t("Leave the code?"), message: t("What you wrote has not been used yet: it will be lost."), confirm: t("Leave it"), cancel: t("Go on writing"), close: t("Close") });
       if (!leave) return;
     }
@@ -219,7 +226,7 @@ export function CodeDialog() {
       <div className="gv-code">
         <div className="gv-code__write">
           <div className="gv-code__bar">
-            <Button variant="sm" icon={copied ? "check" : "copy"} title={t("The instructions of the language and the list of your lights, for Claude, ChatGPT, Gemini…")} onClick={() => void copyForAI()}>
+            <Button variant="sm" icon={copied ? "check" : "copy"} title={t("The instructions of the language and the list of your lights, ready to paste")} onClick={() => void copyForAI()}>
               {copied ? t("Copied") : t("Have an AI write it")}
             </Button>
             <span className="ts-spacer" />
@@ -309,6 +316,17 @@ export function CodeDialog() {
               <Icon name="music" size={14} />
               <SoundChoice />
               <SoundMeter />
+            </div>
+          ) : null}
+          {uses.length ? (
+            <div className="gv-code__try" data-warn={taken.length ? "" : undefined} role="status">
+              <Icon name="gamepad" size={15} />
+              <span>
+                {taken.length
+                  ? t("{b} is the GO or the Emergency on your controller, and stays so: write another button.", { b: taken.map((b) => padButtonName(b, pad?.kind)).join(", ") })
+                  : t("You play it with {uses}", { uses: padUsesText(t, uses, pad?.kind) })}
+              </span>
+              {pad && padOn ? null : <span className="ts-muted">{t("no controller now: this picture pretends one")}</span>}
             </div>
           ) : null}
           <Segmented<"effects" | "manual">

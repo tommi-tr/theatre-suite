@@ -15,7 +15,6 @@ import { stopFor, tiePoint, usePad } from "../pad/engine";
 import { copyOn, pickFader, useCopy } from "./copy";
 import { scrollCardIntoView } from "./parts";
 import { switchMode } from "../show/actions";
-import { openCodeFor } from "../code/actions";
 
 /** Selects a light of the desk (click: only it, or nothing if it was the only one; Shift/Ctrl: add or remove). Shared by the cards and the stage. */
 export function selectLight(id: string, mode: SelectMode) {
@@ -111,7 +110,6 @@ export function DeskFaders({ density, editable = false, disabled = false }: { de
             copy={copy}
             controlled={controlled}
             moving={moving}
-            onCode={editable ? (id) => openCodeFor(id) : undefined}
             onSelect={selectLight}
             onChannel={(id, i, v) => useDesk.getState().setChannel(id, i, v, linkedTo(id))}
             onIntensity={(id, v) => useDesk.getState().setIntensity(id, v, linkedTo(id))}

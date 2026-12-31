@@ -5,9 +5,11 @@ import { PAD_AT_REST, PAD_WORDS, type PadInput, type PadUse } from "@theatre-sui
  * The game controller for the dynamic memories on stage (`strike(circle)`, `knob(right)`…), for Granvelo and Cue.
  *
  * While such a memory is on stage it has the buttons and the sticks its code names: they do not give their usual
- * command. Except the ones that must always answer (GO, and the commands that ask to be held: Blackout, Emergency…):
+ * command. Except the ones that must always answer (GO and Emergency):
  * those keep their button, and the code does not get it.
  */
+
+export type { PadUse } from "@theatre-suite/light-code";
 
 /** A position without the wear of a stick around the centre, −1 … 1, in even steps (it is sent only when it changes). */
 function clean(raw: number): number {
