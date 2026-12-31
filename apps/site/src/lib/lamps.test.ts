@@ -4,7 +4,7 @@ import { FLASHES, STAGE } from "./lamps";
 
 /** The moments of a code, with the music and the controller pretended as on the page. */
 function moments<T>(program: ReturnType<typeof compile>["program"], times: number[], see: (t: number, play: Play) => T): T[] {
-  const play = new Play(program, 0, 0, undefined, pretendPad);
+  const play = new Play(program, 0, 0, undefined, pretendPad(program.pad));
   return times.map((t) => {
     play.advance(t, pretendSound(t));
     return see(t, play);

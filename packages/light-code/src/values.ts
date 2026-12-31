@@ -34,7 +34,6 @@ export class N {
   if = (a: N | number, b: N | number) => this.op("if", a, b);
   abs = () => this.op("abs");
   floor = () => this.op("floor");
-  sqrt = () => this.op("sqrt");
   sin = () => this.op("sin");
   cos = () => this.op("cos");
   exp = () => this.op("exp");
