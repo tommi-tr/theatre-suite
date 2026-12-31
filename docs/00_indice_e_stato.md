@@ -34,6 +34,7 @@ Si apre solo quello che serve.
 | Sito di download, guide, FAQ, dominio, Vercel | `docs/site/14_sito.md` (+ `apps/site/README.md`) |
 | Cosa resta da provare su Windows e su Mac dopo il giro di dicembre | `docs/suite/13_prove_da_fare.md` |
 | Istruzioni brevi del Progetto Claude | `docs/suite/istruzioni-progetto-claude-ai.md` |
+| «Ex machina»: nuova identità **non applicata** (nomi, icone, estensioni, piano). Solo quando Tommaso ne parla | `docs/proposte/ex-machina/LEGGIMI.md` |
 
 ## Le app
 | App | Identificativo / file | Porta | Spec |

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+<rect x="1" y="1" width="98" height="98" rx="23" fill="#0e0f12" stroke="#383c46"/>
+<g transform="translate(10.842 8.871) scale(0.8226)">
+<defs><linearGradient id="s0" gradientUnits="userSpaceOnUse" x1="8.70" y1="8.70" x2="72.00" y2="32.00"><stop offset="0" stop-color="#f4a779"/><stop offset="1" stop-color="#e5854e"/></linearGradient><linearGradient id="s1" gradientUnits="userSpaceOnUse" x1="8.70" y1="30.70" x2="72.00" y2="47.30"><stop offset="0" stop-color="#a196ff"/><stop offset="1" stop-color="#8374fa"/></linearGradient><linearGradient id="s2" gradientUnits="userSpaceOnUse" x1="8.70" y1="52.70" x2="72.00" y2="69.30"><stop offset="0" stop-color="#f387d7"/><stop offset="1" stop-color="#e15cc0"/></linearGradient><linearGradient id="s3" gradientUnits="userSpaceOnUse" x1="8.70" y1="68.00" x2="72.00" y2="91.30"><stop offset="0" stop-color="#6addea"/><stop offset="1" stop-color="#38bfd1"/></linearGradient><linearGradient id="s4" gradientUnits="userSpaceOnUse" x1="70.00" y1="24.00" x2="88.00" y2="76.00"><stop offset="0" stop-color="#e7e4db"/><stop offset="1" stop-color="#cec9be"/></linearGradient></defs>
+<path d="M17 17C47.25 17 41.75 32 72 32" fill="none" stroke="url(#s0)" stroke-width="8.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<circle cx="17.00" cy="17.00" r="8.3" fill="url(#s0)"/>
+<path d="M17 39C47.25 39 41.75 44 72 44" fill="none" stroke="url(#s1)" stroke-width="8.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<circle cx="17.00" cy="39.00" r="8.3" fill="url(#s1)"/>
+<path d="M17 61C47.25 61 41.75 56 72 56" fill="none" stroke="url(#s2)" stroke-width="8.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<circle cx="17.00" cy="61.00" r="8.3" fill="url(#s2)"/>
+<path d="M17 83C47.25 83 41.75 68 72 68" fill="none" stroke="url(#s3)" stroke-width="8.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<circle cx="17.00" cy="83.00" r="8.3" fill="url(#s3)"/>
+<rect x="70" y="24" width="18" height="52" rx="6" fill="url(#s4)"/>
+</g>
+</svg>
