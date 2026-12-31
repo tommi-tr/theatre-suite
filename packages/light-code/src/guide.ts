@@ -226,7 +226,7 @@ export function describeRig(rig: Rig, lang: Lang): string {
   return [`# ${it ? "Le luci di questo spettacolo" : "The lights of this show"}`, lines.join("\n") || (it ? "Non c'è ancora nessuna luce." : "There are no lights yet."), ...(groups.length ? [`## ${it ? "Gruppi" : "Groups"}`, groups.join("\n")] : [])].join("\n\n") + "\n";
 }
 
-/** Everything to paste into Claude, ChatGPT, Gemini…; without a rig, for the website. */
+/** Everything to paste into an artificial intelligence; without a rig, for the website. */
 export function forAI(lang: Lang, rig?: Rig): string {
   return [rulesForAI(lang), ...(rig ? [describeRig(rig, lang)] : []), manual(lang)].join("\n");
 }
