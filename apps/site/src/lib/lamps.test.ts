@@ -1,11 +1,20 @@
-import { compile, evaluate, LIBRARY, overlay, pretendSound, forAI } from "@theatre-suite/light-code";
+import { compile, evaluate, LIBRARY, overlay, Play, pretendPad, pretendSound, forAI } from "@theatre-suite/light-code";
 import { describe, expect, it } from "vitest";
 import { FLASHES, STAGE } from "./lamps";
+
+/** The moments of a code, with the music and the controller pretended as on the page. */
+function moments<T>(program: ReturnType<typeof compile>["program"], times: number[], see: (t: number, play: Play) => T): T[] {
+  const play = new Play(program, 0, 0, undefined, pretendPad);
+  return times.map((t) => {
+    play.advance(t, pretendSound(t));
+    return see(t, play);
+  });
+}
 
 /** The most flashes in one second of a lamp: a rise and then a fall of at least three tenths. */
 function flashes(code: string): number {
   const c = compile(code, STAGE);
-  const frames = Array.from({ length: 40 * 30 }, (_, k) => overlay(c.program, k / 30, pretendSound(k / 30), new Uint8Array(512)));
+  const frames = moments(c.program, Array.from({ length: 40 * 30 }, (_, k) => k / 30), (t, play) => overlay(c.program, t, pretendSound(t), new Uint8Array(512), play));
   let most = 0;
   for (let l = 0; l < 16; l++) {
     const ends: number[] = [];
@@ -35,8 +44,7 @@ describe("the lamps of the manual", () => {
       for (const code of f.examples) {
         const c = compile(code, STAGE);
         expect(c.messages.filter((m) => m.level === "error"), code).toEqual([]);
-        let top = 0;
-        for (let t = 0; t < 30; t += 0.1) top = Math.max(top, ...evaluate(c.program, t, pretendSound(t)));
+        const top = Math.max(...moments(c.program, Array.from({ length: 300 }, (_, k) => k / 10), (t, play) => Math.max(...evaluate(c.program, t, pretendSound(t), play))));
         expect(top, code).toBeGreaterThan(0);
       }
   });

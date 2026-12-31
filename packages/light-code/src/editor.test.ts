@@ -62,6 +62,17 @@ describe("what can come next", () => {
   });
 });
 
+describe("the controller", () => {
+  it("its buttons, sticks and triggers are suggested where they go", () => {
+    expect(labels("light(1) = strike(ci|")).toContain("circle");
+    expect(labels("light(1) = trigger(|").filter((x) => /^[lr]2$/.test(x))).toEqual(["l2", "r2"]);
+    expect(labels("light(1) = knob(|")).toEqual(expect.arrayContaining(["left", "right", "min="]));
+    expect(labels("light(1) = knob(left, |")).not.toContain("right");
+    expect(labels("light(1) = hold(button=|").slice(0, 2)).toEqual(["cross", "circle"]);
+    expect(highlight("light(1) = strike(circle)").find((x) => x.text === "circle")?.ink).toBe("value");
+  });
+});
+
 describe("pasting", () => {
   it("takes the code out of an answer", () => {
     expect(cleanPaste("Ecco:\n```\nlight(1) = fire()\n```\nProvalo!")).toBe("light(1) = fire()");

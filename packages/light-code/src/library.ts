@@ -1,3 +1,4 @@
+import { PAD } from "./pad";
 import { C, N, type Val } from "./values";
 
 /**
@@ -8,7 +9,7 @@ import { C, N, type Val } from "./values";
  * brightness: the colour stays the one on the faders). It is a pure function of time: see ir.ts.
  */
 
-export type ParamType = "number" | "time" | "flag" | "color" | "colors" | "values";
+export type ParamType = "number" | "time" | "flag" | "color" | "colors" | "values" | "button" | "stick" | "trigger";
 export type Lang = "en" | "it";
 
 export interface Param {
@@ -24,6 +25,7 @@ export const GROUPS = {
   nature: { en: "Nature", it: "Natura" },
   city: { en: "City and objects", it: "Città e oggetti" },
   party: { en: "Party and music", it: "Festa e musica" },
+  live: { en: "Live, with the controller", it: "Dal vivo, con il controller" },
   move: { en: "Up, down, on, off", it: "Su, giù, acceso, spento" },
   colour: { en: "Colours", it: "Colori" },
   math: { en: "Mathematics", it: "Matematica" },
@@ -55,6 +57,8 @@ export interface Ctx {
   pos: number;
   num: (v: number) => N;
   snd: (which: number) => N;
+  /** Something of the controller: see PAD in pad.ts. */
+  pad: (which: number) => N;
   /** Something to tell who writes, without stopping. */
   hint: (code: string) => void;
 }
@@ -64,6 +68,8 @@ export interface Args {
   has: (name: string) => boolean;
   n: (name: string) => N;
   flag: (name: string) => boolean;
+  /** Which button, stick or trigger: its place in the list. */
+  pick: (name: string) => number;
   color: (name: string) => C;
   colors: (name: string) => C[];
   /** The positional values, as they are. */
@@ -164,10 +170,39 @@ const sound = (name: string, which: number, en: string, it: string): Fn => ({
 
 const math1 = (name: string, en: string, it: string, example: string, f: (v: N) => N): Fn => ({ name, group: "math", gives: "number", params: [x], en, it, examples: [example], run: (a) => f(a.n("x")) });
 
+const button = (def: string): Param => ({ name: "button", type: "button", def, en: "which button of the controller", it: "quale pulsante del controller" });
+const stick = (def: string): Param => ({ name: "stick", type: "stick", def, en: "which stick: left or right", it: "quale levetta: left (sinistra) o right (destra)" });
+const across: Param = { name: "across", type: "flag", en: "the stick moves left and right, instead of up and down", it: "la levetta va a sinistra e a destra, invece che su e giù" };
+const from0 = { ...min("0"), en: "the value at the bottom", it: "il valore in basso" };
+const to1 = { ...max, en: "the value at the top", it: "il valore in alto" };
+/** A stick that stays where it is left, 0–1, from where it starts. */
+const kept = (a: Args, c: Ctx, sideways: boolean): N => {
+  const k = c.pad(PAD.kept + a.pick("stick") * 2 + (sideways ? 0 : 1));
+  const start = a.n("start").clamp();
+  return k.lt(0).if(start.mul(k.add(1)), start.inv().mul(k).add(start));
+};
+/** What a flash of lightning does after it starts, `d` seconds ago: some quick strokes and a tail. `k` tells one from the other. */
+const strokes = (d: N, k: N, s: (k: number) => N): N => {
+  const second = s(1).rnd(k).mul(0.1).add(0.08);
+  const third = second.add(s(2).rnd(k).mul(0.25)).add(0.1);
+  return decay(d, 16)
+    .mul(0.8)
+    .max(decay(d.sub(second), 11))
+    .max(decay(d.sub(third), 7).mul(s(3).rnd(k).lt(0.6).mul(0.75)))
+    .max(decay(d.sub(second), 2.4).mul(0.22));
+};
+
 /** Number by number, or on each of red, green and blue. */
 export function each(p: Val, q: Val, f: (a: N, b: N) => N): Val {
   if (p instanceof C) return q instanceof C ? p.zip(q, f) : p.map((v) => f(v, q as N));
   return q instanceof C ? q.map((v) => f(p as N, v)) : f(p as N, q as N);
+}
+
+/** Goes through a list: the item number `j` (whole number from 0), round and round. */
+function along(v: Val, c: Pick<Ctx, "num">): (j: N) => Val {
+  const items = Array.isArray(v) ? v.flat() : [v];
+  const same = items.some((q) => q instanceof C) ? items.map((q) => (q instanceof C ? q : new C(q as N, q as N, q as N))) : items;
+  return (j) => (same.length === 0 ? c.num(0) : same.slice(1).reduce<Val>((q, next, i) => each(next, q, (x1, y1) => j.mod(same.length).eq(i + 1).if(x1, y1)), same[0]));
 }
 
 const extreme = (name: "min" | "max", en: string, it: string, example: string): Fn => ({
@@ -257,17 +292,12 @@ export const LIBRARY: Fn[] = [
     run: (a, c) => {
       const s = (k: number) => a.seed(k, true);
       const len = a.n("every").div(a.n("speed")).max(0.5);
-      const k = c.t.div(len).floor();
+      const u = c.t.div(len);
+      const k = u.floor();
       // The first one comes soon, or it would seem that nothing works.
       const start = s(0).rnd(k).mul(k.eq(0).if(c.num(1.5).min(len.mul(0.5)), len.sub(1.5).max(0)));
-      const d = c.t.sub(k.mul(len)).sub(start);
-      const second = s(1).rnd(k).mul(0.1).add(0.08);
-      const third = second.add(s(2).rnd(k).mul(0.25)).add(0.1);
-      const flashes = decay(d, 16)
-        .mul(0.8)
-        .max(decay(d.sub(second), 11))
-        .max(decay(d.sub(third), 7).mul(s(3).rnd(k).lt(0.6).mul(0.75)))
-        .max(decay(d.sub(second), 2.4).mul(0.22));
+      const d = u.sub(k).mul(len).sub(start);
+      const flashes = strokes(d, k, s);
       const power = s(4).rnd(k).mul(0.5).add(0.5);
       const mine = a.flag("sync") ? c.num(1) : a.seed(5).rnd(k).mul(0.6).add(0.4);
       return a.color("color").mul(flashes.mul(power).mul(mine).mul(a.n("level")));
@@ -380,13 +410,14 @@ export const LIBRARY: Fn[] = [
     examples: ["light(1-4) = traffic()", "light(1-4) = traffic(every=1.5s, speed=2)"],
     run: (a, c) => {
       const len = a.n("every").max(0.3);
-      const now = c.t.div(len).floor();
+      const u = c.t.div(len);
+      const now = u.floor();
       const lanes = a.colors("colors").map((color, j) => {
         const s = (k: number) => a.seed(10 * j + k, true);
         const at = (j % 2 === 1) !== a.flag("reverse") ? 1 - c.pos : c.pos;
         const car = (k: N) => {
           const dur = s(0).rnd(k).add(1.3).div(a.n("speed"));
-          const x = c.t.sub(k.add(s(1).rnd(k).mul(0.7)).mul(len)).div(dur).mul(1.7).sub(0.35);
+          const x = u.sub(k.add(s(1).rnd(k).mul(0.7))).mul(len).div(dur).mul(1.7).sub(0.35);
           const d = x.sub(at).div(0.17);
           return d.mul(d).neg().exp().mul(s(2).rnd(k).lt(0.85));
         };
@@ -406,7 +437,8 @@ export const LIBRARY: Fn[] = [
     run: (a, c) => {
       const g = a.n("green");
       const y = g.add(a.n("yellow"));
-      const p = c.t.mod(y.add(a.n("red")));
+      const all = y.add(a.n("red"));
+      const p = c.t.div(all).frac().mul(all);
       const [green, yellow, red] = ["#00ff50", "#ff9a00", "#ff0000"].map((h) => rgb(c, h));
       return green.zip(yellow, (u, v) => p.lt(g).if(u, v)).zip(red, (u, v) => p.lt(y).if(u, v)).mul(a.n("level"));
     },
@@ -529,8 +561,9 @@ export const LIBRARY: Fn[] = [
     examples: ["light(1-6) = paparazzi()"],
     run: (a, c) => {
       const len = a.n("every").max(0.2);
-      const k = c.t.div(len).floor();
-      const d = c.t.sub(k.mul(len)).sub(a.seed(0).rnd(k).mul(len).mul(0.75));
+      const u = c.t.div(len);
+      const k = u.floor();
+      const d = u.sub(k).sub(a.seed(0).rnd(k).mul(0.75)).mul(len);
       return a.color("color").mul(d.lt(0).if(0, d.sub(0.05).max(0).mul(-22).exp()).mul(a.seed(1).rnd(k).lt(0.65)).mul(a.n("level")));
     },
   },
@@ -568,8 +601,9 @@ export const LIBRARY: Fn[] = [
     examples: ["light(1-8) = fireworks()"],
     run: (a, c) => {
       const len = a.n("every").max(0.3);
-      const k = c.t.div(len).floor();
-      const d = c.t.sub(k.mul(len)).sub(a.seed(0).rnd(k).mul(len).mul(0.6));
+      const u = c.t.div(len);
+      const k = u.floor();
+      const d = u.sub(k).sub(a.seed(0).rnd(k).mul(0.6)).mul(len);
       const list = a.colors("colors");
       const color = choose(list, a.seed(1).rnd(k).mul(list.length).floor());
       const v = decay(d, 2.4).mul(a.seed(2).noise(c.t.mul(22)).mul(0.5).inv()).mul(a.seed(3).rnd(k).lt(0.75));
@@ -679,6 +713,168 @@ export const LIBRARY: Fn[] = [
     it: "Le barre dello stereo: più la musica è forte, più luci si accendono.",
     examples: ["light(1-8) = vu()"],
     run: (a, c) => gradient(a.colors("colors"), c.num(c.pos)).mul(c.snd(0).mul(a.n("gain")).mul(c.n).sub(c.i).clamp().mul(a.n("level"))),
+  },
+
+  /* ---------------- Live, with the controller ---------------- */
+  {
+    name: "knob",
+    group: "live",
+    gives: "number",
+    params: [stick("right"), { name: "start", type: "number", def: "50%", en: "where it is when the memory starts, 0–1", it: "dov'è quando parte la memoria, 0–1" }, from0, to1, across],
+    en: "A knob moved by a stick: push it up or down, and when you let go it stays there. It can be the value of anything: how bright, how fast, how wide.",
+    it: "Una manopola mossa con una levetta: la spingi su o giù, e quando la lasci resta lì. Può essere il valore di qualsiasi cosa: quanta luce, quanto veloce, quanto largo.",
+    examples: ["light(1-4) = fire(level=knob())", "light(1-8) = chase(color=cyan) * knob(start=80%)", "light(1-8) = fire(speed=knob(right, min=0.3, max=4))"],
+    run: (a, c) => between(a, kept(a, c, a.flag("across"))),
+  },
+  {
+    name: "trigger",
+    group: "live",
+    gives: "number",
+    params: [{ name: "which", type: "trigger", def: "r2", en: "which trigger: l2 or r2", it: "quale grilletto: l2 o r2" }, { ...from0, en: "the value when it is released", it: "il valore quando è rilasciato" }, { ...to1, en: "the value when it is pulled all the way", it: "il valore quando è premuto fino in fondo" }],
+    en: "How far a trigger is pulled: the light follows your finger, and goes back when you let go.",
+    it: "Quanto è premuto un grilletto: la luce segue il dito, e torna indietro quando lo lasci.",
+    examples: ["light(1-8) = red * trigger()", "light(1-4) = fire(level=trigger(l2, min=20%))"],
+    run: (a, c) => between(a, c.pad(PAD.trigger + a.pick("which"))),
+  },
+  {
+    name: "strike",
+    group: "live",
+    gives: "color",
+    params: [button("circle"), { ...colorOr("the colour of the flash", "il colore del lampo"), def: "#e4ecff" }, level, { ...sync, en: "the same strength on every light", it: "la stessa forza su ogni luce" }, seed],
+    en: "Lightning on command: a stroke every time you press the button, never twice the same.",
+    it: "Un fulmine a comando: un lampo ogni volta che premi il pulsante, mai due uguali.",
+    examples: ["light(1-8) = strike()", "light(1-8) = #0a1a40 * 0.3 + strike(circle)"],
+    run: (a, c) => {
+      const b = a.pick("button");
+      const k = c.pad(PAD.count + b);
+      const s = (q: number) => a.seed(q, true);
+      const mine = a.flag("sync") ? c.num(1) : a.seed(5).rnd(k).mul(0.5).add(0.5);
+      return a.color("color").mul(strokes(c.pad(PAD.since + b), k, s).mul(mine).mul(a.n("level")));
+    },
+  },
+  {
+    name: "flash",
+    group: "live",
+    gives: "either",
+    params: [button("circle"), faderColor, time("fade", "0.6s", "how long it takes to go out", "quanto ci mette a spegnersi"), { ...level }],
+    en: "A flash every time you press the button, then it goes out.",
+    it: "Un colpo di luce ogni volta che premi il pulsante, poi si spegne.",
+    examples: ["light(1-4) = flash(circle, color=red)", "light(1-8) = blue * 30% + flash(square, color=white, fade=2s)"],
+    run: (a, c) => {
+      const left = c.pad(PAD.since + a.pick("button")).div(a.n("fade").max(0.03)).inv().clamp();
+      return painted(a, left.mul(left).mul(a.n("level")));
+    },
+  },
+  {
+    name: "hold",
+    group: "live",
+    gives: "either",
+    params: [button("square"), faderColor, time("in", "0s", "how long it takes to come on", "quanto ci mette ad accendersi"), time("out", "0.3s", "how long it takes to go out", "quanto ci mette a spegnersi"), { ...level }],
+    en: "On while you hold the button down.",
+    it: "Acceso finché tieni premuto il pulsante.",
+    examples: ["light(1-4) = hold(square)", "light(1-4) = hold(l1, color=amber, in=1s, out=3s)"],
+    run: (a, c) => {
+      const b = a.pick("button");
+      const [since, up] = [c.pad(PAD.since + b), c.pad(PAD.up + b)];
+      const rise = (d: N) => d.div(a.n("in").max(0.001)).clamp();
+      const fall = up.div(a.n("out").max(0.001)).inv().clamp();
+      return painted(a, c.pad(PAD.held + b).if(rise(since), rise(since.sub(up)).mul(fall)).mul(a.n("level")));
+    },
+  },
+  {
+    name: "toggle",
+    group: "live",
+    gives: "either",
+    params: [button("triangle"), faderColor, time("fade", "0.3s", "how long it takes to change", "quanto ci mette a cambiare"), { name: "on", type: "flag", en: "it starts on", it: "all'inizio è acceso" }, { ...level }],
+    en: "One press turns it on, the next one off.",
+    it: "Una pressione lo accende, la successiva lo spegne.",
+    examples: ["light(1-4) = toggle(triangle)", "light(1-8) = toggle(triangle, on) * fire()"],
+    run: (a, c) => {
+      const b = a.pick("button");
+      const p = c.pad(PAD.since + b).div(a.n("fade").max(0.001)).clamp();
+      const odd = c.pad(PAD.count + b).add(a.flag("on") ? 1 : 0).mod(2);
+      return painted(a, odd.if(p, p.inv()).mul(a.n("level")));
+    },
+  },
+  {
+    name: "next",
+    group: "live",
+    gives: "either",
+    params: [
+      { name: "values", type: "values", def: "[red, blue, green, gold]", en: "the list, in square brackets: colours, numbers or effects", it: "l'elenco, tra parentesi quadre: colori, numeri o effetti" },
+      button("triangle"),
+      time("fade", "0.5s", "how long to go to the next (0 = at once)", "quanto ci mette a passare al successivo (0 = di colpo)"),
+    ],
+    en: "A list you go through yourself: every press goes to the next, and after the last comes the first.",
+    it: "Un elenco che scorri tu: ogni pressione passa al successivo, e dopo l'ultimo torna il primo.",
+    examples: ["light(1-8) = next([red, blue, green])", "light(1-8) = next([fire(), water(), aurora()], square, fade=2s)"],
+    run: (a, c) => {
+      const b = a.pick("button");
+      const k = c.pad(PAD.count + b);
+      const p = c.pad(PAD.since + b).div(a.n("fade").max(0.001)).clamp();
+      const at = along(a.any("values"), c);
+      return each(at(k.sub(1).max(0)), at(k), (u, v) => p.lerp(u, v));
+    },
+  },
+  {
+    name: "tap",
+    group: "live",
+    gives: "either",
+    params: [button("circle"), faderColor, time("every", "120bpm", "the rhythm before you tap yours", "il ritmo prima che tu batta il tuo"), min("0"), max],
+    en: "Tap the button in time with the music, twice or more: the lights go on beating at your rhythm.",
+    it: "Batti il pulsante a tempo con la musica, due volte o più: le luci continuano a pulsare al tuo ritmo.",
+    examples: ["light(1-8) = tap()", "light(1-8) = tap(circle, color=magenta, min=10%)"],
+    run: (a, c) => {
+      const b = a.pick("button");
+      const gap = c.pad(PAD.gap + b);
+      const len = gap.lt(0.01).if(a.n("every"), gap).max(0.1);
+      const from = c.pad(PAD.count + b).lt(1).if(c.t, c.pad(PAD.since + b));
+      return painted(a, between(a, from.div(len).frac().mul(-2.8).exp()));
+    },
+  },
+  {
+    name: "pickcolor",
+    aliases: ["colorwheel"],
+    group: "live",
+    gives: "color",
+    params: [stick("left"), { name: "start", type: "color", def: "white", en: "the colour before you touch the stick", it: "il colore prima che tocchi la levetta" }, level],
+    en: "The colour is where the stick points: up red, right green, left blue and violet. When you let go it stays.",
+    it: "Il colore è dove punta la levetta: in alto rosso, a destra verde, a sinistra blu e viola. Quando la lasci resta quello.",
+    examples: ["light(1-8) = pickcolor()", "light(1-8) = pickcolor(left, start=blue) * wave(3s, min=30%)"],
+    run: (a, c) => {
+      const hue = c.pad(PAD.hue + a.pick("stick"));
+      return hsv(c, hue, 1, 1).zip(a.color("start"), (u, v) => hue.lt(0).if(v, u)).mul(a.n("level"));
+    },
+  },
+  {
+    name: "follow",
+    group: "live",
+    gives: "either",
+    params: [stick("left"), { name: "width", type: "number", def: "2", en: "how many lights on at a time", it: "quante luci accese alla volta" }, faderColor, { name: "start", type: "number", def: "50%", en: "where it is when the memory starts: 0 the first light, 1 the last", it: "dov'è quando parte la memoria: 0 la prima luce, 1 l'ultima" }],
+    en: "A light you carry from one lamp to the other with the stick, left and right: to follow somebody who walks.",
+    it: "Una luce che porti da un faro all'altro con la levetta, a sinistra e a destra: per seguire chi cammina.",
+    examples: ["light(1-8) = follow()", "light(1-8) = blue * 20% + follow(left, width=3, color=warm)"],
+    run: (a, c) => painted(a, a.n("width").add(1).div(2).sub(kept(a, c, true).mul(c.n - 1).sub(c.i).abs()).clamp()),
+  },
+  {
+    name: "stick",
+    group: "live",
+    gives: "number",
+    params: [stick("left"), across],
+    en: "Where a stick is, for formulas: 0 at rest, 1 all the way up (or right), −1 all the way down (or left).",
+    it: "Dov'è una levetta, per le formule: 0 a riposo, 1 tutta in su (o a destra), −1 tutta in giù (o a sinistra).",
+    examples: ["light(1-4) = abs(stick(left))", "light(1-4) = 0.5 + 0.5 * stick(right, across)"],
+    run: (a, c) => c.pad(PAD.stick + a.pick("stick") * 2 + (a.flag("across") ? 0 : 1)),
+  },
+  {
+    name: "presses",
+    group: "live",
+    gives: "number",
+    params: [button("circle")],
+    en: "How many times a button was pressed since the memory started, for formulas.",
+    it: "Quante volte è stato premuto un pulsante da quando è partita la memoria, per le formule.",
+    examples: ["light(1-8) = i <= presses(circle)"],
+    run: (a, c) => c.pad(PAD.count + a.pick("button")),
   },
 
   /* ---------------- Up, down, on, off ---------------- */
@@ -862,15 +1058,11 @@ export const LIBRARY: Fn[] = [
     it: "Un elenco di colori (o di intensità) uno dopo l'altro, e poi da capo.",
     examples: ["light(1-4) = cycle([red, amber, blue], hold=3s, fade=1s)", "light(1-4) = cycle([red, white], hold=1s, fade=0, spread=1)"],
     run: (a, c) => {
-      const v = a.any("values");
-      const items = Array.isArray(v) ? v.flat() : [v];
-      const same = items.some((q) => q instanceof C) ? items.map((q) => (q instanceof C ? q : new C(q as N, q as N, q as N))) : items;
       const len = a.n("hold").add(a.n("fade")).max(0.02);
       const u = c.t.div(len).add(a.n("spread").mul(c.i));
       const k = u.floor();
       const p = u.sub(k).mul(len).sub(a.n("hold")).div(a.n("fade").max(0.0001)).clamp();
-      const at = (j: N): Val =>
-        same.length === 0 ? c.num(0) : same.slice(1).reduce<Val>((q, next, i) => each(next, q, (x1, y1) => j.mod(same.length).eq(i + 1).if(x1, y1)), same[0]);
+      const at = along(a.any("values"), c);
       return each(at(k), at(k.add(1)), (x1, y1) => p.lerp(x1, y1));
     },
   },

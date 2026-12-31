@@ -1,4 +1,5 @@
 import { FUNCTIONS, LIBRARY, VALUES, type Fn, type Param } from "./library";
+import { PAD_WORDS, STICK_WORDS, TRIGGER_WORDS } from "./pad";
 import { TARGET_WORDS, tokenize, type Token } from "./parse";
 import { COLORS } from "./values";
 
@@ -25,7 +26,7 @@ const inkOf = (x: Token): Ink => {
     case "bad":
       return "bad";
     case "name":
-      return x.text in COLORS ? "color" : FUNCTIONS.has(x.text) ? "function" : x.text in TARGET_WORDS ? "light" : x.text in VALUES ? "value" : "name";
+      return x.text in COLORS ? "color" : FUNCTIONS.has(x.text) ? "function" : x.text in TARGET_WORDS ? "light" : x.text in VALUES || (PAD_WORDS as readonly string[]).includes(x.text) ? "value" : "name";
     default:
       return "plain";
   }
@@ -68,6 +69,9 @@ export interface Help {
   from: number;
   to: number;
 }
+
+/** The parts of the controller a characteristic can be; empty when it is something else. */
+const controls = (p: Param): readonly string[] => (p.type === "button" ? PAD_WORDS : p.type === "stick" ? STICK_WORDS : p.type === "trigger" ? TRIGGER_WORDS : []);
 
 const word = (s: string): Hint => ({ insert: s, label: s, back: 0 });
 
@@ -120,11 +124,14 @@ export function helpAt(source: string, cursor: number, known: { groups?: readonl
   } else {
     const names = [...source.matchAll(/^[ \t]*([\p{L}_][\p{L}\p{N}_]*)[ \t]*(\([^()\n]*\))?[ \t]*=/gmu)].map((m) => ({ name: m[1].toLowerCase(), call: !!m[2] })).filter((x) => !(x.name in TARGET_WORDS));
     const params = inside && !top!.param ? inside.params.filter((p) => !top!.used.has(p.name)) : [];
+    // Which button, which stick: they are written without a name, once.
+    const chosen = !!top && tokens.some((x) => x !== typing && x.start > top.at && (PAD_WORDS as readonly string[]).includes(x.text));
     const colorsFirst = param?.type === "color" || param?.type === "colors";
     const colors = Object.keys(COLORS).map(word);
     const calls = LIBRARY.map((f): Hint => ({ insert: `${f.name}()`, label: f.name, back: 1 }));
     all = [
-      ...params.map((p): Hint => (p.type === "flag" ? word(p.name) : { insert: `${p.name}=`, label: `${p.name}=`, back: 0 })),
+      ...params.filter((p) => !controls(p).length).map((p): Hint => (p.type === "flag" ? word(p.name) : { insert: `${p.name}=`, label: `${p.name}=`, back: 0 })),
+      ...(param ? controls(param) : chosen ? [] : params.flatMap(controls)).map(word),
       ...(colorsFirst ? colors : []),
       ...(param && !colorsFirst ? [] : [...new Map(names.map((x) => [x.name, x.call ? { insert: `${x.name}()`, label: x.name, back: 1 } : word(x.name)])).values()]),
       ...(params.length && !start ? [] : param && !start ? [] : calls),
