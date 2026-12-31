@@ -126,3 +126,5 @@
 - 31/12/2026 · Granvelo · Connessioni è una pagina al pari delle altre, non una finestra; la taratura delle teste è una vista di Indirizzi, sempre in vista; i canali DMX si leggono e si danno solo in Indirizzi (chiesto da Tommaso).
 - 31/12/2026 · Granvelo, Cue · Le memorie dinamiche sono della memoria intera, mai della singola luce, e vincono sui valori DMX (chiesto da Tommaso). Alcune si suonano dal vivo con il controller: i tasti che nominano sono loro finché sono in scena, tranne GO ed Emergenza.
 - 31/12/2026 · Tutte · Nei testi non si nominano le intelligenze artificiali da usare (chiesto da Tommaso).
+- 31/12/2026 · Granvelo · La taratura delle teste sta in Luci, non con gli indirizzi: vale anche se l'indirizzo cambia. La pagina Indirizzi si chiama DMX e si apre sullo schema luci (chiesto da Tommaso; sostituisce la riga sopra sulla taratura).
+- 31/12/2026 · Granvelo, Cue · Memorie dinamiche: da 84 a 57 funzioni, le più usate; quelle dal vivo si suonano con controller, tastiera o mouse; `follow` muove davvero le teste mobili (chiesto da Tommaso).

@@ -56,7 +56,7 @@ src/stage/       the stage, reusable (Palco, Luci, Banco, Show, live stage windo
   scene.ts         what the views draw (lights with look/colour/pool, scenery of a memory)
   StageView2D.tsx  SVG plan / front (also thumbnails, `compact`; the fallback without WebGL)
   StageView3D.tsx  three.js, lazy chunk; StageView.tsx = host (3D if possible, else 2D + note)
-src/modes/       the six pages: PlacesMode (Palco, Luci, Indirizzi: `page` prop, parts in setup/), DeskMode, SequenceMode,
+src/modes/       the six pages: PlacesMode (Palco, Luci, DMX = page id `addresses`: `page` prop, parts in setup/), DeskMode, SequenceMode,
                  ShowMode; ConnectionsMode = the Connections page (DMX cable, phone, controller, music; `ui.page`), common/Connections = its button and the output banner;
                  check/ = Controllo luci dialog (opened with ui.openDialog("check"), also for Show);
                  desk/ = Banco: Fader, Faders (LightCards, Masters: props only), DeskFaders (store-connected), DeskStage,
@@ -175,7 +175,7 @@ negative → 0 (`cleanSeconds`); `null` from JSON is 0 in Rust. **Shared vectors
 | `dmx_fade_to_black {seconds}` / `dmx_release_black {seconds}` | `fadeToBlack` / `releaseBlack` | |
 | `dmx_grand_master {level,mask?,universe?}` | `setGrandMaster` | mask = `intensityMask(doc)` |
 | `dmx_test_output {on,channels?,level?}` | `startTest` / `stopTest` | level 128; ignores Blackout, FTB and GM |
-| `dmx_pad {input}` | `pad` | what the hands do on the controller, for the dynamic memories played live; only when it changes |
+| `dmx_pad {input}` | `pad` | what the hands do on the controller, the keyboard and the drawn stage, for the dynamic memories played live; only when it changes |
 | `dmx_get_status` | (init) | snapshot |
 | events `dmx-status` (at once), `dmx-progress` (≤ 10/s), `dmx-output` (≤ 20/s) | subscribed by `init` | only when they change |
 
@@ -235,7 +235,7 @@ and Grand Master only): `<DeskFaders density editable?>` (connected to the store
 units disabled onGroupLevel onGrandMaster …>`; `<Fader>` (drag, wheel on hover, Shift = steps of 1, arrows, click on the value
 to type, 0–255 or % from the settings, `role="slider"`; mirrors `VFader` of `packages/ui`, which has no fill colour nor typing);
 `<DeskStage>` (front view fed with the desk, Blind frame + green inset); `selectLight(id, "one" | "add")`.
-Selection is `useUi.selection`, shared with Luci and Indirizzi.
+Selection is `useUi.selection`, shared with Luci and DMX.
 
 **Banco.** Right column: on-stage box (amber "changed, not saved"; Salva / Salva come nuova / Ripristina), colour picker (sets
 R, G, B and W/A through `setColor`), memory list (click = on stage at once, asking Salva / Non salvare / Annulla when the memory
@@ -313,7 +313,7 @@ File format unchanged (format 1 already had `sequence` and the five transition f
 | `Ctrl Z` / `Ctrl Y` (`Ctrl Shift Z`) | everywhere | Undo / Redo (Banco: the desk first) | not while typing; blocked by Lock |
 | `Ctrl S` / `Ctrl Shift S` | everywhere | Save / Save as | also with Lock |
 | `Ctrl O` / `Ctrl N` / `Ctrl ,` | everywhere | Open / New / Settings | blocked by Lock |
-| `Ctrl 1` … `6` | everywhere | Palco / Luci / Indirizzi / Banco / Sequenza / Show | blocked by Lock and emergency; leaves Blind first |
+| `Ctrl 1` … `6` | everywhere | Palco / Luci / DMX / Banco / Sequenza / Show | blocked by Lock and emergency; leaves Blind first |
 
 Single-letter keys exist only in Show; none fires while typing in a field, with a dialog or a question open, or when held
 down (repeat). The other pages use only arrows, Home/End, Delete, F2 and Esc inside their lists.
@@ -325,7 +325,7 @@ props only, `LightPlot.tsx` is the view on screen, `view.ts` its zoom. Colours a
 `print.css` (paper) and `phone.html` (phone, through `plotMarkup` in `lib/phone.ts`).
 
 **Prints** (`src/print/`): `printData.ts` (pure, tested: `listData`, `sheetDate`, `addressRange`) builds the list; `PrintSheets.tsx` draws the
-sheets (props only, ink on white); `PrintDialog.tsx` is the preview (Tutti / Schema / Elenco, A4 / A3; lazy chunk) opened from Indirizzi
+sheets (props only, ink on white); `PrintDialog.tsx` is the preview (Tutti / Schema / Elenco, A4 / A3; lazy chunk) opened from DMX
 ("Stampa") or File → Stampa…; `printLayer.tsx` renders the sheets with `react-dom/server` into `#gv-print` and calls `window.print()`
 (on Windows "Microsoft Print to PDF" makes the PDF; no PDF library). `print.css` has named pages (`gv-plot-a4`, `gv-plot-a3`, `gv-list`).
 To look at the paper without a printer: in Playwright stub `window.print`, press "Stampa…" and call `page.pdf({preferCSSPageSize: true})`.
