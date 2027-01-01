@@ -9,31 +9,29 @@
 4. **Le immagini stanno dentro il file, i video accanto.** Quindi, se cambi computer, porti tutta la cartella e non solo il file.
 
 ## I capitoli
+Ridotti da 16 a 10 su richiesta di Tommaso (1/1/2027).
+
 1. **Che cosa fa Video**: una schermata e, in poche righe con i link, tutto ciò che si può proiettare.
 2. **Le prime proiezioni**: aggiungere immagini e un video, dare il GO, tornare indietro (idea 1). Si fa senza proiettore.
 3. **Collegare il proiettore**: "Estendi" in Windows, aprire lo schermo, griglia di prova (idea 2).
-4. **Mettere in ordine i passi**: spostare, raggruppare, saltare, scrivere le note per chi dà il GO.
-5. **Salvare e cambiare computer** (idea 4).
-6. **La sera dello spettacolo**: Controlla tutto, tappo, nero, pausa, blocco, telecomando per presentazioni.
+4. **Preparare la sequenza dei passi**: ordine, gruppi, note, transizioni, passi che vanno avanti da soli, immagini per l'intervallo.
+5. **Salvare, cambiare computer, tornare indietro**: la cartella dei video e le versioni salvate (idea 4).
+6. **La sera dello spettacolo**: Controlla tutto, tappo, nero, pausa, blocco, telecomando per presentazioni. Un paragrafo su Cue, con il link alla sua guida.
 7. **Usare un PowerPoint o un PDF**: diapositive, aggiornarle, PowerPoint dal vivo con le animazioni.
-8. **Sopratitoli e testi**: incollare le battute, toglierle al momento giusto, cambiare lo stile.
-9. **Passare da un'immagine all'altra**: transizioni, passi che vanno avanti da soli, sequenza per l'intervallo.
-10. **Regolare un video**: inizio e fine, che cosa succede alla fine, volume, velocità.
-11. **Mettere un'immagine sopra un'altra** (idea 3).
-12. **Sistemare un'immagine**: posizione, grandezza, bordi, colori.
-13. **Far combaciare l'immagine con la scena**: angoli, maschere, bordi sfumati, proiezione da dietro.
-14. **Più schermi e il monitor di scena**.
-15. **Telecamera, timer e colori**.
-16. **Tornare indietro: le versioni salvate**.
+8. **Sopratitoli, titoli e timer**: incollare le battute, toglierle al momento giusto, cambiare lo stile.
+9. **Regolare immagini e video**: posizione, bordi, colori, inizio e fine, volume, un'immagine sopra un'altra (idea 3), telecamera e sfondi colorati.
+10. **Adattare la proiezione alla scena**: angoli, maschere, proiezione da dietro, più schermi, monitor di scena.
 
 In fondo: **Prima di andare in scena**, **Qualcosa non va**, **Tasti e parole**.
 
 I primi sei bastano per andare in scena.
 
-## Domande per Tommaso
-1. Su Windows, che cosa è già stato provato davvero: proiettore, video, PowerPoint? Per `15_video.md` ancora niente.
-2. Perché l'immagine non va mai sul monitor di Video? La decisione è scritta, il motivo no.
-3. Cue: un paragrafo nel capitolo 6 con il link alla sua guida (proposta), oppure un capitolo?
+## Risposte di Tommaso
+- Su Windows non è ancora stato provato niente (proiettore, video, PowerPoint): quei passi si scrivono in base al codice e vanno tra le sue prove.
+- Cue: un paragrafo nel capitolo 6, con il link alla sua guida.
+
+## Domanda aperta
+Perché l'immagine non va mai sul monitor di Video? La decisione è scritta, il motivo no.
 
 ## Da sapere
 - Nessuna Beta di Video e nessuna PR aperta ne cambia le schermate (controllato il 1/1/2027).
