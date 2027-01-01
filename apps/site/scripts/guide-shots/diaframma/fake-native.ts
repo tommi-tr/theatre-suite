@@ -1,13 +1,13 @@
 /**
  * Diaframma without its native side, for the screenshots of the guide: the real interface, with the example show
  * *Antigone* and a simulated engine. It answers the same commands as the Rust code, with the same rules
- * (`crates/audio-engine/src/core.rs`), but makes no sound. Nothing here goes into the app: `shots.mjs` puts this
+ * (`crates/audio-engine/src/core.rs`), but makes no sound. Nothing here goes into the app: `steps.mjs` puts this
  * script in the page while it takes the pictures.
  */
-import { DeckSim } from "../../../diaframma/src/lib/deckSim";
-import type { EngineConfig, EngineTrack, RhSnapshot } from "../../../diaframma/src/lib/api";
+import { DeckSim } from "../../../../diaframma/src/lib/deckSim";
+import type { EngineConfig, EngineTrack, RhSnapshot } from "../../../../diaframma/src/lib/api";
 import QR from "./qr.svg?raw";
-import type { LiveState, TrackInfo } from "../../../diaframma/src/state/types";
+import type { LiveState, TrackInfo } from "../../../../diaframma/src/state/types";
 
 const DIR = "C:\\Spettacoli\\Antigone\\";
 

@@ -99,5 +99,32 @@ Si deve sempre capire che cosa produce che cosa: **faccio questo → succede que
 5. Se dice che l'app dovrebbe comportarsi in un altro modo, la guida descrive quello e la modifica all'app va in `docs/da-fare.md`, avvisandolo che per ora non coincidono.
 6. **Ogni passo si segue nell'app** prima di scriverlo. Ciò che qui non si può provare (suono, luci, proiettori, telefono) si elenca in `docs/da-fare.md` per Tommaso.
 
+## Aggiungere la guida di un'app
+Tutto in `apps/site`; il modello è Diaframma. `<app>` è il nome in `src/lib/apps.ts` (`bardo`, `cue`, `granvelo`, `video`).
+
+**File da creare**, tutti propri dell'app:
+| File | Che cosa contiene |
+|---|---|
+| `src/guide/<app>.ts` | Frase iniziale, capitoli, parti in fondo ed eventuali pagine in più (`tools`: per Granvelo le memorie dinamiche) |
+| `src/pages/app/<app>/istruzioni/<capitolo>.astro` | Una pagina per capitolo: `<Guide slug="<capitolo>">`, con le immagini in `<Shot name="…" alt="…" />`. L'app si capisce dall'indirizzo |
+| `scripts/guide-shots/<app>/steps.mjs` | I passi per le schermate |
+| `public/guide/<app>/*.webp` | Le schermate, create dal comando qui sotto |
+| `docs/<app>/GUIDA.md` | Idee chiave, indice e cose da sapere |
+
+**Registrarla**: in `src/guide/registered.ts` si toglie il commento alla riga dell'app. Si fa subito, sul proprio ramo, perché senza quella riga i capitoli non si costruiscono. Da lì vengono la pagina iniziale, l'avviso in inglese, il menu dei capitoli, la mappa e `sitemap.xml`; la ricerca legge le pagine. Finché la riga è commentata, in `main` restano le istruzioni brevi.
+
+**Schermate**: `node scripts/guide-shots/shots.mjs <app>` da `apps/site` le rifà tutte; con l'inizio di un nome, solo quelle (`shots.mjs diaframma suoni-`).
+- `steps.mjs` esporta una funzione che riceve `app`, `group`, `save` e `crop`. `app.open()` apre `/?demo`. Se l'app mostra una finestra di benvenuto (Bardo lo fa), va chiusa prima di fotografare.
+- Se la demo non basta si usa un motore finto, come `diaframma/fake-native.ts`. Le app non si modificano.
+- Se l'interfaccia giusta sta su un altro ramo (una Beta, la demo con Antigone), si apre quel ramo in una cartella a parte (`git worktree`), ci si copia `scripts/guide-shots`, si lancia lì e si riportano le immagini.
+
+**Controlli**: `pnpm --filter site typecheck`, `test` e `build`. Il test delle guide dice se manca la pagina di un capitolo o una schermata.
+
+**Evitare conflitti con le altre chat**
+- In `registered.ts` si tocca solo la propria riga e si lasciano le righe vuote: così le registrazioni si uniscono da sole.
+- `Guide.astro`, `Shot.astro`, `GuideHome.astro`, `site.css` e `guide-shots/lib.mjs` sono di tutti. Se serve cambiarli, la modifica va in una PR a sé, piccola e unita subito.
+- Versione del sito, riga in `changes.ts` e "Stato attuale" di `14_sito.md` si scrivono **per ultimi**, dopo aver unito `main` nel ramo. Se confliggono, si tengono tutte le righe e il numero più alto.
+- Le regole nuove che vengono dalle correzioni di Tommaso vanno in questo file e in `main` subito, così le altre chat le leggono.
+
 ## È riuscita quando
 Una persona della compagnia che non conosce l'app segue i primi capitoli senza chiedere nulla, e trova la risposta a un dubbio in meno di un minuto.

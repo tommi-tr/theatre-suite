@@ -4,7 +4,7 @@ Approvati da Tommaso il 1/1/2027. Le regole di scrittura sono in `docs/site/16_s
 
 ## Dove sta e come si aggiorna
 - Pagine: `apps/site/src/pages/app/diaframma/istruzioni/`, una per capitolo; elenco, titoli e ordine in `apps/site/src/guide/diaframma.ts`. In inglese c'è solo l'avviso che porta all'italiano.
-- Schermate: `node scripts/guide-shots/shots.mjs` da `apps/site` le rifà tutte in pochi secondi (con un nome, solo quelle: `shots.mjs telefono`). Apre l'interfaccia vera di Diaframma con un motore audio finto (`fake-native.ts`) e una scaletta di *Antigone*: l'app non viene modificata.
+- Schermate: `node scripts/guide-shots/shots.mjs diaframma` da `apps/site` le rifà tutte in pochi secondi (con un nome, solo quelle: `shots.mjs diaframma telefono`). Apre l'interfaccia vera di Diaframma con un motore audio finto (`scripts/guide-shots/diaframma/fake-native.ts`) e una scaletta di *Antigone*: l'app non viene modificata.
 - Quando l'app cambia: rifare le schermate, guardarle, correggere il testo del capitolo.
 
 ## Le quattro idee

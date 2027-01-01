@@ -1,8 +1,9 @@
 ---
+import { appOfPage } from "../guide";
 import { imageSize } from "../guide/images";
 
 interface Props {
-  /** File in `public/guide/diaframma/`, without `.webp`. */
+  /** File in `public/guide/<app>/` of the app the page is about, without `.webp`. */
   name: string;
   /** What the picture shows, in words. */
   alt: string;
@@ -13,7 +14,7 @@ interface Props {
 }
 
 const { name, alt, caption, max } = Astro.props;
-const src = `/guide/diaframma/${name}.webp`;
+const src = `/guide/${appOfPage(Astro.url.pathname)}/${name}.webp`;
 const { width, height } = imageSize(`public${src}`);
 // The pictures are taken at twice the size, so that they stay sharp.
 const shown = Math.min(Math.round(width / 2), max ?? Infinity);

@@ -2,12 +2,12 @@ import type { APIRoute } from "astro";
 import { HIDDEN, LIGHTS_PATH, SITE_URL } from "../config";
 import { APPS } from "../lib/apps";
 import { lp } from "../i18n";
-import { CHAPTERS, EXTRAS, GUIDE_PATH, chapterPath } from "../guide/diaframma";
+import { GUIDES, chapterPath, guidePath, pagesOf } from "../guide";
 
 /** The pages for the search engines, in both languages. Empty while the site is hidden. */
 const PAGES = ["/", "/scarica/", "/domande/", "/guide/", "/prove/", "/novita/", "/privacy/", ...APPS.map((app) => `/app/${app.slug}/`), LIGHTS_PATH];
 /** Only in Italian for now. */
-const ITALIAN = [GUIDE_PATH, ...[...CHAPTERS, ...EXTRAS].map((c) => chapterPath(c.slug))];
+const ITALIAN = GUIDES.flatMap((g) => [guidePath(g.app), ...pagesOf(g).map((c) => chapterPath(g.app, c.slug))]);
 
 export const GET: APIRoute = () => {
   const url = (path: string) => new URL(path, SITE_URL).href;

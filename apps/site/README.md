@@ -26,6 +26,7 @@ Pagine statiche (Astro 7) più una funzione per gli indirizzi sotto `/api/`. Spe
 - `src/components/InstallSteps.astro`: i passi per installare, nella pagina Scarica, nelle due lingue.
 - `public/theme.js`: tema chiaro e scuro.
 - `src/lib/faq.ts`: le domande frequenti.
+- `src/guide/`: le guide a capitoli, una per app. Come se ne aggiunge una: `docs/site/16_scrivere_le_guide.md`.
 - `src/styles/site.css`: tutti gli stili del sito. Colori e caratteri vengono da `packages/ui/src/tokens.css`, gli stessi delle app.
 
 ## Vercel

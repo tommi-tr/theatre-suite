@@ -132,3 +132,4 @@
 - 01/01/2027 · sito · Le schermate delle guide si rifanno con un comando, dall'interfaccia vera con un motore finto che sta nel sito (`apps/site/scripts/guide-shots/`): niente dati di prova nelle app.
 - 01/01/2027 · Diaframma · Se l'uscita scelta si stacca: avviso ben visibile, e al ricollegamento il suono ci torna da solo (deciso da Tommaso; da fare).
 - 01/01/2027 · suite · Il selettore in alto tiene il nome che ha in ogni app: modalità (Diaframma, Cue, Video), pagina (Granvelo), fase (Bardo). Le guide usano la parola dell'app.
+- 01/01/2027 · sito · Guide di tutte le app su una base comune: ogni app ha file propri e una riga in `src/guide/registered.ts`, così più chat possono scriverle insieme.
