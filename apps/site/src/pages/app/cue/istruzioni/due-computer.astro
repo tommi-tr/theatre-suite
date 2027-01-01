@@ -1,0 +1,69 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="due-computer">
+  <p>Puoi condurre con due computer: il <b>primario</b> sta in regia, il <b>secondario</b> dietro le quinte. Tutti e due vedono lo stesso copione, possono dare i GO e scriversi. Chi sta in quinta, per esempio, dà il GO quando vede che l'attore è pronto.</p>
+  <p>Casse, luci e proiettore si collegano solo al primario. Se il collegamento cade, la regia continua da sola e può dare tutti i GO.</p>
+
+  <h2 id="serve">Che cosa ti serve</h2>
+  <ul class="points">
+    <li>Due computer con la stessa versione di Cue. Sul secondario non servono né i file dello spettacolo né le altre app.</li>
+    <li>Un <b>cavo di rete</b> lungo quanto basta, da un computer all'altro. Se un computer non ha la presa, serve un adattatore USB.</li>
+  </ul>
+
+  <h2 id="abbina">Abbina i due computer</h2>
+  <p>Si fa una volta sola: dopo si riconoscono.</p>
+  <ol class="steps">
+    <li>Collega il cavo e, su tutti e due, apri <b>Impostazioni → Collegamento</b>.<span>Aspetta circa un minuto: è il tempo che i computer impiegano a riconoscere il cavo.</span></li>
+    <li>In regia, accanto a <b>Questo computer è</b>, scegli <b>Primario</b>. In quinta scegli <b>Secondario</b>.<span>Cue ti avvisa che Windows farà una domanda. Premi <b>Ho capito, attiva</b>.</span></li>
+    <li>Quando Windows lo chiede, lascia la spunta su <b>Reti private</b> e premi <b>Consenti</b>.<span>Senza questo permesso i due computer non si vedono.</span></li>
+    <li>Leggi il codice di sei cifre sul primario.<span>È quello da scrivere sull'altro.</span></li>
+    <li>Scrivilo sul secondario e premi <b>Abbina</b>.<span>Il copione e i GO compaiono anche lì.</span></li>
+  </ol>
+  <Shot name="due-codice" alt="Sul primario: «Questo computer è: Primario» e il codice 482 913 da scrivere sul secondario." caption="In regia, sul primario." />
+  <Shot name="due-abbina" alt="Sul secondario: «Questo computer è: Secondario», il primario trovato, il codice scritto e il pulsante Abbina." caption="Dietro le quinte, sul secondario." />
+  <div class="callout"><p>Il secondario riceve lo spettacolo <b>salvato</b>. Se cambi un GO in regia, salva con <b>File → Salva</b> o <kbd>Ctrl</kbd> <kbd>S</kbd>.</p></div>
+
+  <h2 id="stato">Guarda se siete collegati</h2>
+  <p>In <b>Show</b> il pannello a destra ha un colore che si vede anche da lontano.</p>
+  <Shot name="due-collegati" alt="Il pannello verde: Connesso, via cavo, disponibile. Sotto il pulsante Togli i comandi, la chat e i messaggi pronti." max={184} />
+  <dl class="defs">
+    <div><dt>Verde</dt><dd>Siete collegati.</dd></div>
+    <div><dt>Ambra</dt><dd>Il collegamento è incerto, oppure è passato al Wi-Fi.</dd></div>
+    <div><dt>Rosso</dt><dd>Siete scollegati. Il primario continua, il secondario non può dare GO.</dd></div>
+    <div><dt>Blu</dt><dd>Chi è al secondario si è allontanato.</dd></div>
+  </dl>
+
+  <h2 id="chi">Decidi chi dà un GO</h2>
+  <p>All'inizio ogni GO lo può dare chiunque dei due. Se lo premete insieme, parte una volta sola.</p>
+  <ol class="steps">
+    <li>In <b>Prepara</b> clicca sul GO e, in <b>Chi lo dà</b>, scegli <b>Primario</b> o <b>Secondario</b>.<span>Sull'altro computer quel GO diventa grigio e lo <kbd>Spazio</kbd> non lo fa partire.</span></li>
+  </ol>
+  <p>Se il secondario si scollega, in regia puoi dare anche i GO che toccavano a lui.</p>
+
+  <h2 id="prenota">Prenota il prossimo GO</h2>
+  <p>Serve quando un GO lo può dare chiunque, ma stavolta vuoi essere sicuro di darlo tu.</p>
+  <ol class="steps">
+    <li>Con la tastiera tieni premuto <kbd>C</kbd>.<span>Su tutti e due gli schermi si legge che hai prenotato. L'altro non può dare il GO.</span></li>
+    <li>Senza lasciarlo premi <kbd>Spazio</kbd>, poi lascia <kbd>C</kbd>.<span>Il GO parte e la prenotazione finisce.</span></li>
+  </ol>
+  <Shot name="due-prenotato" alt="In alto la fascia blu «Prenotato da te, solo tu puoi dare il GO». Lo STBY 6 ha il bordo blu." />
+
+  <h2 id="chat">Scrivetevi senza parlare</h2>
+  <p>Nel pannello clicca su un messaggio pronto, come <b>Attori pronti</b> o <b>Aspetta</b>, oppure scrivi il tuo e premi <kbd>Invio</kbd>. Mentre scrivi, lo <kbd>Spazio</kbd> fa uno spazio e non dà il GO.</p>
+
+  <h2 id="comandi">Togli i comandi o allontanati</h2>
+  <ul class="points">
+    <li><b>Togli i comandi</b>, sul primario: il secondario vede tutto ma non dà più GO. <b>Ridai i comandi</b> glieli restituisce.</li>
+    <li><b>Non disponibile</b>, sul secondario: avvisa la regia che ti allontani. Quando torni, tieni premuto <b>Tieni premuto per tornare disponibile</b>.</li>
+  </ul>
+  <p>Pausa, Blackout, Fade to black, Tappo ed Emergenza funzionano sempre anche dal secondario, perché chi è in quinta può vedere un pericolo prima della regia.</p>
+
+  <h2 id="cade">Se il collegamento cade</h2>
+  <Shot name="due-scollegato" alt="Il pannello rosso: Scollegato da 5 secondi. Il secondario non può dare GO. Tu continui normalmente." />
+  <p>In regia continua a condurre: non devi fare niente. Quando il cavo torna a posto, i due computer si ricollegano da soli e il secondario si rimette allo stesso punto.</p>
+  <p>Se invece si spegne il primario, il secondario non può andare avanti, perché casse e luci sono collegate all'altro.</p>
+  <p>Per avere una riserva, accendi <b>Wi-Fi di riserva</b> in <b>Impostazioni → Collegamento</b>, su due computer che sono nella stessa rete. Se il cavo si stacca, i messaggi passano da lì.</p>
+</Guide>

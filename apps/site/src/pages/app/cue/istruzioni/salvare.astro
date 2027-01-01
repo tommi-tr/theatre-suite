@@ -1,0 +1,50 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="salvare">
+  <p>Il file di Cue contiene il copione, i GO e le note. Le luci, i suoni e i video restano nei loro file. Per cambiare computer porti con te tutto, nella stessa cartella.</p>
+
+  <h2 id="cartella">Prepara una cartella per lo spettacolo</h2>
+  <p>Crea una cartella, per esempio <i>Antigone</i>, e mettici:</p>
+  <ul class="points">
+    <li>il file di Cue (<i>.tcue</i>)</li>
+    <li>il file delle luci (<i>.granvelo</i>)</li>
+    <li>la scaletta dei suoni (<i>.diaframma</i>) <b>e i file audio</b></li>
+    <li>il file delle proiezioni (<i>.tvideo</i>)</li>
+  </ul>
+  <p>Cue ricorda dove sono gli altri file partendo dal suo. Finché stanno nella stessa cartella li ritrova, su qualunque computer.</p>
+
+  <h2 id="salva">Salva</h2>
+  <ol class="steps">
+    <li>Apri <b>File → Salva</b>, oppure premi <kbd>Ctrl</kbd> <kbd>S</kbd>.<span>In alto, accanto al nome, leggi <b>Salvato</b>.</span></li>
+  </ol>
+  <Shot name="salvare-menu" alt="Il menu File: Nuovo, Apri, Salva, Salva con nome, Versioni, Sostituisci copione, Esporta il PDF, Mostra nella cartella, Esci." />
+  <p>Quando cambi qualcosa leggi <b>Modifiche non salvate</b>. Se hai sbagliato, <kbd>Ctrl</kbd> <kbd>Z</kbd> annulla e <kbd>Ctrl</kbd> <kbd>Y</kbd> ripete.</p>
+
+  <h2 id="modifiche">Se cambi una luce o un suono</h2>
+  <ol class="steps">
+    <li>Apri il file in Granvelo, Diaframma o Video, modificalo e salvalo lì.<span>Il lavoro si fa sempre nell'app in cui è nato.</span></li>
+    <li>Torna alla finestra di Cue.<span>Cue rilegge il file da solo. In <b>File collegati</b> leggi <b>Cambiato</b>.</span></li>
+    <li>Guarda i GO che lo usano, poi premi <b>Ho controllato</b>.<span>La scritta torna <b>OK</b>.</span></li>
+  </ol>
+
+  <h2 id="sposta">Porta lo spettacolo su un altro computer</h2>
+  <ol class="steps">
+    <li>Salva, poi copia tutta la cartella <i>Antigone</i> su una chiavetta.<span>Copione, luci, suoni e video viaggiano insieme.</span></li>
+    <li>Copia la cartella sull'altro computer, dove hai installato Cue.<span>Le altre app servono solo se devi modificare qualcosa.</span></li>
+    <li>Apri il file <i>.tcue</i> e guarda <b>File collegati</b>.<span>Se tutti dicono <b>OK</b>, Cue li ha trovati.</span></li>
+    <li>Scegli di nuovo casse, luci e proiettore, come spiegato in <a href="/app/cue/istruzioni/uscite/">Collegare casse, luci e proiettore</a>.<span>Le uscite dipendono dal computer, non dallo spettacolo.</span></li>
+  </ol>
+
+  <h2 id="non-trovato">Se un file non si trova</h2>
+  <p>Succede quando un file è stato spostato o rinominato, o dimenticato sull'altro computer.</p>
+  <Shot name="salvare-mancante" alt="In File collegati, Suoni dice «Non trovato». Sotto, il percorso del file e il pulsante Trova." />
+  <ol class="steps">
+    <li>Sotto il nome del file premi <b>Trova…</b> e sceglilo.<span>La scritta torna <b>OK</b> e i GO ritrovano luci e suoni.</span></li>
+  </ol>
+
+  <h2 id="automatico">Se il computer si spegne di colpo</h2>
+  <p>Riapri Cue e premi <b>Recupera</b>. Ritrovi lo spettacolo e lo standby dov'erano. Non parte niente finché non dai il GO, quindi puoi guardare con calma a che punto siete.</p>
+</Guide>

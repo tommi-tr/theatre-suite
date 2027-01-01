@@ -1,0 +1,49 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="primo-go">
+  <p>In questa pagina carichi un copione, ci metti sopra una luce e la fai partire. Ti servono un copione in PDF e uno spettacolo di Granvelo con almeno una memoria. Se non hai le luci puoi usare una scaletta di Diaframma: i passi sono gli stessi.</p>
+
+  <h2 id="nuovo">Crea lo spettacolo</h2>
+  <Shot name="primo-nuovo" alt="Il riquadro Nuovo spettacolo con il titolo Antigone e il pulsante Crea lo spettacolo." />
+  <ol class="steps">
+    <li>Apri Cue, scrivi il titolo in <b>Nuovo spettacolo</b> e premi <b>Crea lo spettacolo</b>.<span>Si apre la modalità <b>Prepara</b>, ancora vuota.</span></li>
+    <li>Premi <b>Carica il copione…</b> e scegli il tuo PDF, o un copione di Bardo.<span>Le pagine compaiono al centro. Il copione viene copiato nello spettacolo: il tuo file resta com'è.</span></li>
+    <li>Apri <b>File → Salva</b>, oppure premi <kbd>Ctrl</kbd> <kbd>S</kbd>, e scegli la cartella dove tieni i file dello spettacolo.<span>Nasce un file <i>.tcue</i>. Serve adesso, perché Cue deve sapere dove si trova rispetto alle luci e ai suoni.</span></li>
+  </ol>
+
+  <h2 id="collega">Collega le luci</h2>
+  <p>In alto a sinistra c'è il riquadro <b>File collegati</b>. Collegare un file significa dire a Cue dove leggere le luci, i suoni o i video.</p>
+  <ol class="steps">
+    <li>Accanto a <b>File collegati</b> premi <b>+</b> e scegli il file di Granvelo.<span>Il file compare nell'elenco con la scritta <b>OK</b>. Sotto, nella scheda <b>Luci</b>, trovi le sue memorie.</span></li>
+  </ol>
+  <Shot name="primo-file" alt="Il riquadro File collegati con tre file: le luci di Antigone, Suoni e Proiezioni, tutti con la scritta OK." caption="Qui sono collegati anche i suoni e i video. Per ora te ne basta uno." />
+
+  <h2 id="metti">Metti la luce sul copione</h2>
+  <ol class="steps">
+    <li>Trascina una memoria dalla scheda <b>Luci</b> sul copione, accanto alla battuta in cui deve partire.<span>Nasce un GO a quell'altezza. Una linea lo unisce al testo.</span></li>
+  </ol>
+  <Shot name="primo-trascinata" alt="La memoria Alba è sul copione, all'altezza della scena prima. Una linea ambra unisce il testo al pulsante STBY 1 e alla colonna Luci." />
+  <p>Puoi farlo anche senza trascinare: clicca sulla memoria, porta il puntatore sulla battuta e premi <kbd>N</kbd>. Se usi il pulsante <b>Nuovo GO qui</b>, il GO nasce a metà della parte di copione che vedi.</p>
+
+  <h2 id="go">Dai il GO</h2>
+  <ol class="steps">
+    <li>In alto premi <b>Show</b>, oppure <kbd>Ctrl</kbd> <kbd>3</kbd>.<span>Il GO è ambra e dice <b>STBY 1</b>: è <b>in standby</b>, cioè è il prossimo a partire.</span></li>
+    <li>Premi <kbd>Spazio</kbd>.<span>La luce sale con il tempo deciso in Granvelo. Il GO diventa verde, e nella colonna leggi <b>IN SCENA</b>.</span></li>
+  </ol>
+  <Shot name="primo-dato" alt="Dopo lo Spazio: il GO 1 è verde e nella colonna Luci si legge IN SCENA, memoria 2, Alba." />
+  <p>Il GO si dà con la tastiera: sullo schermo non c'è un pulsante da cliccare. Così durante lo spettacolo tieni la mano ferma sullo <kbd>Spazio</kbd> e gli occhi sul copione.</p>
+  <p>Se i fari non si accendono o non senti niente, non hai sbagliato i passi: il cavo delle luci e le casse si collegano in <a href="/app/cue/istruzioni/uscite/">Collegare casse, luci e proiettore</a>.</p>
+
+  <h2 id="indietro">Torna indietro</h2>
+  <ol class="steps">
+    <li>Premi <kbd>Backspace</kbd>, il tasto che cancella.<span>L'ultimo GO viene annullato e torna in standby. Puoi riprovarlo.</span></li>
+  </ol>
+
+  <div class="callout callout--info callout--key"><p>Per mettere in pausa luci, suoni e video premi <kbd>P</kbd> o il pulsante <b>Pausa</b>. Per far tacere tutti i suoni premi <kbd>Esc</kbd>. Gli altri comandi sono in <a href="/app/cue/istruzioni/fermare/">Fermare e rimediare</a>.</p></div>
+
+  <h2 id="idea">Il GO fa una cosa sola</h2>
+  <p>Il GO fa partire ciò che è in standby, qualunque cosa sia: una luce, un suono, o dieci cose insieme. Per questo, quanto più prepari sul copione, tanto meno hai da fare la sera.</p>
+</Guide>

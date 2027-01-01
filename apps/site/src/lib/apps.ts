@@ -163,7 +163,7 @@ export const APPS: AppInfo[] = [
     accentDark: "#b9b5aa",
     summary: "Con un solo GO fai partire luci, audio e video.",
     shots: [
-      { n: 2, it: { title: "La sera apri solo Cue", text: "Segui il copione e premi GO: partono luci, audio e proiezioni. Puoi collegare un secondo computer di riserva." }, en: { title: "On the night you open only Cue", text: "Follow the script and press GO: lights, audio and projections start. You can connect a second computer as a backup." } },
+      { n: 2, it: { title: "La sera apri solo Cue", text: "Segui il copione e premi GO: partono luci, audio e proiezioni. Potete condurre in due: un computer in regia e uno dietro le quinte." }, en: { title: "On the night you open only Cue", text: "Follow the script and press GO: lights, audio and projections start. Two people can lead the show together: one computer in the booth, one backstage." } },
       { n: 1, it: { title: "Prepari sul copione", text: "Apri il copione e metti ogni GO sulla battuta giusta." }, en: { title: "Prepare on the script", text: "Open the script and put every GO on the right line." } },
     ],
     logo: {

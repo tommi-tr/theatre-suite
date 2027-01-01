@@ -1,0 +1,53 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="prima-di-andare-in-scena">
+  <p>Da fare nell'ordine, prima che entri il pubblico.</p>
+  <button class="btn btn--dark guide__print" type="button" data-print>Stampa la lista</button>
+
+  <h2 id="computer">Il computer</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Il caricatore è collegato.</span></label></li>
+    <li><label><input type="checkbox" /><span>Le notifiche di Windows sono spente.<small>Attiva «Non disturbare», così non suona e non compare niente.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Granvelo, Diaframma, Video e i programmi che possono suonare sono chiusi.</span></label></li>
+  </ul>
+
+  <h2 id="spettacolo">Lo spettacolo</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>È aperto lo spettacolo di stasera.<small>Il nome è in alto a sinistra.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>In <b>File collegati</b> tutti dicono OK.</span></label></li>
+    <li><label><input type="checkbox" /><span>Nella scheda <b>Audio</b> nessun suono dice «file audio non trovato».</span></label></li>
+    <li><label><input type="checkbox" /><span>La prova in silenzio dice «tutto a posto».<small>Controlli → Prova a secco → Prova in silenzio.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Lo spettacolo è salvato.</span></label></li>
+  </ul>
+
+  <h2 id="uscite">Casse, luci e proiettore</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Il suono di prova si sente a sinistra, poi a destra.<small>Controlli → Audio → Prova il suono.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Tutti i fari si accendono.<small>Controlli → Luci DMX → Prova le luci. Poi Ferma la prova.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>La griglia di prova entra nel telo.<small>Controlli → Schermi → Griglia di prova.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Il Piazzato accende la luce giusta.</span></label></li>
+  </ul>
+
+  <h2 id="due">Se conducete in due</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Il pannello a destra è verde su tutti e due i computer.</span></label></li>
+    <li><label><input type="checkbox" /><span>Un messaggio della chat arriva dalla regia alle quinte, e uno torna.</span></label></li>
+    <li><label><input type="checkbox" /><span>Ognuno sa quali GO deve dare.</span></label></li>
+  </ul>
+
+  <h2 id="via">Pronti</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Sei in <b>Show</b> e il primo GO è in standby: è ambra.</span></label></li>
+    <li><label><input type="checkbox" /><span>Se usi un pedale o un controller, l'hai provato.</span></label></li>
+    <li><label><input type="checkbox" /><span>Il copione si legge e non illumina la sala.</span></label></li>
+    <li><label><input type="checkbox" /><span>I clic sono bloccati.<small>Lucchetto in alto, oppure Ctrl L.</small></span></label></li>
+  </ul>
+
+  <p>I passi sono spiegati in <a href="/app/cue/istruzioni/uscite/">Collegare casse, luci e proiettore</a> e in <a href="/app/cue/istruzioni/condurre/">Condurre lo spettacolo</a>. Le spunte di questa pagina non vengono salvate. Quelle di <b>Prima del sipario</b>, dentro Cue, sì.</p>
+
+  <script>
+    document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
+  </script>
+</Guide>

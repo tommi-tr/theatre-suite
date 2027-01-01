@@ -1,0 +1,29 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="registro">
+  <p>Il registro scrive da solo che cosa succede durante la replica e a che ora. Serve per sapere quanto dura davvero uno spettacolo, e per capire il giorno dopo che cosa non ha funzionato.</p>
+
+  <h2 id="leggi">Leggi il registro</h2>
+  <p>Comincia da solo con il primo GO. Lo trovi in <b>Controlli</b>, e la riga più recente è in alto.</p>
+  <Shot name="registro" alt="Il registro della serata: Inizio spettacolo alle 21:03, poi i GO con il loro orario e l'Intervallo alle 21:29. Sopra, i pulsanti Fine intervallo, Esporta il rapporto, Stampa e Fine spettacolo." />
+  <p>Ci trovi i GO, le pause, il buio, i problemi di collegamento e i messaggi tra regia e quinte. Se <a href="/app/cue/istruzioni/due-computer/">conducete in due</a>, accanto a ogni GO leggi chi l'ha dato.</p>
+
+  <h2 id="intervallo">Segna l'intervallo</h2>
+  <ol class="steps">
+    <li>Quando si chiude il primo atto, in <b>Controlli</b> premi <b>Intervallo</b>.<span>Cue scrive l'ora. In scena non cambia niente.</span></li>
+    <li>Alla ripresa premi <b>Fine intervallo</b>, poi torna in <b>Show</b>.<span>Nel registro trovi l'ora di inizio e quella di fine.</span></li>
+  </ol>
+
+  <h2 id="chiudi">Chiudi la serata</h2>
+  <ol class="steps">
+    <li>Dopo gli applausi premi <b>Fine spettacolo</b>.<span>Se hai cambiato tempi o volumi, qui decidi se tenerli: leggi <a href="/app/cue/istruzioni/tempi-e-volumi/#fine">Ritoccare tempi e volumi</a>. Se no, premi <b>Segna solo la fine</b>.</span></li>
+    <li>Premi <b>Esporta il rapporto</b>, oppure <b>Stampa</b>.<span>Il rapporto contiene gli orari e la lista <b>Prima del sipario</b>. È un file di testo: puoi mandarlo alla compagnia.</span></li>
+  </ol>
+  <p>Se chiudi Cue prima di esportarlo, ti chiede se vuoi farlo.</p>
+
+  <h2 id="nuova">Comincia la replica dopo</h2>
+  <p>Premi <b>Fine spettacolo</b>, poi <b>Inizia una nuova serata</b>: il registro si svuota e il tempo riparte da zero. Esporta prima il rapporto, se ti serve.</p>
+</Guide>
