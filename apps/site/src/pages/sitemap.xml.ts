@@ -2,9 +2,12 @@ import type { APIRoute } from "astro";
 import { HIDDEN, LIGHTS_PATH, SITE_URL } from "../config";
 import { APPS } from "../lib/apps";
 import { lp } from "../i18n";
+import { CHAPTERS, EXTRAS, GUIDE_PATH, chapterPath } from "../guide/diaframma";
 
 /** The pages for the search engines, in both languages. Empty while the site is hidden. */
 const PAGES = ["/", "/scarica/", "/domande/", "/guide/", "/prove/", "/novita/", "/privacy/", ...APPS.map((app) => `/app/${app.slug}/`), LIGHTS_PATH];
+/** Only in Italian for now. */
+const ITALIAN = [GUIDE_PATH, ...[...CHAPTERS, ...EXTRAS].map((c) => chapterPath(c.slug))];
 
 export const GET: APIRoute = () => {
   const url = (path: string) => new URL(path, SITE_URL).href;
@@ -14,6 +17,7 @@ export const GET: APIRoute = () => {
       (loc) => `<url><loc>${url(loc)}</loc>${link("it", path)}${link("en", lp("en", path))}${link("x-default", path)}</url>`,
     ),
   );
+  entries.push(...(HIDDEN ? [] : ITALIAN).map((path) => `<url><loc>${url(path)}</loc></url>`));
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join("\n")}\n</urlset>\n`,
     { headers: { "Content-Type": "application/xml; charset=utf-8" } },

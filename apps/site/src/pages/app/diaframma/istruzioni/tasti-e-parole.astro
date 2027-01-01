@@ -1,0 +1,72 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="tasti-e-parole">
+  <p class="guide__lead">Prima i tasti, poi il significato delle parole che trovi nell'app.</p>
+
+  <h2 id="sempre">Tasti che valgono sempre</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>P</kbd></dt><dd>Mette in pausa tutto. Di nuovo: riprende.</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Ferma tutto con una dissolvenza veloce. Due volte di seguito: ferma all'istante.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Salva la scaletta.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>O</kbd></dt><dd>Apre una scaletta.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>N</kbd></dt><dd>Comincia una scaletta nuova.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>,</kbd></dt><dd>Apre le Impostazioni.</dd></div>
+    <div><dt><kbd>F1</kbd></dt><dd>Apre la guida breve dentro l'app.</dd></div>
+  </dl>
+
+  <h2 id="spettacolo">Tasti in Spettacolo</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Spazio</kbd></dt><dd>GO: avvia la traccia in standby. Se tutto è in pausa, riprende.</dd></div>
+    <div><dt>Numero, poi <kbd>Invio</kbd></dt><dd>Mette quella traccia in standby. <kbd>Backspace</kbd> corregge.</dd></div>
+    <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Sposta lo standby.</dd></div>
+    <div><dt><kbd>M</kbd></dt><dd>Mette un marcatore nel punto che stai sentendo.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>L</kbd></dt><dd>Blocca e sblocca. Vale anche in Console.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Z</kbd> / <kbd>Ctrl</kbd> <kbd>Y</kbd></dt><dd>Annulla e ripete. Vale anche in Console.</dd></div>
+  </dl>
+
+  <h2 id="console">Tasti in Console</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd></dt><dd>Play o pausa di quel deck. Con <kbd>Maiusc</kbd> torna all'inizio.</dd></div>
+    <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>Sceglie il deck su cui agiscono gli altri tasti.</dd></div>
+    <div><dt><kbd>Spazio</kbd></dt><dd>Play o pausa del deck scelto.</dd></div>
+    <div><dt><kbd>↑</kbd> <kbd>↓</kbd>, poi <kbd>Invio</kbd></dt><dd>Sceglie una traccia e la carica sul deck libero.</dd></div>
+    <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Muove il crossfader. Con <kbd>Maiusc</kbd> lo muove di poco.</dd></div>
+    <div><dt><kbd>X</kbd></dt><dd>Crossfade automatico. Di nuovo: si ferma dov'è.</dd></div>
+    <div><dt><kbd>F</kbd></dt><dd>Fade in. Con <kbd>Maiusc</kbd>: fade out.</dd></div>
+    <div><dt><kbd>L</kbd></dt><dd>Ripete gli ultimi secondi. Di nuovo: va avanti.</dd></div>
+    <div><dt><kbd>I</kbd> <kbd>O</kbd></dt><dd>Inizio e fine della ripetizione, nel punto che stai sentendo.</dd></div>
+    <div><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Cinque secondi indietro o avanti.</dd></div>
+    <div><dt><kbd>−</kbd> <kbd>+</kbd> <kbd>0</kbd></dt><dd>Più lento, più veloce, velocità normale.</dd></div>
+    <div><dt><kbd>H</kbd></dt><dd>Ascolto in cuffia.</dd></div>
+  </dl>
+
+  <h2 id="prove">Tasti in Prove</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>T</kbd></dt><dd>Fa partire insieme i file con la spunta, o li mette in pausa.</dd></div>
+    <div><dt><kbd>Maiusc</kbd> <kbd>P</kbd></dt><dd>Mette in pausa gli altri programmi e i file aperti in Prove.</dd></div>
+  </dl>
+
+  <h2 id="parole">Le parole</h2>
+  <dl class="defs">
+    <div id="blocco"><dt>Blocco</dt><dd>Impedisce di cambiare la scaletta per sbaglio. GO, standby, pausa e stop funzionano. <a href="/app/diaframma/istruzioni/sera-dello-spettacolo/#blocca">Come si usa</a></dd></div>
+    <div id="crossfade"><dt>Crossfade</dt><dd>Un suono scende mentre l'altro sale. <a href="/app/diaframma/istruzioni/entrate-e-uscite/#incrocia">Come si usa</a></dd></div>
+    <div id="crossfader"><dt>Crossfader</dt><dd>Il cursore della Console che passa da un deck all'altro. <a href="/app/diaframma/istruzioni/console/#passa">Come si usa</a></dd></div>
+    <div id="deck"><dt>Deck</dt><dd>Un lettore della Console. Tiene un suono alla volta.</dd></div>
+    <div id="equalizzatore"><dt>Equalizzatore (EQ)</dt><dd>Rinforza o toglie i suoni gravi, medi e acuti. <a href="/app/diaframma/istruzioni/carattere-del-suono/">Come si usa</a></dd></div>
+    <div id="fade"><dt>Fade in, fade out</dt><dd>Il suono entra salendo dal silenzio, o esce scendendo. <a href="/app/diaframma/istruzioni/entrate-e-uscite/#entra">Come si usano</a></dd></div>
+    <div id="parola-go"><dt>GO</dt><dd>Il comando che avvia la traccia in standby.</dd></div>
+    <div id="in-onda"><dt>In onda</dt><dd>La traccia che stai sentendo. È verde.</dd></div>
+    <div id="in-out"><dt>IN e OUT</dt><dd>I punti in cui una traccia comincia e finisce davvero. <a href="/app/diaframma/istruzioni/volume-e-tagli/#taglia">Come si usano</a></dd></div>
+    <div id="loop"><dt>Loop</dt><dd>Il suono si ripete finché non dai il GO. <a href="/app/diaframma/istruzioni/volume-e-tagli/#ripeti">Come si usa</a></dd></div>
+    <div id="marcatore"><dt>Marcatore</dt><dd>Una bandierina che segna un momento del suono. Non cambia ciò che si sente. <a href="/app/diaframma/istruzioni/rifinire/#marcatori">Come si usa</a></dd></div>
+    <div id="next"><dt>Next</dt><dd>La traccia dopo parte attaccata, senza dissolvenza.</dd></div>
+    <div id="pan"><dt>Pan</dt><dd>Quanto il suono esce da sinistra o da destra. <a href="/app/diaframma/istruzioni/rifinire/#pan">Come si usa</a></dd></div>
+    <div id="preascolto"><dt>Preascolto</dt><dd>Un suono che senti solo tu, in cuffia.</dd></div>
+    <div id="scaletta"><dt>Scaletta</dt><dd>L'elenco dei suoni dello spettacolo, in ordine.</dd></div>
+    <div id="standby"><dt>Standby</dt><dd>La traccia che partirà al prossimo GO. È ambra. Nell'app, per ora, leggi <b>ATTENZIONE</b>: è la stessa cosa.</dd></div>
+    <div id="traccia"><dt>Traccia</dt><dd>Una riga della scaletta: un file audio con la sua entrata, la sua uscita e le sue regolazioni.</dd></div>
+    <div id="uscita"><dt>Uscita</dt><dd>Nell'app vuol dire due cose. Nella riga è il modo in cui un suono finisce. In alto è il posto da cui esce il suono: casse o cuffie.</dd></div>
+  </dl>
+</Guide>

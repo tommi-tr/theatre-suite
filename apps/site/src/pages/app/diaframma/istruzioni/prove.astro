@@ -1,0 +1,50 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="prove">
+  <p class="guide__lead">In prova l'ordine non c'è ancora: serve un suono, adesso. Con la modalità Prove apri i file che vuoi e comandi anche Spotify, tutto da una pagina.</p>
+  <p>Scegli <b>Prove</b> in alto al centro. Quello che fai qui non cambia la scaletta dello spettacolo.</p>
+
+  <h2 id="file">Suona i tuoi file</h2>
+  <ol class="steps">
+    <li>Premi <b>Apri file audio</b> e scegli uno o più file.<span>Ogni file ha la sua scheda. Ne puoi tenere aperti fino a dodici, e alla riapertura li ritrovi.</span></li>
+    <li>Premi <b>Play</b> su una scheda.<span>Senti quel file. La scheda diventa verde.</span></li>
+    <li>Clicca sul disegno del suono, più avanti.<span>La musica salta a quel punto.</span></li>
+    <li>Metti la spunta accanto al nome di due file e premi <b>Suona insieme</b>.<span>Partono nello stesso momento, per esempio la pioggia sotto la musica.</span></li>
+  </ol>
+  <Shot name="prove-file" alt="Tre file aperti in Prove. Ingresso del coro e Vento sulla pianura suonano insieme e una linea verde li porta alle casse. Tamburi di guerra va alle cuffie. Sotto, le due uscite." caption="Le linee mostrano da dove esce ogni suono." />
+  <p>Ogni scheda ha volume, velocità, ripetizione ed equalizzatore suoi. Per far provare un passo di danza più piano, abbassa <b>Velocità</b>: con <b>Tieni il tono quando cambia la velocità</b> la musica rallenta senza diventare più grave.</p>
+
+  <h2 id="uscite">Manda un suono alle casse e uno in cuffia</h2>
+  <p>Gli attori provano con la musica e tu cerchi il prossimo pezzo senza farti sentire.</p>
+  <ol class="steps">
+    <li>Collega le cuffie al computer.<span>Compaiono tra le <b>Uscite</b>, in basso.</span></li>
+    <li>Nella scheda del file da cercare apri <b>Uscita</b> e scegli le cuffie.<span>Quel file ora lo senti solo tu. Gli altri restano sulle casse.</span></li>
+    <li>Sulle due uscite scegli <b>Sala</b> e <b>Preascolto</b>.<span>Sono etichette colorate, per vedere subito che cosa sentono tutti e che cosa senti solo tu. Non spostano il suono.</span></li>
+  </ol>
+  <p>Puoi anche trascinare il puntino sotto la scheda fino all'uscita che vuoi.</p>
+  <p>Casse e cuffie devono essere due uscite diverse per Windows. In molti portatili la presa delle cuffie spegne gli altoparlanti: allora serve una scheda audio o un paio di cuffie USB.</p>
+
+  <h2 id="spotify">Comanda Spotify e gli altri programmi</h2>
+  <ol class="steps">
+    <li>Apri Spotify e fai partire una canzone.<span>In basso, sotto <b>Altri programmi</b>, compare la sua scheda.</span></li>
+    <li>Usa pausa, avanti e volume da lì.<span>Spotify ubbidisce, senza cambiare finestra.</span></li>
+    <li>Premi <b>Pausa agli altri programmi</b>.<span>Si fermano tutti insieme. Malgrado il nome, vanno in pausa anche i file che hai aperto in Prove.</span></li>
+  </ol>
+  <Shot name="prove-spotify" alt="La scheda di Spotify con il titolo del brano, i pulsanti, il volume e l'uscita. La velocità è spenta." />
+  <ul class="points">
+    <li>La velocità di Spotify non si può cambiare.</li>
+    <li>L'equalizzatore vale solo per i file aperti in Diaframma.</li>
+    <li>Di un browser vedi solo l'ultima scheda che ha suonato. Per comandarle una per una aggiungi <a href="/app/diaframma/estensione-chrome/">l'estensione per Chrome</a>.</li>
+    <li>Quando chiudi Diaframma, volumi e uscite degli altri programmi tornano com'erano.</li>
+  </ul>
+
+  <h2 id="preferiti">Segna ciò che funziona</h2>
+  <p>Quando una musica è quella giusta premi la stella sulla sua scheda. Finisce nei <b>Preferiti</b>, con il titolo e il minuto. A fine prova hai l'elenco di ciò che è piaciuto. <b>Esporta CSV</b> lo salva in un file che si apre con Excel.</p>
+
+  <h2 id="idea">Dalle prove allo spettacolo</h2>
+  <p>Prove serve a cercare, Spettacolo a ripetere sempre uguale. Quando un suono è deciso, aggiungilo alla scaletta in <b>Spettacolo</b>: <a href="/app/diaframma/istruzioni/scaletta/#aggiungi">ecco come</a>. Spotify non può entrare nella scaletta, quindi per la replica ti serve il file audio.</p>
+  <p>Passare da una modalità all'altra non ferma mai un suono. Una riga verde in alto ti ricorda che cosa sta ancora andando e ti fa sfumarlo con <b>Fade out</b>.</p>
+</Guide>

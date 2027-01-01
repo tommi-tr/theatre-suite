@@ -1,0 +1,36 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="telefono">
+  <p class="guide__lead">Il telefono diventa un telecomando: dai il GO, metti in pausa e regoli i volumi lontano dal computer. Il suono continua a uscire dalle casse del computer.</p>
+  <p>Ti serve una rete Wi-Fi a cui siano collegati sia il telefono sia il computer. Non serve internet e non si installa niente sul telefono.</p>
+
+  <h2 id="collega">Collega il telefono</h2>
+  <ol class="steps">
+    <li>In alto premi l'icona del telefono.<span>Si apre <b>Telecomando dal telefono</b>.</span></li>
+    <li>Accendi l'interruttore.<span>Compaiono un codice QR e un indirizzo. La prima volta Windows può chiedere il permesso per le reti private: premi <b>Consenti</b>.</span></li>
+    <li>Inquadra il codice con la fotocamera del telefono e apri il collegamento.<span>Sul telefono compare la pagina di Diaframma, con la traccia in onda e il pulsante GO.</span></li>
+    <li>Premi <b>GO</b> sul telefono.<span>Il suono parte dal computer.</span></li>
+  </ol>
+  <Shot name="telefono-qr" alt="La finestra Telecomando dal telefono con l'interruttore acceso, il codice QR, l'indirizzo e il codice di accesso." />
+  <p>Se la fotocamera non legge il codice, scrivi nel browser del telefono l'indirizzo che vedi accanto.</p>
+
+  <h2 id="spettacolo">Durante lo spettacolo</h2>
+  <Shot max={280} name="telefono-spettacolo" alt="La pagina sul telefono: traccia in onda, pulsanti Pausa e Stop, volume generale, prossima traccia e un grande pulsante GO." />
+  <p>Nella scheda <b>Spettacolo</b> trovi la traccia in onda con il tempo che manca, <b>Pausa</b>, <b>Stop</b>, il volume generale, la prossima traccia e il <b>GO</b>. Funzionano anche con la scaletta bloccata.</p>
+  <p>Dal telefono vedi quale traccia è in <a href="/app/diaframma/istruzioni/tasti-e-parole/#standby">standby</a>, ma non puoi cambiarla: per saltare a un'altra serve il computer.</p>
+
+  <h2 id="prove">Durante le prove</h2>
+  <Shot max={280} name="telefono-prove" alt="La scheda Prove sul telefono: Pausa a tutto, volume generale e una scheda per ogni suono, qui Diaframma e Spotify." />
+  <p>Nella scheda <b>Prove</b> comandi i file aperti in Prove e gli altri programmi, come Spotify: play, pausa, avanti, volume. Scorrendo trovi anche il volume di ogni uscita. Così fermi la musica dal palco, mentre parli con gli attori.</p>
+  <p>La modalità Console si comanda solo dal computer.</p>
+
+  <h2 id="sicurezza">Chi può usare il telecomando</h2>
+  <p>Chi ha il codice. Ne nasce uno nuovo ogni volta che accendi il telecomando, quindi all'inizio di ogni serata inquadra di nuovo il QR. Se il codice è finito a qualcuno che non deve averlo, premi <b>Nuovo codice</b>: i telefoni collegati prima smettono di funzionare.</p>
+  <p>In un teatro con il Wi-Fi aperto al pubblico usa una rete tua, per esempio quella di un secondo telefono.</p>
+
+  <h2 id="prima">Non contare solo sul telefono</h2>
+  <p>Il Wi-Fi può cadere, soprattutto con la sala piena. Il suono non si ferma, ma il telefono non risponde più. In replica tieni qualcuno vicino al computer, dove <kbd>Spazio</kbd> funziona sempre.</p>
+</Guide>

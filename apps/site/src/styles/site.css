@@ -1630,3 +1630,531 @@ a.row:hover .row__name {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------- Guides in chapters (site 0.15) ---------- */
+
+.guide {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 720px);
+  gap: 72px;
+  padding-top: 56px;
+}
+
+.guide__nav {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.guide__home {
+  display: block;
+  padding: 0 10px 10px;
+  font-weight: 600;
+}
+
+.guide__nav ol,
+.guide__nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+.guide__nav ol {
+  counter-reset: chapter;
+}
+
+.guide__nav ul {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.guide__nav li a {
+  display: flex;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--text-2);
+}
+
+.guide__nav ol li {
+  counter-increment: chapter;
+}
+
+.guide__nav ol li a::before {
+  content: counter(chapter);
+  flex: none;
+  width: 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 19px;
+  color: var(--text-3);
+}
+
+.guide__nav li a:hover {
+  color: var(--text);
+  background: var(--bar);
+}
+
+.guide__nav a[aria-current="page"] {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--surface-3);
+}
+
+.guide__crumb a:hover {
+  color: var(--text);
+}
+
+.guide__text h1 {
+  margin-top: 14px;
+  font-size: clamp(34px, 5vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.guide__text h2 {
+  margin-top: 56px;
+  font-size: 27px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  text-wrap: balance;
+  scroll-margin-top: 24px;
+}
+
+.guide__text h3 {
+  margin-top: 36px;
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+  scroll-margin-top: 24px;
+}
+
+.guide__text p,
+.guide__text li,
+.guide__text dd {
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.guide__text p {
+  margin-top: 14px;
+}
+
+.guide__text .eyebrow {
+  margin: 0;
+  font-size: 13px;
+}
+
+.guide__text .guide__lead {
+  margin-top: 18px;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.guide__text :is(p, li, dd) a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--text-3);
+}
+
+.guide__text :is(p, li, dd) a:hover {
+  text-decoration-color: currentColor;
+}
+
+.guide__text .points {
+  margin-top: 14px;
+  padding-left: 20px;
+}
+
+.guide__text .points li + li {
+  margin-top: 8px;
+}
+
+.guide__text .points li::marker {
+  color: var(--text-3);
+}
+
+/* A step: what I do and, right under it, what happens. */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin-top: 22px;
+  padding: 0;
+}
+
+.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding: 14px 0 14px 44px;
+  border-top: 1px solid var(--border);
+}
+
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 15px;
+  width: 26px;
+  height: 26px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 26px;
+  text-align: center;
+}
+
+.steps > li > span {
+  display: block;
+  position: relative;
+  margin-top: 4px;
+  padding-left: 26px;
+  color: var(--text-2);
+}
+
+.steps > li > span::before {
+  content: "→" / "";
+  position: absolute;
+  left: 0;
+  color: var(--text-3);
+}
+
+.guide__text kbd {
+  display: inline-block;
+  padding: 0 7px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+.gshot {
+  margin: 22px 0 8px;
+}
+
+.gshot a {
+  display: block;
+}
+
+.gshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.gshot figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.guide__text .callout p {
+  margin-top: 0;
+  font-size: 16px;
+}
+
+.guide__text .callout {
+  margin-top: 24px;
+}
+
+/* A table of choices: the name on the left, what it does on the right. */
+.defs {
+  margin: 20px 0 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.defs > div {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 2px 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.defs dt {
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 600;
+}
+
+.defs dd {
+  margin: 0;
+}
+
+.defs--keys dt {
+  font-weight: 400;
+}
+
+.guide__next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 64px;
+}
+
+.guide__next a {
+  flex: 1 1 240px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.guide__next a:hover {
+  border-color: var(--border-strong);
+}
+
+.guide__next span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.guide__next .is-next {
+  text-align: right;
+}
+
+/* The list of the chapters, on the first page of a guide. */
+.chapters {
+  list-style: none;
+  counter-reset: chapter;
+  margin-top: 40px;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.chapters a {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 5fr) minmax(0, 6fr);
+  gap: 4px 20px;
+  align-items: baseline;
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.chapters a:hover {
+  background: var(--bar);
+}
+
+.chapters li {
+  counter-increment: chapter;
+}
+
+.chapters a::before {
+  content: counter(chapter);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.chapters b {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.chapters span {
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+/* What to look for, on "Something is wrong". */
+.symptoms {
+  list-style: none;
+  margin-top: 24px;
+  padding: 0;
+  columns: 2;
+  column-gap: 32px;
+}
+
+.symptoms li {
+  break-inside: avoid;
+  padding: 5px 0;
+  font-size: 16px;
+}
+
+/* The list to print. */
+.checks {
+  list-style: none;
+  margin-top: 16px;
+  padding: 0;
+}
+
+.checks li {
+  border-top: 1px solid var(--border);
+}
+
+.checks label {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.checks input {
+  width: 20px;
+  height: 20px;
+  margin: 4px 0 0;
+  accent-color: var(--go);
+}
+
+.checks small {
+  display: block;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.guide__print {
+  margin-top: 24px;
+  cursor: pointer;
+}
+
+@media (max-width: 940px) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 32px;
+  }
+
+  .guide__nav {
+    display: none;
+  }
+}
+
+.chapters__note {
+  margin-top: 28px;
+  max-width: 34em;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.chapters__note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chapters--plain a {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+
+.chapters--plain a::before {
+  content: none;
+}
+
+@media (max-width: 640px) {
+  .guide__text h2 {
+    margin-top: 44px;
+    font-size: 24px;
+  }
+
+  .guide__text .guide__lead {
+    font-size: 18px;
+  }
+
+  .steps > li {
+    padding-left: 38px;
+  }
+
+  .defs > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chapters a {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 4px 10px;
+  }
+
+  .chapters span {
+    grid-column: 2;
+  }
+
+  .chapters--plain a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chapters--plain span {
+    grid-column: 1;
+  }
+
+  .symptoms {
+    columns: 1;
+  }
+
+  /* The wide pictures keep a readable size and scroll sideways. */
+  .gshot--wide a {
+    overflow-x: auto;
+  }
+
+  .gshot--wide img {
+    width: 680px;
+    max-width: none;
+  }
+}
+
+@media print {
+  .top,
+  .foot,
+  .guide__nav,
+  .guide__next,
+  .guide__crumb,
+  .guide__print {
+    display: none;
+  }
+
+  .guide {
+    display: block;
+    padding: 0;
+  }
+
+  .guide__text h2 {
+    margin-top: 20px;
+    font-size: 17px;
+    break-after: avoid;
+  }
+
+  .guide__text h1 {
+    font-size: 26px;
+  }
+
+  .checks label {
+    padding: 5px 0;
+  }
+
+  .checks label,
+  .checks small,
+  .guide__text p {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .checks li {
+    break-inside: avoid;
+  }
+
+  .checks input {
+    width: 14px;
+    height: 14px;
+    margin-top: 2px;
+  }
+}

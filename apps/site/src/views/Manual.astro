@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
 import type { AppInfo } from "../lib/apps";
-import { CHROME_PATH, LIGHTS_PATH } from "../config";
+import { LIGHTS_PATH } from "../config";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang, app } = Astro.props as { lang: Lang; app: AppInfo };
@@ -14,8 +14,6 @@ const s = pick(
     title: `Istruzioni di ${app.name}`,
     desc: `Istruzioni dettagliate di ${app.name}.`,
     lead: "La guida completa arriva con la versione 1.",
-    chrome: "Estensione per Chrome",
-    chromeText: "Comandi ogni scheda di Chrome separatamente.",
     ready: "Già pronta",
     lights: "Memorie dinamiche",
     lightsText: "Fai muovere le luci da sole.",
@@ -28,8 +26,6 @@ const s = pick(
     title: `${app.name} instructions`,
     desc: `Detailed instructions for ${app.name}.`,
     lead: "The complete guide arrives with version 1.",
-    chrome: "Chrome extension",
-    chromeText: "Control every Chrome tab separately.",
     ready: "Already here",
     lights: "Dynamic memories",
     lightsText: "Make the lights move by themselves.",
@@ -49,18 +45,6 @@ const s = pick(
       </div>
       <p class="lead">{s.lead}</p>
     </div>
-
-    {
-      app.slug === "diaframma" && (
-        <div class="cards" style="margin-top: 40px">
-          <a class="card" href={lp(lang, CHROME_PATH)}>
-            <span class="card__tag">{s.ready}</span>
-            <span class="card__title">{s.chrome}</span>
-            <span class="card__text">{s.chromeText}</span>
-          </a>
-        </div>
-      )
-    }
 
     {
       app.slug === "granvelo" && (

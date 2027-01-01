@@ -1,0 +1,110 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="qualcosa-non-va">
+  <p class="guide__lead">Cerca ciò che vedi o senti. Prima trovi il rimedio, poi il motivo.</p>
+
+  <ul class="symptoms" data-pagefind-ignore>
+    <li><a href="#niente">Non si sente niente</a></li>
+    <li><a href="#casse">Il suono esce dalle casse sbagliate</a></li>
+    <li><a href="#go">Premo Spazio e non parte niente</a></li>
+    <li><a href="#altra">È partita la traccia sbagliata</a></li>
+    <li><a href="#di-colpo">La musica si ferma di colpo</a></li>
+    <li><a href="#da-sola">Una traccia è partita da sola</a></li>
+    <li><a href="#non-finisce">Un suono non finisce mai</a></li>
+    <li><a href="#insieme">Si sentono due suoni insieme</a></li>
+    <li><a href="#rossa">Una riga è rossa</a></li>
+    <li><a href="#pulsanti">I pulsanti non rispondono</a></li>
+    <li><a href="#piano">Un suono è troppo piano o gracchia</a></li>
+    <li><a href="#telefono">Il telefono non si collega</a></li>
+    <li><a href="#programmi">Non vedo Spotify o il browser</a></li>
+    <li><a href="#lavoro">Ho perso una modifica</a></li>
+  </ul>
+
+  <h2 id="niente">Non si sente niente</h2>
+  <p>Guarda in alto il riquadro della traccia in onda.</p>
+  <ul class="points">
+    <li><b>Il tempo scorre:</b> Diaframma sta suonando. Controlla che le casse siano accese, poi l'elenco <b>Uscita</b>, il volume sotto il pulsante GO e quello di Windows.</li>
+    <li><b>Il tempo è fermo:</b> è in pausa. Premi <kbd>Spazio</kbd> o <kbd>P</kbd>.</li>
+    <li><b>Non c'è nessuna traccia:</b> vedi <a href="#go">Premo Spazio e non parte niente</a>.</li>
+  </ul>
+  <p>Per sapere se il problema è nelle casse o nella traccia, apri <b>Impostazioni → Spettacolo</b> e premi <b>Suona il suono di prova</b>. Se non senti nemmeno quello, il problema è fuori da Diaframma.</p>
+
+  <h2 id="casse">Il suono esce dalle casse sbagliate</h2>
+  <p>Controlla che la scheda audio sia collegata. Poi, nell'elenco <b>Uscita</b>, scegli un'altra voce e di nuovo quella giusta. Se la scaletta è bloccata, prima sbloccala.</p>
+  <p>Quando l'uscita scelta si scollega, Diaframma passa a quella predefinita di Windows per non lasciarti in silenzio. In basso a sinistra leggi sempre da dove esce davvero il suono.</p>
+
+  <h2 id="go">Premo Spazio e non parte niente</h2>
+  <ul class="points">
+    <li><b>Il riquadro accanto al GO è vuoto:</b> nessuna traccia è in <a href="/app/diaframma/istruzioni/tasti-e-parole/#standby">standby</a>. Clicca sul nome di quella che vuoi. Succede a fine scaletta.</li>
+    <li><b>Sei in Console o in Prove:</b> lì <kbd>Spazio</kbd> non è il GO. Torna in <b>Spettacolo</b>.</li>
+    <li><b>È aperta una finestra</b>, per esempio le Impostazioni: chiudila.</li>
+    <li><b>Hai cliccato su un altro programma:</b> i tasti vanno a lui. Clicca sulla finestra di Diaframma, in un punto vuoto.</li>
+  </ul>
+
+  <h2 id="altra">È partita la traccia sbagliata</h2>
+  <p>Premi <kbd>Esc</kbd>: il suono sfuma. Scrivi il numero di quella giusta, premi <kbd>Invio</kbd>, poi <kbd>Spazio</kbd>.</p>
+  <p>Il GO avvia sempre la riga ambra. Di solito lo standby è stato spostato con un clic o con le frecce. Prima del GO guarda il riquadro accanto al pulsante: dice il nome di ciò che sta per partire.</p>
+
+  <h2 id="di-colpo">La musica si ferma di colpo</h2>
+  <ul class="points">
+    <li><b>Si taglia quando dai il GO:</b> la sua uscita è <b>Next</b>. Scegli <b>Crossfade</b> o <b>Fade out</b>.</li>
+    <li><b>Si ferma da sola prima della fine:</b> il segno <b>OUT</b> è troppo presto. Apri la traccia, premi <b>Modifica</b> e spostalo.</li>
+    <li><b>Arriva in fondo e si interrompe male:</b> il file finisce così. Scegli <b>Fade out</b>, e sfumerà prima della fine.</li>
+  </ul>
+  <p>Le uscite sono spiegate in <a href="/app/diaframma/istruzioni/entrate-e-uscite/#scegli">Far entrare e uscire la musica</a>.</p>
+
+  <h2 id="da-sola">Una traccia è partita da sola</h2>
+  <p>Sulla traccia <b>precedente</b> spegni <b>Crossfade</b> o <b>Next</b> sotto <b>Uscita</b>. Se vuoi che sfumi, scegli <b>Fade out</b>.</p>
+  <p>Con quelle due uscite, quando il suono finisce parte subito quello in standby. Te ne accorgi prima: accanto al GO leggi <b>Parte da sola</b>.</p>
+
+  <h2 id="non-finisce">Un suono non finisce mai</h2>
+  <p>Dai il GO per passare al prossimo, o premi <kbd>Esc</kbd> per fermarlo. Poi spegni <b>Loop</b> nella sua riga: è acceso, e il suono si ripete finché non dai il GO.</p>
+
+  <h2 id="insieme">Si sentono due suoni insieme</h2>
+  <ul class="points">
+    <li><b>Per pochi secondi dopo il GO:</b> è la dissolvenza. Accorciala cliccando sui secondi, oppure scegli <b>Next</b> per un taglio netto.</li>
+    <li><b>Di continuo:</b> una riga verde in alto dice se sta suonando qualcosa in Console o in Prove. Premi lì <b>Fade out</b>.</li>
+    <li><b>In ogni passaggio:</b> in <b>Impostazioni → Spettacolo</b> guarda che cosa fa al GO una traccia senza uscita. Se c'è scritto <b>Continuano</b>, scegli <b>Dissolvenza veloce</b>.</li>
+  </ul>
+
+  <h2 id="rossa">Una riga è rossa</h2>
+  <ul class="points">
+    <li><b>File non trovato:</b> premi <b>Cerca i file…</b> e scegli la cartella dove sono i suoni. Il file è stato spostato o rinominato, oppure era su una chiavetta che ora non c'è.</li>
+    <li><b>File non leggibile:</b> prova ad aprirlo con un altro lettore. Se non suona nemmeno lì, è rovinato. Se suona, convertilo in WAV o MP3 e caricalo con <b>Load</b>.</li>
+  </ul>
+  <p>Intanto lo spettacolo può andare avanti: il GO salta le righe rosse.</p>
+
+  <h2 id="pulsanti">I pulsanti non rispondono</h2>
+  <ul class="points">
+    <li><b>In alto leggi «Spettacolo bloccato»:</b> tieni premuto <b>Bloccato</b>, oppure premi <kbd>Ctrl</kbd> <kbd>L</kbd>.</li>
+    <li><b>Sono spenti solo Clear, Delete e Hide di una riga:</b> quella traccia sta suonando. Aspetta che finisca.</li>
+  </ul>
+
+  <h2 id="piano">Un suono è troppo piano o gracchia</h2>
+  <ul class="points">
+    <li><b>Troppo piano:</b> apri la traccia con la freccetta e alza <b>Volume</b>. Per pareggiarle tutte c'è <a href="/app/diaframma/istruzioni/volume-e-tagli/#pareggia">Equalizza i volumi</a>.</li>
+    <li><b>Gracchia:</b> abbassa <b>Volume</b> sulla traccia e riporta a zero i punti alti dell'equalizzatore. Poi alza le casse. Se gracchia anche a volume basso, il difetto è nel file o nelle casse.</li>
+  </ul>
+
+  <h2 id="telefono">Il telefono non si collega</h2>
+  <ol class="steps">
+    <li>Controlla che telefono e computer siano sullo stesso Wi-Fi.<span>Con i dati mobili il telefono non vede il computer.</span></li>
+    <li>In Diaframma spegni e riaccendi il telecomando, poi inquadra di nuovo il QR.<span>Il codice di ieri non vale più: ne nasce uno nuovo a ogni accensione.</span></li>
+    <li>Se non basta, in Windows apri <b>Consenti app tramite firewall</b> e metti la spunta a Diaframma sulle reti private.<span>La prima volta Windows lo chiede da solo. Se avevi risposto di no, si cambia qui.</span></li>
+  </ol>
+  <p>Alcune reti di teatri e alberghi impediscono ai dispositivi di parlarsi. In quel caso usa il Wi-Fi creato da un telefono.</p>
+
+  <h2 id="programmi">Non vedo Spotify o il browser in Prove</h2>
+  <p>Fai partire un suono in quel programma: compare quando suona. Di un browser vedi solo l'ultima scheda. Per averle tutte serve <a href="/app/diaframma/estensione-chrome/">l'estensione per Chrome</a>.</p>
+
+  <h2 id="lavoro">Ho perso una modifica</h2>
+  <ul class="points">
+    <li><b>L'hai appena fatta:</b> premi <kbd>Ctrl</kbd> <kbd>Z</kbd>.</li>
+    <li><b>È di ieri o più vecchia:</b> apri <b>File → Versioni…</b> e cerca una copia precedente. <a href="/app/diaframma/istruzioni/versioni/#torna">Ecco come tornare indietro</a>.</li>
+  </ul>
+
+  <h2 id="altro">Non è nell'elenco?</h2>
+  <p>Chiudi e riapri Diaframma: la scaletta torna com'era. Poi <a href="https://github.com/tommi-tr/theatre-suite/issues/new">segnala il problema</a>, dicendo che cosa stavi facendo e che cosa hai sentito.</p>
+</Guide>

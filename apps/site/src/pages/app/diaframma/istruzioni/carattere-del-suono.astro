@@ -1,0 +1,48 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="carattere-del-suono">
+  <p class="guide__lead">Una voce al telefono, una radio degli anni Quaranta, una festa dietro la porta: parti dal tuo file e scegli un suono già pronto.</p>
+
+  <h2 id="pronti">Scegli un suono pronto</h2>
+  <ol class="steps">
+    <li>Fai partire la traccia.<span>Così senti ogni cambiamento mentre lo fai.</span></li>
+    <li>Nella riga premi <b>EQ</b>.<span>Si apre l'equalizzatore, con i suoni pronti in alto.</span></li>
+    <li>Premi <b>Stanza accanto</b>.<span>La musica diventa lontana e ovattata, come attraverso un muro.</span></li>
+    <li>Premi <b>Normale</b>.<span>Il suono torna quello del file.</span></li>
+  </ol>
+  <Shot name="carattere-pannello" alt="Il pannello dell'equalizzatore: i suoni pronti in alto con Stanza accanto scelto, la curva con cinque punti, sotto Eco, Distorsione e Mono." />
+  <p>Quando scegli un suono, il pulsante <b>EQ</b> della riga ne prende il nome. Così, scorrendo la scaletta, vedi quali tracce sono cambiate.</p>
+
+  <h2 id="quale">Quale scegliere</h2>
+  <dl class="defs">
+    <div><dt>Telefono</dt><dd>Una voce in cornetta: niente bassi e niente alti.</dd></div>
+    <div><dt>Vecchia radio</dt><dd>Un annuncio o una canzone d'epoca.</dd></div>
+    <div><dt>Stanza accanto</dt><dd>Una festa o una lite dietro la porta.</dd></div>
+    <div><dt>All'aperto</dt><dd>Un suono in uno spazio aperto.</dd></div>
+    <div><dt>Sott'acqua</dt><dd>Un ricordo, uno svenimento, un sogno.</dd></div>
+    <div><dt>Salone</dt><dd>Una sala grande che risuona.</dd></div>
+    <div><dt>Voce chiara</dt><dd>Una registrazione parlata che si capisce poco.</dd></div>
+    <div><dt>Meno bassi</dt><dd>Un suono che rimbomba nelle casse.</dd></div>
+  </dl>
+
+  <h2 id="porta">Esempio: si apre la porta</h2>
+  <p>Il coro canta nel palazzo. Quando la porta si apre, la musica diventa piena.</p>
+  <ol class="steps">
+    <li>Premi <b>Duplicate</b> sulla traccia del coro.<span>Hai due righe uguali, una sotto l'altra.</span></li>
+    <li>Sulla prima scegli <b>Stanza accanto</b>. Sulla seconda lascia <b>Normale</b>.<span>La prima è la musica oltre la porta, la seconda quella nella stanza.</span></li>
+    <li>Sulla prima scegli l'uscita <b>Crossfade</b> e scrivi <b>1</b> secondo.<span>Al GO, mentre l'attore apre, la musica ovattata lascia il posto a quella piena.</span></li>
+  </ol>
+  <p>La seconda traccia riparte dall'inizio del file. Se la musica deve proseguire dallo stesso punto, sposta il suo inizio con <a href="/app/diaframma/istruzioni/volume-e-tagli/#taglia">IN</a>, all'incirca dove arriva di solito la scena.</p>
+
+  <h2 id="mano">Regola a mano</h2>
+  <ul class="points">
+    <li>I cinque punti della curva vanno dai suoni gravi, a sinistra, agli acuti, a destra. Trascina un punto in su per rinforzare quella parte, in giù per toglierla. Con un doppio clic torna a zero.</li>
+    <li>Trascina i due bordi verso l'interno per togliere del tutto i bassi o gli alti.</li>
+    <li><b>Eco</b> fa risuonare, <b>Distorsione</b> sporca il suono, <b>Mono</b> manda la stessa cosa a destra e a sinistra.</li>
+  </ul>
+  <p>Per riusare un suono tuo premi <b>Salva questo suono</b> e dagli un nome: lo trovi accanto a quelli pronti, in tutte le tracce. L'elenco dei tuoi suoni resta su questo computer. Le tracce che lo usano, invece, suonano uguale anche altrove.</p>
+  <p>Alzare molto i punti può far gracchiare il suono. Se succede, abbassa il volume della traccia.</p>
+</Guide>

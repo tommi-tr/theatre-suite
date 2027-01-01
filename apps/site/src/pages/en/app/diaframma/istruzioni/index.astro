@@ -1,0 +1,25 @@
+---
+import Base from "../../../../../layouts/Base.astro";
+import AppLogo from "../../../../../components/AppLogo.astro";
+import { APPS } from "../../../../../lib/apps";
+import { CHROME_PATH } from "../../../../../config";
+import { lp } from "../../../../../i18n";
+import { GUIDE_PATH } from "../../../../../guide/diaframma";
+
+const app = APPS.find((a) => a.slug === "diaframma")!;
+---
+
+<Base lang="en" title="Diaframma guide" description="The guide of Diaframma is in Italian for now." current="guide">
+  <div class="wrap">
+    <div class="pagehead">
+      <div class="eyebrow"><a href={lp("en", "/guide/")}>Guides</a></div>
+      <div class="apphead">
+        <AppLogo app={app} size={56} />
+        <h1 class="title">Diaframma guide</h1>
+      </div>
+      <p class="lead">For now the guide is only in Italian. The English version comes next. The pictures may help you already.</p>
+      <p style="margin-top: 28px"><a class="btn btn--dark" href={GUIDE_PATH} hreflang="it">Open the guide in Italian</a></p>
+      <a class="more" href={lp("en", CHROME_PATH)}>Diaframma extension for Chrome, in English →</a>
+    </div>
+  </div>
+</Base>

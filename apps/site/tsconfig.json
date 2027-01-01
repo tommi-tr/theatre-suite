@@ -5,5 +5,5 @@
     "jsxImportSource": "preact"
   },
   "include": [".astro/types.d.ts", "src/**/*", "scripts/**/*"],
-  "exclude": ["dist", ".vercel", "node_modules"]
+  "exclude": ["scripts/guide-shots", "dist", ".vercel", "node_modules"]
 }

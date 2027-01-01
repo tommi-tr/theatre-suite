@@ -1,0 +1,48 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="primi-suoni">
+  <p class="guide__lead">In pochi minuti carichi tre suoni, li fai partire uno dopo l'altro e li fermi. È il gesto che farai per tutto lo spettacolo.</p>
+  <p>Ti servono tre file audio qualsiasi, per esempio tre canzoni, e le casse accese a volume basso. Qui usiamo i primi tre suoni di <i>Antigone</i>.</p>
+
+  <h2 id="carica">Carica i tre file</h2>
+  <p>Alla prima apertura la scaletta ha tre righe vuote.</p>
+  <Shot name="suoni-vuota" alt="Una riga vuota con la scritta «Trascina qui un file audio, oppure» e il pulsante Carica file." />
+  <ol class="steps">
+    <li>Nella prima riga premi <b>Carica file</b>.<span>Si apre la finestra di Windows per scegliere i file.</span></li>
+    <li>Seleziona i tre file tenendo premuto <kbd>Ctrl</kbd>, poi premi <b>Apri</b>.<span>Le tre righe si riempiono. Ogni riga mostra il nome, la durata e il disegno del suono.</span></li>
+  </ol>
+  <Shot name="suoni-caricati" alt="Tre righe piene: Ingresso del coro, con il bordo ambra e la scritta ATTENZIONE, poi Vento sulla pianura e Tamburi di guerra." />
+  <p>La prima riga è diventata ambra: è <b>in standby</b>, cioè è la prossima a partire.</p>
+  <div class="callout"><p>Nell'app, per ora, al posto di «standby» leggi <b>ATTENZIONE</b>. È la stessa cosa. In teatro si dice standby, e un prossimo aggiornamento userà questa parola.</p></div>
+
+  <h2 id="go">Dai il GO</h2>
+  <ol class="steps">
+    <li>Premi <kbd>Spazio</kbd>.<span>Senti il primo suono. La sua riga diventa verde: è <b>in onda</b>. Lo standby passa alla seconda riga.</span></li>
+    <li>Aspetta qualche secondo e premi di nuovo <kbd>Spazio</kbd>.<span>Il secondo suono parte subito. Il primo si abbassa e sparisce in un secondo e mezzo.</span></li>
+    <li>Premi <kbd>Spazio</kbd> una terza volta.<span>Parte il terzo suono. In alto, accanto al GO, lo standby è vuoto: la scaletta è finita.</span></li>
+  </ol>
+  <Shot name="suoni-secondo" alt="Dopo il secondo GO: Ingresso del coro è IN USCITA, Vento sulla pianura è IN ONDA, Tamburi di guerra è in ATTENZIONE." caption="Subito dopo il secondo GO: il primo suono sta uscendo, il secondo è in onda, il terzo è in standby." />
+  <p>Il grande pulsante verde <b>GO</b>, in alto a destra, fa la stessa cosa di <kbd>Spazio</kbd>.</p>
+  <Shot name="suoni-go" alt="La barra in alto: Ingresso del coro in onda da 12 secondi, Dissolvenza veloce al GO, Vento sulla pianura in ATTENZIONE, il pulsante verde GO." caption="Dopo il primo GO. Da sinistra: che cosa suona, come finirà, che cosa parte dopo, il GO." />
+
+  <h2 id="ferma">Ferma tutto</h2>
+  <ol class="steps">
+    <li>Mentre un suono va, premi <kbd>P</kbd>.<span>Il suono si ferma dov'è. Sul pulsante GO leggi <b>Riprendi</b>.</span></li>
+    <li>Premi <kbd>Spazio</kbd>.<span>Il suono riprende da quel punto. In questo caso il GO non fa partire la traccia successiva.</span></li>
+    <li>Premi <kbd>Esc</kbd>.<span>Il suono si abbassa e finisce in un secondo e mezzo.</span></li>
+  </ol>
+  <p>Se serve silenzio all'istante, premi <kbd>Esc</kbd> due volte di seguito.</p>
+
+  <h2 id="ricominciare">Ricomincia da capo</h2>
+  <ol class="steps">
+    <li>Clicca sul nome della prima traccia.<span>La riga torna ambra: è di nuovo in standby.</span></li>
+    <li>Premi <kbd>Spazio</kbd>.<span>Riparte il primo suono, dall'inizio.</span></li>
+  </ol>
+
+  <h2 id="idea">Il GO fa una cosa sola</h2>
+  <p>Il GO avvia la traccia in standby, qualunque sia. Cliccare su una riga non fa partire niente: decide soltanto che cosa partirà.</p>
+  <p>Per questo, se in scena cambia l'ordine, cambi lo standby e il gesto resta lo stesso. Prima di ogni GO guarda la riga ambra: è quello che stai per sentire.</p>
+</Guide>

@@ -1,6 +1,11 @@
 # Guida di Diaframma: idee e indice
 
-Approvati da Tommaso il 1/1/2027. Le regole di scrittura sono in `docs/site/16_scrivere_le_guide.md`. Stato: **da scrivere**.
+Approvati da Tommaso il 1/1/2027. Le regole di scrittura sono in `docs/site/16_scrivere_le_guide.md`. Stato: **scritta e online in italiano** dal 1/1/2027 (sito 0.15.0), da leggere e provare.
+
+## Dove sta e come si aggiorna
+- Pagine: `apps/site/src/pages/app/diaframma/istruzioni/`, una per capitolo; elenco, titoli e ordine in `apps/site/src/guide/diaframma.ts`. In inglese c'è solo l'avviso che porta all'italiano.
+- Schermate: `node scripts/guide-shots/shots.mjs` da `apps/site` le rifà tutte in pochi secondi (con un nome, solo quelle: `shots.mjs telefono`). Apre l'interfaccia vera di Diaframma con un motore audio finto (`fake-native.ts`) e una scaletta di *Antigone*: l'app non viene modificata.
+- Quando l'app cambia: rifare le schermate, guardarle, correggere il testo del capitolo.
 
 ## Le quattro idee
 1. **Il GO fa una cosa sola**: avvia la traccia in standby. Quindi, se cambia l'ordine, cambi lo standby e non il gesto.
@@ -25,8 +30,7 @@ Approvati da Tommaso il 1/1/2027. Le regole di scrittura sono in `docs/site/16_s
 
 In fondo: **Prima di andare in scena**, **Qualcosa non va**, **Tasti e parole**.
 
-## Da sapere prima di scrivere
+## Da sapere
 - **"Standby"**: l'app dice ancora "attenzione" (`src/i18n/it.ts`, testi inglesi e pagina del telefono `src-tauri/src/remote/phone.html`). **La guida non aspetta** (deciso da Tommaso il 1/1/2027): usa "standby" e va online subito. Finché l'app non cambia, alla prima comparsa una nota breve dice che nell'app si legge ancora "Attenzione"; la nota si toglie, e le schermate si rifanno, quando esce la versione con "standby".
 - La guida interna (`GuideDialog.tsx`) dice "premi Add track", ma il pulsante si chiama "Aggiungi traccia".
-- Schermate: `/?demo&lang=it`, con `&mode=console` o `&mode=rehearsal`, `&decks=4`, `&theme=light`. I nomi delle tracce di prova non vengono ancora da *Antigone* su `main`: controllare il ramo `claude/demo-classici`.
 - Il suono non si sente nella versione dimostrativa: i capitoli 2, 4, 6, 7, 8 e 9 li segue Tommaso su Windows con le casse accese (e un telefono per il 7).
