@@ -1,0 +1,55 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="scena">
+  <p>In teatro il proiettore è spesso di lato, e si proietta su una porta, un lenzuolo o una parete con una finestra. Qui fai combaciare l'immagine con ciò che c'è davvero.</p>
+  <p>Prima sistema il proiettore con le sue rotelle, poi apri <b>Proiettori e schermi</b> con il pulsante in alto e accendi <b>Griglia di prova</b>. Ogni modifica si vede subito in sala.</p>
+
+  <h2 id="angoli">Raddrizza l'immagine</h2>
+  <ol class="steps">
+    <li>Sotto il riquadro scegli <b>Angoli</b>.<span>Ai quattro angoli compaiono dei pallini.</span></li>
+    <li>Trascina ogni pallino guardando la scena, finché l'angolo della griglia non cade sull'angolo del fondale.<span>L'immagine si deforma nel riquadro e torna dritta sul fondale.</span></li>
+    <li>Per l'ultimo ritocco clicca su un pallino e usa le frecce della tastiera.<span>Si muove pochissimo alla volta. Con <kbd>Maiusc</kbd> si muove di più.</span></li>
+  </ol>
+  <Shot name="scena-angoli" alt="La griglia di prova deformata, con i quattro angoli spostati verso l'interno." caption="Il proiettore è di lato: gli angoli spostati lo correggono." />
+  <p>Con <b>Quadro intero</b> torni all'immagine di partenza. Attento: toglie anche le maschere e i bordi sfumati.</p>
+
+  <h2 id="maschere">Tieni nera una parte</h2>
+  <p>Una <b>maschera</b> è una zona che resta sempre nera. Serve perché la luce non finisca su una quinta, su una scala o sulla faccia di chi sta seduto davanti.</p>
+  <ol class="steps">
+    <li>Scegli <b>Maschere</b> e premi <b>+ Maschera</b>.<span>Compare una fascia nera in basso.</span></li>
+    <li>Trascina i punti finché non copre ciò che vuoi. Con un doppio clic su un lato ne aggiungi uno, con il tasto destro lo togli.<span>La zona diventa nera anche in sala.</span></li>
+  </ol>
+  <Shot name="scena-maschere" alt="Una maschera con sei punti copre la parte in basso a sinistra della griglia." caption="Una maschera che segue il profilo di una scala." />
+  <p>Con <b>Maschera 1 · sfumata</b>, a destra, il suo bordo diventa morbido. Con <b>Bordi sfumati</b> ammorbidisci i lati dell'immagine intera, così il rettangolo del proiettore si nota meno.</p>
+
+  <h2 id="dietro">Proietta da dietro</h2>
+  <p>Se il proiettore è dietro il telo, il pubblico vede l'immagine al contrario. Accendi <b>Da dietro</b> e le scritte tornano leggibili. Se il proiettore è appeso a testa in giù, in <b>Rotazione</b> scegli <b>180°</b>.</p>
+
+  <h2 id="luminosita">Abbassa la luce del proiettore</h2>
+  <p>In una scena buia anche un'immagine scura può fare troppa luce. Il cursore <b>Luminosità</b> abbassa tutto ciò che va su quello schermo, senza toccare i colori dei singoli passi.</p>
+
+  <h2 id="due">Usa due proiettori</h2>
+  <ol class="steps">
+    <li>In <b>Proiettori e schermi</b> premi <b>+ Schermo</b>.<span>Nell'elenco a sinistra ora ci sono <b>Schermo 1</b> e <b>Schermo 2</b>.</span></li>
+    <li>Per ognuno scegli il <b>Monitor</b> e, se vuoi, scrivi un nome, per esempio <i>Parete sinistra</i>. Poi premi <b>Apri lo schermo</b>.<span>I due proiettori mostrano la stessa cosa.</span></li>
+    <li>In <b>Prepara</b> seleziona un passo che deve andare su uno solo, apri <b>Dove</b> e togli la spunta all'altro.<span>A quel GO cambia un solo schermo. L'altro resta com'è.</span></li>
+  </ol>
+  <Shot name="scena-elenco" alt="L'elenco degli schermi: Schermo 1, Schermo 2, Monitor di scena, e i pulsanti per aggiungerne altri." />
+  <Shot name="scena-dove" alt="Il riquadro Dove con «Su quali schermi»: Schermo 1 senza spunta, Schermo 2 con la spunta." />
+  <p>Ogni schermo ha i suoi angoli e le sue maschere. Il computer deve avere un'uscita video per ogni proiettore, oltre al tuo monitor.</p>
+
+  <h2 id="monitor">Dai un monitor a chi è in scena</h2>
+  <p>Il <b>monitor di scena</b> non è per il pubblico: sta dietro le quinte, o per terra davanti agli attori. Mostra che cosa c'è sullo schermo, le note, che cosa viene dopo, il tempo che manca e l'ora.</p>
+  <ol class="steps">
+    <li>Collega il monitor e in <b>Proiettori e schermi</b> premi <b>+ Monitor di scena</b>.</li>
+    <li>In <b>Monitor</b> scegli quello giusto e premi <b>Apri lo schermo</b>.<span>Da ora segue lo spettacolo da solo.</span></li>
+  </ol>
+  <Shot name="scena-monitor" alt="Il monitor di scena: l'ora in alto, ADESSO Tramonto su Tebe con la sua nota, DOPO la prima battuta dei sopratitoli." caption="Ciò che leggono gli attori." />
+  <div class="callout"><p>Qui le note si leggono: se usi il monitor di scena, scrivi solo ciò che gli attori possono vedere.</p></div>
+
+  <h2 id="limiti">Che cosa non fa</h2>
+  <p>Video non proietta su superfici curve, come una colonna, e non unisce due proiettori in un'unica grande immagine.</p>
+</Guide>

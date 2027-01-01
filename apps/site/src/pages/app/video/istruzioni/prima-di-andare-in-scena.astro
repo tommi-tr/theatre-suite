@@ -1,0 +1,53 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="prima-di-andare-in-scena">
+  <p>Da fare nell'ordine, prima che entri il pubblico.</p>
+  <button class="btn btn--dark guide__print" type="button" data-print>Stampa la lista</button>
+
+  <h2 id="computer">Il computer</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Il caricatore è collegato.</span></label></li>
+    <li><label><input type="checkbox" /><span>Le notifiche di Windows sono spente.<small>Attiva «Non disturbare».</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Gli altri programmi sono chiusi.<small>Browser, posta, lettori video.</small></span></label></li>
+  </ul>
+
+  <h2 id="proiettore">Il proiettore</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>È acceso e collegato, e in Windows è scelto <b>Estendi</b>.<small>Tasto Windows e P.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>La finestra di Video è sul tuo monitor.</span></label></li>
+    <li><label><input type="checkbox" /><span>La griglia di prova si vede tutta, a fuoco, e combacia con la scena.</span></label></li>
+    <li><label><input type="checkbox" /><span>La griglia è spenta.</span></label></li>
+  </ul>
+
+  <h2 id="suono">Il suono dei video</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>In Windows sono scelte le casse dello spettacolo, non il proiettore.</span></label></li>
+    <li><label><input type="checkbox" /><span>Hai ascoltato in sala il video più forte.</span></label></li>
+  </ul>
+
+  <h2 id="spettacolo">Lo spettacolo</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>È aperto il file di stasera.<small>Il nome è in alto a sinistra.</small></span></label></li>
+    <li><label><input type="checkbox" /><span><b>Controlla tutto</b> dice «È tutto a posto».<small>In Prepara, in basso a destra.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>I passi grigi sono quelli che vuoi saltare.</span></label></li>
+    <li><label><input type="checkbox" /><span>Hai scelto il tappo e l'hai provato.<small>In Show, tasto T. Poi di nuovo T per toglierlo.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Lo spettacolo è salvato.</span></label></li>
+  </ul>
+
+  <h2 id="via">Pronti</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Se usi un telecomando: il pulsante avanti dà il GO.</span></label></li>
+    <li><label><input type="checkbox" /><span>Sei in <b>Show</b> e hai premuto <b>Dall'inizio</b>: lo schermo è nero.</span></label></li>
+    <li><label><input type="checkbox" /><span>Il primo passo è in standby: ha il bordo ambra.</span></label></li>
+    <li><label><input type="checkbox" /><span>I clic sono bloccati.<small>Lucchetto in alto, oppure Ctrl L.</small></span></label></li>
+  </ul>
+
+  <p>I passi sono spiegati in <a href="/app/video/istruzioni/sera-dello-spettacolo/">La sera dello spettacolo</a>. Le spunte non vengono salvate: a ogni replica riparti da capo.</p>
+  <p data-pagefind-ignore>Se conduci con Cue, usa <a href="/app/cue/istruzioni/prima-di-andare-in-scena/">la lista di Cue</a>.</p>
+
+  <script>
+    document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
+  </script>
+</Guide>

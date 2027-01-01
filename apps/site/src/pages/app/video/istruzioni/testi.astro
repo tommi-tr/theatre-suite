@@ -1,0 +1,56 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="testi">
+  <p>I testi compaiono sopra l'immagine in scena, che resta dov'è.</p>
+
+  <h2 id="incolla">Aggiungi i sopratitoli</h2>
+  <p>I <b>sopratitoli</b> sono le battute proiettate mentre gli attori parlano: servono per uno spettacolo in un'altra lingua o per chi non sente bene.</p>
+  <ol class="steps">
+    <li>In <b>Prepara</b> seleziona il passo su cui devono comparire, poi premi <b>Testi</b>.<span>Si apre una finestra con un foglio vuoto.</span></li>
+    <li>Incolla le battute, una per riga.<span>In basso leggi quanti passi nasceranno.</span></li>
+    <li>Premi <b>Aggiungi allo spettacolo</b>.<span>Nell'elenco compare un gruppo con un passo per ogni battuta.</span></li>
+  </ol>
+  <Shot name="testi-finestra" alt="La finestra Sopratitoli e testi con cinque righe incollate, una delle quali è solo un trattino, e le scelte «Un passo per ogni riga», «Sopratitoli» e «Alla fine togli il testo»." caption="Antigone recitata in italiano, con i sopratitoli in inglese." />
+  <Shot name="testi-scena" alt="Il tramonto con un sopratitolo in basso, su due righe." caption="Una battuta in scena, sopra il video del tramonto." />
+  <p>In Show ogni GO mostra la battuta successiva al posto della precedente.</p>
+
+  <h2 id="due-righe">Una battuta su due righe</h2>
+  <p>Scegli <b>Per ogni paragrafo</b> e lascia una riga vuota tra una battuta e l'altra. Le righe attaccate restano insieme nello stesso passo.</p>
+
+  <h2 id="togli">Togli il testo al momento giusto</h2>
+  <ul class="points">
+    <li><b>Durante una pausa:</b> tra due battute scrivi una riga con solo un trattino. A quel GO il testo sparisce, al successivo torna.</li>
+    <li><b>Alla fine:</b> lascia acceso <b>Alla fine togli il testo</b>. Si aggiunge un passo vuoto che pulisce lo schermo.</li>
+    <li><b>Quando cambia il fondale:</b> non devi fare niente, il testo va via da solo. Se invece deve restare, seleziona il nuovo fondale e in <b>Dove</b> accendi <b>Lascia ciò che è sopra</b>.</li>
+  </ul>
+
+  <h2 id="correggi">Correggi una battuta</h2>
+  <p>Seleziona il suo passo: a destra, sotto <b>Testo</b>, la riscrivi. Per aggiungere una battuta in mezzo seleziona quella prima, premi <b>Testi</b> e scrivila. In questo caso spegni <b>Alla fine togli il testo</b>.</p>
+
+  <h2 id="stile">Cambia carattere e grandezza</h2>
+  <p>Uno <b>stile</b> raccoglie carattere, grandezza, colore e posizione. Ce ne sono due pronti: <b>Sopratitoli</b>, piccolo e in basso, e <b>Titolo</b>, grande e al centro.</p>
+  <ol class="steps">
+    <li>Seleziona un sopratitolo e, a destra, premi il pulsante con i cursori accanto a <b>Stile</b>.<span>Si aprono le regolazioni.</span></li>
+    <li>Cambia ciò che ti serve, per esempio <b>Grandezza</b>.<span>Cambiano tutti i passi con quello stile. Così non devi regolarli uno per uno.</span></li>
+  </ol>
+  <Shot name="testi-stile" alt="Le regolazioni dello stile Sopratitoli: nome, carattere, grandezza, spessore, colore, posto, righe, distanza dal bordo, fascia scura, ombra e il pulsante «Nuovo stile da questo»." />
+  <p>Se un testo si legge male su un'immagine chiara, alza <b>Fascia scura dietro</b>. Se vuoi cambiarne uno solo premi <b>Nuovo stile da questo</b>: quel passo avrà uno stile suo.</p>
+  <p>Prova la grandezza in sala, dall'ultima fila.</p>
+
+  <h2 id="titolo">Aggiungi un titolo</h2>
+  <p>Premi <b>Altro → Titolo</b> e scrivi il testo a destra. Compare grande, al centro, sopra ciò che è in scena. Per averlo su uno schermo tutto nero metti prima un passo <b>Nero</b>.</p>
+  <Shot name="testi-altro" alt="Il menu del pulsante Altro: Titolo, Sequenza di immagini, Nero, Colore, Timer o orologio, Telecamera." caption="Il pulsante Altro raccoglie anche nero, colore, timer e telecamera." />
+
+  <h2 id="timer">Mostra un conto alla rovescia</h2>
+  <p>È utile nell'intervallo, per dire quanto manca.</p>
+  <ol class="steps">
+    <li>Premi <b>Altro → Timer o orologio</b>.<span>Compare un passo con 15 minuti.</span></li>
+    <li>A destra, in <b>Da</b>, scrivi il tempo in minuti e secondi, per esempio <i>10:00</i>.</li>
+    <li>In Show dai il GO.<span>Il conto comincia in quel momento, sopra l'immagine in scena.</span></li>
+  </ol>
+  <Shot name="testi-timer" alt="Le regolazioni del timer: Conto alla rovescia, Cronometro o Orologio, il tempo di partenza 15:00 e lo stile." />
+  <p>Con <b>Cronometro</b> il tempo sale da zero, con <b>Orologio</b> vedi l'ora.</p>
+</Guide>

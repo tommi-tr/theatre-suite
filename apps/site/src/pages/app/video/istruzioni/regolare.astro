@@ -1,0 +1,77 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="regolare">
+  <p>Le regolazioni sono a destra, in <b>Prepara</b>, e valgono per il passo selezionato. I tuoi file originali non cambiano.</p>
+
+  <h2 id="posizione">Sposta e ingrandisci</h2>
+  <ol class="steps">
+    <li>Seleziona un'immagine o un video.</li>
+    <li>Nell'anteprima trascinalo dove vuoi e gira la rotella del mouse.<span>L'immagine si sposta e cambia grandezza. È già così che la vedrà il pubblico.</span></li>
+  </ol>
+  <p>Per essere più precisi apri <b>Posizione e taglio</b>, a destra.</p>
+  <Shot name="regolare-posizione" alt="Il riquadro Posizione e taglio: Intera, Riempi o Allarga, poi grandezza, posizione, rotazione, opacità, specchio e taglio dei bordi." />
+  <p>La prima scelta dice che cosa fare se l'immagine ha una forma diversa dallo schermo.</p>
+  <dl class="defs">
+    <div><dt>Intera</dt><dd>Si vede tutta, con due fasce nere ai lati.</dd></div>
+    <div><dt>Riempi</dt><dd>Copre tutto lo schermo, e i bordi che avanzano si perdono.</dd></div>
+    <div><dt>Allarga</dt><dd>Copre tutto lo schermo senza perdere niente, ma si deforma.</dd></div>
+  </dl>
+  <p>Con <b>Taglia i bordi</b> togli ciò che non deve vedersi, per esempio una scritta in un angolo. Un doppio clic su un cursore lo riporta al suo valore normale, <b>Com'era</b> li riporta tutti.</p>
+
+  <h2 id="colori">Correggi i colori</h2>
+  <p>In sala i colori sono diversi da quelli del tuo monitor, perché cambiano con il proiettore e con le luci di scena. Quindi regolali lì.</p>
+  <ol class="steps">
+    <li>Apri <b>Colori</b> e, in <b>Cambia</b>, scegli <b>Tutti</b> o <b>Solo questo</b>.<span>Con <b>Tutti</b> correggi insieme tutte le immagini e i video, tranne quelli che hanno già colori propri.</span></li>
+    <li>Muovi i cursori.<span>L'anteprima cambia subito.</span></li>
+  </ol>
+  <Shot name="regolare-colori" alt="Il riquadro Colori: Cambia Tutti o Solo questo, poi luminosità, contrasto, freddo–caldo e saturazione." />
+
+  <h2 id="video">Taglia un video</h2>
+  <ol class="steps">
+    <li>Seleziona il video. A destra, sotto la sua immagine, c'è una barra con due maniglie.</li>
+    <li>Trascina quella di sinistra dove deve cominciare e quella di destra dove deve finire.<span>L'immagine segue la maniglia. Il pubblico vedrà solo la parte in mezzo.</span></li>
+    <li>In <b>Alla fine</b> scegli che cosa succede quando finisce.<span>Lo vedrai al prossimo <b>Prova</b>, o in Show.</span></li>
+  </ol>
+  <Shot name="regolare-video" alt="Il riquadro Video: il fotogramma, la barra con le due maniglie, inizio e fine, che cosa succede alla fine, volume, velocità e dissolvenze." />
+  <dl class="defs">
+    <div><dt>Resta ferma</dt><dd>L'ultima immagine rimane sullo schermo fino al GO.</dd></div>
+    <div><dt>Nero</dt><dd>Lo schermo si spegne.</dd></div>
+    <div><dt>Da capo</dt><dd>Il video ricomincia finché non dai il GO. Serve per un fondale che si muove, come il mare o un tramonto.</dd></div>
+  </dl>
+
+  <h2 id="volume">Volume e dissolvenza</h2>
+  <p><b>Volume</b> vale per questo video soltanto. Se il suono non ti serve, portalo a zero. In <b>Fade in – out</b> scrivi in quanti secondi il suono sale all'inizio e scende alla fine. Se alla fine hai scelto <b>Nero</b>, sfuma anche l'immagine.</p>
+
+  <h2 id="sostituisci">Cambia il file e tieni le regolazioni</h2>
+  <p>È arrivata una foto migliore? Seleziona il passo e premi <b>Sostituisci…</b> Posizione, colori e transizione restano. In un video si azzerano solo l'inizio e la fine.</p>
+
+  <h2 id="sopra">Metti un'immagine sopra un'altra</h2>
+  <p>Creonte legge l'editto, e il foglio deve comparire davanti alla reggia.</p>
+  <ol class="steps">
+    <li>Metti l'immagine dell'editto subito dopo quella della reggia e selezionala.</li>
+    <li>A destra apri <b>Dove</b> e scegli <b>Sopra</b>.<span>Nell'anteprima la reggia torna a vedersi, dietro.</span></li>
+    <li>Rimpicciolisci l'editto con la rotella e trascinalo al suo posto.</li>
+    <li>In Show dai i due GO.<span>Al primo compare la reggia, al secondo il foglio davanti.</span></li>
+  </ol>
+  <Shot name="regolare-livello" alt="Il riquadro Dove con il livello Sopra scelto e la frase «Va sopra lo sfondo, che resta dov'è»." />
+  <Shot name="regolare-sopra" alt="Il foglio dell'editto, piccolo e inclinato, davanti alla reggia di Tebe." caption="L'editto sopra la reggia." />
+  <p>Se il foglio ha un bordo che non vuoi vedere, usa un'immagine PNG con lo sfondo trasparente.</p>
+
+  <h2 id="idea">Tre livelli, uno sull'altro</h2>
+  <p>Lo schermo ha tre livelli: lo <b>Sfondo</b>, ciò che sta <b>Sopra</b> e il <b>Testo</b>. Ognuno tiene una cosa alla volta. Sono solo tre perché durante lo spettacolo deve essere facile capire che cosa c'è sullo schermo.</p>
+  <p>Un nuovo sfondo toglie ciò che ha sopra. Quindi, quando cambia la scena, il foglio e i sopratitoli spariscono da soli e non devi ricordartene.</p>
+  <p>Per togliere solo il foglio e tenere la reggia, aggiungi un passo <b>Altro → Nero</b> e in <b>Dove</b> scegli <b>Sopra</b>. A quel GO il foglio va via e lo sfondo resta.</p>
+
+  <h2 id="colore">Uno sfondo di un solo colore</h2>
+  <p>Premi <b>Altro → Colore</b> e scegli la tinta a destra. Con <b>Sfumato</b> i colori diventano due: è un modo veloce per fare un cielo.</p>
+
+  <h2 id="telecamera">Mostra una telecamera</h2>
+  <ol class="steps">
+    <li>Collega una webcam, oppure una videocamera con una chiavetta di acquisizione HDMI.<span>È una chiavetta USB in cui entra il cavo HDMI della videocamera.</span></li>
+    <li>Premi <b>Altro → Telecamera</b> e, in <b>Quale</b>, scegli quella giusta.<span>Nell'anteprima vedi la ripresa.</span></li>
+  </ol>
+  <p>La sposti e la tagli come un'immagine. Il suo suono non si usa.</p>
+</Guide>
