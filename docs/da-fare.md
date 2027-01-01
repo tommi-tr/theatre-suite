@@ -54,3 +54,5 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Schermate del sito (1/1/2027)**: nelle pagine inglesi di Video, Cue e Granvelo nomi e testi di esempio restano in italiano (servono demo nella lingua scelta). Rifare le schermate dopo le Beta di Granvelo e Cue e a ogni cambio di interfaccia.
 - **Demo con Antigone**: al rilascio alzare la versione di Bardo, Video, Granvelo e Cue (non ancora fatto). Bardo e Video si possono pubblicare subito, appena Tommaso dice "pubblica".
 - **Launcher 0.7.2 (30/12)**: Beta per Windows nel launcher, in attesa della tua prova; se va bene si dice a Claude di renderla stabile.
+
+- **Pulsante "Guida" (1/1/2027, più avanti)**: nel launcher e in ogni app, un pulsante che apre nel browser la guida di quell'app sul sito. Le guide stanno solo online, niente copia dentro le app (deciso da Tommaso). Si fa quando le guide sono scritte; allora decidere che cosa fare delle guide interne di Diaframma e Bardo (F1).
