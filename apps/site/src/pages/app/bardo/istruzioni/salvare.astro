@@ -1,0 +1,46 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="salvare">
+  <p>Il copione è un solo file, che finisce in <b>.bardo</b>. Dentro c'è tutto: il testo, le immagini, l'aspetto, le note e le versioni precedenti.</p>
+
+  <h2 id="salva">Salva</h2>
+  <p>Premi <kbd>Ctrl</kbd> <kbd>S</kbd>, oppure apri <b>File</b> in alto e clicca su <b>Salva</b>. La prima volta Bardo ti chiede la cartella e propone un nome, fatto con il titolo e il numero di versione. Dalla volta dopo salva nello stesso file senza chiedere.</p>
+  <p>In alto, accanto al titolo, leggi a che punto sei:</p>
+  <dl class="defs">
+    <div><dt>Salvato</dt><dd>Il file è aggiornato.</dd></div>
+    <div><dt>Modifiche non salvate</dt><dd>Hai cambiato qualcosa dopo l'ultimo salvataggio.</dd></div>
+    <div><dt>Non ancora salvato</dt><dd>Questo copione non ha ancora un file.</dd></div>
+  </dl>
+
+  <h2 id="ritrova">Ritrova il copione</h2>
+  <p>Se avevi salvato tutto, la volta dopo Bardo si apre con un copione vuoto. Il tuo non è sparito:</p>
+  <ol class="steps">
+    <li>Apri <b>File</b>.<span>Sotto <b>Recenti</b> ci sono gli ultimi copioni su cui hai lavorato.</span></li>
+    <li>Clicca su quello che vuoi.</li>
+  </ol>
+  <Shot name="salvare-menu" alt="Il menu File: Nuovo copione, Apri, i copioni recenti, Salva, Salva con nome, Importa da Word o testo, Esporta stampa invia." max={420} />
+  <p>Se non è tra i recenti, clicca su <b>Apri…</b> o premi <kbd>Ctrl</kbd> <kbd>O</kbd>. Puoi anche fare doppio clic sul file nella sua cartella.</p>
+
+  <h2 id="copia">Se non hai fatto in tempo a salvare</h2>
+  <p>Mentre scrivi, Bardo conserva da solo una copia di sicurezza a ogni pausa di un paio di secondi: la vedi in alto, <b>copia conservata</b>. Se va via la corrente, quando riapri Bardo ritrovi il testo.</p>
+  <p>Se invece chiudi la finestra con delle modifiche non salvate, Bardo ti chiede se salvarle. Anche se scegli <b>Non salvare</b>, la volta dopo il testo è ancora lì, come <b>Non ancora salvato</b> o con le <b>Modifiche non salvate</b>.</p>
+  <Shot name="salvare-ripristinato" alt="La riga di avviso: Bardo si è chiuso inaspettatamente. Il lavoro è stato ripristinato." max={430} />
+  <div class="callout callout--info callout--key"><p>La copia di sicurezza è una sola, sta su questo computer e serve per gli incidenti. Non sostituisce il salvataggio: appena ritrovi il testo, premi <kbd>Ctrl</kbd> <kbd>S</kbd> o <b>File → Salva</b>.</p></div>
+
+  <h2 id="altro-computer">Porta il copione su un altro computer</h2>
+  <ol class="steps">
+    <li>Salva il copione.</li>
+    <li>Copia il file <b>.bardo</b> su una chiavetta, o mandalo per e-mail.<span>Non servono altri file, perché le immagini sono già dentro.</span></li>
+    <li>Sull'altro computer installa Bardo e fai doppio clic sul file.</li>
+  </ol>
+  <p>Se hai scelto un carattere che sull'altro computer non c'è, al suo posto ne vedi un altro e le pagine possono spostarsi. Per evitarlo usa i caratteri che Bardo ha già dentro: <b>Source Serif 4</b>, <b>Geist</b> e <b>Courier Prime</b>.</p>
+
+  <h2 id="due-persone">Se ci lavorate in due</h2>
+  <p>Bardo non unisce le modifiche di due persone. Se tu e un'altra persona correggete ognuno la propria copia del file, alla fine avete due copioni diversi. Lavorateci a turno, e mandate sempre il file più recente a chi viene dopo.</p>
+
+  <h2 id="copia-con-nome">Fai una prova senza toccare l'originale</h2>
+  <p>Con <b>File → Salva con nome…</b>, o <kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>S</kbd>, crei un secondo file e da lì in poi lavori su quello. Se invece vuoi conservare una stesura e andare avanti, è più comodo farlo <a href="/app/bardo/istruzioni/versioni/">con le versioni</a>, che restano tutte nello stesso file.</p>
+</Guide>

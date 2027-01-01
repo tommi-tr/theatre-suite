@@ -1,0 +1,53 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="prime-battute">
+  <p>Quando apri Bardo trovi un copione nuovo, con il frontespizio, la pagina dei personaggi, il primo atto e la prima scena già al loro posto. Devi solo riempirli.</p>
+
+  <h2 id="titolo">Scrivi il titolo</h2>
+  <ol class="steps">
+    <li>Clicca sulla prima pagina.<span>Si apre la finestra <b>Titolo</b>.</span></li>
+    <li>Scrivi il titolo dell'opera e l'autore.<span>Compaiono sulla pagina mentre li scrivi. Le altre caselle puoi lasciarle vuote: ciò che è vuoto non si stampa.</span></li>
+    <li>Clicca su <b>Fatto</b>.</li>
+  </ol>
+  <Shot name="battute-titolo" alt="La finestra Titolo con le caselle Titolo dell'opera, Sottotitolo, Liberamente ispirato a, Autore e Traduzione o adattamento." max={560} />
+
+  <h2 id="battuta">Scrivi la prima battuta</h2>
+  <p>Una battuta comincia dal nome di chi parla.</p>
+  <ol class="steps">
+    <li>Clicca sulla riga vuota sotto <b>Scena prima</b>.</li>
+    <li>Scrivi il nome del personaggio, per esempio <b>Antigone</b>.<span>Sotto compare la proposta <b>Nuovo personaggio: ANTIGONE</b>.</span></li>
+    <li>Premi <kbd>Tab</kbd>, oppure clicca sulla proposta.<span>Il nome si sposta a sinistra e il cursore va accanto. Antigone ora è anche nella pagina dei personaggi.</span></li>
+    <li>Scrivi la battuta e premi <kbd>Invio</kbd>.<span>Il cursore va su una riga nuova.</span></li>
+  </ol>
+  <Shot name="battute-nome" alt="Sotto il titolo Scena prima c'è scritto Antigone, e un riquadro propone Nuovo personaggio: Antigone." />
+
+  <h2 id="risposta">Fai rispondere l'altro</h2>
+  <p>Scrivi allo stesso modo la battuta del secondo personaggio. Dalla terza battuta in poi risparmi tempo: dopo <kbd>Invio</kbd> Bardo propone chi aveva parlato prima, perché di solito in un dialogo ci si risponde a turno. Se è giusto premi <kbd>Tab</kbd> o clicca sul nome. Se parla un altro, scrivi il suo nome.</p>
+  <Shot name="battute-risposta" alt="Dopo la battuta di Ismene, Bardo propone un elenco con Antigone già scelta e Ismene sotto." />
+  <p>Se hai dato la battuta al personaggio sbagliato, clicca sul nome a sinistra e scegli quello giusto. Il testo non cambia.</p>
+
+  <h2 id="didascalie">Aggiungi le didascalie</h2>
+  <p>Una didascalia dice che cosa succede in scena: chi entra, chi esce, che luce c'è. Ce ne sono di due tipi.</p>
+  <dl class="defs">
+    <div><dt>Su una riga sua</dt><dd>Su una riga nuova scrivi la frase, per esempio <i>Prende l'anfora ed esce.</i>, e metti il punto. Diventa corsiva da sola.</dd></div>
+    <div><dt>Dentro una battuta</dt><dd>Scrivila tra parentesi, per esempio <i>(piano)</i>. Quando chiudi la parentesi diventa corsiva.</dd></div>
+  </dl>
+  <Shot name="battute-didascalia" alt="Tre battute di Antigone e Ismene. Nella seconda c'è la didascalia (piano) in corsivo. Sotto, su una riga sua, la didascalia Prende l'anfora ed esce." />
+
+  <div class="callout callout--info callout--key"><p>Metti sempre il punto alla fine delle didascalie corte. Se scrivi «Buio» e premi <kbd>Invio</kbd>, Bardo lo prende per il nome di un personaggio. Se scrivi «Buio.» capisce che è una didascalia. Se è già successo, clicca sulla freccia <b>Annulla</b> in alto, o premi <kbd>Ctrl</kbd> <kbd>Z</kbd>, finché la riga torna vuota.</p></div>
+
+  <h2 id="versi">Vai a capo dentro una battuta</h2>
+  <p>Se il testo è in versi, premi <kbd>Maiusc</kbd> <kbd>Invio</kbd> alla fine di ogni verso: il cursore va a capo, ma la battuta resta la stessa. Se non è in versi non serve, perché Bardo va a capo da solo quando la riga è piena.</p>
+
+  <h2 id="cambiare">Trasforma una riga</h2>
+  <p>Se una riga è diventata una didascalia e doveva essere una battuta, o il contrario, non riscriverla.</p>
+  <ol class="steps">
+    <li>Clicca sulla riga.</li>
+    <li>In alto clicca su <b>Battuta</b> o su <b>Didascalia</b>.<span>Per la didascalia puoi anche premere <kbd>Ctrl</kbd> <kbd>D</kbd>. Per la battuta Bardo ti chiede chi parla.</span></li>
+  </ol>
+
+  <p>Adesso salva con <kbd>Ctrl</kbd> <kbd>S</kbd>, oppure apri <b>File</b> in alto e clicca su <b>Salva</b>. Bardo ti chiede in quale cartella mettere il copione. Il resto è in <a href="/app/bardo/istruzioni/salvare/">Salvare e ritrovare il lavoro</a>.</p>
+</Guide>

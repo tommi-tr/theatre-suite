@@ -1,0 +1,51 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="versioni">
+  <p>Di solito un copione cambia: una prima stesura la leggono solo l'autore, la regia e chi rivede il testo, poi ne arriva una per gli attori. Con le <b>versioni</b> conservi ogni stesura dentro lo stesso file, e sai sempre quale ha in mano ognuno.</p>
+
+  <h2 id="conserva">Conserva una versione</h2>
+  <p>Fallo appena hai mandato una copia a qualcuno, prima di ricominciare a correggere.</p>
+  <ol class="steps">
+    <li>In <b>Componi</b>, in alto a destra, clicca su <b>Versione</b>.<span>Si apre la finestra con il numero attuale, per esempio 0.1.</span></li>
+    <li>In <b>Etichetta</b> scrivi che cos'è, per esempio <i>prima stesura</i>.</li>
+    <li>Clicca su <b>Conserva questa versione e prosegui con la 0.2</b>.<span>La 0.1 finisce nell'elenco sotto. Il testo che hai davanti ora è la 0.2.</span></li>
+    <li>Clicca su <b>Fatto</b> e salva il copione con <kbd>Ctrl</kbd> <kbd>S</kbd> o <b>File → Salva</b>.<span>Le versioni stanno nel file, quindi si conservano quando salvi.</span></li>
+  </ol>
+  <Shot name="versioni-finestra" alt="La finestra Versione del testo: la versione attuale è la 1.0, con l'etichetta per gli attori. Sotto, le versioni precedenti 0.2 e 0.1, ognuna con il pulsante Riporta." max={620} />
+
+  <h2 id="numeri">Come usare i numeri</h2>
+  <p>I numeri li decidi tu. Un modo per tenerli in ordine:</p>
+  <dl class="defs">
+    <div><dt>0.1, 0.2</dt><dd>Le stesure che girano tra autore, regia e chi rivede il testo.</dd></div>
+    <div><dt>1.0</dt><dd>La prima che ricevono gli attori. Per passarci clicca su <b>Nuova versione maggiore 1.0</b>.</dd></div>
+    <div><dt>1.1, 1.2</dt><dd>Le correzioni fatte durante le prove. A lavori finiti, dall'ultima prepari anche <a href="/app/bardo/istruzioni/categorie/#reparto">le copie per le maestranze</a>.</dd></div>
+  </dl>
+  <p>Il numero finisce nel nome di ogni PDF. Se alle prove qualcuno ha una battuta diversa, guardate il nome del file e sapete subito chi ha la copia vecchia. Per leggerlo anche sulla carta, clicca sul frontespizio e metti la spunta a <b>Mostra il numero di versione</b>.</p>
+
+  <h2 id="riprendi">Riprendi una versione precedente</h2>
+  <ol class="steps">
+    <li>Clicca su <b>Versione</b>.</li>
+    <li>Accanto a quella che vuoi clicca su <b>Riporta</b>, poi conferma con <b>Riportala</b>.<span>Torna il testo di allora. Quello che avevi davanti non si perde: entra nell'elenco come versione.</span></li>
+    <li>Riapri <b>Versione</b> e scrivi un numero nuovo in <b>Versione attuale</b>.<span>Altrimenti resta il numero vecchio, e avresti due testi diversi con lo stesso numero.</span></li>
+    <li>Salva il copione.</li>
+  </ol>
+  <p>Se ti serve solo una battuta della stesura vecchia, riportala, copia la battuta, poi dall'elenco riporta il testo più recente e incollala.</p>
+
+  <h2 id="pagine-cambiate">Ristampa solo le pagine cambiate</h2>
+  <p>Se correggi due battute in un copione di ottanta pagine, non serve ristamparlo tutto.</p>
+  <ol class="steps">
+    <li>Clicca su <b>Invia</b> e prepara la copia come la volta prima.</li>
+    <li>In <b>Contenuto</b> metti la spunta a <b>Solo le pagine cambiate</b>.<span>Compare dopo che hai creato almeno un PDF o una stampa.</span></li>
+    <li>Guarda l'anteprima e controlla che ci siano le pagine che hai corretto.</li>
+    <li>Salva il PDF o stampa.<span>Le pagine hanno gli stessi numeri, quindi si mettono al posto di quelle vecchie.</span></li>
+  </ol>
+  <Shot name="versioni-cambiate" alt="La spunta Solo le pagine cambiate e sotto la scritta: Confronto con la copia precedente. Le pagine mantengono il loro numero, così sostituiscono quelle vecchie." max={420} />
+  <ul class="points">
+    <li>Bardo confronta il testo con <b>l'ultima copia che hai creato</b>, per chiunque fosse. Se hai appena creato le pagine corrette per Antigone, quando passi a Ismene Bardo confronta con quelle, e le correzioni non risultano più. Da lì in poi manda il copione intero.</li>
+    <li>A volte tra le pagine ce n'è qualcuna che non hai toccato, per esempio quella di un elenco. Ristamparla non fa danni.</li>
+    <li>Se hai aggiunto molto testo, le righe scorrono e cambiano anche le pagine dopo. Allora conviene ristampare tutto.</li>
+  </ul>
+</Guide>

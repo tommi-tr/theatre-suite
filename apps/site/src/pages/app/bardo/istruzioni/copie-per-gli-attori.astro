@@ -1,0 +1,51 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="copie-per-gli-attori">
+  <p>Agli attori non mandi il file di Bardo, ma un PDF: si apre su ogni telefono e computer, si stampa, e ha esattamente le pagine che vedi tu. Se vuoi, ognuno riceve il suo, con le proprie battute già evidenziate.</p>
+
+  <h2 id="pdf">Crea il PDF per tutti</h2>
+  <ol class="steps">
+    <li>In alto clicca su <b>Invia</b>, oppure premi <kbd>Ctrl</kbd> <kbd>P</kbd>.<span>A destra vedi l'anteprima delle pagine.</span></li>
+    <li>Lascia scelti <b>PDF</b> e <b>Tutto il copione</b>.</li>
+    <li>Clicca su <b>Salva PDF</b> e scegli la cartella.<span>In basso compare <b>Mostra nella cartella</b>: cliccaci per trovare subito il file.</span></li>
+  </ol>
+  <p>Poi lo alleghi a una e-mail o a un messaggio, come qualsiasi altro file. Bardo non manda niente da solo.</p>
+
+  <h2 id="attore">Crea la copia di un attore</h2>
+  <p>Contiene tutto il copione, ma le battute del suo personaggio sono evidenziate. Così non deve passarci l'evidenziatore.</p>
+  <ol class="steps">
+    <li>In <b>Invia</b> clicca su <b>Copia per un attore</b>.<span>Compare l'elenco dei personaggi.</span></li>
+    <li>Metti la spunta al personaggio, per esempio <b>Antigone</b>.<span>Nell'anteprima le sue battute si colorano, e il suo nome si aggiunge al nome del file.</span></li>
+    <li>Clicca su <b>Salva PDF</b>.</li>
+    <li>Cambia la spunta e ripeti per gli altri.<span>Serve un PDF per ogni attore.</span></li>
+  </ol>
+  <Shot name="copie-attore" alt="Il passo Contenuto: è scelto Copia per un attore, Antigone ha la spunta e accanto c'è il colore giallo. Sotto, le battute possono essere evidenziate o sottolineate." max={620} />
+  <p>Se un attore fa due personaggi, metti la spunta a tutti e due: ognuno ha il suo colore, e cliccandoci sopra lo cambi. Se stampi in bianco e nero, scegli <b>sottolineate</b>, perché il giallo sulla carta quasi non si vede.</p>
+  <Shot name="copie-anteprima" alt="Una pagina del copione con le battute di Antigone evidenziate in giallo." caption="La copia per chi interpreta Antigone." max={340} />
+
+  <h2 id="stampa">Stampa su carta</h2>
+  <ol class="steps">
+    <li>Prepara la copia come sopra.</li>
+    <li>In <b>Nome e destinazione</b> scegli <b>Stampa</b>.<span>Il pulsante in basso cambia.</span></li>
+    <li>Cliccalo e scegli la stampante nella finestra che si apre.</li>
+  </ol>
+  <p>Per stampare sui due lati del foglio, prima attiva il <a href="/app/bardo/istruzioni/rifinire-la-pagina/#fronte-retro">fronte-retro</a> in Formatta, così il margine per la rilegatura cade sempre dalla parte giusta.</p>
+
+  <h2 id="filigrana">Scrivi BOZZA o un nome su ogni pagina</h2>
+  <p>La <b>filigrana</b> è una scritta chiara dietro il testo, su tutte le pagine. Scegli <b>BOZZA</b> se il testo può ancora cambiare, così nessuno impara a memoria una stesura provvisoria. Scegli <b>Nome del destinatario</b> se vuoi sapere di chi è una copia dimenticata in camerino.</p>
+
+  <h2 id="correzioni">Se poi correggi il testo</h2>
+  <div class="callout callout--info callout--key"><p>Un PDF non si aggiorna. Se cambi una battuta in Bardo, chi ha già la sua copia continua a leggere quella vecchia: devi crearne una nuova e mandarla.</p></div>
+  <p>Per non confondere le copie, il nome del file contiene il numero di versione, per esempio <b>Antigone - copione 1.0</b>. Sotto <b>Inviati finora</b> Bardo ricorda ogni copia che hai creato. Come si cambia il numero è spiegato in <a href="/app/bardo/istruzioni/versioni/">Le versioni del copione</a>.</p>
+
+  <h2 id="formati">Gli altri formati</h2>
+  <dl class="defs">
+    <div><dt>Word e LibreOffice</dt><dd>Per chi deve lavorare sul testo in quei programmi. Le sue correzioni non tornano in Bardo da sole.</dd></div>
+    <div><dt>Text</dt><dd>Solo le parole, senza impaginazione.</dd></div>
+    <div><dt>Bardo</dt><dd>Per chi usa Bardo. Contiene il testo attuale, senza le versioni precedenti.</dd></div>
+  </dl>
+  <p><b>Condividi</b> e <b>Cloud</b> non funzionano ancora: accanto leggi <b>In arrivo</b>.</p>
+</Guide>

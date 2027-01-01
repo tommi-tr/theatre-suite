@@ -1,6 +1,7 @@
 # 14 — Sito: download, guide, prove online
 
-## Stato attuale (1 gennaio 2027, sito 0.16.0)
+## Stato attuale (1 gennaio 2027, sito 0.17.0)
+- **0.17.0**: la **guida completa di Bardo** a `/app/bardo/istruzioni/`, tredici capitoli più "Prima di dare il copione alla compagnia" (si stampa), "Qualcosa non va" e "Tasti e parole". Esempi da *Antigone*. Solo in italiano. Idee, indice e schermate: `docs/bardo/GUIDA.md`.
 - **0.16.0**: la **guida completa di Cue** a `/app/cue/istruzioni/`, quattordici capitoli più le tre parti in fondo, solo in italiano. Nella pagina di Cue il secondo computer non è più descritto come riserva. Dettagli in `docs/cue/GUIDA.md`.
 - **0.15.3**: sul telefono le schermate larghe delle guide scorrono da sole; prima scorreva di lato tutta la pagina.
 - **0.15.2**: base comune per le guide di tutte le app (elenco in `src/guide/registered.ts`, pagina iniziale e avviso inglese uguali per tutte, schermate per app). Chi visita non vede differenze. Come si aggiunge una guida: `16_scrivere_le_guide.md`, "Aggiungere la guida di un'app".
