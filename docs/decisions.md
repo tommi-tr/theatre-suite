@@ -123,3 +123,4 @@
 - 30/12/2026 · Granvelo · Le americane si creano e si tolgono solo nella pagina Palco, non più trascinando una luce; luci aggiunte ed eliminate solo nella pagina Luci.
 - 01/01/2027 · suite · Si pubblica solo su richiesta di Tommaso; la CI costruisce solo le app toccate (o tutte se cambiano le parti comuni).
 - 01/01/2027 · suite · Claude consiglia prima di eseguire quando una richiesta ha un costo inatteso o c'è una strada migliore; parlare del modo di lavorare non fa partire build (chiesto da Tommaso).
+- 01/01/2027 · suite · Il Mac (codice e build) solo su richiesta di Tommaso, anche per le versioni stabili: si passa da Beta e `promote.yml` con `mac: later`.
