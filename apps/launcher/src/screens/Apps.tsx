@@ -5,10 +5,10 @@ import { Menu, type MenuItem } from "../components/Menu";
 import { APPS, type AppDef, appName, LAUNCHER_ID } from "../lib/apps";
 import { openLink } from "../lib/api";
 import { fmtDate, fmtSize } from "../lib/format";
-import { SITE_URL } from "../lib/site";
+import { guideUrl, SITE_URL } from "../lib/site";
 import { plural } from "../lib/text";
-import type { AppStatus, AppsView, InstallProgress } from "../lib/types";
-import { headline, isBeta, newestVersion, updateOf, updatesOf } from "../lib/view";
+import type { AppStatus, AppsView, InstallProgress, RecentColumn } from "../lib/types";
+import { headline, isBeta, newestVersion, nextSort, sortRecent, updateOf, updatesOf } from "../lib/view";
 import { isBusy, useStore } from "../state/store";
 
 /** The only page: the launcher and how the suite is, one card per app, the files opened lately, the site. */
@@ -40,13 +40,13 @@ export function AppsScreen() {
           <Icon name="lock" size={12} />
           {t("The apps work without internet. Your files stay on your computer and do not train AI.")}
         </p>
-        <p>{t("Designed by Tommaso Ruscitti. © 2026 Theatre Suite. All rights reserved.")}</p>
+        <p>{t("© 2027 Theatre Suite, by Tommaso Ruscitti. All rights reserved.")}</p>
       </footer>
     </div>
   );
 }
 
-/** The website: one sentence, with its address in bold in the middle of it. */
+/** The website: two sentences, each starting its own line, with the address and the planner in bold. */
 function Website() {
   const t = useT();
   const text = t("On the website {site} you find the guides to every app and the frequently asked questions. With {planner} you know in advance who in the cast is coming and which scenes you can rehearse, without chasing anyone.");
@@ -56,7 +56,12 @@ function Website() {
     <section className="ln-site">
       <Icon name="window" size={24} />
       <p>
-        {text.split(/(\{site\}|\{planner\})/).map((part) => (bold[part] ? <strong key={part}>{bold[part]}</strong> : part))}
+        {text.split(/(?<=\.) /).map((sentence) => (
+          <span key={sentence}>
+            {/* The word before a name in bold ("With", "Con") never stays alone at the end of a line. */}
+            {sentence.replace(" {planner}", "\u00a0{planner}").split(/(\{site\}|\{planner\})/).map((part) => (bold[part] ? <strong key={part}>{bold[part]}</strong> : part))}
+          </span>
+        ))}
       </p>
       <Button onClick={() => void openSite()}>{t("Go to the website")}</Button>
     </section>
@@ -137,7 +142,15 @@ function Recent() {
   const t = useT();
   const lang = useLang();
   const recent = useStore((s) => s.recent);
-  const { openRecent, showRecentFolder } = useStore.getState();
+  const { recentSort, recentAscending } = useStore((s) => s.preferences)!;
+  const { openRecent, showRecentFolder, savePreferences } = useStore.getState();
+  const columns: { id: RecentColumn; label: string; className?: string }[] = [
+    { id: "name", label: t("Name") },
+    { id: "folder", label: t("Folder") },
+    { id: "app", label: t("App"), className: "ln-recent__app" },
+    { id: "modified", label: t("Modified") },
+    { id: "size", label: t("Size"), className: "ln-recent__size" },
+  ];
   return (
     <section className="ln-recent" aria-labelledby="ln-recent-title">
       <h2 id="ln-recent-title">{t("Recent files")}</h2>
@@ -147,15 +160,25 @@ function Recent() {
         <table>
           <thead>
             <tr>
-              <th scope="col">{t("Name")}</th>
-              <th scope="col">{t("Folder")}</th>
-              <th scope="col" className="ln-recent__app">{t("App")}</th>
-              <th scope="col">{t("Modified")}</th>
-              <th scope="col" className="ln-recent__size">{t("Size")}</th>
+              {columns.map((c) => {
+                const sorted = c.id === recentSort;
+                return (
+                  <th key={c.id} scope="col" className={c.className} aria-sort={sorted ? (recentAscending ? "ascending" : "descending") : undefined}>
+                    <button type="button" className="ln-recent__sort" title={t("Sort by this column")} onClick={() => void savePreferences(nextSort(recentSort, recentAscending, c.id))}>
+                      <span>{c.label}</span>
+                      {sorted ? (
+                        <svg className={recentAscending ? "ln-recent__up" : undefined} width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                          <path d="M2 3.5 5 6.5 8 3.5" />
+                        </svg>
+                      ) : null}
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
-            {recent.map((f) => (
+            {sortRecent(recent, recentSort, recentAscending, lang).map((f) => (
               <tr key={`${f.app}:${f.path}`}>
                 <td>
                   <button type="button" className="ln-recent__file" title={f.path} onClick={() => void openRecent(f)}>
@@ -273,9 +296,11 @@ function Actions({ app }: { app: AppStatus }) {
 function AppMenu({ app }: { app: AppStatus }) {
   const t = useT();
   const busy = useStore(isBusy);
+  const lang = useLang();
   const { setDialog, hold } = useStore.getState();
   const isLauncher = app.id === LAUNCHER_ID;
   const items: MenuItem[] = [];
+  if (!isLauncher) items.push({ label: t("Guide on the website"), icon: "book", onSelect: () => void openLink(guideUrl(app.id, lang)) });
   if (app.versions.length > 0) items.push({ label: t("All versions and what's new"), icon: "history", onSelect: () => setDialog({ kind: "versions", app: app.id }) });
   if (app.version)
     items.push(

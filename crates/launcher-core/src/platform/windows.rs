@@ -50,9 +50,14 @@ pub fn show_in_folder(file: &Path) -> Result<()> {
     Command::new("explorer").raw_arg(format!("/select,\"{}\"", file.display())).spawn().map(|_| ()).map_err(|_| "The folder could not be opened".into())
 }
 
-pub fn install(_app: &KnownApp, package: &Path) -> Result<()> {
-    // `/S`: no questions, for this user only.
-    let status = Command::new(package).arg("/S").status().map_err(|_| "The installer could not be started")?;
+/// `/S`: no questions, for this user only. Over an installed copy also `/UPDATE`, or a silent installer creates the
+/// desktop shortcut again: the shortcuts already there stay, no new one appears.
+fn install_args(update: bool) -> &'static [&'static str] {
+    if update { &["/S", "/UPDATE"] } else { &["/S"] }
+}
+
+pub fn install(app: &KnownApp, package: &Path) -> Result<()> {
+    let status = Command::new(package).args(install_args(find(app).is_some())).status().map_err(|_| "The installer could not be started")?;
     if status.success() { Ok(()) } else { Err("The installer stopped before the end: close the app and try again".into()) }
 }
 
@@ -82,6 +87,12 @@ pub fn uninstall(app: &KnownApp) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_first_installation_creates_shortcuts() {
+        assert_eq!(install_args(false), ["/S"]);
+        assert_eq!(install_args(true), ["/S", "/UPDATE"]);
+    }
 
     #[test]
     fn the_launcher_updates_itself_with_a_progress_window_and_restarts() {

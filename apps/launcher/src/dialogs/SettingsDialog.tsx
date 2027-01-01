@@ -42,6 +42,19 @@ export function SettingsDialog() {
       <SettingsRow label={t("Look for new versions once a week")} hint={t("It only looks: it never downloads or installs anything by itself.")}>
         <Switch checked={prefs.weeklyCheck} onChange={(weeklyCheck) => void save({ weeklyCheck, updateNoticeSeen: true })} label={t("Look for new versions once a week")} />
       </SettingsRow>
+      <SettingsRow label={t("Recent files")} hint={t("How many to list on the page.")}>
+        <Segmented
+          ariaLabel={t("Recent files")}
+          value={String(prefs.recentShown)}
+          onChange={(n) => void save({ recentShown: Number(n) })}
+          options={[
+            { value: "6", label: "6" },
+            { value: "10", label: "10" },
+            { value: "20", label: "20" },
+            { value: "50", label: t("All") },
+          ]}
+        />
+      </SettingsRow>
       <SettingsRow label={t("Beta versions")} hint={t("Versions to try before they come out for everybody: something may not work. When they are on, the check once a week becomes a check every time the launcher opens.")}>
         <Switch checked={prefs.betaVersions} onChange={(betaVersions) => void save({ betaVersions })} label={t("Beta versions")} />
       </SettingsRow>

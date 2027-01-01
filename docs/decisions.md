@@ -137,3 +137,4 @@
 - 01/01/2027 · Cue · Il primario sta in regia e il secondario dietro le quinte: si conduce in due, e se il collegamento cade resta la regia. Non è un computer di riserva.
 - 01/01/2027 · Cue · In Show ci sarà anche un pulsante GO sullo schermo, oltre a Spazio (deciso da Tommaso; da fare).
 - 01/01/2027 · sito · Guida di Bardo: al posto di "Prima di andare in scena" c'è "Prima di dare il copione alla compagnia", perché Bardo non si usa durante lo spettacolo. "Partire da un copione che hai già" resta terzo (Tommaso).
+- 01/01/2027 · launcher · File recenti: l'ordinamento riordina i file mostrati (la scelta di quali sono i recenti resta quella di prima) e si ricorda; quanti: 6, 10, 20, Tutti (al massimo 50, dieci per app).

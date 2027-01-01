@@ -1,7 +1,8 @@
 import type { Lang, TFunc } from "@theatre-suite/core";
 import { fmtDate } from "./format";
 import { plural } from "./text";
-import type { AppStatus, AppsView } from "./types";
+import { appName } from "./apps";
+import type { AppStatus, AppsView, RecentColumn, RecentFile } from "./types";
 
 /** An installation asked for: which app, which version, and whether to stay on it. */
 export interface Install {
@@ -52,3 +53,23 @@ export function headline(t: TFunc, lang: Lang, v: AppsView, checking: boolean): 
   if (!v.apps.some((a) => a.installed)) return { tone: "plain", title: t("Install the apps you need"), detail: checked };
   return { tone: "ok", title: t("Everything is up to date"), detail: checked };
 }
+
+/** The recent files in the order of a column, as a file manager does: equal values keep the newest first. */
+export function sortRecent(files: RecentFile[], column: RecentColumn, ascending: boolean, lang: Lang): RecentFile[] {
+  const words = new Intl.Collator(lang, { numeric: true, sensitivity: "base" });
+  const compare: Record<RecentColumn, (a: RecentFile, b: RecentFile) => number> = {
+    name: (a, b) => words.compare(a.name, b.name),
+    folder: (a, b) => words.compare(a.folder, b.folder),
+    app: (a, b) => words.compare(appName(a.app), appName(b.app)),
+    modified: (a, b) => a.modified - b.modified,
+    size: (a, b) => a.size - b.size,
+  };
+  const way = ascending ? 1 : -1;
+  return [...files].sort((a, b) => way * compare[column](a, b) || b.modified - a.modified);
+}
+
+/** A click on a column title: the other way round if the list is already sorted by it; dates and sizes start from the largest. */
+export const nextSort = (current: RecentColumn, ascending: boolean, clicked: RecentColumn): { recentSort: RecentColumn; recentAscending: boolean } => ({
+  recentSort: clicked,
+  recentAscending: current === clicked ? !ascending : clicked !== "modified" && clicked !== "size",
+});

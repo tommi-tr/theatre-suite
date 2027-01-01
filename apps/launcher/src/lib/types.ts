@@ -7,7 +7,15 @@ export interface Preferences {
   updateNoticeSeen: boolean;
   /** Show and propose the beta versions too. */
   betaVersions: boolean;
+  /** How many recent files the page lists. */
+  recentShown: number;
+  /** The column the recent files are sorted by. */
+  recentSort: RecentColumn;
+  /** From the smallest (A to Z, oldest first) or the other way round. */
+  recentAscending: boolean;
 }
+
+export type RecentColumn = "name" | "folder" | "app" | "modified" | "size";
 
 export type UpdateStatus =
   | { state: "notInstalled" }

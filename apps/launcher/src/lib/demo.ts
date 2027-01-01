@@ -18,6 +18,9 @@ let preferences: Preferences = {
   weeklyCheck: true,
   updateNoticeSeen: !query.has("notice"),
   betaVersions: query.has("beta"),
+  recentShown: 6,
+  recentSort: "modified",
+  recentAscending: false,
 };
 
 const NOTES = [
@@ -88,6 +91,8 @@ const RECENT = [
   recent("video", "Fondali", "Locandiera", 9),
   recent("granvelo", "Luci sala grande", "Locandiera", 12),
   recent("bardo", "La locandiera", "Locandiera", 40),
+  recent("cue", "La locandiera — replica", "Locandiera", 55),
+  recent("diaframma", "Effetti", "Prove", 70),
 ];
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -99,7 +104,7 @@ export async function demo(cmd: string, args: Record<string, unknown> = {}): Pro
     case "settings_load": return preferences;
     case "settings_save": preferences = args.preferences as Preferences; return;
     case "apps_status": return shown();
-    case "recent_files": return scene === "new" || scene === "never" ? [] : RECENT.filter((f) => apps.apps.some((a) => a.id === f.app && a.installed));
+    case "recent_files": return scene === "new" || scene === "never" ? [] : RECENT.filter((f) => apps.apps.some((a) => a.id === f.app && a.installed)).slice(0, preferences.recentShown);
     case "app_open_recent":
     case "recent_show_in_folder": return;
     case "updates_check_if_due": return null;

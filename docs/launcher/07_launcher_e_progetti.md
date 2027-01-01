@@ -1,6 +1,10 @@
 # 07 — Launcher (Theatre Suite)
 
 ## Stato attuale (aggiornare a fine lavoro)
+**0.8.0** (01/01/2027, **non ancora pubblicata**, ramo `claude/pensive-goldberg-znep6q`, sopra la Beta 0.7.3): nel menu "…" di ogni app (non del Launcher) **Guida sul sito**, anche se l'app non è installata, nella lingua del launcher; i **File recenti** si ordinano con un clic sul titolo della colonna (di partenza: ultima modifica, dal più recente) e la scelta resta; Impostazioni → File recenti: 6 (di partenza), 10, 20 o Tutti; nel piè di pagina "© 2027 Theatre Suite, di Tommaso Ruscitti". Quali file entrano nell'elenco non dipende dall'ordinamento (vedi "Limite" della 0.7.0, ora fino a 50). Provato su Linux (test e schermate); da provare su Windows: la guida che si apre nel browser.
+
+**0.7.3** (01/01/2027, **Beta per Windows**, ramo `claude/loving-rubin-ae2doq`, PR aperta): il riquadro del sito ha lo stesso colore delle schede delle app e va a capo tra le due frasi, senza spezzare "Con Organizza le prove"; aggiornando (o reinstallando un'altra versione di) un'app già installata, l'installer parte con `/S /UPDATE` e non crea l'icona sul desktop: i collegamenti che ci sono restano. La prima installazione li crea come prima. Da provare su Windows: togliere l'icona di un'app dal desktop, aggiornarla e controllare che non ricompaia.
+
 **0.7.2** (30/12/2026): sotto le app l'indirizzo del sito in un riquadro centrato nei colori dell'altro tema; **File recenti** a colonne (nome, cartella, app, modificato, dimensione), con un clic sulla cartella che la apre col file selezionato; piè di pagina allineato a sinistra, con il feedback per primo. Tolto "Mostra nella cartella" dal menu delle app. Solo per Windows; da provare: aprire la cartella da un file recente.
 
 **0.7.1** (30/12/2026): con le versioni Beta accese il launcher cerca le novità **a ogni apertura** e appena si accendono, non una volta a settimana (se il controllo settimanale è spento, non cerca da solo). Solo per Windows; da provare.
