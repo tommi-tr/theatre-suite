@@ -1,6 +1,7 @@
 // Takes again every picture of the guide of Diaframma, doing the steps of the chapters in the real interface:
 //   node scripts/guide-shots/shots.mjs            (from apps/site; all)
 //   node scripts/guide-shots/shots.mjs go- lock   (only the ones whose name starts with these words)
+// It needs the dependencies of Diaframma (`pnpm install`), so it stays out of the type check of the site.
 // The show is *Antigone*, the engine is simulated (`fake-native.ts`): no sound, and the app is not changed.
 import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
