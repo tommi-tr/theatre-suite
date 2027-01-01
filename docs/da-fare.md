@@ -53,3 +53,7 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **CI (30/12)**: dopo l'unione, aggiungere `--filter @theatre-suite/light-code` ai test JavaScript e `-p sound-listen` a quelli Rust in `granvelo.yml` (un ramo che cambia i workflow non può pubblicare).
 - **Ex machina (31/12)**: proposta pronta in `docs/proposte/ex-machina/`, ferma finché Tommaso non dice di attuarla. Prima di pubblicare: verifica dei marchi (anche UE e Italia).
 - Demo con Antigone (ramo `claude/demo-classici`): per Granvelo e Cue si unisce dopo le Beta 0.10.0 e 0.9.0 (stessi file), poi si rilasciano Bardo, Video, Granvelo e Cue.
+- **Antigone e citazioni (1/1/2027)**: traduzioni di Claude, non di un'edizione pubblicata. Tommaso le rilegge (copione d'esempio di Bardo e di Cue, sopratitoli, citazioni nelle Novità del sito).
+- **Estensione Chrome (1/1/2027)**: la guida del sito (`/app/diaframma/estensione-chrome/`) non è mai stata seguita su un computer vero: provarla.
+- **Schermate del sito (1/1/2027)**: nelle pagine inglesi di Video, Cue e Granvelo nomi e testi di esempio restano in italiano (servono demo nella lingua scelta). Rifare le schermate dopo le Beta di Granvelo e Cue e a ogni cambio di interfaccia.
+- **Demo con Antigone**: al rilascio alzare la versione di Bardo, Video, Granvelo e Cue (non ancora fatto). Bardo e Video si possono pubblicare subito, appena Tommaso dice "pubblica".
