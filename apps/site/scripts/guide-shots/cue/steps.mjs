@@ -87,7 +87,6 @@ export default function steps({ app, group, save, crop }) {
     await mode(p, "Show");
     await at(p, null, await run(p, { doc: "store/doc" }, (m) => m.doc.useDoc.getState().show.gos[0].id));
     await wait(p, 600);
-    await stage(p, "primo-standby", { height: 260 });
     await p.keyboard.press("Space");
     await wait(p, 900);
     await stage(p, "primo-dato", { height: 260 });

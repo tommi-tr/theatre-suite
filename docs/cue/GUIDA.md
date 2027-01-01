@@ -1,6 +1,6 @@
 # Guida di Cue: idee e indice
 
-Stato: **proposta del 1/1/2027, da approvare**. Nessuna pagina è ancora scritta. Le regole di scrittura sono in `docs/site/16_scrivere_le_guide.md`.
+Stato: **online dal 1/1/2027**, a `/app/cue/istruzioni/`, in italiano. Indice approvato da Tommaso lo stesso giorno: "Fermare e rimediare" più in fondo perché non è essenziale. Le regole di scrittura sono in `docs/site/16_scrivere_le_guide.md`.
 
 ## Le quattro idee
 1. **I GO stanno sul copione.** Ogni GO è legato a un punto del testo, non a un orario o a un numero. Quindi segui le battute e vedi arrivare il GO; se il copione cambia, i GO si ricollocano cercando il loro testo.
@@ -13,23 +13,25 @@ Stato: **proposta del 1/1/2027, da approvare**. Nessuna pagina è ancora scritta
 2. **Il primo GO**: nuovo spettacolo, copione, file collegati, una luce trascinata su una battuta, Spazio (idee 1 e 2).
 3. **Mettere i GO sul copione**: unire luci, audio e video, spostare, fermare un suono, far partire un GO da solo.
 4. **Condurre lo spettacolo**: leggere lo schermo, cambiare lo standby, tornare indietro, bloccare i clic.
-5. **Fermare e rimediare**: Pausa, Stop audio, Blackout, Fade to black, Tappo, Piazzato, Emergenza.
-6. **Collegare casse, luci e proiettore**: scegliere le uscite, provarle, prova a secco.
-7. **Salvare e cambiare computer**: una cartella sola, file collegati, "Trova…" (idea 3).
-8. **Condurre in due**: primario e secondario, chi dà il GO, prenotare, chat, che cosa succede se il cavo si stacca (idea 4).
-9. **Leggere e annotare il copione**: note, zoom, sbirciata, carta scura, scorrimento automatico.
-10. **Quando il copione cambia**: sostituire il PDF, usare un copione di Bardo, GO dal copione.
-11. **Dare il GO con un controller**: controller PlayStation, cambiare i tasti, pedale (F13).
+5. **Collegare casse, luci e proiettore**: scegliere le uscite, provarle, prova a secco.
+6. **Salvare e cambiare computer**: una cartella sola, file collegati, "Trova…" (idea 3).
+7. **Condurre in due**: primario e secondario, chi dà il GO, prenotare, chat, che cosa succede se il cavo si stacca (idea 4).
+8. **Leggere e annotare il copione**: note, zoom, sbirciata, carta scura, scorrimento automatico.
+9. **Quando il copione cambia**: sostituire il PDF, usare un copione di Bardo, GO dal copione.
+10. **Dare il GO con un controller**: controller PlayStation, cambiare i tasti, pedale (F13).
+11. **Fermare e rimediare**: Pausa, Stop audio, Blackout, Fade to black, Tappo, Piazzato, Emergenza.
 12. **Ritoccare tempi e volumi**: modifiche della serata, Fine spettacolo, Scrivi nei file di Diaframma e Granvelo.
 13. **Il registro della serata**: GO, intervallo, rapporto da esportare o stampare.
 14. **Tornare indietro: le versioni salvate**: versioni e recupero dopo una chiusura improvvisa.
 
-In fondo: **Prima di andare in scena**, **Qualcosa non va**, **Tasti e parole**. Con i primi sette capitoli si va in scena.
+In fondo: **Prima di andare in scena**, **Qualcosa non va**, **Tasti e parole**. Con i primi sei capitoli si va in scena; Pausa, Stop audio ed Emergenza sono anticipati in un riquadro nei capitoli 2 e 4.
+
+## Le schermate
+Da `apps/site`: `node scripts/guide-shots/cue/retake.mjs` le rifà tutte, con un prefisso solo alcune (`retake.mjs show- versioni`). Prende la demo *Antigone* dal ramo `claude/demo-classici` in una copia temporanea, perché quella di `main` mostra ancora *La locandiera*. Quando quel ramo sarà in `main` basterà `node scripts/guide-shots/shots.mjs cue`. I passi sono in `scripts/guide-shots/cue/steps.mjs`.
 
 ## Da sapere
 - **Versione**: la guida descrive Cue 0.8.0. La Beta 0.9.0 (PR #52) non cambia schermate: aggiunge solo le memorie dinamiche di Granvelo, che al GO si muovono da sole. Si aggiunge un paragrafo quando diventa stabile.
-- **Schermate**: `/?demo` di `main` mostra ancora *La locandiera*; quella con *Antigone* è nel ramo `claude/demo-classici` (stessa interfaccia). Si prendono da lì con `git worktree`, senza modificare l'app.
 - **"Standby"**: Cue usa già la parola. Sul pulsante del GO è abbreviata in **STBY**: nota breve alla prima comparsa.
-- **Pausa e GO**: in Cue, con la Pausa attiva, il GO toglie la pausa e dà anche il GO in standby; in Diaframma riprende soltanto. Da chiarire con Tommaso.
-- **Il secondario non è una riserva**: il testo breve di Cue in `apps/site/src/lib/apps.ts` dice "un secondo computer di riserva", ma se il primario si spegne il secondario non può continuare. Da correggere.
+- **Pausa e GO**: in pausa il GO deve soltanto riprendere, come in Diaframma (deciso da Tommaso l'1/1/2027). L'app 0.8.0 riprende e dà anche il GO in standby: la guida lo avvisa in "Fermare e rimediare" e dice di riprendere con P. Quando l'app cambia si toglie quell'avviso.
+- **Primario e secondario**: il primario sta in regia, il secondario dietro le quinte. Si conduce in due; se il collegamento cade resta la regia (confermato da Tommaso).
 - **Da provare su Windows** (qui le uscite sono simulate): suono, luci, proiettore, due computer, controller, scrittura nei file, recupero dopo una chiusura improvvisa.
