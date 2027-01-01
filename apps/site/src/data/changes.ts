@@ -42,6 +42,13 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
 /** The news of the site itself, newest first. One line for every version that people notice. */
 export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en: string; href: string }> = [
   {
+    version: "0.14",
+    day: "2027-01-01",
+    it: "Testi più diretti. Ogni app ha le sue schermate e le sue novità. Nelle guide ci sono a parte l'estensione per Chrome e le memorie dinamiche.",
+    en: "Plainer texts. Every app has its screens and its news. The guides list the Chrome extension and the dynamic memories on their own.",
+    href: "/guide/",
+  },
+  {
     version: "0.10",
     day: "2026-12-30",
     it: "Scaricare e installare sta in una pagina sola, in ordine. Il sito ha anche il tema scuro, che segue il computer.",
@@ -78,12 +85,12 @@ export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en:
   },
 ];
 
-/** The first release of every app is greeted with a line from the theatre (all by Shakespeare, in the original English). Key: app tag. */
-export const FIRST_RELEASE_QUOTES: Record<string, { text: string; by: string }> = {
-  launcher: { text: "All the world's a stage.", by: "As You Like It" },
-  diaframma: { text: "If music be the food of love, play on.", by: "Twelfth Night" },
-  bardo: { text: "The play's the thing!", by: "Hamlet" },
-  video: { text: "Piece out our imperfections with your thoughts.", by: "Henry V" },
-  granvelo: { text: "O, she doth teach the torches to burn bright!", by: "Romeo and Juliet" },
-  cue: { text: "The readiness is all.", by: "Hamlet" },
+/** The first release of every app is greeted with a line from Greek or Latin theatre. Key: app tag. */
+export const FIRST_RELEASE_QUOTES: Record<string, Record<"it" | "en", { text: string; by: string }>> = {
+  launcher: { it: { text: "Sono un uomo: niente di ciò che è umano mi è estraneo.", by: "Terenzio, Il punitore di se stesso" }, en: { text: "I am human: nothing human is foreign to me.", by: "Terence, The Self-Tormentor" } },
+  diaframma: { it: { text: "La fortuna aiuta i forti.", by: "Terenzio, Formione" }, en: { text: "Fortune favours the brave.", by: "Terence, Phormio" } },
+  bardo: { it: { text: "Non si dice niente che non sia già stato detto.", by: "Terenzio, L’eunuco" }, en: { text: "Nothing is said that has not been said before.", by: "Terence, The Eunuch" } },
+  video: { it: { text: "Il poeta cerca ciò che non esiste in nessun luogo, eppure lo trova.", by: "Plauto, Pseudolo" }, en: { text: "The poet looks for what exists nowhere, and yet finds it.", by: "Plautus, Pseudolus" } },
+  granvelo: { it: { text: "Raggio di sole, la luce più bella mai apparsa a Tebe.", by: "Sofocle, Antigone" }, en: { text: "Beam of the sun, the fairest light that ever shone on Thebes.", by: "Sophocles, Antigone" } },
+  cue: { it: { text: "State bene, e applaudite.", by: "Terenzio, L’eunuco" }, en: { text: "Farewell, and give your applause.", by: "Terence, The Eunuch" } },
 };

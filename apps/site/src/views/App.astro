@@ -1,28 +1,33 @@
 ---
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
-import { appText, type AppInfo, inkStyle } from "../lib/apps";
+import { summaryOf, type AppInfo, inkStyle } from "../lib/apps";
+import { news } from "../lib/news";
 import { formatDate, installerOf, latestFor, macOf } from "../lib/releases";
-import { LIGHTS_PATH } from "../config";
+import { CHROME_PATH, LIGHTS_PATH } from "../config";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang, app } = Astro.props as { lang: Lang; app: AppInfo };
-const text = appText(app, lang);
+const summary = summaryOf(app, lang);
+const changes = news([app], lang);
 const release = latestFor(app.tag);
 const systems = [installerOf(release) && "Windows", macOf(release) && "Mac"].filter(Boolean);
 const s = pick(
   lang,
   {
-    eyebrow: "L'app",
     version: "versione",
     soon: "In arrivo",
     onlyWin: "Per ora solo per Windows",
     manualTag: "Istruzioni",
     manualTitle: `Come si usa ${app.name}`,
-    manualText: "La guida completa, funzione per funzione.",
-    lightsTag: "Tutte le funzioni",
+    manualText: "Qui trovi le istruzioni dell'app.",
+    lightsTag: "In più",
     lightsTitle: "Memorie dinamiche",
-    lightsText: "Fuoco, fulmini, televisore, musica: esempi da provare nella pagina.",
+    lightsText: "Fai muovere le luci da sole.",
+    chromeTitle: "Estensione per Chrome",
+    chromeText: "Comandi ogni scheda di Chrome separatamente.",
+    news: "Novità",
+    noNews: "Non c'è ancora una versione pubblicata.",
     howTag: "Installazione",
     how: "Si installa dal launcher",
     howText: `Apri Theatre Suite, scegli ${app.name} e premi Installa.`,
@@ -30,16 +35,19 @@ const s = pick(
     seo: "App gratuita di Theatre Suite per il teatro amatoriale.",
   },
   {
-    eyebrow: "The app",
     version: "version",
     soon: "Coming soon",
     onlyWin: "Only for Windows for now",
     manualTag: "Instructions",
     manualTitle: `How to use ${app.name}`,
-    manualText: "The complete guide, feature by feature.",
-    lightsTag: "Every function",
+    manualText: "Read the instructions of the app.",
+    lightsTag: "Extra",
     lightsTitle: "Dynamic memories",
-    lightsText: "Fire, lightning, television, music: examples to try on the page.",
+    lightsText: "Make the lights move by themselves.",
+    chromeTitle: "Chrome extension",
+    chromeText: "Control every Chrome tab separately.",
+    news: "What's new",
+    noNews: "No version has been published yet.",
     howTag: "Installing",
     how: "Installed from the launcher",
     howText: `Open Theatre Suite, choose ${app.name} and press Install.`,
@@ -51,18 +59,16 @@ const s = pick(
 
 <Base
   lang={lang}
-  title={`${app.name}: ${text.role.toLowerCase()}`}
-  description={`${app.name}: ${text.summary} ${s.seo}`}
+  title={app.name}
+  description={`${app.name}. ${summary} ${s.seo}`}
 >
   <div class="wrap">
-    <div class="apptop">
     <div class="pagehead">
-      <div class="eyebrow">{s.eyebrow} · {text.role}</div>
       <div class="apphead">
         <AppLogo app={app} size={72} />
         <h1 class="title">{app.name}</h1>
       </div>
-      <p class="lead app-ink" style={`${inkStyle(app)}; font-weight: 500`}>{text.summary}</p>
+      <p class="lead app-ink" style={`${inkStyle(app)}; font-weight: 500`}>{summary}</p>
       <div class="chips">
         {
           release && systems.length > 0 ? (
@@ -78,11 +84,19 @@ const s = pick(
       </div>
     </div>
 
-    <div class="prose">
-      {text.about.map((paragraph) => <p>{paragraph}</p>)}
+    <div class="shots">
+      {
+        app.shots.map((shot) => (
+          <section class="shot">
+            <h2>{shot[lang].title}</h2>
+            <p>{shot[lang].text}</p>
+            <a href={`/screens/${app.slug}-${shot.n}-${lang}.webp`}>
+              <img src={`/screens/${app.slug}-${shot.n}-${lang}.webp`} alt={`${app.name}: ${shot[lang].title}`} width="1600" height="1000" loading="lazy" />
+            </a>
+          </section>
+        ))
+      }
     </div>
-    </div>
-
 
     <div class="cards" style="margin-top: 40px">
       <a class="card" href={lp(lang, "/scarica/")}>
@@ -96,6 +110,15 @@ const s = pick(
         <span class="card__text">{s.manualText}</span>
       </a>
       {
+        app.slug === "diaframma" && (
+          <a class="card" href={lp(lang, CHROME_PATH)}>
+            <span class="card__tag">{s.lightsTag}</span>
+            <span class="card__title">{s.chromeTitle}</span>
+            <span class="card__text">{s.chromeText}</span>
+          </a>
+        )
+      }
+      {
         app.slug === "granvelo" && (
           <a class="card" href={lp(lang, LIGHTS_PATH)}>
             <span class="card__tag">{s.lightsTag}</span>
@@ -105,6 +128,26 @@ const s = pick(
         )
       }
     </div>
+
+    <section class="section" id="novita">
+      <div class="section__head"><h2>{s.news}</h2></div>
+      {
+        changes.length ? (
+          <ul class="appnews">
+            {changes.map(({ release, what }) => (
+              <li>
+                <p class="ver__name">
+                  <span class="mono">{release.version}</span> · {formatDate(release.publishedAt, lang)}
+                </p>
+                {what && <p class="ver__what">{what}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>{s.noNews}</p>
+        )
+      }
+    </section>
 
     <p class="plain" style="margin-top: 32px"><a href={lp(lang, "/#compagnia")} style="font-weight: 600; text-decoration: none">{s.all}</a></p>
   </div>

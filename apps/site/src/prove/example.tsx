@@ -16,16 +16,16 @@ import { Segmented } from "./ui";
 
 const pick = (lang: Lang, it: string, en: string) => (lang === "it" ? it : en);
 
-/** Ten people: eight characters of La locandiera and two of the crew, with an answer for each date. */
+/** Ten people: eight characters of Antigone and two of the crew, with an answer for each date. */
 const PEOPLE: Array<[it: string, en: string, cast: boolean, answers: string]> = [
-  ["Mirandolina", "Mirandolina", true, "yyynyyymyynyyy"],
-  ["Cavaliere", "Knight", true, "yynyyymyyynyyy"],
-  ["Marchese", "Marquis", true, "nyyyymynyyyyyn"],
-  ["Conte", "Count", true, "yyymnyyyyynyyy"],
-  ["Fabrizio", "Fabrizio", true, "yynyyyyymyyyny"],
-  ["Ortensia", "Ortensia", true, "myynyynyyyymyy"],
-  ["Dejanira", "Dejanira", true, "yyynyynyyymyyy"],
-  ["Servitore", "Servant", true, "nyymyyyyny"],
+  ["Antigone", "Antigone", true, "yyynyyymyynyyy"],
+  ["Ismene", "Ismene", true, "yynyyymyyynyyy"],
+  ["Creonte", "Creon", true, "nyyyymynyyyyyn"],
+  ["Emone", "Haemon", true, "yyymnyyyyynyyy"],
+  ["Tiresia", "Tiresias", true, "yynyyyyymyyyny"],
+  ["Euridice", "Eurydice", true, "myynyynyyyymyy"],
+  ["Corifeo", "Leader", true, "yyynyynyyymyyy"],
+  ["Guardia", "Guard", true, "nyymyyyyny"],
   ["Nino (luci)", "Nino (lights)", false, "nyynnynyynnyyy"],
   ["Pina (suggeritrice)", "Pina (prompter)", false, ""],
 ];
@@ -35,15 +35,15 @@ const NOTES: Array<[person: number, date: number, it: string, en: string]> = [
   [4, 8, "Solo la prima ora", "Only the first hour"],
 ];
 const SCENES: Array<[it: string, en: string, act: string, needed: number[], welcome: number[]]> = [
-  ["Il Marchese e il Conte", "The Marquis and the Count", "I", [2, 3], [4]],
-  ["Il Cavaliere si lamenta", "The Knight complains", "I", [1, 2, 3], []],
-  ["La padrona di casa", "The mistress of the inn", "I", [0, 1, 2, 3], [4]],
-  ["Le due comiche", "The two actresses", "I", [3, 5, 6], [4]],
-  ["Il pranzo", "The dinner", "II", [0, 1, 7], []],
-  ["Il vino di Borgogna", "The Burgundy wine", "II", [0, 1, 2, 7], []],
-  ["Lo svenimento", "The fainting", "II", [0, 1], [7]],
-  ["Il ferro da stiro", "The iron", "III", [0, 1, 4], [7]],
-  ["Finale", "Finale", "III", [0, 1, 2, 3, 4], [5, 6, 7]],
+  ["Antigone e Ismene", "Antigone and Ismene", "I", [0, 1], []],
+  ["Il coro all'alba", "The chorus at dawn", "I", [6], [4]],
+  ["Il bando di Creonte", "Creon's edict", "I", [2, 6], []],
+  ["La guardia", "The guard", "I", [2, 6, 7], [4]],
+  ["Antigone davanti a Creonte", "Antigone before Creon", "II", [0, 1, 2, 7], []],
+  ["Creonte ed Emone", "Creon and Haemon", "II", [2, 3, 6], []],
+  ["L'ultimo lamento", "The last lament", "II", [0, 6], [2]],
+  ["L'indovino", "The seer", "III", [2, 4], [6]],
+  ["Finale", "Finale", "III", [2, 5, 6], [1, 3, 7]],
 ];
 
 function build(lang: Lang): { doc: SessionDoc; people: Person[] } {
@@ -75,7 +75,7 @@ function build(lang: Lang): { doc: SessionDoc; people: Person[] } {
     });
     return { id: newId(), name: pick(lang, it, en), roles: cast ? [characters[i].id] : [], answers };
   });
-  const doc: SessionDoc = { ...emptyDoc(lang), title: pick(lang, "La locandiera", "The Mistress of the Inn"), organiser: "Livia", note: pick(lang, "Portate il copione e scarpe comode.", "Bring your script and comfortable shoes."), deadline: addDays(today, 7), showAnswers: true, dates, characters, scenes };
+  const doc: SessionDoc = { ...emptyDoc(lang), title: "Antigone", organiser: "Livia", note: pick(lang, "Portate il copione e scarpe comode.", "Bring your script and comfortable shoes."), deadline: addDays(today, 7), showAnswers: true, dates, characters, scenes };
   return { doc, people };
 }
 

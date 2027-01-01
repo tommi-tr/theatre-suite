@@ -2,9 +2,9 @@
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
 import { APPS, LAUNCHER } from "../lib/apps";
-import { CHANGES, FIRST_RELEASE_QUOTES, SITE_CHANGES } from "../data/changes";
-import { compareVersions } from "../lib/release-files";
-import { formatDate, releases } from "../lib/releases";
+import { SITE_CHANGES } from "../data/changes";
+import { news } from "../lib/news";
+import { formatDate } from "../lib/releases";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
@@ -14,37 +14,29 @@ const s = pick(
   {
     title: "Novità",
     desc: "Come cambiano Theatre Suite e le sue app, versione dopo versione.",
-    h1: "Tutte le versioni.",
-    lead: "Cosa cambia da una versione all'altra. Scegli un'app per vedere solo la sua storia.",
+    h1: "Novità",
+    lead: "Qui vedi cosa cambia a ogni versione. Scegli un'app per vedere solo la sua.",
     site: "Sul sito",
     siteName: "Sito",
     apps: "Le app",
     filter: "Mostra solo un'app",
     all: "Tutte",
-    first: "La prima versione pubblicata.",
     go: "Apri →",
   },
   {
     title: "News",
     desc: "How Theatre Suite and its apps change, version after version.",
-    h1: "All versions.",
-    lead: "What changes from one version to the next. Choose an app to see only its story.",
+    h1: "News",
+    lead: "See what changes with every version. Choose an app to see only its own.",
     site: "On the site",
     siteName: "Site",
     apps: "The apps",
     filter: "Show only one app",
     all: "All",
-    first: "The first published version.",
     go: "Open →",
   },
 );
-const entries = releases.flatMap((release) => {
-  const app = everything.find((a) => a.tag === release.app);
-  if (!app) return [];
-  const oldest = releases.filter((r) => r.app === release.app).sort((a, b) => compareVersions(a.version, b.version)).at(-1);
-  const first = oldest?.tag === release.tag;
-  return [{ release, app, quote: first ? FIRST_RELEASE_QUOTES[release.app] : undefined, what: CHANGES[release.tag]?.[lang] ?? (first ? s.first : undefined) }];
-});
+const entries = news(everything, lang);
 // Several apps often come out on the same day: the day is written once.
 const days: { date: string; entries: typeof entries }[] = [];
 for (const e of entries) {
@@ -57,7 +49,6 @@ for (const e of entries) {
 <Base lang={lang} title={s.title} description={s.desc} current="novita">
   <div class="wrap">
     <div class="pagehead">
-      <div class="eyebrow">{s.title}</div>
       <h1 class="title">{s.h1}</h1>
       <p class="lead">{s.lead}</p>
     </div>

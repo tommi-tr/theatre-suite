@@ -35,10 +35,10 @@ const date = (id: string, day: string, status: "open" | "confirmed" | "cancelled
 function doc(extra: Partial<SessionDoc> = {}): SessionDoc {
   return {
     ...emptyDoc("it"),
-    title: "La locandiera",
+    title: "Antigone",
     organiser: "Tina",
     dates: [date("date01", "2027-01-12"), date("date02", "2027-01-14")],
-    characters: [{ id: "char01", name: "Mirandolina", bardoId: "" }, { id: "char02", name: "Cavaliere", bardoId: "" }],
+    characters: [{ id: "char01", name: "Antigone", bardoId: "" }, { id: "char02", name: "Creonte", bardoId: "" }],
     scenes: [{ id: "scene1", name: "Scena 1", act: "Atto I", needed: ["char01", "char02"], welcome: [], minutes: 30, times: 1, bardoId: "" }],
     ...extra,
   };
@@ -84,7 +84,7 @@ describe("who may do what", () => {
     const { token, actorsToken } = await session({ note: "Portate il copione" });
     expect(await organiser(token)).toMatchObject({ role: "organiser", rev: 1, actorsToken, people: [], published: null, expires: "2027-03-15" });
     const { token: mine, view } = await join(actorsToken, "Anna Bini");
-    expect(view).toMatchObject({ role: "actor", title: "La locandiera", note: "Portate il copione", me: { name: "Anna Bini", roles: [], answers: {} }, names: [], others: null });
+    expect(view).toMatchObject({ role: "actor", title: "Antigone", note: "Portate il copione", me: { name: "Anna Bini", roles: [], answers: {} }, names: [], others: null });
     expect(JSON.stringify(view)).not.toContain("rev");
     expect((await actor(actorsToken)).me).toBeNull();
     // An actor, with either link, cannot use what belongs to the organiser.

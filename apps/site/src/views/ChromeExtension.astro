@@ -1,0 +1,65 @@
+---
+import Base from "../layouts/Base.astro";
+import AppLogo from "../components/AppLogo.astro";
+import { APPS } from "../lib/apps";
+import { lp, pick, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const diaframma = APPS.find((a) => a.slug === "diaframma")!;
+const s = pick(
+  lang,
+  {
+    guides: "Guide",
+    title: "Estensione Chrome di Diaframma",
+    desc: "Come aggiungere a Chrome l'estensione di Diaframma.",
+    lead: "Con l'estensione comandi ogni scheda di Chrome separatamente: play, pausa, volume e velocità. È facoltativa.",
+    h: "Come si installa",
+    steps: [
+      "In Diaframma apri <b>Impostazioni → Connessioni</b> e premi <b>Scarica l'estensione per Chrome</b>.",
+      "Nella pagina che si apre scarica <code>Diaframma-Chrome-extension.zip</code> e scompattalo.",
+      "In Chrome scrivi <code>chrome://extensions</code> nella barra degli indirizzi e attiva la <b>Modalità sviluppatore</b>.",
+      "Premi <b>Carica estensione non pacchettizzata</b> e scegli la cartella scompattata. Lasciala sul computer: Chrome la legge da lì.",
+      "In Diaframma accendi <b>Estensione per Chrome</b>.",
+    ],
+    privacyH: "Che cosa trasmette",
+    privacy: "L'estensione parla solo con Diaframma sullo stesso computer. Non manda niente su internet.",
+  },
+  {
+    guides: "Guides",
+    title: "Diaframma extension for Chrome",
+    desc: "How to add the Diaframma extension to Chrome.",
+    lead: "With the extension you control every Chrome tab separately: play, pause, volume and speed. It is optional.",
+    h: "How to install it",
+    steps: [
+      "In Diaframma open <b>Settings → Connections</b> and press <b>Download the Chrome extension</b>.",
+      "On the page that opens, download <code>Diaframma-Chrome-extension.zip</code> and unzip it.",
+      "In Chrome type <code>chrome://extensions</code> in the address bar and turn on <b>Developer mode</b>.",
+      "Press <b>Load unpacked</b> and choose the unzipped folder. Keep it on the computer: Chrome reads it from there.",
+      "In Diaframma turn on <b>Chrome extension</b>.",
+    ],
+    privacyH: "What it sends",
+    privacy: "The extension talks only to Diaframma on the same computer. It sends nothing to the internet.",
+  },
+);
+---
+
+<Base lang={lang} title={s.title} description={s.desc} current="guide">
+  <div class="wrap">
+    <div class="pagehead">
+      <div class="eyebrow"><a href={lp(lang, "/guide/")}>{s.guides}</a></div>
+      <div class="apphead">
+        <AppLogo app={diaframma} size={56} />
+        <h1 class="title">{s.title}</h1>
+      </div>
+      <p class="lead">{s.lead}</p>
+    </div>
+    <div class="prose" style="margin-top: 40px">
+      <h2>{s.h}</h2>
+      <ol>
+        {s.steps.map((step) => <li><p set:html={step} /></li>)}
+      </ol>
+      <h2>{s.privacyH}</h2>
+      <p>{s.privacy}</p>
+    </div>
+  </div>
+</Base>
