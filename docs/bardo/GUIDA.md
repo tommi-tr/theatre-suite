@@ -29,7 +29,7 @@ In fondo: **Prima di dare il copione alla compagnia** (al posto di "Prima di and
 - "Standby" non serve: in Bardo non c'è il GO.
 - Nessuna Beta e nessuna PR aperta cambia le schermate di Bardo. La demo con *Antigone* è nel ramo `claude/demo-classici`, non pubblicata: cambia solo i testi di esempio. Nella 0.4.0 l'esempio è ancora *Amleto*, quindi la guida non deve dipendere dall'esempio incluso nell'app.
 - Nella versione dimostrativa non si provano: salvataggio e recupero, importazione, PDF diretto e stampa, correttore, caratteri installati.
-- Difetti dell'app trovati scrivendo la guida: in `docs/da-fare.md`. Quando si correggono, cambiano anche questi punti: "Incolla" (capitolo 3, Qualcosa non va), Tab nel riepilogo dell'importazione (3), nome del formato "Text" (4), "Segnale tutte" e l'apostrofo (8), numero dopo "Riporta" e pagine cambiate (13).
+- Difetti dell'app trovati scrivendo la guida: in `docs/da-fare.md`. Quando si correggono, cambiano anche questi punti: "Incolla" (capitolo 3, Qualcosa non va), Tab nel riepilogo dell'importazione (3), nome del formato "Text" (4), "Segnale tutte" e l'apostrofo (8), numero dopo "Riporta" e pagine cambiate (13), avviso sulla 0.4.0 nella copia per i reparti (8).
 - Uso delle versioni (Tommaso, 1/1/2027): due o tre a inizio lavori; le prime le vedono solo autore, regia e revisore, le altre anche gli attori; al più, a fine lavori, una copia per le maestranze.
 
 ## Rifare le schermate
