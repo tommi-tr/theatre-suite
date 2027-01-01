@@ -8,8 +8,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
-/// How many the launcher shows.
-pub const SHOWN: usize = 6;
 /// The apps keep ten: nothing longer is read.
 const PER_APP: usize = 10;
 
@@ -58,11 +56,12 @@ fn entry(app: &KnownApp, text: &str) -> Option<RecentFile> {
 }
 
 /// The apps do not write down when a file was opened, so the lists are woven together: first the last file of each
-/// app, then the one before of each, and so on; within a round the file changed most recently comes first.
-pub fn list<'a>(apps_data: &Path, apps: impl IntoIterator<Item = &'a KnownApp>) -> Vec<RecentFile> {
+/// app, then the one before of each, and so on; within a round the file changed most recently comes first. `shown` is how
+/// many the person wants to see: the interface then sorts them by the column they chose.
+pub fn list<'a>(apps_data: &Path, apps: impl IntoIterator<Item = &'a KnownApp>, shown: usize) -> Vec<RecentFile> {
     let mut ranked: Vec<(usize, RecentFile)> = apps.into_iter().flat_map(|a| of_app(apps_data, a).into_iter().enumerate()).collect();
     ranked.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.modified.cmp(&a.1.modified)));
-    ranked.into_iter().map(|(_, f)| f).take(SHOWN).collect()
+    ranked.into_iter().map(|(_, f)| f).take(shown).collect()
 }
 
 #[cfg(test)]
@@ -103,7 +102,8 @@ mod tests {
         write_list(d.path(), "bardo", &[&a, &b]);
         write_list(d.path(), "cue", &[&c]);
         let apps = [app_by_id("bardo").unwrap(), app_by_id("cue").unwrap()];
-        let names: Vec<String> = list(d.path(), apps).into_iter().map(|f| f.name).collect();
+        assert_eq!(list(d.path(), apps, 2).len(), 2);
+        let names: Vec<String> = list(d.path(), apps, 6).into_iter().map(|f| f.name).collect();
         assert_eq!(names.len(), 3);
         assert_eq!(names[2], "b");
     }

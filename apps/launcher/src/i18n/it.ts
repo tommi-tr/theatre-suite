@@ -33,9 +33,13 @@ export const it: Dict = {
   "Size": "Dimensione",
   "Open the folder": "Apri la cartella",
   "Recent files": "File recenti",
+  "Sort by this column": "Ordina per questa colonna",
+  "How many to list on the page.": "Quanti mostrarne nella pagina.",
+  "All": "Tutti",
+  "Guide on the website": "Guida sul sito",
   "The files you open in the apps will appear here.": "Qui compariranno i file che apri nelle app.",
   "On the website {site} you find the guides to every app and the frequently asked questions. With {planner} you know in advance who in the cast is coming and which scenes you can rehearse, without chasing anyone.":
-    "Sul sito {site} trovi le guide di ogni app e le domande frequenti. Con {planner} sai in anticipo chi del cast ci sarà e quali scene puoi provare, senza rincorrere nessuno.",
+    "Sul sito {site} trovi le guide di ogni app e le domande frequenti. Con {planner} sai in anticipo chi del cast ci\u00a0sarà e quali scene puoi provare, senza rincorrere\u00a0nessuno.",
   "Plan rehearsals": "Organizza le prove",
   "Go to the website": "Vai al sito",
 
@@ -85,7 +89,7 @@ export const it: Dict = {
 
   // bottom of the page
   "The apps work without internet. Your files stay on your computer and do not train AI.": "Le app funzionano senza internet. I tuoi file restano sul tuo computer e non addestrano le AI.",
-  "Designed by Tommaso Ruscitti. © 2026 Theatre Suite. All rights reserved.": "Ideata da Tommaso Ruscitti. © 2026 Theatre Suite. Tutti i diritti riservati.",
+  "© 2027 Theatre Suite, by Tommaso Ruscitti. All rights reserved.": "© 2027 Theatre Suite, di Tommaso Ruscitti. Tutti i diritti riservati.",
   "Found a problem, or have an idea?": "Hai trovato un problema o hai un'idea?",
   "Tell us": "Scrivici",
 

@@ -102,7 +102,7 @@ fn app_launch(app_id: String) -> Result<()> {
 /// The files opened lately in the installed apps.
 #[tauri::command(async)]
 fn recent_files(ctx: State<Ctx>) -> Vec<RecentFile> {
-    recent::list(ctx.apps_data(), KNOWN_APPS.iter().filter(|a| platform::find(a).is_some()))
+    recent::list(ctx.apps_data(), KNOWN_APPS.iter().filter(|a| platform::find(a).is_some()), ctx.settings().preferences.recent_shown as usize)
 }
 
 /// Only a file that is in the app's own list is accepted from the interface.

@@ -27,7 +27,7 @@ const initial = s();
 beforeEach(() => {
   vi.resetAllMocks();
   useStore.setState(initial, true);
-  api.settingsLoad.mockResolvedValue({ language: "it", theme: "dark", weeklyCheck: true, updateNoticeSeen: true, betaVersions: false });
+  api.settingsLoad.mockResolvedValue({ language: "it", theme: "dark", weeklyCheck: true, updateNoticeSeen: true, betaVersions: false, recentShown: 6, recentSort: "modified", recentAscending: false });
   api.settingsSave.mockResolvedValue(undefined);
   api.appsStatus.mockResolvedValue(view(1));
   api.updatesCheckIfDue.mockResolvedValue(null);
@@ -145,6 +145,6 @@ describe("the rest", () => {
   it("preferences are saved whole", async () => {
     await s().init();
     await s().savePreferences({ theme: "light" });
-    expect(api.settingsSave).toHaveBeenCalledWith({ language: "it", theme: "light", weeklyCheck: true, updateNoticeSeen: true, betaVersions: false });
+    expect(api.settingsSave).toHaveBeenCalledWith({ language: "it", theme: "light", weeklyCheck: true, updateNoticeSeen: true, betaVersions: false, recentShown: 6, recentSort: "modified", recentAscending: false });
   });
 });

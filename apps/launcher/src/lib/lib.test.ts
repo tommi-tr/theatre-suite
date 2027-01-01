@@ -4,7 +4,7 @@ import { APPS } from "./apps";
 import { FEEDBACK, feedbackBody, feedbackSubject, techInfo } from "./feedback";
 import { fmtDate, plainNotes } from "./format";
 import type { AppStatus, AppsView } from "./types";
-import { compareVersions, headline, newestVersion, updatesOf } from "./view";
+import { compareVersions, headline, newestVersion, nextSort, sortRecent, updatesOf } from "./view";
 
 const t = (key: string, vars: Record<string, string | number> = {}) => key.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k]));
 
@@ -71,5 +71,27 @@ describe("texts", () => {
     const url = FEEDBACK.url(feedbackSubject("Idea", "Cue"), feedbackBody(" a & b ", tech));
     expect(url.startsWith("https://")).toBe(true);
     expect(new URL(url).searchParams.get("body")).toBe(`a & b\n\n---\n${tech}`);
+  });
+});
+
+describe("recent files", () => {
+  const file = (name: string, app: string, modified: number, size: number) => ({ app, name, folder: "F", path: name, modified, size });
+  const files = [file("b10", "cue", 2, 5), file("b9", "bardo", 3, 7), file("A", "video", 1, 9)];
+  const names = (column: Parameters<typeof sortRecent>[1], ascending: boolean) => sortRecent(files, column, ascending, "it").map((f) => f.name);
+
+  it("sorts by any column, numbers in names as numbers", () => {
+    expect(names("name", true)).toEqual(["A", "b9", "b10"]);
+    expect(names("app", true)).toEqual(["b9", "b10", "A"]);
+    expect(names("modified", false)).toEqual(["b9", "b10", "A"]);
+    expect(names("size", false)).toEqual(["A", "b9", "b10"]);
+    // Equal values: the newest first, whichever way the column goes.
+    expect(names("folder", true)).toEqual(["b9", "b10", "A"]);
+    expect(names("folder", false)).toEqual(["b9", "b10", "A"]);
+  });
+
+  it("turns the order round on the sorted column, and starts dates and sizes from the largest", () => {
+    expect(nextSort("modified", false, "modified")).toEqual({ recentSort: "modified", recentAscending: true });
+    expect(nextSort("modified", false, "name")).toEqual({ recentSort: "name", recentAscending: true });
+    expect(nextSort("name", true, "size")).toEqual({ recentSort: "size", recentAscending: false });
   });
 });

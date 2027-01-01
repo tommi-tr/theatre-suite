@@ -101,6 +101,7 @@ export const useStore = create<Store>((set, get) => {
       await api.settingsSave(preferences).catch(fail);
       // The native side decides which versions to show.
       if (patch.betaVersions !== undefined) await get().refresh();
+      if (patch.recentShown !== undefined) await loadRecent();
       // The list on this computer may be days old: the betas are looked for now, not at the next start.
       if (patch.betaVersions) await lookIfDue().catch(fail);
     },
