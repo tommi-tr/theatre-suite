@@ -9,12 +9,14 @@ Tommaso non apre GitHub: installa, aggiorna e prova tutto **solo dal launcher**.
 - Se la chat può chiudersi con lavoro non pubblicato, annota app e ramo in `docs/da-fare.md` e unisci in `main` quella sola riga: la chat dopo riparte da quel ramo.
 - **Beta o stabile** si propone al momento di pubblicare, e decide Tommaso. Stabile: modifica verificata dai test e dalla CI, a basso rischio. Beta: serve una prova che qui non si può fare (hardware, Windows o Mac veri, audio, proiettori, due PC), oppure cambia molto il modo di usare l'app o il formato dei file. Le Beta sono l'eccezione. Una Beta diventa stabile solo con il suo ok.
 - **Attese**: mai interrogare GitHub a ripetizione. Per PR e rilasci un solo controllo programmato (`send_later`), senza notifiche della PR, poi chiudere il turno.
+- **Consiglia prima di eseguire** (chiesto da Tommaso il 01/01/2027). GitHub e il modo di lavorare li conosci tu, non lui: se una richiesta ha un costo che non si aspetta (build, attese, token, lavoro da rifare) o c'è una strada migliore, dillo prima di agire, in due righe, con il tuo consiglio. Se poi decide diversamente, fai come dice. Un suo dubbio non è un ordine di annullare: valuta e rispondi, e cambia rotta solo se ha senso.
+- **Parlare del modo di lavorare non fa partire build.** Se cambiano solo istruzioni o documenti basta unirli. Se cambiano i workflow, si prova il filtro in locale e si mette `[skip ci]` nei commit e nel titolo del merge, salvo che cambi il modo di costruire: allora si dice prima quante build partono.
 - A Tommaso si dice solo: quale app e versione trova nel launcher, se è una Beta, e che cosa provare. Niente link a PR, rami o build, salvo se serve davvero un'azione che solo lui può fare (impostazioni del repository, pagamenti, segreti): allora un passo alla volta.
 - **Modifiche di grafica: prima l'anteprima in chat** (deciso da Tommaso il 30/12/2026). Schermate di `/?demo`, poi si unisce e si pubblica solo dopo il suo ok; più richieste insieme escono in una sola versione.
 - Si chiede prima solo per azioni che non si possono annullare: cancellare rilasci o la storia, cambiare la visibilità del repository, aprire il sito al pubblico.
 
 ## Il sito non aspetta mai le app (deciso da Tommaso il 30/12/2026)
-Sito e app condividono la repository ma sono cose separate: il sito si pubblica in secondi (Vercel, da `main`), le build delle app durano anche ore.
+Sito e app condividono la repository ma sono cose separate: il sito si pubblica in secondi (Vercel, da `main`), le build delle app durano una decina di minuti, ore se GitHub ha un guasto.
 - Le modifiche al sito stanno in un **ramo e in una PR a sé**, mai insieme al codice di un'app, anche se la richiesta li mescola.
 - Si unisce appena sono verdi "Build website" e il deploy di Vercel. Non si aspettano build di app, anche se fossero partite.
 - Il sito si fa e si pubblica **per primo**, prima del lavoro sulle app.
@@ -42,7 +44,7 @@ Gli altri documenti si aprono solo se servono. Il codice vince sempre sui docume
 - Mai due file che differiscono solo per le maiuscole (Windows e Mac).
 - **Mac**: menu, stampa, computer sveglio e file aperti dal Finder passano da `crates/suite-shell` e `packages/ui`; le differenze di testo sono chiavi `@mac` nei dizionari; dopo aver cambiato permessi, tipi di file o CSP di un'app si lancia `node tools/mac/config.mjs`.
 - Prima di scegliere versioni di librerie, controlla quelle attuali e dillo.
-- Ogni consegna cambia la versione dell'app (`package.json`, `src-tauri/Cargo.toml`, `tauri.conf.json`, riga in `Cargo.lock`) e deve avere la build verde su GitHub Actions: dopo ogni push controlla l'esito.
+- Ogni consegna cambia la versione dell'app (`package.json`, `src-tauri/Cargo.toml`, `tauri.conf.json`, riga in `Cargo.lock`) e deve avere la build verde su GitHub Actions prima dell'unione.
 - Rilasci: li crea la CI quando Claude lo chiede (vedi "Flusso di lavoro", 5). Mai rilasciare con la build rossa.
 - Mai dati veri (messaggi, rubriche, copioni, foto) nella repository pubblica.
 
@@ -53,9 +55,9 @@ anteprima di un'app nel browser: `/?demo` (porte: Diaframma 1420, Bardo 1421, Gr
 Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libsoup-3.0-dev librsvg2-dev libudev-dev`.
 
 ## Flusso di lavoro
-1. **Ramo**: un ramo per lavoro, partendo da `main` aggiornato (`claude/<tema>` o il ramo assegnato dalla sessione). Niente rami lunghi: si lavora a pezzi che si uniscono presto.
+1. **Ramo**: un ramo per lavoro, partendo da `main` aggiornato (`claude/<tema>` o il ramo assegnato dalla sessione). Il lavoro non pubblicato resta sul ramo: prima di aggiungerne, riallinealo a `main`.
 2. **Commit** in inglese, piccoli, con il messaggio che spiega il perché. Push a ogni fase finita (le chat lunghe non devono perdere lavoro).
-3. **Verifica prima del push**: `pnpm -r typecheck`, test dell'app toccata, anteprima `/?demo` se cambia l'interfaccia. La verifica su Windows la fa la CI (10–40 minuti): dopo il push controlla l'esito con `gh api "repos/tommi-tr/theatre-suite/actions/runs?branch=<ramo>"`.
+3. **Verifica prima del push**: `pnpm -r typecheck`, test dell'app toccata, anteprima `/?demo` se cambia l'interfaccia. La verifica su Windows la fa la CI (circa 10 minuti), che parte con la PR, non con il push su un ramo: l'esito si controlla una volta con `gh api "repos/tommi-tr/theatre-suite/actions/runs?branch=<ramo>"`.
 4. **PR e unione**: al "pubblica" (per sito e documenti, a lavoro finito) Claude apre la PR (cosa cambia, cosa non è stato provato), aspetta la build verde (per il sito vale la sezione "Il sito non aspetta mai le app") e la unisce con un **merge commit** (mai squash: la promozione di una Beta controlla che il suo commit sia in `main`). Una PR incerta resta aperta e da lì esce una Beta; si unisce quando la Beta va bene.
 5. **Rilascio**, solo su richiesta di Tommaso (dalle sessioni non si possono spingere tag: il tag lo crea la CI). Le note sono in italiano, semplici: cosa cambia e, per una Beta, cosa provare; si leggono nel launcher.
    - Stabile, da `main`: `gh api -X POST repos/tommi-tr/theatre-suite/actions/workflows/<app>.yml/dispatches -f ref=main -f 'inputs[release]=stable' -f 'inputs[notes]=…'`
