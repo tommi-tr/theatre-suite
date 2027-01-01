@@ -142,9 +142,6 @@ export default function steps({ app, group, save, crop }) {
   group(["palco-"], async () => {
     const p = await open("Palco");
     await top(p, "palco-misure", ".gv-su-column", 330);
-    await setup(p, (m) => m.s.useSetup.getState().setEditingTruss("tr-1"));
-    await wait(p);
-    await crop(p, "palco-americana", [".gv-su-truss"], 0);
     await turn(p, "Luci");
     await save("palco-luci", await p.screenshot({ clip: { x: 0, y: 90, width: 905, height: 680 } }));
     await select(p, [6]);
@@ -177,7 +174,6 @@ export default function steps({ app, group, save, crop }) {
     await crop(p, "dmx-canali", [".gv-ch"], 6);
     await button(p, "Numera a clic").click();
     await wait(p);
-    await crop(p, "dmx-numera", [".gv-su-tools"], 6);
     await p.locator(".gv-su-ask").getByRole("button", { name: "Inizia" }).or(p.locator(".gv-su-ask__go")).first().click();
     for (const n of [1, 2, 3]) await p.locator(`[data-light=fx-0${n}]`).first().click();
     await wait(p);
@@ -210,12 +206,9 @@ export default function steps({ app, group, save, crop }) {
     await run(p, { desk: "store/desk" }, (m) => m.desk.useDesk.getState().setChannel("fx-06", 0, 180));
     await wait(p);
     await crop(p, "memorie-modificata", [".gv-onstage"], 0);
-    await p.locator(".gv-lcard__copy, .gv-lcard__name").first().click();
+    await p.locator(".gv-mrow").nth(4).hover();
     await wait(p);
-    await button(p, "Copia la luce").click().catch(() => {});
-    await wait(p);
-    await crop(p, "memorie-copia", [".gv-copybar"], 0);
-    await p.keyboard.press("Escape");
+    await save("memorie-pulsanti", await p.screenshot({ clip: await box(p, p.locator(".gv-mrow").nth(4)) }));
     await crop(p, "memorie-gruppi", [".gv-masters__groups", ".gv-masters__gm"], 0);
   });
   group(["blind"], async () => {
@@ -294,8 +287,6 @@ export default function steps({ app, group, save, crop }) {
     const p = await open("Luci");
     await setup(p, (m) => m.s.useSetup.getState().setTool("heads"));
     await wait(p, 600);
-    await away(p);
-    await crop(p, "teste-elenco", [".gv-heads"], 0);
     await setup(p, (m) => m.s.useSetup.getState().openHead("fx-12"));
     await wait(p, 600);
     await p.getByText("Accendila e comincia").click().catch((e) => console.error(e.message));
@@ -369,7 +360,6 @@ export default function steps({ app, group, save, crop }) {
     const p = await open("Palco");
     await setup(p, (m) => m.s.useSetup.getState().setSceneryId("sc-table"));
     await wait(p);
-    await crop(p, "scena-forme", [".gv-su-shapes"], 8);
     await p.locator(".gv-su-column").evaluate((e) => e.scrollBy(0, 330));
     await wait(p);
     await away(p);

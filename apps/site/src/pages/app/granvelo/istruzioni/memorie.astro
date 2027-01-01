@@ -33,7 +33,9 @@ import Shot from "../../../../components/Shot.astro";
     <div><dt>Salva come nuova</dt><dd>Crea un'altra memoria e lascia la prima com'era.</dd></div>
     <div><dt>Ripristina</dt><dd>Butta via i cambiamenti e torna ai valori salvati.</dd></div>
   </dl>
-  <p>Passa con il mouse su una memoria dell'elenco per vedere i pulsanti che la spostano, la rinominano, ne cambiano il numero o la eliminano.</p>
+  <p>Quando passi con il mouse su una memoria dell'elenco compaiono i suoi pulsanti.</p>
+  <Shot name="memorie-pulsanti" alt="Una memoria dell'elenco con i pulsanti: freccia su, freccia giù, occhio sbarrato, stellina, matita, etichetta e cestino." />
+  <p>Da sinistra: la spostano prima o dopo nello spettacolo, la aprono in <a href="#blind">Blind</a>, la rendono <a href="/app/granvelo/istruzioni/luci-che-si-muovono/">dinamica</a>, le cambiano il nome, le cambiano il numero, la eliminano.</p>
   <div class="callout"><p>Il <b>Salva</b> del Banco aggiorna la memoria, non il file. A fine lavoro premi anche <kbd>Ctrl</kbd> <kbd>S</kbd>, oppure <b>File → Salva</b>.</p></div>
 
   <h2 id="copia">Copiare una luce su un'altra</h2>
@@ -49,15 +51,15 @@ import Shot from "../../../../components/Shot.astro";
   <Shot name="memorie-gruppi" alt="I cursori dei gruppi Sala, Piazzato, Controluci e Tagli, e a destra il Grand Master." />
   <ol class="steps">
     <li>Seleziona le luci da riunire.</li>
-    <li>Premi il <b>+</b> accanto ai gruppi.<span>Compare un cursore nuovo. Con la matita cambi il nome e le luci che contiene.</span></li>
+    <li>Premi il <b>+</b> accanto ai gruppi.<span>Compare un cursore nuovo. Con la matita lì sotto gli dai un nome.</span></li>
   </ol>
-  <p>Il segno di spunta sotto un gruppo seleziona le sue luci. Il <b>Grand Master</b> abbassa l'intero palco.</p>
+  <p>Con la matita accanto al <b>+</b> scegli quali luci stanno in ogni gruppo. Il segno di spunta sotto un gruppo seleziona le sue luci. Il <b>Grand Master</b> abbassa l'intero palco.</p>
   <p>Gruppi e Grand Master non fanno parte delle memorie: restano dove li lasci quando cambi scena. Quindi, se il palco è più buio del previsto, guarda per prima cosa lì.</p>
 
   <h2 id="blind">Correggere senza che il pubblico veda</h2>
   <p><b>Blind</b> vuol dire «alla cieca»: modifichi una memoria mentre in scena ne resta un'altra. Serve durante una prova, quando gli attori stanno recitando e tu vuoi sistemare la scena seguente.</p>
   <ol class="steps">
-    <li>Nell'elenco clicca sul pulsante Blind della memoria da correggere, oppure selezionala e premi <kbd>Ctrl</kbd> <kbd>B</kbd>.<span>Compare una fascia blu. Il palco vero non cambia: lo vedi nel riquadro verde.</span></li>
+    <li>Passa con il mouse sulla memoria da correggere e premi l'occhio sbarrato. Con la tastiera, <kbd>Ctrl</kbd> <kbd>B</kbd> apre quella in scena. In <b>Show</b> apre quella in <a href="/app/granvelo/istruzioni/tasti-e-parole/#standby">standby</a>.<span>Compare una fascia blu. Il palco vero non cambia: lo vedi nel riquadro verde.</span></li>
     <li>Muovi i cursori e premi <b>Salva</b>.</li>
     <li>Premi <b>Esci da Blind</b> o <kbd>Esc</kbd>.<span>Le luci in scena sono rimaste ferme per tutto il tempo.</span></li>
   </ol>
