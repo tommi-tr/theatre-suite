@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
 <rect x="1" y="1" width="98" height="98" rx="23" fill="#0e0f12" stroke="#383c46"/>
-<g transform="translate(5.263 5.263) scale(0.8947)">
-<defs><linearGradient id="s0" gradientUnits="userSpaceOnUse" x1="12.00" y1="17.00" x2="53.50" y2="83.00"><stop offset="0" stop-color="#a196ff"/><stop offset="1" stop-color="#8374fa"/></linearGradient><linearGradient id="s1" gradientUnits="userSpaceOnUse" x1="54.50" y1="12.00" x2="59.50" y2="88.00"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dce0ea"/></linearGradient></defs>
-<rect x="12" y="40" width="7" height="20" rx="3.5" fill="url(#s0)"/>
-<rect x="23.5" y="28" width="7" height="44" rx="3.5" fill="url(#s0)"/>
-<rect x="35" y="17" width="7" height="66" rx="3.5" fill="url(#s0)"/>
-<rect x="46.5" y="32" width="7" height="36" rx="3.5" fill="url(#s0)"/>
-<rect x="58" y="23" width="7" height="54" rx="3.5" fill="#6b7180"/>
-<rect x="69.5" y="36" width="7" height="28" rx="3.5" fill="#6b7180"/>
-<rect x="81" y="43" width="7" height="14" rx="3.5" fill="#6b7180"/>
-<rect x="54.5" y="12" width="5" height="76" rx="2.5" fill="url(#s1)"/>
+<g transform="translate(12.309 12.503) scale(0.7771)">
+<defs><linearGradient id="s0" gradientUnits="userSpaceOnUse" x1="10" y1="20" x2="54" y2="80"><stop offset="0" stop-color="#aaa0ff"/><stop offset="1" stop-color="#8e80ff"/></linearGradient><linearGradient id="s1" gradientUnits="userSpaceOnUse" x1="46" y1="8" x2="58" y2="92"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dce0ea"/></linearGradient><linearGradient id="s2" gradientUnits="userSpaceOnUse" x1="50" y1="20" x2="90" y2="80"><stop offset="0" stop-color="#a7adbb"/><stop offset="1" stop-color="#8b919f"/></linearGradient></defs>
+<rect x="7.2" y="37.0" width="9" height="26" rx="4.5" fill="url(#s0)"/>
+<rect x="20.8" y="25.0" width="9" height="50" rx="4.5" fill="url(#s0)"/>
+<rect x="34.4" y="16.0" width="9" height="68" rx="4.5" fill="url(#s0)"/>
+<rect x="53.6" y="30.0" width="9" height="40" rx="4.5" fill="url(#s2)"/>
+<rect x="67.2" y="24.0" width="9" height="52" rx="4.5" fill="url(#s2)"/>
+<rect x="80.8" y="38.0" width="9" height="24" rx="4.5" fill="url(#s2)"/>
+<rect x="45.0" y="12" width="7" height="80" rx="3.5" fill="url(#s1)"/>
+<circle cx="48.50" cy="13" r="8.5" fill="url(#s1)"/>
 </g>
 </svg>

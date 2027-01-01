@@ -79,6 +79,7 @@ Regola proposta: ogni app **apre** l'estensione vecchia e la nuova, **salva** co
 - `vercel.json`: rimandi permanenti da `/app/<vecchio>/…` a `/app/<nuovo>/…`, anche sotto `/en/`, comprese `memorie-dinamiche/` e `.txt` (aggiornare `LIGHTS_PATH` e `LIGHTS_TEXT_PATH` in `config.ts`).
 - `SITE_NAME = "Ex machina"`, `i18n.ts`, guide, domande, ricerca, riga in `data/changes.ts`.
 - `SITE_URL`, `HIDDEN` e `DOWNLOADS_ENABLED`: non toccarli.
+- «Organizza le prove» tiene il suo nome. Il nome «Agenda» e la sua icona servono solo alla futura web app installabile: **non fanno parte di questa attuazione** (vedi `identita.md`).
 
 ## 8. Ordine di lavoro
 1. Il sito per primo, in un ramo e una PR a sé (regola di `CLAUDE.md`): resta nascosto e senza download.

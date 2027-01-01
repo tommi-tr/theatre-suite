@@ -140,3 +140,5 @@
 - 01/01/2027 · launcher · File recenti: l'ordinamento riordina i file mostrati (la scelta di quali sono i recenti resta quella di prima) e si ricorda; quanti: 6, 10, 20, Tutti (al massimo 50, dieci per app).
 - 01/01/2027 · Video · L'immagine non va mai sul monitor dove c'è la finestra di Video, per non perdere di vista i comandi (motivo approvato da Tommaso).
 - 01/01/2027 · sito · Guida di Video: dieci capitoli invece di sedici, accorpati su richiesta di Tommaso; Cue ha solo un paragrafo con il link alla sua guida.
+- 01/01/2027 · Video · In pausa il GO riprende soltanto, e Indietro rimette anche lo sfondo che c'era prima, come in Cue (deciso da Tommaso; da fare nell'app).
+- 01/01/2027 · Bardo · La copia per un reparto potrà avere più categorie insieme, anche tutte, per un unico copione tecnico (deciso da Tommaso; da fare).

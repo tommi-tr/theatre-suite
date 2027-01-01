@@ -1,6 +1,6 @@
 # Ex machina: nomi e identità
 
-Aggiornato il 31 dicembre 2026. **Proposta, non applicata.** Piano: `piano.md`.
+Aggiornato il 1° gennaio 2027. **Proposta, non applicata.** Piano: `piano.md`.
 
 ## Suite
 **Ex machina** (maiuscola solo la E). Lo stesso nome ha il launcher.
@@ -29,6 +29,15 @@ Cantinella non viene pubblicata: è fuori dall'identità.
 | Actus | Un solo GO, dal copione, per luci, audio e video | One GO, from the script, for lights, audio and video |
 | Ex machina (launcher) | Gestisci gli aggiornamenti di tutte le app da questo launcher | Manage the updates of all the apps from this launcher |
 
+## Agenda: la web app delle prove, in futuro
+Deciso da Tommaso il 1° gennaio 2027. Vale solo se e quando «Organizza le prove» diventerà una web app che si installa.
+
+- **Nome:** **Agenda**, accostato a Ex machina. Serve solo sotto l'icona, quando la web app si installa. Nel sito (menu, titoli, testi) resta «Organizza le prove». Non è una sesta app della suite: non va nell'elenco delle app né nel launcher.
+- **Nel manifesto della web app** (proposta tecnica, da confermare allora): `short_name` «Agenda», perché sotto le icone c'è poco spazio e i nomi lunghi si tagliano; `name` «Agenda Ex machina».
+- **Icona:** «Il momento giusto», `icone/agenda.svg` e `icone/agenda-piccola.svg` (fino a 32 px). Tre barre sfalsate, il tempo di ognuno, attraversate da una linea bianca come la testina di Sonus: cade dove ci sono tutti.
+- **Colori:** nessun accento proprio. Solo quelli delle risposte nel tema scuro: sì #34D17B, forse #FFB224, no #FF5F5F, con le stesse sfumature leggere delle altre icone.
+- Scartati: gli altri diciannove segni (in Archivio nelle tavole) e i nomi Tempus, Conventus, Consensus, Ordo, Hora, Calendarium. Omonimi di Agenda non verificati.
+
 ## Regole delle icone
 - Corrispondono sempre all'estetica interna dell'app (guardare `packages/ui` prima di disegnare).
 - Pezzi veri delle app. Nessuna parola.
@@ -36,6 +45,7 @@ Cantinella non viene pubblicata: è fuori dall'identità.
 - Sfumature leggerissime in colori e bianchi; niente bagliori.
 - Disegno al 62–66% dell'icona, 68% nelle piccole (fino a 32 px).
 - Geist, colori Grafite e accenti delle app: invariati.
+- **Peso del colore**: nessuna icona deve spiccare sulle altre (ritocco del 1° gennaio 2027, approvato da Tommaso). Imago ha il fascio pieno ma più piccolo, con il cerchio più grande. Sonus non ha il riquadro attorno all'onda: barre più grandi e parte non riprodotta in grigio chiaro.
 - **Logo di suite e launcher**: la machina vista da davanti, **cinque tiri**, uno per app nell'ordine delle app, convergenti in un cerchio bianco; dietro le funi verticali con ombra scura sfumata. L'insieme richiama una M.
 
 Il nome «Atrium» per il launcher è scartato: non va usato da nessuna parte.
