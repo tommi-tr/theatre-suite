@@ -3,11 +3,33 @@ name: Granvelo · installers
 on:
   push:
     branches: [main]
-    paths-ignore: ["apps/site/**", "packages/rehearsals/**", "docs/**", "**/*.md"]
+    paths-ignore: &others
+      - "apps/site/**"
+      - "packages/rehearsals/**"
+      - "docs/**"
+      - "**/*.md"
+      - "Cargo.lock"
+      - "pnpm-lock.yaml"
+      - "apps/launcher/**"
+      - "apps/bardo/**"
+      - "apps/cue/**"
+      - "apps/diaframma/**"
+      - "apps/video/**"
+      - "apps/cantinella/**"
+      - ".github/workflows/launcher.yml"
+      - ".github/workflows/bardo.yml"
+      - ".github/workflows/cue.yml"
+      - ".github/workflows/diaframma.yml"
+      - ".github/workflows/video.yml"
+      - ".github/workflows/cantinella.yml"
+      - ".github/workflows/site.yml"
+      - ".github/workflows/site-redeploy.yml"
+      - ".github/workflows/promote.yml"
     tags: ["granvelo-v*"]
-  # Changes to the website or to documents alone build no app.
+  # Only changes to this app or to the shared parts build it. The lock files alone do not: every new version of any
+  # app changes them, and a new dependency also changes a Cargo.toml or package.json.
   pull_request:
-    paths-ignore: ["apps/site/**", "packages/rehearsals/**", "docs/**", "**/*.md"]
+    paths-ignore: *others
   workflow_dispatch:
     inputs:
       release:
