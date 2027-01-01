@@ -1,0 +1,44 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="prima-di-dare-il-copione">
+  <p>Da controllare prima di mandare il copione o di stamparlo per tutti.</p>
+  <button class="btn btn--dark guide__print" type="button" data-print>Stampa la lista</button>
+
+  <h2 id="testo">Il testo</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>L'ortografia è controllata.<small>Componi → Ortografia, oppure F7.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Nella pagina dei personaggi non ci sono nomi di troppo.<small>Una didascalia corta senza punto può essere diventata un personaggio.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Ogni battuta è del personaggio giusto.</span></label></li>
+    <li><label><input type="checkbox" /><span>Le note di lavoro importanti sono risolte.<small>Nel PDF non escono, quindi chi lo riceve non le vede.</small></span></label></li>
+  </ul>
+
+  <h2 id="pagine">Le pagine</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Titolo e autore sul frontespizio sono giusti.</span></label></li>
+    <li><label><input type="checkbox" /><span>Nel cast ci sono tutti i nomi, scritti bene.</span></label></li>
+    <li><label><input type="checkbox" /><span>Ogni scena ha il suo luogo e tempo.</span></label></li>
+    <li><label><input type="checkbox" /><span>Hai scorso l'anteprima in Invia fino all'ultima pagina.</span></label></li>
+  </ul>
+
+  <h2 id="copie">Le copie</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Il numero di versione è nuovo.<small>Diverso da quello delle copie già in giro.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Se il testo può ancora cambiare, c'è la filigrana BOZZA.</span></label></li>
+    <li><label><input type="checkbox" /><span>Chi fa due personaggi li ha evidenziati tutti e due.</span></label></li>
+    <li><label><input type="checkbox" /><span>Se stampi, hai provato una pagina prima di stampare tutto.</span></label></li>
+  </ul>
+
+  <h2 id="dopo">Subito dopo</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Hai conservato la versione che hai mandato.<small>Componi → Versione → Conserva questa versione.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Il copione è salvato, e una copia del file .bardo è anche fuori da questo computer.</span></label></li>
+  </ul>
+
+  <p>I passi sono spiegati in <a href="/app/bardo/istruzioni/copie-per-gli-attori/">Dare il copione agli attori</a> e in <a href="/app/bardo/istruzioni/versioni/">Le versioni del copione</a>. Le spunte non vengono salvate: ogni volta riparti da capo.</p>
+
+  <script>
+    document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
+  </script>
+</Guide>

@@ -1,0 +1,81 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="qualcosa-non-va">
+  <p>Cerca ciò che vedi. Prima trovi il rimedio, poi il motivo.</p>
+
+  <ul class="symptoms" data-pagefind-ignore>
+    <li><a href="#personaggio">È nato un personaggio che non esiste</a></li>
+    <li><a href="#didascalia">La mia battuta è diventata corsiva</a></li>
+    <li><a href="#incollato">Ho incollato un pezzo e sono tutte didascalie</a></li>
+    <li><a href="#importa">L'importazione non trova le battute</a></li>
+    <li><a href="#vuoto">Apro Bardo e il copione non c'è</a></li>
+    <li><a href="#perso">Ho perso una modifica</a></li>
+    <li><a href="#segni">Nel testo ci sono puntini o linee rosse</a></li>
+    <li><a href="#maiuscolo">Una parola è diventata maiuscola da sola</a></li>
+    <li><a href="#elenco">Un elenco è vuoto o manca qualcosa</a></li>
+    <li><a href="#elenco-scrivere">Non riesco a scrivere in un elenco</a></li>
+    <li><a href="#pagina-bianca">C'è mezza pagina vuota</a></li>
+    <li><a href="#attore">Un attore ha una battuta diversa</a></li>
+    <li><a href="#in-arrivo">Un pulsante è grigio</a></li>
+  </ul>
+
+  <h2 id="personaggio">È nato un personaggio che non esiste</h2>
+  <p>Clicca sulla freccia <b>Annulla</b> in alto, o premi <kbd>Ctrl</kbd> <kbd>Z</kbd>, finché la riga torna com'era. Se te ne accorgi dopo, clicca sull'elenco dei personaggi, apri quello sbagliato e clicca su <b>Elimina</b>: le sue battute diventano didascalie.</p>
+  <p>Succede quando una riga nuova contiene poche parole senza punto, come «Buio», e premi <kbd>Invio</kbd> o <kbd>Tab</kbd>. Chiudi le didascalie con il punto, oppure premi <kbd>Esc</kbd> quando compare la proposta.</p>
+
+  <h2 id="didascalia">La mia battuta è diventata corsiva</h2>
+  <p>Clicca sulla riga, poi in alto su <b>Battuta</b>, e scegli chi parla.</p>
+  <p>Una riga senza nome per Bardo è una didascalia. Per scrivere una battuta comincia dal nome e premi <kbd>Tab</kbd>.</p>
+
+  <h2 id="incollato">Ho incollato un pezzo e sono tutte didascalie</h2>
+  <p>Annulla con <kbd>Ctrl</kbd> <kbd>Z</kbd> o con la freccia in alto, poi incolla con <kbd>Ctrl</kbd> <kbd>V</kbd>. Il pulsante <b>Incolla</b> non riconosce nomi e battute, la tastiera sì.</p>
+  <p>Se succede anche così, i nomi non sono scritti in un modo che Bardo riconosce. Guarda <a href="/app/bardo/istruzioni/copione-esistente/#riconosce">quali vanno bene</a>.</p>
+
+  <h2 id="importa">L'importazione non trova le battute</h2>
+  <p>Apri il file in Word e controlla che ogni battuta cominci con il nome e i due punti, oppure che il nome sia in maiuscolo da solo sulla riga sopra. Poi importalo di nuovo.</p>
+  <p>I PDF e i file <b>.doc</b> non si possono importare. Un <b>.doc</b> si apre in Word e si salva come <b>.docx</b>.</p>
+
+  <h2 id="vuoto">Apro Bardo e il copione non c'è</h2>
+  <p>Apri <b>File</b> e cerca il copione sotto <b>Recenti</b>. Se avevi salvato tutto, Bardo riparte da un copione vuoto.</p>
+  <p>Se non è tra i recenti, usa <b>Apri…</b> o cerca sul computer i file che finiscono in <b>.bardo</b>.</p>
+
+  <h2 id="perso">Ho perso una modifica</h2>
+  <ul class="points">
+    <li><b>L'hai cancellata adesso:</b> premi <kbd>Ctrl</kbd> <kbd>Z</kbd>, o clicca sulla freccia <b>Annulla</b>.</li>
+    <li><b>Bardo si è chiuso all'improvviso:</b> riaprilo, e ritrovi il testo fino a pochi secondi prima.</li>
+    <li><b>È di qualche giorno fa:</b> clicca su <b>Versione</b> e guarda se avevi conservato la stesura. Se sì, <a href="/app/bardo/istruzioni/versioni/#riprendi">puoi riprenderla</a>. Altrimenti cercala in un PDF che avevi già mandato.</li>
+  </ul>
+
+  <h2 id="segni">Nel testo ci sono puntini o linee rosse</h2>
+  <p>Non si stampano. I puntini sono le parole <a href="/app/bardo/istruzioni/categorie/">segnate come oggetto, costume o altro</a>. Le linee rosse ondulate sono parole che il dizionario non conosce.</p>
+  <p>Per nasconderli, in basso spegni <b>Segni</b> e in alto spegni <b>Segna errori</b>.</p>
+
+  <h2 id="maiuscolo">Una parola è diventata maiuscola da sola</h2>
+  <p>È segnata come oggetto, e gli oggetti si stampano in maiuscolo. Se non è un oggetto, cliccaci con il tasto destro e scegli <b>Togli segno</b>. Se lo è ma la vuoi normale, <a href="/app/bardo/istruzioni/categorie/#maiuscolo">cambia l'aspetto degli oggetti</a>.</p>
+
+  <h2 id="elenco">Un elenco è vuoto o manca qualcosa</h2>
+  <p>Nel testo seleziona la parola che manca e scegli la sua categoria, per esempio <b>Oggetto</b>. L'elenco si aggiorna subito.</p>
+  <p>Gli elenchi contengono solo le parole segnate. Se invece manca un personaggio nella tabella delle presenze, in quella scena non parla: <a href="/app/bardo/istruzioni/atti-e-scene/#luogo">aggiungilo nella finestra della scena</a>.</p>
+
+  <h2 id="elenco-scrivere">Non riesco a scrivere in un elenco</h2>
+  <p>Cliccaci sopra: si apre la finestra da cui si cambia. Il frontespizio, i personaggi, il cast, gli elenchi e i titoli delle scene li scrive Bardo, quindi non si correggono nella pagina.</p>
+
+  <h2 id="pagina-bianca">C'è mezza pagina vuota</h2>
+  <ul class="points">
+    <li><b>Prima di un atto:</b> ogni atto comincia su una pagina nuova. Per evitarlo, in <b>Formatta</b> spegni <b>Atto su nuova pagina</b>.</li>
+    <li><b>In un altro punto:</b> può esserci un'interruzione di pagina messa a mano. Cliccaci sopra e premi <kbd>Canc</kbd>.</li>
+    <li><b>Solo poche righe in fondo:</b> è voluto. Bardo non lascia un titolo da solo in fondo alla pagina.</li>
+  </ul>
+
+  <h2 id="attore">Un attore ha una battuta diversa</h2>
+  <p>Guarda il nome del suo file: contiene il numero di versione. Se è più basso di quello attuale, mandagli una copia nuova da <b>Invia</b>.</p>
+  <p>Un PDF non si aggiorna quando correggi il copione. Per evitarlo cambia numero a ogni invio, <a href="/app/bardo/istruzioni/versioni/#conserva">conservando la versione</a>.</p>
+
+  <h2 id="in-arrivo">Un pulsante è grigio</h2>
+  <p><b>Nota a piè di pagina</b>, <b>Suggerimenti</b>, <b>Condividi</b> e <b>Cloud</b> non funzionano ancora. <b>In battuta</b> invece si accende quando il cursore è dentro una battuta.</p>
+
+  <h2 id="altro">Non è nell'elenco?</h2>
+  <p>Salva il copione, poi chiudi e riapri Bardo. Se il problema resta, <a href="https://github.com/tommi-tr/theatre-suite/issues/new">segnalalo</a>, dicendo che cosa stavi facendo e che cosa hai visto. Non allegare il copione: la pagina delle segnalazioni è pubblica.</p>
+</Guide>

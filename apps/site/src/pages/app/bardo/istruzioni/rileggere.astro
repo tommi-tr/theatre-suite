@@ -1,0 +1,46 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="rileggere">
+  <p>Prima di dare il copione a qualcuno conviene rileggerlo. Bardo ti segnala gli errori, trova le parole e ti fa scrivere appunti che non si stampano.</p>
+
+  <h2 id="ortografia">Correggi gli errori</h2>
+  <p>Le parole che il dizionario non conosce hanno sotto una linea rossa ondulata.</p>
+  <ol class="steps">
+    <li>Clicca con il tasto destro sulla parola.<span>In cima al menu ci sono le correzioni.</span></li>
+    <li>Clicca su quella giusta.</li>
+  </ol>
+  <Shot name="correggere-ortografia" alt="Il menu del tasto destro su seppelirlo: propone seppellirlo e seppellirla, poi Ignora tutto e Aggiungi al dizionario." max={620} />
+  <p>Se la parola è giusta, come un termine in dialetto, clicca su <b>Aggiungi al dizionario</b>: non verrà più segnata, neanche negli altri copioni. I nomi dei personaggi Bardo li conosce già.</p>
+  <p>Per controllare tutto il copione, una parola alla volta, clicca su <b>Ortografia</b> o premi <kbd>F7</kbd>. Se le linee rosse ti distraggono mentre scrivi, spegni <b>Segna errori</b>.</p>
+  <p>Il dizionario non si accorge di una parola sbagliata che però esiste, come «porta» al posto di «parte». Una lettura la devi fare comunque tu.</p>
+
+  <h2 id="trova">Trova e sostituisci</h2>
+  <ol class="steps">
+    <li>Clicca su <b>Sostituisci</b>, oppure premi <kbd>Ctrl</kbd> <kbd>H</kbd>.<span>Compaiono due caselle.</span></li>
+    <li>Nella prima scrivi la parola da cercare, nella seconda quella nuova.<span>Accanto leggi quante volte compare.</span></li>
+    <li>Clicca su <b>Sostituisci</b> per cambiarne una, o su <b>Tutti</b> per cambiarle tutte.</li>
+  </ol>
+  <Shot name="correggere-trova" alt="La ricerca: nella prima casella città, trovata 6 volte, nella seconda polis, con i pulsanti Sostituisci e Tutti." max={480} />
+  <p>Prima di premere <b>Tutti</b> guarda con le freccette dove compare: se cerchi «re», trovi anche «amore». Se vuoi solo cercare, clicca su <b>Trova</b> o premi <kbd>Ctrl</kbd> <kbd>F</kbd>.</p>
+  <p>I nomi davanti alle battute non cambiano in questo modo: si cambiano <a href="/app/bardo/istruzioni/personaggi/#rinomina">nella finestra dei personaggi</a>.</p>
+
+  <h2 id="note">Scrivi una nota di lavoro</h2>
+  <p>Una <b>nota</b> è un appunto accanto al testo, per esempio un dubbio da chiarire con la regia. La vedi solo in Bardo: non esce nei PDF e sulla carta.</p>
+  <ol class="steps">
+    <li>Clicca sulla parola a cui si riferisce.</li>
+    <li>Clicca su <b>Nota</b>, oppure premi <kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>N</kbd>.</li>
+    <li>Scrivi e clicca su <b>Fatto</b>.<span>La nota compare a destra della pagina. Cliccala per cambiarla o eliminarla.</span></li>
+  </ol>
+  <Shot name="correggere-nota" alt="La parola tempesta è evidenziata nel testo, e a destra della pagina c'è la nota della regia: Tuono prima o dopo la battuta?" />
+  <p>Se vi passate il file, scrivi il tuo nome in <b>Impostazioni</b>, sotto <b>Il tuo nome</b>: comparirà sulle note che aggiungi.</p>
+
+  <h2 id="durata">Guarda quanto dura</h2>
+  <p>In basso leggi le parole e la durata. Cliccaci sopra e si apre <b>Statistiche</b>, con le battute di ogni personaggio e la durata di ogni scena. Ti serve per vedere se una parte è troppo piccola, o quale scena è troppo lunga.</p>
+  <p>La durata è una stima: conta 140 parole dette al minuto. Non sa niente di una coreografia o di un lungo silenzio, quindi il tempo vero lo misuri alle prove.</p>
+
+  <h2 id="concentrazione">Togli tutto il resto</h2>
+  <p>Per leggere o scrivere senza distrazioni clicca su <b>Concentrazione</b> in basso, o premi <kbd>F11</kbd>: resta solo la pagina. Premi di nuovo <kbd>F11</kbd> per tornare.</p>
+</Guide>

@@ -1,0 +1,42 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="atti-e-scene">
+  <p>Atti, quadri e scene dividono il copione. Tu dici dove comincia una scena, e Bardo scrive il titolo e il numero.</p>
+
+  <h2 id="aggiungi">Comincia una scena nuova</h2>
+  <ol class="steps">
+    <li>Clicca alla fine dell'ultima riga della scena precedente.</li>
+    <li>In alto clicca su <b>Scena</b>, oppure premi <kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>3</kbd>.<span>Compare il titolo <b>Scena seconda</b>, con sotto una riga vuota in cui scrivere.</span></li>
+  </ol>
+  <p>Se lo fai in mezzo a un testo già scritto, tutto ciò che viene dopo passa nella scena nuova. Le scene seguenti cambiano numero da sole.</p>
+  <p>Per un atto usa il pulsante <b>Atto</b> o <kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>1</kbd>. Per un quadro usa <b>Quadro</b> o <kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>2</kbd>. Il quadro è una divisione tra l'atto e la scena: se il tuo testo non ne ha, non ti serve.</p>
+
+  <h2 id="luogo">Scrivi dove e quando si svolge</h2>
+  <ol class="steps">
+    <li>Clicca sul titolo della scena.<span>Si apre la sua finestra.</span></li>
+    <li>In <b>Luogo e tempo</b> scrivi, per esempio, <i>La piazza davanti alla reggia.</i><span>Compare nel copione, sotto il titolo.</span></li>
+    <li>In <b>Titolo breve</b> scrivi un nome che ti aiuti a riconoscerla, come <i>Il bando</i>.<span>Lo vedi anche nell'elenco a sinistra.</span></li>
+    <li>Clicca su <b>Fatto</b>.</li>
+  </ol>
+  <Shot name="scene-scheda" alt="La finestra della Scena seconda: titolo breve, luogo e tempo, descrizione non stampata, e sotto i dati ricavati dal testo: personaggi, oggetti, suoni, pagine, battute e durata." max={600} />
+  <p><b>Descrizione</b> è un appunto per te e non si stampa.</p>
+  <p>Sotto, <b>Dal testo</b> lo compila Bardo: chi parla nella scena, che cosa serve, quanto dura. Se un personaggio è presente ma non dice niente, aggiungilo con <b>+ in scena senza battute</b>, così compare anche nella <a href="/app/bardo/istruzioni/elenchi/#presenze">tabella delle presenze</a>.</p>
+
+  <h2 id="vai">Vai a una scena</h2>
+  <p>A sinistra, in <b>Struttura</b>, ci sono tutti gli atti e le scene con il numero di pagina. Clicca su una scena e il copione si sposta lì. Con <b>Pagine</b>, accanto, vedi invece le pagine in piccolo.</p>
+  <Shot name="scene-struttura" alt="L'elenco Struttura: frontespizio, personaggi, cast, Atto primo con due scene e Atto secondo con due scene." max={300} />
+
+  <h2 id="sposta">Sposta una scena</h2>
+  <p>Nell'elenco a sinistra trascina la scena sopra un'altra e rilasciala: va a mettersi prima di quella. Si sposta con tutte le sue battute, e i numeri si aggiornano.</p>
+  <p>Se il risultato non ti convince, premi <kbd>Ctrl</kbd> <kbd>Z</kbd> o clicca sulla freccia <b>Annulla</b> in alto: torna dov'era.</p>
+
+  <h2 id="togli">Unisci due scene</h2>
+  <ol class="steps">
+    <li>Clicca sul titolo della seconda.</li>
+    <li>Clicca su <b>Togli scena</b>.<span>Sparisce solo il titolo. Il testo resta e diventa la continuazione della scena prima.</span></li>
+  </ol>
+  <p>Per eliminare anche le battute, selezionale e premi <kbd>Canc</kbd> prima di togliere la scena.</p>
+</Guide>

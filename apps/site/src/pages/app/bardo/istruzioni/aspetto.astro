@@ -1,0 +1,52 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="aspetto">
+  <p>L'aspetto del copione si decide in <b>Formatta</b>, e ogni scelta vale dall'inizio alla fine. Cambi il carattere delle battute una volta, e cambia in tutte.</p>
+
+  <h2 id="modello">Parti da un modello</h2>
+  <p>Un <b>modello</b> imposta insieme carattere, margini e posizione dei nomi.</p>
+  <ol class="steps">
+    <li>In alto clicca su <b>Formatta</b>.</li>
+    <li>A sinistra clicca sul nome del modello, <b>Classico</b>.<span>Si apre la finestra con gli altri.</span></li>
+    <li>Clicca su un modello.<span>Tutto il copione cambia aspetto, il testo resta uguale.</span></li>
+    <li>Clicca su <b>Fatto</b>, poi su <b>Componi</b> per vedere le pagine.</li>
+  </ol>
+  <Shot name="aspetto-modelli" alt="La finestra Modelli con quattro esempi: Classico, Contemporaneo, Leggio e Dattiloscritto." max={680} />
+  <dl class="defs">
+    <div><dt>Classico</dt><dd>Come un libro di teatro. È quello di partenza.</dd></div>
+    <div><dt>Contemporaneo</dt><dd>Carattere senza grazie, nomi sopra le battute.</dd></div>
+    <div><dt>Leggio</dt><dd>Caratteri grandi, da leggere sul leggio alle prove.</dd></div>
+    <div><dt>Dattiloscritto</dt><dd>Come un copione battuto a macchina.</dd></div>
+  </dl>
+
+  <h2 id="nomi">Sposta i nomi dei personaggi</h2>
+  <p>In alto, sotto <b>Nomi</b>, scegli <b>Sinistra</b>, <b>Sopra</b> o <b>Nella riga</b>. A sinistra si trova a colpo d'occhio chi parla. Sopra, le battute hanno tutta la larghezza del foglio, ma il copione diventa più lungo.</p>
+  <Shot name="aspetto-sinistra" alt="Tre battute con il nome del personaggio a sinistra." caption="Sinistra" />
+  <Shot name="aspetto-sopra" alt="Le stesse battute con il nome del personaggio sopra il testo." caption="Sopra" />
+
+  <h2 id="elemento">Cambia un solo elemento</h2>
+  <p>Un elemento è, per esempio, la battuta, la didascalia o il titolo della scena.</p>
+  <ol class="steps">
+    <li>Nell'esempio al centro clicca sulla parte che vuoi cambiare, per esempio un nome.<span>Si evidenziano tutte quelle dello stesso tipo, e a sinistra compare il suo stile.</span></li>
+    <li>Cambia carattere, dimensione o colore.<span>L'esempio si aggiorna subito, e anche il copione.</span></li>
+  </ol>
+  <Shot name="aspetto-stile" alt="La schermata Formatta: a sinistra lo stile del nome del personaggio, al centro un pezzo di copione di esempio con i nomi evidenziati." />
+  <p>Le schede sopra l'esempio portano al resto: <b>Atti e scene</b>, <b>Frontespizio ed elenchi</b> e così via. Alla prima modifica il modello si chiama <b>Personalizzato</b>.</p>
+
+  <h2 id="numeri">Scegli i numeri</h2>
+  <p>Sotto <b>Numerazione</b> decidi se scrivere «Atto primo», «Atto I» o «Atto 1». <b>Numeri di battuta</b> mette un numero accanto a ogni battuta: durante le prove puoi dire «riprendiamo dalla 12» e tutti trovano il punto.</p>
+  <div class="callout"><p>Se aggiungi una battuta, i numeri di quelle dopo cambiano. Vale solo se tutti hanno la stessa versione del copione.</p></div>
+
+  <h2 id="torna">Torna indietro</h2>
+  <ul class="points">
+    <li><b>Hai sbagliato l'ultima modifica:</b> premi <kbd>Ctrl</kbd> <kbd>Z</kbd> o clicca sulla freccia <b>Annulla</b>.</li>
+    <li><b>Un elemento non ti piace più:</b> sceglilo e clicca su <b>Ripristina lo stile del modello</b>.</li>
+    <li><b>Vuoi ricominciare:</b> clicca su <b>Ripristina tutto il modello</b>.</li>
+  </ul>
+
+  <h2 id="salva-modello">Usa lo stesso aspetto per un altro copione</h2>
+  <p>Se la tua compagnia ha un suo stile, non rifarlo ogni volta. Riapri la finestra dei modelli, scrivi un nome in basso, per esempio <i>Compagnia</i>, e clicca su <b>Salva come modello</b>. Da lì in poi lo trovi sotto <b>Salvati da te</b>, in ogni copione che apri su questo computer.</p>
+</Guide>

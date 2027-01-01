@@ -133,3 +133,4 @@
 - 01/01/2027 · Diaframma · Se l'uscita scelta si stacca: avviso ben visibile, e al ricollegamento il suono ci torna da solo (deciso da Tommaso; da fare).
 - 01/01/2027 · suite · Il selettore in alto tiene il nome che ha in ogni app: modalità (Diaframma, Cue, Video), pagina (Granvelo), fase (Bardo). Le guide usano la parola dell'app.
 - 01/01/2027 · sito · Guide di tutte le app su una base comune: ogni app ha file propri e una riga in `src/guide/registered.ts`, così più chat possono scriverle insieme.
+- 01/01/2027 · sito · Guida di Bardo: al posto di "Prima di andare in scena" c'è "Prima di dare il copione alla compagnia", perché Bardo non si usa durante lo spettacolo. "Partire da un copione che hai già" resta terzo (Tommaso).

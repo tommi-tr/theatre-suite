@@ -1,0 +1,78 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="tasti-e-parole">
+  <p>Prima i tasti, poi il significato delle parole che trovi nell'app.</p>
+
+  <h2 id="scrivere">Tasti per scrivere</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Tab</kbd></dt><dd>Dopo un nome: comincia la sua battuta. Su una proposta: la accetta.</dd></div>
+    <div><dt><kbd>Invio</kbd></dt><dd>Comincia una riga nuova.</dd></div>
+    <div><dt><kbd>Maiusc</kbd> <kbd>Invio</kbd></dt><dd>Va a capo dentro la stessa battuta, per i versi.</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Chiude la proposta: la riga resta una didascalia.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>D</kbd></dt><dd>Trasforma la riga in didascalia.</dd></div>
+    <div><dt><kbd>Maiusc</kbd> <kbd>Tab</kbd></dt><dd>Toglie il nome: la battuta torna didascalia.</dd></div>
+    <div><dt><kbd>Backspace</kbd></dt><dd>Subito dopo una correzione automatica: rimette ciò che avevi scritto.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Invio</kbd></dt><dd>Comincia una pagina nuova.</dd></div>
+  </dl>
+
+  <h2 id="dividere">Tasti per dividere il copione</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>1</kbd></dt><dd>Nuovo atto.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>2</kbd></dt><dd>Nuovo quadro.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>3</kbd></dt><dd>Nuova scena.</dd></div>
+  </dl>
+
+  <h2 id="segnare">Tasti per segnare le parole</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Ctrl</kbd> <kbd>1</kbd></dt><dd>Personaggio.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>2</kbd></dt><dd>Oggetto.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>3</kbd></dt><dd>Scenografia.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>4</kbd></dt><dd>Costume.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>5</kbd></dt><dd>Luce.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>6</kbd></dt><dd>Suono.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>0</kbd></dt><dd>Toglie il segno.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>N</kbd></dt><dd>Aggiunge una nota di lavoro.</dd></div>
+  </dl>
+
+  <h2 id="rileggere">Tasti per rileggere e correggere</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Annulla.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Y</kbd></dt><dd>Ripete ciò che hai annullato.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>F</kbd></dt><dd>Trova.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>H</kbd></dt><dd>Sostituisce.</dd></div>
+    <div><dt><kbd>F7</kbd></dt><dd>Controlla l'ortografia.</dd></div>
+    <div><dt><kbd>F11</kbd></dt><dd>Nasconde tutto tranne la pagina. Di nuovo: torna come prima.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>V</kbd></dt><dd>Incolla e riconosce nomi e battute.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>V</kbd></dt><dd>Incolla solo il testo.</dd></div>
+  </dl>
+
+  <h2 id="file">Tasti per il file</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Salva.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>S</kbd></dt><dd>Salva con un altro nome.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>O</kbd></dt><dd>Apre un copione.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>N</kbd></dt><dd>Comincia un copione nuovo.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>P</kbd></dt><dd>Va in Invia, per creare il PDF o stampare.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>,</kbd></dt><dd>Apre le Impostazioni.</dd></div>
+    <div><dt><kbd>F1</kbd></dt><dd>Apre la guida breve dentro l'app.</dd></div>
+  </dl>
+
+  <h2 id="parole">Le parole</h2>
+  <dl class="defs">
+    <div id="battuta"><dt>Battuta</dt><dd>Ciò che dice un personaggio, con il suo nome accanto. <a href="/app/bardo/istruzioni/prime-battute/#battuta">Come si scrive</a></dd></div>
+    <div id="categoria"><dt>Categoria</dt><dd>Il tipo di una parola segnata: oggetto, costume, luce, suono e così via. <a href="/app/bardo/istruzioni/categorie/#segna">Come si usa</a></dd></div>
+    <div id="parola-didascalia"><dt>Didascalia</dt><dd>Ciò che si vede o succede in scena. Può stare su una riga sua o tra parentesi in una battuta. <a href="/app/bardo/istruzioni/prime-battute/#didascalie">Come si scrive</a></dd></div>
+    <div id="elenco-automatico"><dt>Elenco automatico</dt><dd>Un elenco o una tabella che Bardo scrive dal testo e tiene aggiornato. <a href="/app/bardo/istruzioni/elenchi/">Come si usa</a></dd></div>
+    <div id="filigrana"><dt>Filigrana</dt><dd>Una scritta chiara dietro il testo, su ogni pagina. <a href="/app/bardo/istruzioni/copie-per-gli-attori/#filigrana">Come si usa</a></dd></div>
+    <div id="fronte-retro"><dt>Fronte-retro</dt><dd>La stampa sui due lati del foglio, con i margini che si scambiano. <a href="/app/bardo/istruzioni/rifinire-la-pagina/#fronte-retro">Come si usa</a></dd></div>
+    <div id="frontespizio"><dt>Frontespizio</dt><dd>La prima pagina, con il titolo e l'autore.</dd></div>
+    <div id="modello"><dt>Modello</dt><dd>Un aspetto già pronto per tutto il copione. <a href="/app/bardo/istruzioni/aspetto/#modello">Come si usa</a></dd></div>
+    <div id="nota"><dt>Nota</dt><dd>Un appunto di lavoro accanto alla pagina. Non si stampa. <a href="/app/bardo/istruzioni/rileggere/#note">Come si usa</a></dd></div>
+    <div id="quadro"><dt>Quadro</dt><dd>Una divisione tra l'atto e la scena. Non tutti i testi la usano.</dd></div>
+    <div id="segni"><dt>Segni</dt><dd>I puntini sotto le parole segnate. Si vedono solo in Bardo.</dd></div>
+    <div id="struttura"><dt>Struttura</dt><dd>L'elenco di atti e scene a sinistra. <a href="/app/bardo/istruzioni/atti-e-scene/#vai">Come si usa</a></dd></div>
+    <div id="versione"><dt>Versione</dt><dd>Una stesura del testo, con il suo numero. <a href="/app/bardo/istruzioni/versioni/">Come si usa</a></dd></div>
+  </dl>
+</Guide>

@@ -1,6 +1,6 @@
 # Guida di Bardo: idee e indice
 
-Stato: **in attesa dell'ok di Tommaso** (1/1/2027). Nessun capitolo scritto. Le regole di scrittura sono in `docs/site/16_scrivere_le_guide.md`.
+Stato: **online** a `/app/bardo/istruzioni/` (1/1/2027, sito 0.16.0), descrive Bardo 0.4.0. Indice approvato da Tommaso. Le regole di scrittura sono in `docs/site/16_scrivere_le_guide.md`.
 
 ## Le quattro idee
 1. **Tu scrivi il testo, Bardo fa la pagina.** Allineamenti, numeri e salti di pagina si fanno da soli. Quindi non si mettono spazi o righe vuote per sistemare il foglio: se aggiungi una scena a metà, tutto il resto si rinumera.
@@ -29,4 +29,9 @@ In fondo: **Prima di dare il copione alla compagnia** (al posto di "Prima di and
 - "Standby" non serve: in Bardo non c'è il GO.
 - Nessuna Beta e nessuna PR aperta cambia le schermate di Bardo. La demo con *Antigone* è nel ramo `claude/demo-classici`, non pubblicata: cambia solo i testi di esempio. Nella 0.4.0 l'esempio è ancora *Amleto*, quindi la guida non deve dipendere dall'esempio incluso nell'app.
 - Nella versione dimostrativa non si provano: salvataggio e recupero, importazione, PDF diretto e stampa, correttore, caratteri installati.
-- Difetti visti nell'app (da portare in `docs/da-fare.md` a fine lavoro): in Invia il primo passo si intitola "Formatta" invece di "Formato", e il formato di testo si chiama "Text".
+- Difetti dell'app trovati scrivendo la guida: in `docs/da-fare.md`. Quando si correggono, cambiano anche questi punti: "Incolla" (capitolo 3, Qualcosa non va), Tab nel riepilogo dell'importazione (3), nome del formato "Text" (4), "Segnale tutte" e l'apostrofo (8), numero dopo "Riporta" e pagine cambiate (13).
+- Uso delle versioni (Tommaso, 1/1/2027): due o tre a inizio lavori; le prime le vedono solo autore, regia e revisore, le altre anche gli attori; al più, a fine lavori, una copia per le maestranze.
+
+## Rifare le schermate
+`node scripts/guide-shots/shots.mjs bardo` da `apps/site` (un nome o un prefisso in fondo rifà solo quelle, per esempio `bardo versioni-`). Il copione è in `scripts/guide-shots/bardo/show.mjs`, la parte finta del computer in `fake-native.ts`.
+Finché la demo con *Antigone* (`claude/demo-classici`) non è in `main`, `aspetto-modelli` e `aspetto-stile` mostrerebbero gli esempi di Shakespeare, e così il menu File: sono state prese in una copia locale di `main` unita a quel ramo. Dopo l'unione il comando dà da solo le stesse immagini.
