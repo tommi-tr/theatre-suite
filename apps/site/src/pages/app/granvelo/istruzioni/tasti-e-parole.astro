@@ -1,0 +1,72 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="tasti-e-parole">
+  <p>Prima i tasti, poi il significato delle parole che trovi nell'app.</p>
+
+  <h2 id="show">Tasti in Show</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Spazio</kbd></dt><dd>GO: manda in scena la memoria in standby.</dd></div>
+    <div><dt><kbd>Backspace</kbd></dt><dd>Torna alla memoria precedente.</dd></div>
+    <div><dt><kbd>P</kbd></dt><dd>Ferma il passaggio a metà. Di nuovo: riprende.</dd></div>
+    <div><dt><kbd>B</kbd></dt><dd>Buio di colpo. Di nuovo: riaccende.</dd></div>
+    <div><dt><kbd>F</kbd></dt><dd>Buio graduale. Di nuovo: riaccende.</dd></div>
+    <div><dt><kbd>E</kbd> <kbd>E</kbd></dt><dd>Luci di emergenza. Di nuovo: torna allo spettacolo.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>L</kbd></dt><dd>Blocca e sblocca i clic.</dd></div>
+  </dl>
+
+  <h2 id="sempre">Tasti che valgono in tutte le pagine</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Ctrl</kbd> <kbd>1</kbd> … <kbd>6</kbd></dt><dd>Apre Palco, Luci, DMX, Banco, Sequenza o Show.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Salva il file.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>S</kbd></dt><dd>Salva con un altro nome.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>O</kbd></dt><dd>Apre uno spettacolo.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>N</kbd></dt><dd>Comincia uno spettacolo nuovo.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Annulla l'ultima modifica.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Y</kbd></dt><dd>La rifà.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>,</kbd></dt><dd>Apre le Impostazioni.</dd></div>
+  </dl>
+
+  <h2 id="palco">Tasti in Palco, Luci e DMX</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Ins</kbd></dt><dd>Aggiunge una luce.</dd></div>
+    <div><dt><kbd>M</kbd></dt><dd>Strumento Posiziona.</dd></div>
+    <div><dt><kbd>O</kbd></dt><dd>Strumento Orienta.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>A</kbd></dt><dd>Seleziona tutte le luci.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>D</kbd></dt><dd>Duplica le luci selezionate.</dd></div>
+    <div><dt><kbd>F2</kbd></dt><dd>Cambia il nome della luce.</dd></div>
+    <div><dt><kbd>Canc</kbd></dt><dd>Elimina ciò che è selezionato.</dd></div>
+    <div><dt><kbd>Maiusc</kbd> trascinando</dt><dd>Sposta in alto e in basso.</dd></div>
+    <div><dt><kbd>X</kbd> <kbd>Y</kbd> <kbd>Z</kbd> trascinando</dt><dd>Tiene ferma quella coordinata.</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Toglie la selezione.</dd></div>
+  </dl>
+
+  <h2 id="banco">Tasti in Banco</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Ctrl</kbd> <kbd>B</kbd></dt><dd>Entra in Blind, ovvero corregge una memoria senza cambiare il palco.</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Esce da Blind o finisce la copia.</dd></div>
+    <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Muovono il cursore attivo. Con <kbd>Maiusc</kbd> di 10.</dd></div>
+  </dl>
+  <p>I comandi del controller sono nella pagina <a href="/app/granvelo/istruzioni/controller/#tasti">Usare un controller da videogioco</a>.</p>
+
+  <h2 id="parole">Le parole</h2>
+  <dl class="defs">
+    <div id="standby"><dt>Standby</dt><dd>La memoria che parte al prossimo GO. Sullo schermo è nel riquadro ambra, con la scritta <b>PRONTA</b>.</dd></div>
+    <div><dt>Memoria</dt><dd>La fotografia di tutte le luci in un momento: quanto sono accese, di che colore e dove puntano.</dd></div>
+    <div><dt>Memoria dinamica</dt><dd>Una memoria in cui le luci si muovono da sole.</dd></div>
+    <div><dt>Sequenza</dt><dd>Le memorie nell'ordine dello spettacolo, con i tempi.</dd></div>
+    <div><dt>Crossfade</dt><dd>Il passaggio in cui una scena sfuma nell'altra.</dd></div>
+    <div><dt>Blind</dt><dd>Il modo per correggere una memoria senza cambiare il palco.</dd></div>
+    <div><dt>Grand Master</dt><dd>Il cursore che abbassa l'intero palco.</dd></div>
+    <div><dt>Americana</dt><dd>La barra a cui si appendono le luci.</dd></div>
+    <div><dt>DMX</dt><dd>Il segnale che comanda le luci.</dd></div>
+    <div><dt>Canale</dt><dd>Un singolo comando di una luce, per esempio «rosso». Ce ne sono 512.</dd></div>
+    <div><dt>Indirizzo</dt><dd>Il numero del primo canale di una luce. Dev'essere uguale in Granvelo e dietro la luce.</dd></div>
+    <div><dt>PAR</dt><dd>Un faro dal fascio morbido, spesso a LED e a colori.</dd></div>
+    <div><dt>PC</dt><dd>Un faro alogeno con una lente, che si può allargare e stringere.</dd></div>
+    <div><dt>Sagomatore</dt><dd>Un faro dal bordo netto, che si può ritagliare.</dd></div>
+    <div><dt>Testa mobile</dt><dd>Una luce che si orienta a distanza. <b>Pan</b> la fa girare, <b>Tilt</b> la alza e la abbassa.</dd></div>
+    <div><dt>Dimmer</dt><dd>L'apparecchio che regola l'intensità delle luci alogene.</dd></div>
+  </dl>
+</Guide>

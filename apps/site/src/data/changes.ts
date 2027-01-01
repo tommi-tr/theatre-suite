@@ -43,6 +43,13 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
 /** The news of the site itself, newest first. One line for every version that people notice. */
 export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en: string; href: string }> = [
   {
+    version: "0.19",
+    day: "2027-01-01",
+    it: "La guida completa di Granvelo: quindici capitoli con le schermate, dalla prima luce alla sera dello spettacolo, una lista di controllo da stampare e i rimedi quando qualcosa non va.",
+    en: "The complete guide of Granvelo, for now only in Italian: fifteen chapters with pictures, a checklist to print and what to do when something is wrong.",
+    href: "/app/granvelo/istruzioni/",
+  },
+  {
     version: "0.15",
     day: "2027-01-01",
     it: "La guida completa di Diaframma: tredici capitoli con le schermate, dal primo suono alla sera dello spettacolo, una lista di controllo da stampare e i rimedi quando qualcosa non va.",

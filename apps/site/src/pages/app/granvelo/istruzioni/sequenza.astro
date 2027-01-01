@@ -1,0 +1,39 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="sequenza">
+  <p>Nella pagina <b>Sequenza</b> (<kbd>Ctrl</kbd> <kbd>5</kbd>) trovi le memorie in fila, dall'apertura del sipario agli inchini. Ogni memoria nuova si aggiunge da sola.</p>
+  <Shot name="sequenza-tempi" alt="La tabella della Sequenza: per ogni memoria di Antigone ci sono Salita, Discesa, Ritardo, Parte da sola e Teste mobili al buio." />
+
+  <h2 id="ordine">Cambiare l'ordine</h2>
+  <p>Trascina una memoria prendendola dal numero a sinistra, oppure usa le frecce in fondo alla riga. Conta la posizione nell'elenco, non il numero della memoria: la 12 può venire prima della 3.</p>
+
+  <h2 id="tempi">Decidere i tempi</h2>
+  <p>I tempi di una riga riguardano il passaggio <b>verso</b> quella memoria. Li vedrai al GO che la manda in scena.</p>
+  <dl class="defs">
+    <div><dt>Salita</dt><dd>Quanti secondi impiegano le luci che si accendono o aumentano.</dd></div>
+    <div><dt>Discesa</dt><dd>Quanti secondi impiegano le luci che si spengono o calano.</dd></div>
+    <div><dt>Ritardo</dt><dd>Quanti secondi passano tra il GO e l'inizio del cambio.</dd></div>
+  </dl>
+  <p>Se salita e discesa sono uguali, una scena sfuma nell'altra: si chiama <b>crossfade</b>. Con zero secondi il cambio è netto, come quando qualcuno preme un interruttore.</p>
+  <p>Tempi diversi danno effetti diversi. Quando Antigone resta sola, una discesa di 2 secondi spegne in fretta la piazza e una salita di 4 secondi porta la luce su di lei con calma.</p>
+  <p>Le memorie nuove partono da 3 secondi. Cambi questo valore in <b>Impostazioni → Memorie</b>, e vale per quelle che creerai dopo.</p>
+
+  <h2 id="da-sola">Farla partire senza GO</h2>
+  <p>Attiva <b>Parte da sola</b> sulla memoria che deve partire senza di te. Comincerà appena finisce il passaggio alla memoria precedente, e il suo <b>Ritardo</b> diventa l'attesa.</p>
+  <p>In <i>Antigone</i> succede al tramonto: dai il GO quando la guardia porta Antigone e, finito quel passaggio, la luce comincia a calare da sola.</p>
+
+  <h2 id="saltare">Saltare una memoria</h2>
+  <p>Premi l'occhio sbarrato in fondo alla riga. La memoria resta al suo posto, ma il GO le passa sopra. È utile se per una replica tagliate una scena. Con l'occhio la rimetti.</p>
+  <Shot name="sequenza-saltata" alt="La riga di Antigone sola con la scritta saltata e, in fondo, l'occhio per rimetterla." />
+
+  <h2 id="prova">Provare i tempi</h2>
+  <ol class="steps">
+    <li>Premi <b>Dall'inizio</b>, in alto a destra.<span>La prima memoria torna in <a href="/app/granvelo/istruzioni/tasti-e-parole/#standby">standby</a>. Il palco non cambia ancora.</span></li>
+    <li>Apri <b>Show</b> (<kbd>Ctrl</kbd> <kbd>6</kbd>) e premi <kbd>Spazio</kbd> o <b>GO</b>.<span>Tra il riquadro verde e quello ambra una barra si riempie per la durata del passaggio.</span></li>
+    <li>Se un tempo non va, premi la matita che c'è in quel riquadro.<span>Torni in Sequenza, sulla riga giusta.</span></li>
+  </ol>
+  <p>Per le <b>Teste mobili al buio</b> leggi la pagina <a href="/app/granvelo/istruzioni/teste-mobili/#buio">Puntare le teste mobili</a>.</p>
+</Guide>

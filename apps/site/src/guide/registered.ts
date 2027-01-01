@@ -10,6 +10,6 @@ export { default as cue } from "./cue";
 
 export { default as diaframma } from "./diaframma";
 
-// export { default as granvelo } from "./granvelo";
+export { default as granvelo } from "./granvelo";
 
 export { default as video } from "./video";

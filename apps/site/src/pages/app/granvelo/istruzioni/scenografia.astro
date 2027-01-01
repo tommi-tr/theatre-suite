@@ -1,0 +1,30 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="scenografia">
+  <p>Aggiungi al disegno pareti, tavoli e gradini per capire quali luci li colpiscono e quali coprono. La scenografia serve solo all'anteprima: alle luci vere non arriva niente.</p>
+
+  <h2 id="aggiungi">Aggiungi un elemento</h2>
+  <ol class="steps">
+    <li>Nella pagina <b>Palco</b> (<kbd>Ctrl</kbd> <kbd>1</kbd>), sotto <b>Scenografia</b>, clicca su una forma.<span>Un parallelepipedo diventa un tavolo o un gradino, un pannello piano una parete o il fondale, un cilindro una colonna.</span></li>
+    <li>Trascinalo al suo posto.<span>Con <kbd>Maiusc</kbd> lo sposti in alto e in basso.</span></li>
+    <li>Nella colonna a sinistra scrivi nome, misure e rotazione, e scegli il colore.<span>Il disegno cambia mentre scrivi.</span></li>
+  </ol>
+  <Shot name="scena-elemento" alt="La pagina Palco con l'Altare selezionato: a sinistra il nome, la forma, il colore e la posizione, a destra il palco disegnato." />
+  <p>Per eliminarlo selezionalo e premi <kbd>Canc</kbd>, oppure il pulsante sotto le sue misure.</p>
+
+  <h2 id="memoria">Cambiare scena</h2>
+  <p>Ogni memoria ricorda quali elementi sono in scena e dove stanno. Così, quando in <i>Antigone</i> si passa dalla reggia alla grotta, nell'anteprima l'altare e il trono spariscono e compare la colonna.</p>
+  <ol class="steps">
+    <li>In <b>Scenografia di una memoria</b> scegli la memoria.<span>Accanto a ogni elemento compare una casella.</span></li>
+    <li>Togli la spunta a ciò che non c'è in quella scena.<span>Vicino al nome leggi <b>Esce</b>. Per ciò che arriva leggi <b>Entra</b>.</span></li>
+    <li>Trascina gli elementi che cambiano posto.<span>Si spostano solo in quella memoria.</span></li>
+  </ol>
+  <Shot name="scena-memoria" alt="La scenografia della memoria 8, Notte, La grotta: Altare e Trono di Creonte escono, la Colonna entra." />
+  <p>Se la scena è quasi uguale a quella prima, premi <b>Copia dalla memoria precedente</b> e correggi solo le differenze. Nome, forma, misure e colore di un elemento sono invece uguali in tutte le memorie.</p>
+
+  <h2 id="lento">Se il disegno rallenta</h2>
+  <p>In <b>Impostazioni → Anteprima</b> scegli <b>Essenziale</b>. Il disegno diventa più povero, mentre le luci vere non cambiano.</p>
+</Guide>

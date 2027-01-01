@@ -1,0 +1,71 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="memorie">
+  <p>Una <b>memoria</b> contiene tutte le luci del palco, anche quelle spente. Quando la richiami ritrovi l'atmosfera esattamente come l'hai salvata, qualunque cosa ci fosse prima in scena.</p>
+
+  <h2 id="cursori">Muovere i cursori</h2>
+  <p>Nella pagina <b>Banco</b> (<kbd>Ctrl</kbd> <kbd>4</kbd>) ogni luce ha una scheda, con un cursore per ogni canale: rosso, verde, blu, bianco o <b>Main</b>, che è l'intensità generale.</p>
+  <Shot name="memorie-scheda" alt="Le schede di Sala 1 e Sala 2, selezionate insieme, con i cursori Rosso, Verde, Blu e Bianco agli stessi valori." />
+  <dl class="defs">
+    <div><dt>Con il mouse</dt><dd>Trascina il cursore, oppure passaci sopra e gira la rotella. Con <kbd>Maiusc</kbd> la rotella va a passi piccoli.</dd></div>
+    <div><dt>Un valore preciso</dt><dd>Clicca sul numero sopra il cursore, scrivilo e premi <kbd>Invio</kbd>.</dd></div>
+    <div><dt>A zero</dt><dd>Fai doppio clic sul cursore.</dd></div>
+    <div><dt>Con la tastiera</dt><dd>Quando un cursore è attivo usa <kbd>↑</kbd> e <kbd>↓</kbd>. Con <kbd>Maiusc</kbd> si muove di 10.</dd></div>
+  </dl>
+  <p>I valori vanno da 0 a 255, come sui banchi luci. Se preferisci le percentuali, le scegli in <b>Impostazioni → Generali</b>.</p>
+
+  <h2 id="insieme">Più luci insieme</h2>
+  <p>Seleziona la prima luce cliccando sul suo nome, poi le altre tenendo premuto <kbd>Ctrl</kbd>. Ora un cursore muove lo stesso canale su tutte. Puoi selezionarle anche cliccandole sul palco disegnato.</p>
+
+  <h2 id="colori">Scegliere un colore</h2>
+  <p>Seleziona le luci e clicca su un colore, a destra. Con <b>Altro…</b> ne scegli uno qualsiasi.</p>
+  <p>Se trovi una tinta che ti piace premi <b>Salva questo colore</b>: resta sotto <b>I miei colori</b>, nel file dello spettacolo, e la ritrovi uguale in tutte le scene.</p>
+  <Shot name="prime-colore" alt="La tavolozza con undici colori, il pulsante Altro e, sotto I miei colori, Salva questo colore." />
+
+  <h2 id="salva">Salvare e correggere</h2>
+  <p>Clicca su una memoria nell'elenco a destra: va subito in scena. Poi muovi i cursori. Finché non salvi leggi <b>modificata, non salvata</b>.</p>
+  <Shot name="memorie-modificata" alt="Il riquadro In scena: memoria 4, Antigone sola, modificata non salvata, con i pulsanti Salva, Salva come nuova e Ripristina." />
+  <dl class="defs">
+    <div><dt>Salva</dt><dd>Scrive i cambiamenti nella memoria in scena.</dd></div>
+    <div><dt>Salva come nuova</dt><dd>Crea un'altra memoria e lascia la prima com'era.</dd></div>
+    <div><dt>Ripristina</dt><dd>Butta via i cambiamenti e torna ai valori salvati.</dd></div>
+  </dl>
+  <p>Quando passi con il mouse su una memoria dell'elenco compaiono i suoi pulsanti.</p>
+  <Shot name="memorie-pulsanti" alt="Una memoria dell'elenco con i pulsanti: freccia su, freccia giù, occhio sbarrato, stellina, matita, etichetta e cestino." />
+  <p>Da sinistra: la spostano prima o dopo nello spettacolo, la aprono in <a href="#blind">Blind</a>, la rendono <a href="/app/granvelo/istruzioni/luci-che-si-muovono/">dinamica</a>, le cambiano il nome, le cambiano il numero, la eliminano.</p>
+  <div class="callout"><p>Il <b>Salva</b> del Banco aggiorna la memoria, non il file. A fine lavoro premi anche <kbd>Ctrl</kbd> <kbd>S</kbd>, oppure <b>File → Salva</b>.</p></div>
+
+  <h2 id="copia">Copiare una luce su un'altra</h2>
+  <ol class="steps">
+    <li>Clicca sul nome della luce da copiare e premi <b>Copia la luce</b>, sopra le schede.<span>La barra dice quale luce stai copiando.</span></li>
+    <li>Clicca sulle luci che devono diventare uguali.<span>Cambiano subito, una dopo l'altra.</span></li>
+    <li>Premi <b>Fatto</b> o <kbd>Esc</kbd>.</li>
+  </ol>
+  <p>Per copiare un solo cursore clicca sulla scritta sotto, per esempio «Blu», e poi premi <b>Copia il fader</b>.</p>
+
+  <h2 id="gruppi">I gruppi e il Grand Master</h2>
+  <p>Un <b>gruppo</b> abbassa insieme più luci mantenendo le differenze tra loro. È comodo se alla prova generale i controluci risultano troppo forti in tutte le scene: ne abbassi uno solo.</p>
+  <Shot name="memorie-gruppi" alt="I cursori dei gruppi Sala, Piazzato, Controluci e Tagli, e a destra il Grand Master." />
+  <ol class="steps">
+    <li>Seleziona le luci da riunire.</li>
+    <li>Premi il <b>+</b> accanto ai gruppi.<span>Compare un cursore nuovo. Con la matita lì sotto gli dai un nome.</span></li>
+  </ol>
+  <p>Con la matita accanto al <b>+</b> scegli quali luci stanno in ogni gruppo. Il segno di spunta sotto un gruppo seleziona le sue luci. Il <b>Grand Master</b> abbassa l'intero palco.</p>
+  <p>Gruppi e Grand Master non fanno parte delle memorie: restano dove li lasci quando cambi scena. Quindi, se il palco è più buio del previsto, guarda per prima cosa lì.</p>
+
+  <h2 id="blind">Correggere senza che il pubblico veda</h2>
+  <p><b>Blind</b> vuol dire «alla cieca»: modifichi una memoria mentre in scena ne resta un'altra. Serve durante una prova, quando gli attori stanno recitando e tu vuoi sistemare la scena seguente.</p>
+  <ol class="steps">
+    <li>Passa con il mouse sulla memoria da correggere e premi l'occhio sbarrato. Con la tastiera, <kbd>Ctrl</kbd> <kbd>B</kbd> apre quella in scena. In <b>Show</b> apre quella in <a href="/app/granvelo/istruzioni/tasti-e-parole/#standby">standby</a>.<span>Compare una fascia blu. Il palco vero non cambia: lo vedi nel riquadro verde.</span></li>
+    <li>Muovi i cursori e premi <b>Salva</b>.</li>
+    <li>Premi <b>Esci da Blind</b> o <kbd>Esc</kbd>.<span>Le luci in scena sono rimaste ferme per tutto il tempo.</span></li>
+  </ol>
+  <Shot name="blind" alt="Il Banco in Blind: la fascia blu dice che stai modificando la memoria 8 e la vedi solo tu; nel riquadro verde resta la memoria 2, in scena." />
+  <p>Se hai corretto proprio la memoria in scena, uscendo Granvelo chiede se vuoi portarci le modifiche.</p>
+
+  <h2 id="finestra">Vedere il palco su un secondo schermo</h2>
+  <p>Premi <b>Finestra palco dal vivo</b> e trascina la nuova finestra sull'altro monitor. Mostra sempre ciò che arriva alle luci, anche quando sei in Blind. Con <kbd>F11</kbd>, oppure con <b>Schermo intero</b>, la ingrandisci.</p>
+</Guide>

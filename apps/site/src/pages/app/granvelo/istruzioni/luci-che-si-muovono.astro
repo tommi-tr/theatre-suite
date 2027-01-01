@@ -1,0 +1,47 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="luci-che-si-muovono">
+  <p>Una <b>memoria dinamica</b> è una memoria in cui le luci cambiano da sole: tremano come un fuoco, lampeggiano come un temporale, girano tra i colori. La crei una volta e la mandi in scena con il GO, come le altre.</p>
+  <p>Sta tutto in una riga, ma non devi impararla: la scrive Granvelo quando clicchi su un effetto.</p>
+
+  <h2 id="crea">Crea un fuoco</h2>
+  <ol class="steps">
+    <li>Nel <b>Banco</b> premi <b>Nuova dinamica</b>, sopra l'elenco delle memorie.<span>Si apre una finestra con il palco disegnato.</span></li>
+    <li>Clicca sulle luci che devono muoversi.<span>Sotto il disegno leggi quali hai scelto. Se non ne scegli nessuna si muovono tutte.</span></li>
+    <li>In <b>Effetti</b> clicca su <b>fire</b>, che vuol dire fuoco.<span>La riga si scrive da sola e le luci disegnate cominciano a tremare.</span></li>
+    <li>In basso scrivi il nome e premi <b>Crea la memoria</b>.<span>La trovi nell'elenco e nella Sequenza. Parte al suo GO.</span></li>
+  </ol>
+  <Shot name="muovono-finestra" alt="La finestra Nuova memoria dinamica: a sinistra la riga light(1-4) = fire(), a destra il palco con quattro luci color fuoco e l'elenco degli effetti." />
+  <p>Finché la finestra è aperta si muove solo il disegno. Per vedere l'effetto sulle luci vere attiva <b>Prova sul palco</b>.</p>
+
+  <h2 id="leggere">Leggere una riga</h2>
+  <p>In <code>light(1-4) = fire()</code> la parte a sinistra dice quali luci, quella a destra che cosa fanno. Le altre luci restano ferme: con <b>Le altre luci</b> scegli se spegnerle o lasciarle come sono sul banco.</p>
+  <p>Puoi scrivere più righe, per esempio un fuoco sulle prime tre luci e una candela sulla quarta:</p>
+  <pre><code>{`light(1-3) = fire()
+light(4) = candle()`}</code></pre>
+  <p>Tra le parentesi cambi l'effetto. <code>fire(speed=0.5)</code> è un fuoco più lento. Se sbagli a scrivere, Granvelo dice che cosa non va e quella riga non fa niente: le altre luci restano accese.</p>
+  <p>Trovi tutti gli effetti, con le luci che si muovono davanti a te, nel <a href="/app/granvelo/memorie-dinamiche/">manuale delle memorie dinamiche</a>.</p>
+
+  <h2 id="ai">Descriverlo a parole</h2>
+  <ol class="steps">
+    <li>Premi <b>Fallo scrivere a un'AI</b>.<span>Granvelo copia le istruzioni del linguaggio e l'elenco delle tue luci.</span></li>
+    <li>Incollale in una chat con un'intelligenza artificiale e scrivi che cosa vuoi, per esempio «una tempesta lontana sulle luci in fondo».</li>
+    <li>Copia la risposta e incollala nella finestra di Granvelo.<span>Guarda il disegno: se non ti convince, chiedi una correzione nella stessa chat.</span></li>
+  </ol>
+  <p>È l'unico passo che richiede internet. Nelle istruzioni copiate ci sono i nomi delle tue luci e dei gruppi.</p>
+
+  <h2 id="musica">Seguire la musica</h2>
+  <p>Scrivi <code>light(1-8) = disco(listen)</code>: le luci seguono la musica che suona sul computer, con qualsiasi programma.</p>
+  <p>In <b>Connessioni → Musica</b> premi <b>Prova</b> e fai partire una canzone: la barra deve muoversi. Se la musica arriva da fuori, per esempio da un gruppo che suona sul palco, scegli lì il microfono. Granvelo ascolta solo mentre quella memoria è in scena, e non registra niente.</p>
+
+  <h2 id="mani">Suonarle dal vivo</h2>
+  <p>Alcuni effetti aspettano un tuo comando. Con <code>all = blue * 30% + strike()</code> il palco è una notte blu, e a ogni pressione di <kbd>J</kbd>, oppure di ○ sul <a href="/app/granvelo/istruzioni/controller/">controller</a>, scoppia un fulmine. Così il lampo arriva insieme al tuono che senti in sala.</p>
+  <p>Finché quella memoria è in scena i tasti che usa servono solo alle luci. Il GO e l'Emergenza invece funzionano sempre.</p>
+  <div class="callout"><p>I lampi veloci possono provocare crisi a chi soffre di epilessia fotosensibile. Se li usi, avvisa il pubblico all'ingresso.</p></div>
+
+  <h2 id="cambia">Cambiarla</h2>
+  <p>Nell'elenco del <b>Banco</b> premi la stellina della memoria: si riapre la sua riga. Con lo stesso pulsante rendi dinamica una memoria che avevi già fatto.</p>
+</Guide>
