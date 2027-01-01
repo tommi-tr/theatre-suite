@@ -49,3 +49,4 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **CI (30/12)**: dopo l'unione, aggiungere `--filter @theatre-suite/light-code` ai test JavaScript e `-p sound-listen` a quelli Rust in `granvelo.yml` (un ramo che cambia i workflow non può pubblicare).
 - **Ex machina (31/12)**: proposta pronta in `docs/proposte/ex-machina/`, ferma finché Tommaso non dice di attuarla. Prima di pubblicare: verifica dei marchi (anche UE e Italia).
 - **Launcher 0.7.2 (30/12)**: Beta per Windows nel launcher, in attesa della tua prova; se va bene si dice a Claude di renderla stabile.
+- **Launcher 0.7.3, non pubblicato (01/01/2027)**: ramo `claude/loving-rubin-ae2doq` (riquadro del sito dello stesso colore delle app; aggiornando un'app non si crea l'icona sul desktop). Si pubblica quando Tommaso lo dice.
