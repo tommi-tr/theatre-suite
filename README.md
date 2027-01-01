@@ -68,6 +68,7 @@ No license has been chosen yet: for now the source is visible but all rights are
 
 ## Builds
 
-Every pull request and every push to `main` builds each app for Windows and macOS with GitHub Actions: one small workflow per app,
-all with the same recipe (`.github/workflows/app.yml`). Open the run and download `<app>-windows` or `<app>-macos` (kept two
-days). Running the workflow of an app with `release` set to `beta` or `stable` publishes it (as does a tag `<app>-v<version>`), only when both systems are ready.
+A pull request, or a push to `main`, builds the Windows installer of each app it touches (all of them when shared code
+changes) with GitHub Actions: one small workflow per app, all with the same recipe (`.github/workflows/app.yml`). Open the
+run and download `<app>-windows` (kept two days). Running the workflow of an app with `release` set to `beta` or `stable`
+publishes it; a stable release also builds the macOS app and appears only when both systems are ready.
