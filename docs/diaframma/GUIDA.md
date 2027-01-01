@@ -26,7 +26,7 @@ Approvati da Tommaso il 1/1/2027. Le regole di scrittura sono in `docs/site/16_s
 In fondo: **Prima di andare in scena**, **Qualcosa non va**, **Tasti e parole**.
 
 ## Da sapere prima di scrivere
-- **"Standby"**: l'app dice ancora "attenzione" (`src/i18n/it.ts`, testi inglesi e pagina del telefono `src-tauri/src/remote/phone.html`). La guida usa "standby" e va online quando quella versione è nel launcher.
+- **"Standby"**: l'app dice ancora "attenzione" (`src/i18n/it.ts`, testi inglesi e pagina del telefono `src-tauri/src/remote/phone.html`). **La guida non aspetta** (deciso da Tommaso il 1/1/2027): usa "standby" e va online subito. Finché l'app non cambia, alla prima comparsa una nota breve dice che nell'app si legge ancora "Attenzione"; la nota si toglie, e le schermate si rifanno, quando esce la versione con "standby".
 - La guida interna (`GuideDialog.tsx`) dice "premi Add track", ma il pulsante si chiama "Aggiungi traccia".
 - Schermate: `/?demo&lang=it`, con `&mode=console` o `&mode=rehearsal`, `&decks=4`, `&theme=light`. I nomi delle tracce di prova non vengono ancora da *Antigone* su `main`: controllare il ramo `claude/demo-classici`.
 - Il suono non si sente nella versione dimostrativa: i capitoli 2, 4, 6, 7, 8 e 9 li segue Tommaso su Windows con le casse accese (e un telefono per il 7).
