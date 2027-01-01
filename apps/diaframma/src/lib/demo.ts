@@ -36,9 +36,9 @@ export function loadDemo() {
     ...extra,
   });
   const tracks = [
-    mk("t1", "Valzer atto II.mp3", 195, { exit: "crossfade", exitSec: 4 }),
+    mk("t1", "Canto del coro.mp3", 195, { exit: "crossfade", exitSec: 4 }),
     mk("h1", "Applausi registrati.wav", 42, { hidden: true }),
-    mk("t2", "Temporale lontano.wav", 208, {
+    mk("t2", "Temporale su Tebe.wav", 208, {
       loopOn: true,
       entry: "fadeIn",
       pan: 0.2,
@@ -56,11 +56,11 @@ export function loadDemo() {
       ],
     }),
     { ...newTrack("e1") },
-    mk("t4", "Campane finale.flac", 66, { exit: "fadeOut" }),
-    mk("t5", "Radio di cucina 1950.mp3", 142, { ...PRESETS.find((p) => p.id === "radio")!.set, volumeDb: -6 }),
-    mk("t6", "Pioggia sul tetto.wav", 311, { loopOn: true }),
-    mk("t7", "Treno in partenza.wav", 48),
-    mk("t8", "Musica dei saluti.mp3", 203),
+    mk("t4", "Trombe di guerra.flac", 66, { exit: "fadeOut" }),
+    mk("t5", "Voce dell’araldo.mp3", 142, { ...PRESETS.find((p) => p.id === "radio")!.set, volumeDb: -6 }),
+    mk("t6", "Vento nella pianura.wav", 311, { loopOn: true }),
+    mk("t7", "Tamburi dell’esercito.wav", 48),
+    mk("t8", "Flauto dei saluti.mp3", 203),
   ];
   const env = {
     waltz: (p: number) => (0.38 + 0.52 * Math.pow(Math.sin(Math.PI * Math.min(1, p * 1.04)), 0.5)) * (0.8 + 0.2 * Math.sin(p * 46)),
@@ -77,19 +77,19 @@ export function loadDemo() {
   const info = (dur: number, pk: number[]) => ({ durationSec: dur, sampleRate: 48000, channels: 2, peaks: pk, loudness: pk.map((p) => p * p * 0.3) });
   useDoc.setState({
     tracks,
-    filePath: "C:\\Show\\Il giardino dei ciliegi.diaframma",
+    filePath: "C:\\Show\\Antigone.diaframma",
     dirty: false,
     expanded: { t2: true },
     view: location.search.includes("compact") ? "compact" : "normal",
     infos: {
-      "C:\\Show\\Valzer atto II.mp3": info(195, peaks(11, env.waltz)),
+      "C:\\Show\\Canto del coro.mp3": info(195, peaks(11, env.waltz)),
       "C:\\Show\\Applausi registrati.wav": info(42, peaks(5, env.bells)),
-      "C:\\Show\\Temporale lontano.wav": info(208, peaks(29, env.storm)),
-      "C:\\Show\\Campane finale.flac": info(66, peaks(7, env.bells)),
-      "C:\\Show\\Radio di cucina 1950.mp3": info(142, peaks(13, env.waltz)),
-      "C:\\Show\\Pioggia sul tetto.wav": info(311, peaks(17, env.storm)),
-      "C:\\Show\\Treno in partenza.wav": info(48, peaks(19, env.bells)),
-      "C:\\Show\\Musica dei saluti.mp3": info(203, peaks(23, env.waltz)),
+      "C:\\Show\\Temporale su Tebe.wav": info(208, peaks(29, env.storm)),
+      "C:\\Show\\Trombe di guerra.flac": info(66, peaks(7, env.bells)),
+      "C:\\Show\\Voce dell’araldo.mp3": info(142, peaks(13, env.waltz)),
+      "C:\\Show\\Vento nella pianura.wav": info(311, peaks(17, env.storm)),
+      "C:\\Show\\Tamburi dell’esercito.wav": info(48, peaks(19, env.bells)),
+      "C:\\Show\\Flauto dei saluti.mp3": info(203, peaks(23, env.waltz)),
     },
     live: {
       standbyId: "t2",
@@ -129,9 +129,9 @@ function demoMode(tracks: ReturnType<typeof newTrack>[]) {
     const file = (id: string, name: string, patch: object, more: object = {}) => ({ id, path: `C:\\Show\\${name}`, group: true, loop: false, level: 1, params: { ...newDeckParams(), ...patch }, ...more });
     st.update({
       prepared: [
-        file("p1", "Valzer atto II.mp3", { output: "Speakers (Realtek Audio)", speed: 0.95 }),
-        file("p2", "Pioggia sul tetto.wav", { output: "Speakers (Realtek Audio)" }, { level: 0.55, loop: true }),
-        file("p3", "Radio di cucina 1950.mp3", { output: "Headphones (WH-1000XM4 Stereo)", ...PRESETS.find((p) => p.id === "phone")!.set }, { group: false }),
+        file("p1", "Canto del coro.mp3", { output: "Speakers (Realtek Audio)", speed: 0.95 }),
+        file("p2", "Vento nella pianura.wav", { output: "Speakers (Realtek Audio)" }, { level: 0.55, loop: true }),
+        file("p3", "Voce dell’araldo.mp3", { output: "Headphones (WH-1000XM4 Stereo)", ...PRESETS.find((p) => p.id === "phone")!.set }, { group: false }),
       ],
     });
   }

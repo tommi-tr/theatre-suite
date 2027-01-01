@@ -193,54 +193,54 @@ function ColorMenu({ value, onPick, label }: { value: string; onPick: (c: string
 }
 
 /* ------------------------------------------------------------------ */
-/* Samples (Shakespeare, styled with the real stylesheet)               */
+/* Samples (Sophocles, styled with the real stylesheet)               */
 /* ------------------------------------------------------------------ */
 
 const SAMPLE = {
   it: {
     act: "Atto primo",
-    actTitle: "Elsinore",
+    actTitle: "Tebe",
     scene: "Scena seconda",
-    sceneTitle: "La corte",
-    place: "Una sala del castello",
-    king: "Re",
-    hamlet: "Amleto",
-    queen: "Regina",
-    dir1: "Squilli di tromba. Entrano il Re, la Regina, Amleto, Polonio e il seguito.",
-    l1: "E ora, nipote Amleto, e figlio mio…",
-    l2a: "Un po' più che nipote, e meno che figlio.",
-    l2b: "a parte",
-    l3a: "Buon Amleto, togliti di dosso quel colore di notte, e guarda la Danimarca con occhio amico. Non cercare per sempre, con le palpebre abbassate, il tuo nobile padre nella ",
+    sceneTitle: "Il bando",
+    place: "La piazza davanti alla reggia",
+    king: "Creonte",
+    antigone: "Antigone",
+    queen: "Ismene",
+    dir1: "Squilli di tromba. Entrano Creonte, Antigone, Ismene e le guardie.",
+    l1: "Sapevi che un bando lo vietava?",
+    l2a: "Lo sapevo. Era chiaro a tutti.",
+    l2b: "alzando il capo",
+    l3a: "Sorella, non disprezzarmi: lascia che io muoia con te e che onori il morto. Anch’io ho le mani sporche di questa ",
     l3obj: "polvere",
     l3b: ".",
-    title: "Amleto",
-    subtitle: "principe di Danimarca",
-    credits: "di William Shakespeare",
+    title: "Antigone",
+    subtitle: "tragedia",
+    credits: "di Sofocle",
     section: "Personaggi",
-    list: ["Claudio, re di Danimarca", "Amleto, figlio del defunto re"],
+    list: ["Antigone, figlia di Edipo", "Creonte, re di Tebe"],
     tableau: "Quadro primo",
   },
   en: {
     act: "Act One",
-    actTitle: "Elsinore",
+    actTitle: "Thebes",
     scene: "Scene Two",
-    sceneTitle: "The court",
-    place: "A room of state in the castle",
-    king: "King",
-    hamlet: "Hamlet",
-    queen: "Queen",
-    dir1: "Flourish. Enter the King, the Queen, Hamlet, Polonius and attendants.",
-    l1: "But now, my cousin Hamlet, and my son—",
-    l2a: "A little more than kin, and less than kind.",
-    l2b: "aside",
-    l3a: "Good Hamlet, cast thy nighted colour off, and let thine eye look like a friend on Denmark. Do not for ever with thy vailed lids seek for thy noble father in the ",
+    sceneTitle: "The edict",
+    place: "The square before the palace",
+    king: "Creon",
+    antigone: "Antigone",
+    queen: "Ismene",
+    dir1: "Flourish. Enter Creon, Antigone, Ismene and the guards.",
+    l1: "Did you know that an edict forbade it?",
+    l2a: "I knew. It was clear to everyone.",
+    l2b: "raising her head",
+    l3a: "Sister, do not scorn me: let me die with you and honour the dead. My hands, too, are soiled with this ",
     l3obj: "dust",
     l3b: ".",
-    title: "Hamlet",
-    subtitle: "Prince of Denmark",
-    credits: "by William Shakespeare",
+    title: "Antigone",
+    subtitle: "a tragedy",
+    credits: "by Sophocles",
     section: "Characters",
-    list: ["Claudius, King of Denmark", "Hamlet, son to the late King"],
+    list: ["Antigone, daughter of Oedipus", "Creon, King of Thebes"],
     tableau: "Tableau One",
   },
 };
@@ -316,7 +316,7 @@ function SpeechSample({ data }: { data: DocData }) {
       </div>
       <div className="b-speech" data-num={nums ? "2" : undefined}>
         <span className={`b-speaker${on("speaker")}`} data-el="speaker">
-          {s.hamlet}
+          {s.antigone}
         </span>
         <div className={`b-speech-text${on("speech")}`} data-el="speech">
           <span className={`b-inl${on("inline")}`} data-el="inline">

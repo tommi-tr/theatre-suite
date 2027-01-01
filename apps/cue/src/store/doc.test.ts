@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { newShow } from "../model/show";
 import { useDoc } from "./doc";
 
-const show = () => newShow("La locandiera", () => "id1");
+const show = () => newShow("Antigone", () => "id1");
 
 describe("open show: saving and pending parts", () => {
   beforeEach(() => useDoc.getState().load(show(), { filePath: "C:\\S\\Serata.tcue", dirty: false }));

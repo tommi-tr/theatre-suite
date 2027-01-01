@@ -1,0 +1,1150 @@
+{
+ "format": "bardo",
+ "formatVersion": 1,
+ "app": "Bardo",
+ "savedAt": "2026-11-20T00:00:00.000Z",
+ "data": {
+  "items": [
+   {
+    "id": "item-1",
+    "cat": "luce",
+    "name": "Alba",
+    "description": ""
+   },
+   {
+    "id": "item-2",
+    "cat": "suono",
+    "name": "Tuono",
+    "description": ""
+   },
+   {
+    "id": "item-3",
+    "cat": "luce",
+    "name": "Luce calda",
+    "description": ""
+   }
+  ],
+  "lang": "it",
+  "meta": {
+   "title": "Antigone",
+   "subtitle": "Atto primo (estratto)",
+   "basedOn": "",
+   "authors": "Sofocle",
+   "translation": "Traduzione d’esempio di Cue"
+  },
+  "characters": [
+   {
+    "id": "antigone",
+    "name": "Antigone",
+    "short": "figlia di Edipo",
+    "long": "",
+    "actor": "",
+    "cue": "Antigone"
+   },
+   {
+    "id": "ismene",
+    "name": "Ismene",
+    "short": "sua sorella",
+    "long": "",
+    "actor": "",
+    "cue": "Ismene"
+   },
+   {
+    "id": "coro",
+    "name": "Coro",
+    "short": "vecchi di Tebe",
+    "long": "",
+    "actor": "",
+    "cue": "Coro"
+   },
+   {
+    "id": "corifeo",
+    "name": "Corifeo",
+    "short": "",
+    "long": "",
+    "actor": "",
+    "cue": "Corifeo"
+   },
+   {
+    "id": "creonte",
+    "name": "Creonte",
+    "short": "re di Tebe",
+    "long": "",
+    "actor": "",
+    "cue": "Creonte"
+   },
+   {
+    "id": "guardia",
+    "name": "Guardia",
+    "short": "",
+    "long": "",
+    "actor": "",
+    "cue": "Guardia"
+   }
+  ],
+  "version": "1.0",
+  "versionLabel": "copione di scena"
+ },
+ "content": [
+  {
+   "type": "auto",
+   "attrs": {
+    "id": "auto-title",
+    "kind": "title",
+    "config": {}
+   }
+  },
+  {
+   "type": "auto",
+   "attrs": {
+    "id": "auto-characters",
+    "kind": "characters",
+    "config": {
+     "show": "short",
+     "order": "manual",
+     "title": "Personaggi"
+    }
+   }
+  },
+  {
+   "type": "act",
+   "attrs": {
+    "id": "act-1",
+    "title": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "scene",
+   "attrs": {
+    "id": "scene-1",
+    "title": "",
+    "place": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-2"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Tebe, davanti alla reggia. È l’alba. Antigone conduce fuori la sorella Ismene."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-4",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Ismene, sorella mia, sangue del mio sangue, sai tu di un solo dolore, fra quelli che ci vengono da Edipo, che il cielo non ci abbia ancora mandato?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-6",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "A me, Antigone, nessuna notizia è giunta, né lieta né triste, da quando in un sol giorno perdemmo i due fratelli, l’uno per mano dell’altro."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-8",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Lo sapevo bene. Per questo ti ho chiamata fuori dalle porte, perché mi ascoltassi da sola."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-10",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Che cosa c’è? Si vede che un pensiero oscuro ti agita."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-12",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Creonte ha dato sepoltura a uno solo dei nostri fratelli e l’ha negata all’altro. Eteocle riposa sotto terra, onorato fra i morti."
+    },
+    {
+     "type": "text",
+     "text": " Ma il corpo di Polinice, ha fatto proclamare, nessuno lo chiuda in una tomba e nessuno lo pianga: resti senza lacrime, dolce preda per gli uccelli."
+    },
+    {
+     "type": "text",
+     "text": " E chi disobbedisce morirà lapidato davanti alla città. Ora tocca a te mostrare se sei nata nobile."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-16",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Ma se le cose stanno così, infelice, che cosa posso fare io, sciogliendo o stringendo il nodo?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-18",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Guarda se vuoi soffrire e operare con me."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-20",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Per quale impresa? Dove vai col pensiero?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-22",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Se insieme alla mia mano solleverai quel morto."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-24",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Pensi davvero di seppellirlo, quando è vietato a tutta la città?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-26",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "È mio fratello, ed è anche il tuo, se pure non lo vuoi. Nessuno potrà dire che l’ho tradito."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-28",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sciagurata! Contro il divieto di Creonte?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-30",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Egli non ha il diritto di separarmi dai miei."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-32",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Pensa, sorella, a come morì nostro padre, odiato e infame; e poi la madre e sposa, che con un laccio si tolse la vita; e infine i due fratelli, uccisi in un giorno."
+    },
+    {
+     "type": "text",
+     "text": " Ora che restiamo noi due sole, guarda quale fine peggiore di ogni altra faremo, se contro la legge violiamo il decreto del re."
+    },
+    {
+     "type": "text",
+     "text": " Siamo nate donne, non fatte per combattere contro gli uomini. Chi comanda è più forte di noi: bisogna obbedire a questo, e a cose anche più dure."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-36",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Non te lo chiederò più, e se anche un giorno tu volessi aiutarmi, non ti vorrei. Sii pure come ti pare: io lo seppellirò."
+    },
+    {
+     "type": "text",
+     "text": " Bello per me morire facendo questo. Giacerò cara accanto a lui che mi è caro, dopo aver commesso un santo delitto."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-39",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Io non li disprezzo, gli dèi. Ma non ho la forza di agire contro la città."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-41",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Tieniti questi pretesti. Io vado ad alzare un tumulo al fratello amatissimo."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-43",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Quanto temo per te, infelice!"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-45",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Non tremare per me. Raddrizza il tuo destino."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-47",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Almeno non rivelare a nessuno il tuo proposito: tienilo nascosto, e io farò lo stesso."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-49",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "No, grida pure! Mi sarai più odiosa se taci."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-51",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Hai il cuore caldo per cose che gelano."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-53",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "So di piacere a chi più devo piacere."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-55",
+    "speaker": "ismene",
+    "name": "Ismene"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Va’, se vuoi. Sappi che parti senza senno, ma cara davvero a chi ti ama."
+    }
+   ]
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-56"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Antigone si allontana verso la campagna. Ismene rientra nella reggia."
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "attrs": {
+    "id": "scene-57",
+    "title": "",
+    "place": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-58"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Entra il coro dei vecchi di Tebe. Il sole sorge dietro le mura."
+    },
+    {
+     "type": "text",
+     "text": " Sale la "
+    },
+    {
+     "type": "text",
+     "text": "luce dell’alba",
+     "marks": [
+      {
+       "type": "cat",
+       "attrs": {
+        "cat": "luce",
+        "item": "item-1"
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-60",
+    "speaker": "coro",
+    "name": "Coro"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Raggio di sole, la luce più bella che mai sia apparsa a Tebe dalle sette porte, ti sei mostrato alla fine, occhio del giorno dorato."
+    },
+    {
+     "type": "text",
+     "text": " Hai messo in fuga a briglia sciolta l’uomo dallo scudo bianco, venuto da Argo armato di tutto punto."
+    },
+    {
+     "type": "text",
+     "text": " Lo aveva condotto contro la nostra terra Polinice, per una contesa ambigua. Come un’aquila che stride acuta volò sul paese, coperto da un’ala di neve."
+    },
+    {
+     "type": "text",
+     "text": " Si fermò sopra le case, spalancando intorno alle sette porte le lance assetate di sangue; ma se ne andò prima di saziarsene."
+    },
+    {
+     "type": "text",
+     "text": " Zeus odia i vanti della lingua superba. Con il fulmine abbatté colui che già sulle mura si preparava a gridare vittoria."
+    },
+    {
+     "type": "text",
+     "text": " Sette capitani davanti a sette porte, pari contro pari, lasciarono le armi di bronzo a Zeus che volge la battaglia."
+    },
+    {
+     "type": "text",
+     "text": " Ora che la Vittoria dal grande nome è giunta sorridente a Tebe, dimentichiamo la guerra e andiamo in tutti i templi con danze che durino la notte."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-68",
+    "speaker": "corifeo",
+    "name": "Corifeo"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Ma ecco il re del paese, Creonte figlio di Meneceo. Quale disegno agita nella mente, se ha convocato con un pubblico bando questa assemblea di vecchi?"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "attrs": {
+    "id": "scene-69",
+    "title": "",
+    "place": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-70"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Creonte esce dalla reggia con le guardie."
+    },
+    {
+     "type": "text",
+     "text": " Lontano, un "
+    },
+    {
+     "type": "text",
+     "text": "tuono",
+     "marks": [
+      {
+       "type": "cat",
+       "attrs": {
+        "cat": "suono",
+        "item": "item-2"
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-72",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Cittadini, gli dèi hanno di nuovo raddrizzato le sorti della città, dopo averle scosse con una grande tempesta."
+    },
+    {
+     "type": "text",
+     "text": " Vi ho fatti chiamare, voi soli fra tutti, perché so che avete sempre onorato il trono di Laio, e poi di Edipo, e dei suoi figli."
+    },
+    {
+     "type": "text",
+     "text": " Non si può conoscere l’animo, il pensiero e il giudizio di un uomo, prima di averlo visto alla prova del comando e delle leggi."
+    },
+    {
+     "type": "text",
+     "text": " Chi guida una città e non si attiene alle decisioni migliori, ma tiene la bocca chiusa per qualche paura, mi pare il peggiore degli uomini."
+    },
+    {
+     "type": "text",
+     "text": " E chi stima un amico più della propria patria, per me non conta nulla. Con queste leggi io farò grande la città."
+    },
+    {
+     "type": "text",
+     "text": " Eteocle, che cadde combattendo per Tebe, sia sepolto con tutti gli onori che si rendono ai morti più valorosi."
+    },
+    {
+     "type": "text",
+     "text": " Ma suo fratello Polinice, che tornò dall’esilio per bruciare col fuoco la terra dei padri e i templi degli dèi, resti insepolto."
+    },
+    {
+     "type": "text",
+     "text": " Questo è il mio pensiero. Mai da me i malvagi avranno più onore dei giusti."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-81",
+    "speaker": "corifeo",
+    "name": "Corifeo"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Così ti piace fare, Creonte, con chi è nemico e con chi è amico della città. Tu puoi dare ogni legge, per i morti e per noi che viviamo."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-83",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Siate dunque i custodi di ciò che è stato detto."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-85",
+    "speaker": "corifeo",
+    "name": "Corifeo"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Affida a uno più giovane questo peso."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-87",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Le guardie al cadavere ci sono già. Vi chiedo di non essere indulgenti con chi disobbedisce."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-89",
+    "speaker": "corifeo",
+    "name": "Corifeo"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Nessuno è così folle da desiderare la morte."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-91",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Quella sarebbe la paga. Ma spesso la speranza di un guadagno ha rovinato gli uomini."
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "attrs": {
+    "id": "scene-92",
+    "title": "",
+    "place": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-93"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Entra una guardia, esitando."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-95",
+    "speaker": "guardia",
+    "name": "Guardia"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Signore, non dirò che arrivo senza fiato per la fretta. Molte volte mi sono fermato a pensare, girandomi per tornare indietro."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-97",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Che cos’è che ti toglie il coraggio?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-99",
+    "speaker": "guardia",
+    "name": "Guardia"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Prima voglio dirti di me: il fatto non l’ho commesso io, e non ho visto chi sia stato."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-101",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Prendi bene la mira e ti ripari da ogni parte. Si vede che porti una notizia strana."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-103",
+    "speaker": "guardia",
+    "name": "Guardia"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Le cose terribili fanno esitare. Qualcuno ha appena sepolto il morto: ha sparso sul corpo polvere asciutta, ha compiuto i riti, e se n’è andato."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-105",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Che dici? Quale uomo ha osato tanto?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-107",
+    "speaker": "guardia",
+    "name": "Guardia"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Non lo so. Non c’era segno di zappa né di vanga; la terra era dura e secca, senza solchi di ruote: chi l’ha fatto non ha lasciato traccia."
+    },
+    {
+     "type": "text",
+     "text": " Quando la prima sentinella del mattino ce lo mostrò, restammo tutti sbigottiti. Ci accusavamo l’un l’altro, e alla fine abbiamo tirato a sorte: è toccato a me."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-110",
+    "speaker": "corifeo",
+    "name": "Corifeo"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Signore, da un pezzo mi domando se in questo fatto non ci sia la mano degli dèi."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-112",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Taci, prima di riempirmi d’ira. Vuoi che gli dèi abbiano cura di un uomo venuto a bruciare i loro templi?"
+    },
+    {
+     "type": "text",
+     "text": " Troverete chi ha fatto quella sepoltura e me lo porterete davanti agli occhi, oppure la sola morte non vi basterà."
+    }
+   ]
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-114"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Creonte rientra nella reggia."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-116",
+    "speaker": "guardia",
+    "name": "Guardia"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Che lo trovino, magari! Ma che lo prendano o no, non mi vedrai tornare qui tanto presto."
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "text": "(parte)",
+     "marks": [
+      {
+       "type": "inline_dir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "attrs": {
+    "id": "scene-118",
+    "title": "",
+    "place": "",
+    "desc": ""
+   }
+  },
+  {
+   "type": "direction",
+   "attrs": {
+    "id": "dir-119"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "La guardia ritorna conducendo Antigone."
+    },
+    {
+     "type": "text",
+     "text": " La scena si fa "
+    },
+    {
+     "type": "text",
+     "text": "più calda",
+     "marks": [
+      {
+       "type": "cat",
+       "attrs": {
+        "cat": "luce",
+        "item": "item-3"
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-121",
+    "speaker": "guardia",
+    "name": "Guardia"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Eccola, è lei che ha fatto tutto. L’abbiamo sorpresa mentre seppelliva. Dov’è Creonte?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-123",
+    "speaker": "corifeo",
+    "name": "Corifeo"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Esce di nuovo dalla casa, al momento giusto."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-125",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Tu, che chini il capo a terra, confessi o neghi di averlo fatto?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-127",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Confesso di averlo fatto, e non lo nego."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-129",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sapevi che un bando lo vietava?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-131",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Lo sapevo. Era chiaro a tutti."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-133",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "E hai osato trasgredire questa legge?"
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-135",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Non fu Zeus a proclamarmi quel divieto. E non credevo che i tuoi bandi avessero tanta forza da superare le leggi non scritte degli dèi."
+    },
+    {
+     "type": "text",
+     "text": " Esse non sono di oggi né di ieri: vivono da sempre, e nessuno sa da quando apparvero."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-138",
+    "speaker": "creonte",
+    "name": "Creonte"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Sappi che gli animi troppo duri cadono più degli altri."
+    }
+   ]
+  },
+  {
+   "type": "speech",
+   "attrs": {
+    "id": "sp-140",
+    "speaker": "antigone",
+    "name": "Antigone"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Non sono nata per condividere l’odio, ma l’amore."
+    }
+   ]
+  }
+ ],
+ "versions": []
+}

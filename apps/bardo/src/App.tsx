@@ -189,7 +189,7 @@ function Shell() {
   const [show, setShow] = useState<ShowInfo | null>(null);
   useEffect(() => {
     if (!isTauri) {
-      if (location.search.includes("demo")) setShow({ id: "demo", title: "Amleto", color: "#7a2e4a", dir: "C:\\Spettacoli\\Amleto" });
+      if (location.search.includes("demo")) setShow({ id: "demo", title: "Antigone", color: "#7a2e4a", dir: "C:\\Spettacoli\\Antigone" });
       return;
     }
     let alive = true;

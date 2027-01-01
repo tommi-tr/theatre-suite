@@ -86,7 +86,7 @@ describe("file round trip", () => {
   });
 
   it("accepts a byte order mark", () => {
-    expect(parse("﻿" + serialize(demoDoc(), APP, NOW)).title).toBe("La locandiera");
+    expect(parse("﻿" + serialize(demoDoc(), APP, NOW)).title).toBe("Antigone");
   });
 });
 

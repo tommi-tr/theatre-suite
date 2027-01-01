@@ -33,7 +33,7 @@ export function StartScreen() {
             <h2 className="gv-startcard__title">{t("New show")}</h2>
             <label className="ts-field">
               <span className="ts-label">{t("Title of the show")}</span>
-              <input className="ts-input" value={title} maxLength={200} placeholder={t("For example: La locandiera")} onChange={(e) => setTitle(e.currentTarget.value)} />
+              <input className="ts-input" value={title} maxLength={200} placeholder={t("For example: Antigone")} onChange={(e) => setTitle(e.currentTarget.value)} />
             </label>
             <div className="ts-field">
               <span className="ts-label">{t("Stage (metres)")}</span>
@@ -59,7 +59,7 @@ export function StartScreen() {
                 <Icon name="sparkle" size={20} />
               </span>
               <span className="gv-startcard__title">{t("Open the demo show")}</span>
-              <span className="gv-startcard__text">{t("La locandiera: 15 lights, 9 memories, to look around without touching anything of yours.")}</span>
+              <span className="gv-startcard__text">{t("Antigone: 15 lights, 9 memories, to look around without touching anything of yours.")}</span>
             </button>
           </div>
         </div>

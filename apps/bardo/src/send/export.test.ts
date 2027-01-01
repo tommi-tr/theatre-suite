@@ -51,7 +51,7 @@ describe("export", () => {
     const files = unzipSync(bytes);
     const xml = strFromU8(files["word/document.xml"]);
     const styles = strFromU8(files["word/styles.xml"]);
-    expect(xml).toContain("Amleto");
+    expect(xml).toContain("Antigone");
     expect(styles).toContain("Bardo · Battuta");
   });
 
@@ -60,14 +60,14 @@ describe("export", () => {
     const files = unzipSync(bytes);
     expect(strFromU8(files["mimetype"])).toBe("application/vnd.oasis.opendocument.text");
     const content = strFromU8(files["content.xml"]);
-    expect(content).toContain("Amleto");
+    expect(content).toContain("Antigone");
     expect(new DOMParser().parseFromString(content, "application/xml").getElementsByTagName("parsererror").length).toBe(0);
     expect(new DOMParser().parseFromString(strFromU8(files["styles.xml"]), "application/xml").getElementsByTagName("parsererror").length).toBe(0);
   });
 
   it("writes plain text that can be imported again", () => {
     const text = new TextDecoder().decode(exportText(buildExport(doc, {})));
-    expect(text).toContain("AMLETO");
+    expect(text).toContain("ANTIGONE");
     const back = importLines(linesFromText(text));
     expect(back.report.speeches).toBeGreaterThan(10);
     expect(back.report.characters).toBeGreaterThanOrEqual(data.characters.filter((c) => text.includes(c.name.toLocaleUpperCase())).length - 1);
@@ -75,7 +75,7 @@ describe("export", () => {
 
   it("imports a Word file written by Bardo", async () => {
     const bytes = await exportDocx(buildExport(doc, {}));
-    const r = importFile("Amleto.docx", bytes);
+    const r = importFile("Antigone.docx", bytes);
     expect(r.report.speeches).toBeGreaterThan(10);
     expect(r.report.acts).toBeGreaterThanOrEqual(1);
     expect(r.report.scenes).toBeGreaterThanOrEqual(1);

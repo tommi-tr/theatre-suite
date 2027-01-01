@@ -117,7 +117,7 @@ export function ImportDialog() {
           </table>
           <div className="bd-help">
             {r.speeches === 0
-              ? t("No speeches recognised. Bardo looks for names in capitals at the start of a line (“AMLETO: …”) or alone on a line before the speech.")
+              ? t("No speeches recognised. Bardo looks for names in capitals at the start of a line (“ANTIGONE: …”) or alone on a line before the speech.")
               : t("What was not recognised stays as normal text: you can turn a line into a speech with Tab.")}
           </div>
         </>
@@ -126,10 +126,10 @@ export function ImportDialog() {
           <p>{t("Works best when every speech starts with the character's name:")}</p>
           <ul>
             <li>
-              <code>AMLETO: Essere, o non essere…</code>
+              <code>ANTIGONE: Sono nata per amare…</code>
             </li>
             <li>
-              <code>AMLETO</code> {t("on one line, the speech on the next")}
+              <code>ANTIGONE</code> {t("on one line, the speech on the next")}
             </li>
             <li>{t("Stage directions in brackets or in italics; “ATTO PRIMO”, “Scena II” as headings.")}</li>
           </ul>

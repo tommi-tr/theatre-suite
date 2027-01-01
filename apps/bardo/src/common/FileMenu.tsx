@@ -77,7 +77,7 @@ export function FileMenu() {
           <div className="bd-menu__sep" />
           <button type="button" className="bd-menu__item" onClick={run(() => openSample(t))}>
             <Icon name="book" size={15} />
-            {t("Open the example (Hamlet)")}
+            {t("Open the example (Antigone)")}
           </button>
         </div>
       ) : null}

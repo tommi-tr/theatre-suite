@@ -8,7 +8,7 @@ import { putDemoMedia } from "./media";
 import { putDemoSourceFile } from "./sources";
 
 /**
- * The GOs and sources of the demo show "La locandiera / Serata.tcue" (browser preview `/?demo`): a small Granvelo
+ * The GOs and sources of the demo show "Antigone / Serata.tcue" (browser preview `/?demo`): a small Granvelo
  * show (`Luci.granvelo`, 7 lights, 10 memories), a Diaframma cue list (`Suoni.diaframma`, 6 tracks) and a Video show
  * (`Proiezioni.tvideo`) next to the show file, and 12 GOs on the first 5 pages of the script (page + height only: the quotes are filled by phase 1's
  * anchors when the script is there). They show every case of the Show screen: merged GOs (light + sound), a GO that
@@ -19,7 +19,7 @@ import { putDemoSourceFile } from "./sources";
  * Wiring (model/demo.ts): `memFs.put(DEMO_PATH, show(demoCueFields()))` and `putDemoSources()`.
  */
 
-export const DEMO_FOLDER = "C:\\Spettacoli\\La locandiera";
+export const DEMO_FOLDER = "C:\\Spettacoli\\Antigone";
 export const DEMO_LIGHTS_PATH = `${DEMO_FOLDER}\\Luci.granvelo`;
 export const DEMO_SOUNDS_PATH = `${DEMO_FOLDER}\\Suoni.diaframma`;
 export const DEMO_VIDEO_PATH = `${DEMO_FOLDER}\\Proiezioni.tvideo`;
@@ -64,8 +64,8 @@ function dmx(levels: Record<number, number>): number[] {
 const MEMORIES: [number, string, Record<number, number>, Transition, string?][] = [
   [1, "Preset sala", { 1: 60, 2: 60, 3: 60 }, tr(3)],
   [2, "Alba", { 2: 90, 16: 40, 17: 60, 18: 200 }, tr(8), "Lenta: il pubblico deve vedere sorgere il sole"],
-  [3, "Locanda, giorno", { 1: 230, 2: 255, 3: 230, 10: 255, 11: 200, 12: 120, 13: 255, 14: 200, 15: 120, 16: 120, 17: 180, 18: 255 }, tr(4)],
-  [4, "Mirandolina sola", { 2: 80, 4: 255, 12: 120, 15: 120 }, tr(5, { fadeOut: 3 })],
+  [3, "La reggia, giorno", { 1: 230, 2: 255, 3: 230, 10: 255, 11: 200, 12: 120, 13: 255, 14: 200, 15: 120, 16: 120, 17: 180, 18: 255 }, tr(4)],
+  [4, "Antigone sola", { 2: 80, 4: 255, 12: 120, 15: 120 }, tr(5, { fadeOut: 3 })],
   [5, "Sera", { 1: 140, 2: 160, 3: 140, 10: 255, 11: 120, 13: 255, 14: 120, 16: 200, 17: 60, 18: 30 }, tr(6)],
   [6, "Notte", { 2: 40, 12: 255, 15: 255, 18: 160 }, tr(5)],
   [7, "Lampo", { 1: 255, 2: 255, 3: 255, 10: 255, 11: 255, 12: 255, 13: 255, 14: 255, 15: 255 }, tr(0, { fadeOut: 0.4 })],
@@ -75,7 +75,7 @@ const MEMORIES: [number, string, Record<number, number>, Transition, string?][] 
 ];
 
 export function demoGranveloDoc(): GranveloDoc {
-  const doc = newDocument({ title: "La locandiera — luci" });
+  const doc = newDocument({ title: "Antigone — luci" });
   doc.id = GRANVELO_DOC_ID;
   // The memories below are written by address, as in the files of Granvelo before 0.10.
   doc.settings.memoryBinding = "address";
@@ -87,7 +87,7 @@ export function demoGranveloDoc(): GranveloDoc {
     light(1, "PC sinistra", "pc", 1, -2.5, 1, 5, { kind: "truss", trussId: "tr1" }, { x: -2.5, y: 2.5 }),
     light(2, "PC centro", "pc", 2, 0, 1, 5, { kind: "truss", trussId: "tr1" }, { x: 0, y: 2.5 }),
     light(3, "PC destra", "pc", 3, 2.5, 1, 5, { kind: "truss", trussId: "tr1" }, { x: 2.5, y: 2.5 }),
-    light(4, "Sagomatore porta", "profile", 4, 0, -3, 4, { kind: "floating" }, { x: 1.5, y: 3 }),
+    light(4, "Sagomatore portale", "profile", 4, 0, -3, 4, { kind: "floating" }, { x: 1.5, y: 3 }),
     light(5, "Controluce sinistra", "parRgb", 10, -2, 4, 5, { kind: "truss", trussId: "tr2" }, { x: -1.5, y: 2 }),
     light(6, "Controluce destra", "parRgb", 13, 2, 4, 5, { kind: "truss", trussId: "tr2" }, { x: 1.5, y: 2 }),
     light(7, "Fondale", "parRgb", 16, 0, 5.8, 0, { kind: "floor" }, { x: 0, y: 6 }),
@@ -107,11 +107,11 @@ function track(id: string, name: string, durationSec: number, extra: Partial<Tra
 
 export function demoTracks(): Track[] {
   return [
-    track("trk-campane", "Campane.wav", 42, { entry: "fadeIn", entrySec: 2 }),
-    track("trk-minuetto", "Minuetto.mp3", 95, { exit: "next" }),
-    // Starts by itself when the minuet ends (Exit "Next" of the track before).
-    track("trk-valzer", "Valzer.mp3", 120, { exit: "fadeOut", exitSec: 4 }),
-    track("trk-pioggia", "Pioggia.wav", 60, { loopOn: true, entry: "fadeIn", entrySec: 3 }),
+    track("trk-campane", "Trombe.wav", 42, { entry: "fadeIn", entrySec: 2 }),
+    track("trk-minuetto", "Flauto.mp3", 95, { exit: "next" }),
+    // Starts by itself when the flute ends (Exit "Next" of the track before).
+    track("trk-valzer", "Canto del coro.mp3", 120, { exit: "fadeOut", exitSec: 4 }),
+    track("trk-pioggia", "Vento.wav", 60, { loopOn: true, entry: "fadeIn", entrySec: 3 }),
     track("trk-tuono", "Tuono.wav", 6),
     track("trk-applausi", "Applausi.wav", 30, { volumeDb: -3 }),
   ];
@@ -123,8 +123,8 @@ export function demoTracks(): Track[] {
 
 const picture = (id: string) => ({ image: { part: `images/${id}.svg`, width: 1920, height: 1080 }, thumb: `images/${id}.svg` });
 
-/** Goldoni's lines are in the public domain; the pictures and the video are drawn for the demo (`public/demo`). */
-const SURTITLES = ["Of all the guests who have come to this inn,\nnot one has failed to fall in love with me.", "They all want to marry me.", "I want to use all my art\nto conquer that enemy of women."];
+/** The lines of Sophocles are translated for this demo; the pictures and the video are drawn for the demo (`public/demo`). */
+const SURTITLES = ["Ismene, my sister,\nmy own flesh and blood.", "He is my brother, and yours too.", "I was born to share love,\nnot hatred."];
 
 export function demoVideoShow(): Show {
   const image = (id: string, name: string, seconds: number, extra: Partial<Step> = {}) => newStep("image", name, { id, ...picture(id), transition: { type: "dissolve", duration: seconds }, ...extra });
@@ -134,8 +134,8 @@ export function demoVideoShow(): Show {
     id: VIDEO_DOC_ID,
     outputs: base.outputs.map((o) => ({ ...o, id: "sala" })),
     entries: [
-      image("locanda", "La locanda", 2),
-      image("lettera", "La lettera del Conte", 2, { notes: "Resta fino al temporale." }),
+      image("locanda", "La reggia di Tebe", 2),
+      image("lettera", "L’editto di Creonte", 2, { notes: "Resta fino al temporale." }),
       newStep("video", "Tempesta", {
         id: "tempesta",
         video: { path: "video/tempesta.webm", sha256: "", duration: 10, width: 640, height: 360 },
@@ -145,7 +145,7 @@ export function demoVideoShow(): Show {
       }),
       image("ritratto", "Ritratto", 3),
       newGroup(
-        "Sopratitoli · Scena IX",
+        "Sopratitoli · Prologo",
         SURTITLES.map((text, i) => newStep("text", text.replace("\n", " "), { id: `sur${i + 1}`, text: { text, style: "surtitle" }, transition: { type: "dissolve", duration: 0.3 } })),
         { id: "sopratitoli" },
       ),
@@ -159,7 +159,7 @@ export function demoVideoShow(): Show {
 /* ------------------------------------------------------------------ */
 
 export const DEMO_SOURCES: SourceLink[] = [
-  { id: DEMO_LIGHTS_ID, app: "granvelo", path: "Luci.granvelo", docId: GRANVELO_DOC_ID, name: "La locandiera — luci" },
+  { id: DEMO_LIGHTS_ID, app: "granvelo", path: "Luci.granvelo", docId: GRANVELO_DOC_ID, name: "Antigone — luci" },
   { id: DEMO_SOUNDS_ID, app: "diaframma", path: "Suoni.diaframma", name: "Suoni" },
   { id: DEMO_VIDEO_ID, app: "video", path: "Proiezioni.tvideo", docId: VIDEO_DOC_ID, name: "Proiezioni" },
 ];
@@ -198,15 +198,15 @@ export const DEMO_PLAYBACK: PlaybackSnapshot = { lastGoId: "go06", standbyId: "g
 export const DEMO_SPEED_ZONES = [{ id: "z1", from: at(4, 0.1), fromGoId: "go07", speed: 0.6 }];
 
 /**
- * `?demo&many`: ~60 GOs over the 6 pages of the demo script (stress test of the timeline): every page gets ten,
+ * `?demo&many`: ~60 GOs over the 5 pages of the demo script (stress test of the timeline): every page gets twelve,
  * cycling the memories and tracks of the demo files.
  */
 export function manyDemoGos(): Go[] {
   const out: Go[] = [];
   const tracks = ["campane", "minuetto", "pioggia", "tuono", "applausi"];
   for (let i = 0; i < 60; i++) {
-    const page = 1 + Math.floor(i / 10);
-    const y = 0.06 + (i % 10) * 0.09;
+    const page = 1 + Math.floor(i / 12);
+    const y = 0.06 + (i % 12) * 0.075;
     const actions: Go["actions"] = [L(`m${i}l`, 1 + (i % 10))];
     if (i % 3 === 0) actions.push(S(`m${i}s`, tracks[i % tracks.length]));
     out.push({ id: `m${String(i).padStart(2, "0")}`, anchor: at(page, y), actions, givenBy: "both" });

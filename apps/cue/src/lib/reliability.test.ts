@@ -3,7 +3,7 @@ import { DEMO_GOS, DEMO_SOURCES, putDemoSources } from "./demoShow";
 import { loadLibrary } from "./sources";
 import { msText, silentGoTest, silentOutputs, summarize } from "./reliability";
 
-const SHOW = "C:\\Spettacoli\\La locandiera\\Serata.tcue";
+const SHOW = "C:\\Spettacoli\\Antigone\\Serata.tcue";
 
 describe("reliability test (Settings → Test)", () => {
   it("gives 200 GOs in silence through the whole show, starting again at the end", async () => {
