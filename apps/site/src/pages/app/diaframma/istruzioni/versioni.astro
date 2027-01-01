@@ -1,0 +1,30 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="versioni">
+  <p class="guide__lead">Prima di un cambiamento grande metti via una copia della scaletta. Se non funziona, torni a com'era in due clic.</p>
+
+  <h2 id="salva">Metti via una versione</h2>
+  <ol class="steps">
+    <li>Apri <b>File → Versioni…</b><span>Vedi le copie già fatte. Se la scaletta non ha ancora un file, prima <a href="/app/diaframma/istruzioni/salvare/">salvala</a>.</span></li>
+    <li>Scrivi una nota che capirai tra un mese, per esempio <i>Dopo la prova generale</i>.<span>La ritroverai accanto alla data.</span></li>
+    <li>Premi <b>Salva come versione</b>.<span>La copia compare nell'elenco. Anche la scaletta viene salvata.</span></li>
+  </ol>
+  <Shot name="versioni" alt="La finestra Versioni con quattro copie: tre con una nota scritta a mano e una automatica." />
+
+  <h2 id="torna">Torna a una versione</h2>
+  <ol class="steps">
+    <li>Apri <b>File → Versioni…</b> e, accanto a quella giusta, premi <b>Torna a questa</b>.<span>Diaframma chiede conferma.</span></li>
+    <li>Premi <b>Torna indietro</b>.<span>La scaletta torna com'era quel giorno. Quella di adesso viene messa tra le copie automatiche, quindi puoi cambiare idea.</span></li>
+    <li>Controlla, poi premi <kbd>Ctrl</kbd> <kbd>S</kbd>.<span>Solo ora la versione ritrovata diventa quella del file.</span></li>
+  </ol>
+
+  <h2 id="automatiche">Le copie che si fanno da sole</h2>
+  <p>Diaframma ne fa una prima del primo salvataggio di ogni sessione e una prima di tornare indietro. Tiene le ultime trenta. Quelle che salvi tu restano finché non le elimini con il cestino, e il cestino è definitivo.</p>
+
+  <h2 id="suoni">Dentro non ci sono i suoni</h2>
+  <p>Una versione ricorda l'ordine, le uscite, i tagli e i volumi. I file audio no. Se cancelli un suono che una vecchia versione usa, tornando a quella versione la sua riga sarà rossa.</p>
+  <p>Le copie stanno in una cartella accanto alla scaletta, che si chiama come lei e finisce con <i>.versions</i>. Se <a href="/app/diaframma/istruzioni/salvare/#sposta">cambi computer</a> copia anche quella.</p>
+</Guide>

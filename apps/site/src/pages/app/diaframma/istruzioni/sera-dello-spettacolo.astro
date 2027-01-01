@@ -1,0 +1,52 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="sera-dello-spettacolo">
+  <p class="guide__lead">Prima che entri il pubblico scegli le casse, provi il suono e blocchi la scaletta. Da quel momento un clic sbagliato non può cambiare niente.</p>
+  <p>Ti serve la lista da spuntare? È in <a href="/app/diaframma/istruzioni/prima-di-andare-in-scena/">Prima di andare in scena</a>, pronta da stampare.</p>
+
+  <h2 id="uscita">Scegli le casse</h2>
+  <ol class="steps">
+    <li>Collega le casse o la scheda audio, poi apri Diaframma.<span>Windows riconosce l'uscita.</span></li>
+    <li>In alto apri l'elenco <b>Uscita</b> e scegli quella della sala.<span>Da ora la scaletta suona lì, anche se Windows usa altre casse.</span></li>
+  </ol>
+  <Shot name="sera-uscita" alt="L'elenco Uscita con scelto «Altoparlanti (Scheda audio USB)»." />
+  <p>Con <b>Predefinita di Windows</b>, invece, il suono segue le impostazioni del computer e può spostarsi quando colleghi un paio di cuffie. Per una replica scegli sempre l'uscita per nome.</p>
+
+  <h2 id="prova">Prova il suono</h2>
+  <ol class="steps">
+    <li>Apri le <b>Impostazioni</b> con l'ingranaggio in alto e vai su <b>Spettacolo</b>.<span>Trovi l'uscita che hai scelto e, sotto, <b>Test uscita</b>.</span></li>
+    <li>Premi <b>Suona il suono di prova</b>.<span>Senti un rintocco a sinistra, uno a destra, poi da tutte e due le parti.</span></li>
+    <li>Premi <b>Fatto</b> e fai partire il suono più forte dello spettacolo.<span>Regola il volume delle casse su quello. Gli altri saranno più bassi.</span></li>
+  </ol>
+  <Shot name="sera-prova-suono" alt="Le impostazioni: Uscita audio, Cuffie e Test uscita con il pulsante «Suona il suono di prova»." />
+  <p>Se sinistra e destra sono scambiate, i cavi delle casse sono invertiti.</p>
+
+  <h2 id="controllo">Controlla la scaletta senza sentirla</h2>
+  <ol class="steps">
+    <li>In <b>Impostazioni → Test</b> premi <b>Apri il test</b>, poi <b>Avvia il test</b>.<span>Diaframma percorre tutta la scaletta, in silenzio e molto più in fretta.</span></li>
+    <li>Leggi il risultato.<span>Se leggi <b>Tutto è andato come previsto</b>, ogni GO fa ciò che hai impostato. Altrimenti il test dice quale traccia guardare.</span></li>
+  </ol>
+  <p>Il test controlla la scaletta, non le casse: il suono di prova serve comunque.</p>
+
+  <h2 id="blocca">Blocca la scaletta</h2>
+  <ol class="steps">
+    <li>Clicca sul nome della prima traccia.<span>È in <a href="/app/diaframma/istruzioni/tasti-e-parole/#standby">standby</a>, pronta per il primo GO.</span></li>
+    <li>Premi <b>Blocca</b> in alto a destra, oppure <kbd>Ctrl</kbd> <kbd>L</kbd>.<span>In alto leggi <b>Spettacolo bloccato</b>.</span></li>
+    <li>All'inizio dello spettacolo premi <kbd>Spazio</kbd>.<span>Parte il primo suono.</span></li>
+  </ol>
+  <Shot name="sera-blocco" alt="La barra in alto con la scritta «Spettacolo bloccato» e il pulsante «Bloccato, tieni premuto per sbloccare». Sotto, i comandi GO, Pause all e Stop all restano attivi." />
+  <p>Con lo spettacolo bloccato funzionano il GO, lo standby, la pausa, lo stop e il volume generale. Non si possono cambiare le tracce, l'ordine o l'uscita. Per sbloccare tieni premuto il pulsante <b>Bloccato</b>, oppure premi <kbd>Ctrl</kbd> <kbd>L</kbd>.</p>
+
+  <h2 id="imprevisti">Se in scena cambia qualcosa</h2>
+  <dl class="defs">
+    <div><dt>Un attore salta una scena</dt><dd>Scrivi il numero della traccia giusta e premi <kbd>Invio</kbd>. Poi dai il GO quando serve.</dd></div>
+    <div><dt>Hai dato il GO troppo presto</dt><dd>Premi <kbd>Esc</kbd>: il suono sfuma. Clicca sul nome di quella traccia e sei pronto a ridarlo.</dd></div>
+    <div><dt>La scena si ferma</dt><dd>Premi <kbd>P</kbd>. Quando si riparte premi <kbd>Spazio</kbd> e il suono riprende da lì.</dd></div>
+    <div><dt>Serve silenzio subito</dt><dd>Premi <kbd>Esc</kbd> due volte di seguito.</dd></div>
+    <div><dt>Il suono è troppo forte</dt><dd>Abbassa il cursore sotto il pulsante GO. Vale per tutti i suoni, finché non lo rialzi.</dd></div>
+  </dl>
+  <p>Con lo spettacolo bloccato, o mentre un suono va, Diaframma tiene sveglio il computer. Con un portatile lascia comunque collegato il caricatore.</p>
+</Guide>

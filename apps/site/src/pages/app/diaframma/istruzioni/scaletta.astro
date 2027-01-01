@@ -1,0 +1,56 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="scaletta">
+  <p class="guide__lead">Una scaletta cambia fino all'ultimo giorno. Qui aggiungi suoni, li sposti, li togli e ne salti uno senza perderlo.</p>
+
+  <h2 id="aggiungi">Aggiungi altri suoni</h2>
+  <ol class="steps">
+    <li>In alto premi <b>Aggiungi traccia</b>. Se la finestra è stretta vedi solo il simbolo <b>+</b>.<span>Si apre la finestra di Windows per scegliere i file.</span></li>
+    <li>Scegli uno o più file e premi <b>Apri</b>.<span>Riempiono le righe vuote. Se non ce ne sono, si aggiungono in fondo.</span></li>
+  </ol>
+  <p>Puoi anche trascinare i file da una cartella sulla scaletta.</p>
+
+  <h2 id="sposta">Cambia l'ordine</h2>
+  <ol class="steps">
+    <li>In alto premi <b>Riordina</b>, il pulsante con le due frecce.<span>Si apre l'elenco delle tracce, una sotto l'altra.</span></li>
+    <li>Trascina una riga nel suo nuovo posto.<span>I numeri si aggiornano da soli.</span></li>
+    <li>Premi <b>Fatto</b>.<span>La scaletta ha il nuovo ordine. Con <b>Annulla</b> resta com'era.</span></li>
+  </ol>
+  <Shot name="scaletta-riordina" alt="La finestra Riordina le tracce con le sette tracce di Antigone numerate e i pulsanti Annulla e Fatto." />
+
+  <h2 id="salta">Salta un suono senza toglierlo</h2>
+  <p>Stasera una scena è tagliata, ma domani torna. Nascondi la traccia.</p>
+  <ol class="steps">
+    <li>Nella riga premi <b>Hide</b>.<span>La riga si stringe e diventa grigia. Il GO la salterà. Le tracce sotto scalano di un numero.</span></li>
+    <li>Quando ti serve di nuovo premi <b>Show</b>.<span>Torna al suo posto con tutto ciò che avevi preparato, e i numeri tornano quelli di prima.</span></li>
+  </ol>
+  <Shot name="scaletta-nascosta" alt="Vento sulla pianura è una riga sottile con la scritta NASCOSTA, senza numero. Tamburi di guerra ha preso il numero 2." />
+  <p>Se usi un copione con i numeri segnati a mano, ricordati che nascondere una traccia li cambia.</p>
+
+  <h2 id="standby">Scegli che cosa parte dopo</h2>
+  <p>La traccia ambra è quella in <a href="/app/diaframma/istruzioni/tasti-e-parole/#standby">standby</a>: partirà al prossimo GO. Puoi spostare lo standby in tre modi, anche mentre un suono va. Chi ascolta non sente niente.</p>
+  <ul class="points">
+    <li>Clicca sul nome di una traccia.</li>
+    <li>Premi <kbd>↑</kbd> o <kbd>↓</kbd> per andare alla riga prima o dopo.</li>
+    <li>Scrivi il numero della traccia e premi <kbd>Invio</kbd>. È il modo più veloce in una scaletta lunga.</li>
+  </ul>
+  <Shot name="scaletta-numero" alt="Mentre scrivi, il riquadro accanto al GO mostra il numero 5 e la scritta «Digita il numero, poi Invio»." />
+  <p>Dopo il GO lo standby passa alla traccia seguente. Quindi, se salti alla 5, poi si va avanti con la 6.</p>
+
+  <h2 id="togli">Gli altri pulsanti della riga</h2>
+  <dl class="defs">
+    <div><dt>Load</dt><dd>Mette un altro file in quella riga. Restano entrata, uscita, volume ed equalizzatore. Tagli, curve e punti di ripetizione si azzerano, perché valevano per il file di prima.</dd></div>
+    <div><dt>Duplicate</dt><dd>Crea una copia subito sotto, con le stesse impostazioni. Serve quando un suono torna due volte.</dd></div>
+    <div><dt>Clear</dt><dd>Svuota la riga. Il posto e il numero restano.</dd></div>
+    <div><dt>Delete</dt><dd>Toglie la riga. Le tracce sotto scalano di un numero.</dd></div>
+  </dl>
+  <p>I file audio sul computer non vengono toccati. Se sbagli, <kbd>Ctrl</kbd> <kbd>Z</kbd> annulla l'ultima modifica alla scaletta.</p>
+  <p>Mentre una traccia suona non puoi svuotarla, toglierla o nasconderla: i pulsanti sono spenti.</p>
+
+  <h2 id="compatta">Vedi più tracce insieme</h2>
+  <p>I tre pulsanti in alto a destra, prima di <b>Blocca</b>, cambiano la vista. Il primo riduce ogni traccia a una riga sottile: comodo la sera, quando devi leggere e non modificare.</p>
+  <Shot name="scaletta-compatta" alt="La vista compatta: tutte le tracce di Antigone su righe sottili, con entrata, disegno del suono, uscita e durata." />
+</Guide>

@@ -1,0 +1,47 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="prima-di-andare-in-scena">
+  <p class="guide__lead">Da fare nell'ordine, prima che entri il pubblico.</p>
+  <button class="btn btn--dark guide__print" type="button" data-print>Stampa la lista</button>
+
+  <h2 id="computer">Il computer</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Il caricatore è collegato.</span></label></li>
+    <li><label><input type="checkbox" /><span>Le notifiche di Windows sono spente.<small>Attiva «Non disturbare», così non suona e non compare niente.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Gli altri programmi che possono suonare sono chiusi.<small>Browser, Spotify, posta.</small></span></label></li>
+  </ul>
+
+  <h2 id="suono">Il suono</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Casse e scheda audio sono collegate e accese.</span></label></li>
+    <li><label><input type="checkbox" /><span>In <b>Uscita</b> c'è il nome della scheda giusta, non «Predefinita di Windows».</span></label></li>
+    <li><label><input type="checkbox" /><span>Il suono di prova si sente a sinistra, poi a destra.<small>Impostazioni → Spettacolo → Suona il suono di prova.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Hai ascoltato in sala il suono più forte e quello più piano.</span></label></li>
+    <li><label><input type="checkbox" /><span>Il volume sotto il pulsante GO è a 0 dB, o dove l'hai deciso.</span></label></li>
+  </ul>
+
+  <h2 id="scaletta">La scaletta</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>È aperta la scaletta di stasera.<small>Il nome è in alto a sinistra.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Nessuna riga è rossa.</span></label></li>
+    <li><label><input type="checkbox" /><span>Le tracce nascoste sono quelle che vuoi saltare.</span></label></li>
+    <li><label><input type="checkbox" /><span>Il test dice «Tutto è andato come previsto».<small>Impostazioni → Test → Apri il test.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>La scaletta è salvata.</span></label></li>
+  </ul>
+
+  <h2 id="via">Pronti</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Se usi il telefono: l'hai collegato e il GO risponde.</span></label></li>
+    <li><label><input type="checkbox" /><span>Sei in modalità <b>Spettacolo</b> e non suona niente.</span></label></li>
+    <li><label><input type="checkbox" /><span>La prima traccia è in standby: la sua riga è ambra.</span></label></li>
+    <li><label><input type="checkbox" /><span>La scaletta è bloccata.<small>Ctrl L.</small></span></label></li>
+  </ul>
+
+  <p>I passi sono spiegati in <a href="/app/diaframma/istruzioni/sera-dello-spettacolo/">La sera dello spettacolo</a>. Le spunte non vengono salvate: a ogni replica riparti da capo.</p>
+
+  <script>
+    document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
+  </script>
+</Guide>

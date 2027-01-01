@@ -1,0 +1,51 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="entrate-e-uscite">
+  <p class="guide__lead">Ogni traccia sa come entrare e come uscire. Lo decidi prima, con calma. In scena resta solo da premere <kbd>Spazio</kbd>.</p>
+  <p>Ogni riga della scaletta ha <b>Entrata</b> a sinistra e <b>Uscita</b> a destra. Se non scegli niente, il suono parte a volume pieno e finisce quando finisce il file.</p>
+  <Shot name="uscite-riga" alt="La riga di Ingresso del coro: in Entrata è acceso Fade in, 3 secondi, in Uscita è acceso Fade out, 3 secondi." caption="Un'entrata e un'uscita scelte. Un secondo clic le spegne." />
+
+  <h2 id="entra">Fai entrare la musica piano</h2>
+  <ol class="steps">
+    <li>Nella prima traccia, sotto <b>Entrata</b>, premi <b>Fade in</b>.<span>Il pulsante si accende. Accanto leggi <b>3 s</b>.</span></li>
+    <li>Premi <kbd>Spazio</kbd>.<span>Il suono sale dal silenzio al volume pieno in tre secondi.</span></li>
+    <li>Premi <kbd>Esc</kbd>, poi clicca su <b>3 s</b> e scrivi <b>8</b>.<span>Al prossimo GO la musica ci mette otto secondi a salire.</span></li>
+  </ol>
+
+  <h2 id="incrocia">Passa da un suono all'altro</h2>
+  <p>Il coro deve sciogliersi nel vento, senza un buco di silenzio. Ti serve <b>Crossfade</b>: mentre un suono scende, l'altro sale.</p>
+  <ol class="steps">
+    <li>Su <i>Ingresso del coro</i>, sotto <b>Uscita</b>, premi <b>Crossfade</b>.<span>Il pulsante si accende. Accanto leggi <b>4 s</b>.</span></li>
+    <li>Clicca sul nome di <i>Ingresso del coro</i> e premi <kbd>Spazio</kbd>.<span>Senti il coro. In alto, al posto di Attenzione, leggi <b>Parte da sola</b>.</span></li>
+    <li>Dopo qualche secondo premi di nuovo <kbd>Spazio</kbd>.<span>In quattro secondi il coro scende e il vento sale. Per un momento li senti insieme.</span></li>
+  </ol>
+  <Shot name="uscite-incrocio" alt="Durante il crossfade le prime due righe sono verdi: Ingresso del coro è IN USCITA, Vento sulla pianura è IN ENTRATA." />
+  <p>Scegli l'uscita sulla traccia che <b>finisce</b>, non su quella che comincia.</p>
+
+  <h2 id="da-sola">Che cosa vuol dire «Parte da sola»</h2>
+  <p>Con <b>Crossfade</b> e <b>Next</b> il passaggio avviene anche se non premi niente: quando la traccia arriva in fondo, parte quella in <a href="/app/diaframma/istruzioni/tasti-e-parole/#standby">standby</a>. Il riquadro in alto diventa verde e dice quanto manca.</p>
+  <Shot name="uscite-crossfade" alt="In alto: Ingresso del coro in onda, Crossfade di 4 secondi alla fine tra 2 minuti e 2 secondi, poi Parte da sola: Vento sulla pianura." />
+  <p>Se vuoi il passaggio prima, premi <kbd>Spazio</kbd> quando serve. Se non vuoi che parta niente da solo, usa <b>Fade out</b> o nessuna uscita.</p>
+
+  <h2 id="scegli">Quale uscita scegliere</h2>
+  <dl class="defs">
+    <div><dt>Nessuna</dt><dd><b>Al GO</b> il suono si abbassa in un secondo e mezzo mentre parte il nuovo. <b>Alla fine</b> si ferma e aspetta il tuo GO.</dd></div>
+    <div><dt>Fade out</dt><dd><b>Al GO</b> scende nei secondi che hai scelto mentre il nuovo parte subito. <b>Alla fine</b> sfuma da solo e aspetta il tuo GO.</dd></div>
+    <div><dt>Crossfade</dt><dd><b>Al GO</b> si incrocia con il nuovo. <b>Alla fine</b> si incrocia da solo.</dd></div>
+    <div><dt>Next</dt><dd><b>Al GO</b> si taglia di netto e parte il nuovo. <b>Alla fine</b> il nuovo parte da solo, attaccato. Va bene per una porta che sbatte e subito il temporale.</dd></div>
+  </dl>
+  <p>Il quarto pulsante, <b>Loop</b>, ripete il suono finché non dai il GO. Lo trovi in <a href="/app/diaframma/istruzioni/volume-e-tagli/#ripeti">Volume, tagli e ripetizione</a>.</p>
+
+  <h2 id="dettagli">Quando si incontrano un'uscita e un'entrata</h2>
+  <ul class="points">
+    <li>Se una traccia esce in <b>Crossfade</b>, la nuova sale negli stessi secondi. Il suo <b>Fade in</b> non conta.</li>
+    <li>I secondi vanno da 0 a 60. In <b>Impostazioni → Spettacolo</b> scegli quelli proposti per le tracce nuove.</li>
+    <li>Nella stessa pagina decidi che cosa fa al GO una traccia senza uscita: sfuma in fretta, si ferma o continua sotto la nuova.</li>
+  </ul>
+
+  <h2 id="idea">Le decisioni si prendono prima</h2>
+  <p>Quanto dura una dissolvenza lo scegli in prova, ascoltando. Ogni traccia se lo ricorda e la replica suona come l'hai provata. In scena guardi gli attori, non il volume.</p>
+</Guide>

@@ -42,6 +42,13 @@ export const CHANGES: Record<string, { it: string; en: string }> = {
 /** The news of the site itself, newest first. One line for every version that people notice. */
 export const SITE_CHANGES: Array<{ version: string; day: string; it: string; en: string; href: string }> = [
   {
+    version: "0.15",
+    day: "2027-01-01",
+    it: "La guida completa di Diaframma: tredici capitoli con le schermate, dal primo suono alla sera dello spettacolo, una lista di controllo da stampare e i rimedi quando qualcosa non va.",
+    en: "The complete guide of Diaframma, for now only in Italian: thirteen chapters with pictures, a checklist to print and what to do when something is wrong.",
+    href: "/app/diaframma/istruzioni/",
+  },
+  {
     version: "0.14",
     day: "2027-01-01",
     it: "Testi più diretti. Ogni app ha le sue schermate e le sue novità. Nelle guide ci sono a parte l'estensione per Chrome e le memorie dinamiche.",

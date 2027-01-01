@@ -10,9 +10,11 @@ interface Props {
   lang?: Lang;
   /** Pages that are a tool: only the brand and the language, whose change keeps the part after "#". */
   tool?: boolean;
+  /** For a page that exists only in Italian: the Italian address of the page to open in English. */
+  english?: string;
 }
 
-const { current = "", lang = "it", tool = false } = Astro.props;
+const { current = "", lang = "it", tool = false, english } = Astro.props;
 const ui = UI[lang];
 const nav = [
   { key: "scarica", href: lp(lang, "/scarica/"), label: ui.nav.scarica },
@@ -20,7 +22,7 @@ const nav = [
   { key: "domande", href: lp(lang, "/domande/"), label: ui.nav.domande },
 ];
 // The "not found" page has one address for both languages: from there the switch goes to the home.
-const switchHref = otherPath(lang, Astro.url.pathname.startsWith("/404") ? "/" : Astro.url.pathname);
+const switchHref = otherPath(lang, english ?? (Astro.url.pathname.startsWith("/404") ? "/" : Astro.url.pathname));
 ---
 
 <header class={tool ? "top top--tool" : "top"}>

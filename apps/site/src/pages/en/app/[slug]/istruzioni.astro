@@ -3,7 +3,8 @@ import View from "../../../../views/Manual.astro";
 import { APPS } from "../../../../lib/apps";
 
 export function getStaticPaths() {
-  return APPS.map((app) => ({ params: { slug: app.slug }, props: { app } }));
+  // Diaframma has its own guide, in `app/diaframma/istruzioni/`.
+  return APPS.filter((app) => app.slug !== "diaframma").map((app) => ({ params: { slug: app.slug }, props: { app } }));
 }
 
 const { app } = Astro.props;

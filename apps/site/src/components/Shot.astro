@@ -1,0 +1,25 @@
+---
+import { imageSize } from "../guide/images";
+
+interface Props {
+  /** File in `public/guide/diaframma/`, without `.webp`. */
+  name: string;
+  /** What the picture shows, in words. */
+  alt: string;
+  /** A few words under it, when it needs them. */
+  caption?: string;
+  /** The widest it gets, in pixels, when its own size is too much. */
+  max?: number;
+}
+
+const { name, alt, caption, max } = Astro.props;
+const src = `/guide/diaframma/${name}.webp`;
+const { width, height } = imageSize(`public${src}`);
+// The pictures are taken at twice the size, so that they stay sharp.
+const shown = Math.min(Math.round(width / 2), max ?? Infinity);
+---
+
+<figure class:list={["gshot", { "gshot--wide": shown > 680 }]} style={`max-width: ${shown}px`}>
+  <a href={src} title="Apri l'immagine ingrandita"><img src={src} alt={alt} width={width} height={height} loading="lazy" /></a>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

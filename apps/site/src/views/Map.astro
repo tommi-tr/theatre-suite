@@ -34,6 +34,15 @@ const s = pick(
                         {link.children.map((child) => (
                           <li>
                             <a href={child.href}>{child.label}</a>
+                            {child.children && (
+                              <ul>
+                                {child.children.map((page) => (
+                                  <li>
+                                    <a href={page.href}>{page.label}</a>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
                           </li>
                         ))}
                       </ul>

@@ -16,11 +16,13 @@ interface Props {
   lang?: Lang;
   /** Pages of a rehearsal session: the link holds a key, so nothing may read or repeat it. */
   tool?: boolean;
+  /** A page that exists only in Italian: where the English switch goes instead. */
+  english?: string;
   /** Structured data (schema.org) for the search engines. */
   data?: Record<string, unknown>;
 }
 
-const { title, description, current = "", indexed = true, lang = "it", tool = false, data } = Astro.props;
+const { title, description, current = "", indexed = true, lang = "it", tool = false, english, data } = Astro.props;
 const ui = UI[lang];
 const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${ui.titleTail}`;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
@@ -62,7 +64,7 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-
         <>
           <link rel="canonical" href={canonical} />
           <link rel="alternate" hreflang="it" href={itUrl} />
-          <link rel="alternate" hreflang="en" href={enUrl} />
+          {!english && <link rel="alternate" hreflang="en" href={enUrl} />}
           <link rel="alternate" hreflang="x-default" href={itUrl} />
         </>
       )
@@ -72,7 +74,7 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-
   </head>
   <body>
     <a class="skip" href="#main">{ui.skip}</a>
-    <Header current={current} lang={lang} tool={tool} />
+    <Header current={current} lang={lang} tool={tool} english={english} />
     <main id="main" data-pagefind-body={indexed && !tool ? "" : undefined}>
       {/* The name of the page in the search results (without it: the headline, full stop included). */}
       {indexed && !tool && <span data-pagefind-meta={`title:${title ?? SITE_NAME}`} hidden />}

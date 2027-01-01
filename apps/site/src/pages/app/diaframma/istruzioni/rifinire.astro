@@ -1,0 +1,52 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="rifinire">
+  <p class="guide__lead">La musica scende quando l'attore parla e risale quando tace, la tempesta attraversa il palco, il vento gira senza scatti. Sono ritocchi: lo spettacolo funziona anche senza.</p>
+  <p>Si fa tutto in una finestra. Apri la traccia con la freccetta sotto il numero, poi premi <b>Modifica</b> accanto al disegno del suono. Sotto il disegno ci sono quattro gruppi. Premi <b>Modifica</b> in quello che ti serve.</p>
+
+  <h2 id="curva">Cambia il volume nel tempo</h2>
+  <ol class="steps">
+    <li>In <b>Curva volume</b> premi <b>Modifica</b>.<span>Sul suono compare una linea: è il volume, dall'inizio alla fine.</span></li>
+    <li>Clicca sulla linea poco prima che l'attore parli, e ancora un po' più avanti.<span>Ogni clic aggiunge un punto.</span></li>
+    <li>Trascina in basso il secondo punto.<span>Da un punto all'altro il volume scende, e resta basso.</span></li>
+    <li>Aggiungi altri due punti dove finisce la battuta e rialza l'ultimo.<span>La musica risale.</span></li>
+    <li>Premi <b>Fatto</b> e fai partire la traccia.<span>Il volume segue la linea da solo.</span></li>
+  </ol>
+  <Shot name="rifinire-curva" alt="La finestra EDITING: la linea del volume scende durante il secondo tuono e risale alla fine. Sotto, la curva del pan va da sinistra a destra. Due bandierine ambra segnano i marcatori." />
+  <p>Trascina il rombo tra due punti per rendere il passaggio più dolce o più brusco. Un doppio clic su un punto lo toglie.</p>
+  <p>Questa curva segue l'orologio, non l'attore. Se la battuta ogni sera arriva in un momento diverso, è meglio usare due tracce e un GO.</p>
+
+  <h2 id="pan">Sposta un suono da un lato all'altro</h2>
+  <p><b>Pan</b> vuol dire quanto un suono esce da sinistra o da destra. Per metterlo fermo da un lato usa il cursore <b>Pan</b> nella riga aperta. Per farlo muovere:</p>
+  <ol class="steps">
+    <li>In <b>Pan</b> premi <b>Modifica</b>.<span>Si accende la striscia sotto il suono: in alto c'è la destra (R), in basso la sinistra (L).</span></li>
+    <li>Clicca in basso all'inizio e in alto verso la fine.<span>La linea sale: il tuono passerà da sinistra a destra.</span></li>
+    <li>Premi <b>Fatto</b> e ascolta dal centro della sala.<span>Il suono si sposta. Da qui in poi il cursore <b>Pan</b> di questa traccia non conta più.</span></li>
+  </ol>
+  <p>Si sente solo se le casse sono due e collegate in stereo. Chi siede di lato lo sente poco: non affidargli un'informazione importante.</p>
+
+  <h2 id="loop">Ripeti solo un pezzo</h2>
+  <p>La traccia ha un inizio, una parte che può durare quanto vuoi e una fine.</p>
+  <ol class="steps">
+    <li>Nella riga accendi <b>Loop</b>, poi apri la finestra con <b>Modifica</b>.<span>Il suono può ripetersi.</span></li>
+    <li>In <b>Loop cut</b> premi <b>Aggiungi punti del loop</b>.<span>Compaiono due segni, <b>LOOP IN</b> e <b>LOOP OUT</b>.</span></li>
+    <li>Trascinali intorno al pezzo da ripetere, in due punti che si somigliano.<span>Più si somigliano, meno si sente il salto.</span></li>
+    <li>Premi <b>Fatto</b> e dai il GO.<span>Il suono parte dall'inizio, arriva a LOOP OUT, torna a LOOP IN e gira lì finché non dai un altro GO.</span></li>
+  </ol>
+  <Shot name="rifinire-loop" alt="I segni LOOP IN a 50 secondi e LOOP OUT a 1 minuto e 52 sul disegno di Temporale su Tebe." />
+  <p>Al GO la traccia esce come le hai detto sotto <b>Uscita</b>. La parte dopo LOOP OUT non si sente.</p>
+
+  <h2 id="marcatori">Segna un momento mentre ascolti</h2>
+  <ol class="steps">
+    <li>Fai partire la traccia, con la scaletta sbloccata.<span>Ascolti e aspetti il punto che ti interessa.</span></li>
+    <li>In quel momento premi <kbd>M</kbd>.<span>Sul suono compare una bandierina ambra. La musica continua.</span></li>
+    <li>Apri la finestra con <b>Modifica</b>.<span>Le bandierine sono lì: trascina IN, OUT o un punto della curva accanto a una di loro.</span></li>
+  </ol>
+  <p>Un marcatore non cambia il suono: è un segno per te. Un clic sulla bandierina la toglie. In <b>Impostazioni → Spettacolo</b> accendi <b>I marcatori attirano</b> se vuoi che i punti si aggancino da soli.</p>
+
+  <h2 id="confronta">Confronta con e senza</h2>
+  <p>Ogni gruppo ha <b>Ignora</b>: la traccia suona come se quella modifica non ci fosse, ma il lavoro resta. Premilo di nuovo per riaverla. <b>Azzera</b> invece cancella la modifica di quel gruppo.</p>
+</Guide>

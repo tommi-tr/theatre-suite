@@ -128,3 +128,5 @@
 - 01/01/2027 · suite · Guide solo sul sito, per compiti, dall'essenziale all'approfondito senza livelli visibili; accanto al come si spiega il perché, con causa ed effetto sempre espliciti e schermate. Regole in `docs/site/16_scrivere_le_guide.md`.
 - 01/01/2027 · suite · La cosa che parte al prossimo GO si chiama "standby" in tutta la suite (Diaframma diceva "attenzione").
 - 01/01/2027 · suite · F1 aprirà la guida sul sito e le guide interne di Diaframma e Bardo si toglieranno: un solo testo da aggiornare.
+- 01/01/2027 · sito · Guide lunghe: una pagina per capitolo, con l'elenco sempre accanto, così la ricerca porta al capitolo giusto e si può mandare il link di uno solo.
+- 01/01/2027 · sito · Le schermate delle guide si rifanno con un comando, dall'interfaccia vera con un motore finto che sta nel sito (`apps/site/scripts/guide-shots/`): niente dati di prova nelle app.
