@@ -19,7 +19,6 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - Da decidere: firma digitale (Windows) e iscrizione Apple (99 $ l'anno: toglierebbe "Apri comunque" e le richieste ripetute dei permessi), licenza (per ora nessuna: tutti i diritti riservati).
 - **Loghi ripetuti nel sito** (`apps/site/src/lib/apps.ts`): se un logo cambia in 02, cambiarlo anche lì. **Testi del sito in due lingue**: ogni testo nuovo va scritto in italiano e in inglese (14).
 - **Diaframma, "Load" (1/1/2027, chiesto da Tommaso)**: caricando un file **diverso** la traccia riparte da zero (anche entrata, uscita, volume, equalizzatore e pan, oltre a tagli, curve, loop e marcatori); ricaricando lo **stesso** file, anche rinominato, resta tutto. La guida lo dice già così, l'app non ancora: si fa con la versione di "standby". Da decidere come riconoscere "lo stesso file" (per contenuto).
-- **Nome delle "modalità" nella suite (1/1/2027)**: da decidere con Tommaso un nome unico per il selettore in alto di tutte le app (oggi: Modalità in Diaframma, Cue e Video; Pagina in Granvelo; Fase in Bardo).
 
 ## Quando si passa a 1.0 (lo dice l'utente; in quest'ordine, non prima)
 1. Launcher a 0.4.2 o successivo **verificato installato** (i 0.3.x leggono ancora `theatre-suite-releases`).
