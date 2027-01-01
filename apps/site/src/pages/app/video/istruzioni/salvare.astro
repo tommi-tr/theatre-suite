@@ -1,0 +1,51 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="salvare">
+  <p>Le immagini stanno dentro il file dello spettacolo, i video in una cartella accanto. Per cambiare computer porti con te tutta la cartella.</p>
+
+  <h2 id="salva">Salva lo spettacolo</h2>
+  <ol class="steps">
+    <li>Apri <b>File → Salva</b>, oppure premi <kbd>Ctrl</kbd> <kbd>S</kbd>.<span>La prima volta Windows chiede dove.</span></li>
+    <li>Crea una cartella <i>Antigone</i>, entra e premi <b>Salva</b>.<span>Nasce il file <i>Antigone.tvideo</i>. In alto, accanto al nome, leggi <b>Salvato</b>.</span></li>
+  </ol>
+  <p>Salva ogni volta che finisci di lavorare. Se hai cambiato qualcosa e non hai salvato, in alto leggi <b>Modifiche non salvate</b>.</p>
+  <Shot name="salvare-menu" alt="Il menu File aperto: Nuovo, Apri, Salva, Salva con nome, Versioni, Controlla tutto, Mostra nella cartella, Esci." caption="Per riaprire uno spettacolo: File → Apri…" />
+
+  <h2 id="dove">Dove finiscono i tuoi file</h2>
+  <dl class="defs">
+    <div><dt>Immagini e diapositive</dt><dd>Dentro il file <i>.tvideo</i>. Gli originali non servono più.</dd></div>
+    <div><dt>Video</dt><dd>Nella cartella <i>video</i>, accanto al file: Video li copia quando li aggiungi. Se un filmato è già nella cartella dello spettacolo, resta dov'è.</dd></div>
+    <div><dt>PowerPoint dal vivo</dt><dd>Resta dove l'hai preso. Prima di aggiungerlo mettilo nella cartella dello spettacolo, così viaggia con il resto.</dd></div>
+  </dl>
+  <div class="callout"><p>Non rinominare e non spostare la cartella <i>video</i>: lo spettacolo cerca lì i filmati.</p></div>
+
+  <h2 id="sposta">Porta lo spettacolo su un altro computer</h2>
+  <ol class="steps">
+    <li>Salva, poi copia tutta la cartella <i>Antigone</i> su una chiavetta.<span>File e video viaggiano insieme. Per trovarla c'è <b>File → Mostra nella cartella</b>.</span></li>
+    <li>Copiala sull'altro computer e apri <i>Antigone.tvideo</i> da lì.<span>I passi compaiono con le loro immagini.</span></li>
+    <li>In basso a destra premi <b>Controlla tutto</b>.<span>Ti dice se manca un file e se questo computer riproduce tutti i video.</span></li>
+    <li>Collega il proiettore e guarda la griglia di prova, come spiegato in <a href="/app/video/istruzioni/proiettore/#griglia">Collegare il proiettore</a>.<span>Se la sala è diversa, gli angoli e le zone nere vanno sistemati di nuovo.</span></li>
+  </ol>
+
+  <h2 id="versioni">Conserva una versione</h2>
+  <p>Una <b>versione</b> è una copia dello spettacolo com'è oggi. Falla prima di un cambiamento grande: se non funziona, torni a com'era.</p>
+  <ol class="steps">
+    <li>Apri <b>File → Versioni…</b><span>Vedi le copie già fatte.</span></li>
+    <li>Scrivi una nota che capirai tra un mese, per esempio <i>Dopo la prova generale</i>, e premi <b>Salva come versione</b>.<span>La copia compare nell'elenco. Anche lo spettacolo viene salvato.</span></li>
+  </ol>
+  <Shot name="salvare-versioni" alt="La finestra Versioni con quattro copie: tre con una nota scritta a mano e una automatica." />
+
+  <h2 id="torna">Torna a una versione</h2>
+  <ol class="steps">
+    <li>In <b>File → Versioni…</b>, accanto a quella giusta, premi <b>Torna a questa</b>.<span>Video chiede conferma.</span></li>
+    <li>Premi <b>Torna indietro</b>.<span>Il file torna com'era quel giorno. Quello di adesso viene messo tra le copie automatiche, quindi puoi cambiare idea.</span></li>
+  </ol>
+  <p>Altre copie si fanno da sole: una prima del primo salvataggio di ogni sessione e una prima di tornare indietro. Video tiene le ultime trenta. Le tue restano finché non le elimini con il cestino, e il cestino è definitivo.</p>
+  <p>Le versioni contengono le immagini ma non i video. Se cancelli un filmato dalla cartella <i>video</i>, mancherà anche alle versioni vecchie.</p>
+
+  <h2 id="spento">Se il computer si spegne di colpo</h2>
+  <p>Riapri Video: in alto trovi un avviso con il pulsante <b>Recupera</b>. Premilo e ritrovi il lavoro com'era un attimo prima, anche ciò che non avevi salvato. Se eri in Show, ritrovi in standby lo stesso passo, e sugli schermi non va niente finché non dai il GO.</p>
+</Guide>

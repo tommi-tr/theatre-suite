@@ -1,0 +1,104 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="qualcosa-non-va">
+  <p>Cerca ciò che vedi o senti. Prima trovi il rimedio, poi il motivo.</p>
+  <div class="callout callout--info callout--key"><p>Se c'è il pubblico, prima copri lo schermo: <kbd>T</kbd> o <b>Tappo</b>.</p></div>
+
+  <ul class="symptoms" data-pagefind-ignore>
+    <li><a href="#nero">In sala è tutto nero</a></li>
+    <li><a href="#desktop">In sala si vede il mio schermo</a></li>
+    <li><a href="#proiettore">Video non trova il proiettore</a></li>
+    <li><a href="#video">Un video non parte</a></li>
+    <li><a href="#muto">Un video è muto o suona dalle casse sbagliate</a></li>
+    <li><a href="#go">Premo Spazio e non succede niente</a></li>
+    <li><a href="#sbagliato">È andata in scena l'immagine sbagliata</a></li>
+    <li><a href="#da-solo">Un passo è arrivato da solo</a></li>
+    <li><a href="#testo">Il testo è sparito, o non se ne va</a></li>
+    <li><a href="#storta">L'immagine è storta, al contrario o ha fasce nere</a></li>
+    <li><a href="#powerpoint">Il PowerPoint non entra o non ha le animazioni</a></li>
+    <li><a href="#clic">Il mouse non fa niente</a></li>
+    <li><a href="#lavoro">Ho perso una modifica</a></li>
+  </ul>
+
+  <h2 id="nero">In sala è tutto nero</h2>
+  <p>Guarda in Show il riquadro grande.</p>
+  <ul class="points">
+    <li><b>C'è un'etichetta «Tappo» o «Nero»:</b> premi di nuovo <kbd>T</kbd> o <kbd>B</kbd>, oppure il comando in basso a destra.</li>
+    <li><b>Leggi «Ancora niente: il primo GO fa partire lo spettacolo»:</b> premi <kbd>Spazio</kbd> o <b>GO</b>. Lo schermo resta nero fino al primo GO.</li>
+    <li><b>Una riga rossa dice che un video non si riproduce:</b> vedi <a href="#video">Un video non parte</a>.</li>
+    <li><b>L'immagine lì si vede:</b> il problema è tra il computer e il proiettore. Controlla il cavo e l'ingresso scelto sul proiettore.</li>
+  </ul>
+
+  <h2 id="desktop">In sala si vede il mio schermo</h2>
+  <p>Premi il tasto <b>Windows</b> e <kbd>P</kbd> e scegli <b>Estendi</b>. Windows stava copiando il tuo schermo sul proiettore.</p>
+  <p>Se in sala si vede il desktop vuoto, lo schermo di Video è chiuso: in alto premi il pulsante degli schermi, poi <b>Apri lo schermo</b>.</p>
+
+  <h2 id="proiettore">Video non trova il proiettore</h2>
+  <ol class="steps">
+    <li>Controlla che il proiettore sia acceso e il cavo ben inserito, poi scegli <b>Estendi</b> in Windows.<span>L'immagine compare da sola.</span></li>
+    <li>Guarda dov'è la finestra di Video. Se è finita sul proiettore, trascinala sul tuo monitor, poi apri il pulsante degli schermi, premi <b>Chiudi lo schermo</b> e <b>Apri lo schermo</b>.<span>Video non proietta mai sul monitor in cui si trova.</span></li>
+  </ol>
+
+  <h2 id="video">Un video non parte</h2>
+  <p>In <b>Prepara</b> premi <b>Controlla tutto</b>, in basso a destra: dice perché.</p>
+  <ul class="points">
+    <li><b>«Manca»:</b> il file è stato spostato o non è stato copiato con lo spettacolo. Rimettilo nella cartella <i>video</i>, oppure premi <b>Sostituisci…</b> e sceglilo.</li>
+    <li><b>«Non si riproduce su questo computer»:</b> il formato non va bene. Succede spesso con i filmati fatti con il telefono. Convertilo in <b>MP4 con video H.264</b>, per esempio con HandBrake, che è gratuito (scelta «Fast 1080p30»), poi premi <b>Sostituisci…</b></li>
+  </ul>
+
+  <h2 id="muto">Un video è muto o suona dalle casse sbagliate</h2>
+  <p>Nelle impostazioni audio di Windows scegli le casse dello spettacolo. Il suono dei video esce sempre da lì, e con il cavo HDMI Windows può averlo spostato sul proiettore.</p>
+  <p>Se le casse sono giuste, guarda il cursore sotto l'elenco in Show e il <b>Volume</b> del video in Prepara. Ricorda che il suono della telecamera non si usa.</p>
+
+  <h2 id="go">Premo Spazio e non succede niente</h2>
+  <ul class="points">
+    <li><b>Sei in Prepara:</b> passa a <b>Show</b>.</li>
+    <li><b>Il pulsante GO è spento:</b> lo spettacolo è finito. Clicca sul passo che vuoi, oppure premi <b>Dall'inizio</b>.</li>
+    <li><b>È aperta una finestra</b>, per esempio le Impostazioni: chiudila.</li>
+    <li><b>Hai cliccato su un altro programma:</b> i tasti vanno a lui. Clicca sulla finestra di Video, in un punto vuoto.</li>
+  </ul>
+
+  <h2 id="sbagliato">È andata in scena l'immagine sbagliata</h2>
+  <p>Premi <kbd>T</kbd> o <b>Tappo</b> per coprire. Clicca sul passo giusto, premi <kbd>Spazio</kbd> o <b>GO</b>, poi di nuovo <kbd>T</kbd> per scoprire.</p>
+  <p>Di solito qualcuno ha cliccato sull'elenco: un clic cambia lo standby, un doppio clic manda subito in scena. Per evitarlo <a href="/app/video/istruzioni/sera-dello-spettacolo/#blocca">blocca i clic</a>.</p>
+
+  <h2 id="da-solo">Un passo è arrivato da solo</h2>
+  <p>In <b>Prepara</b> seleziona il passo <b>precedente</b> e, in <b>Cosa viene dopo</b>, scegli <b>Aspetta il GO</b>. Se fa parte di un gruppo, seleziona il gruppo e spegni <b>Va avanti da solo</b>.</p>
+  <p>Con una presentazione, erano i tempi automatici scelti in PowerPoint.</p>
+
+  <h2 id="testo">Il testo è sparito, o non se ne va</h2>
+  <ul class="points">
+    <li><b>È sparito quando è cambiata l'immagine:</b> un nuovo sfondo toglie ciò che ha sopra. Seleziona quello sfondo e in <b>Dove</b> accendi <b>Lascia ciò che è sopra</b>.</li>
+    <li><b>Resta sullo schermo:</b> manca un passo che lo tolga. Aggiungi un testo con solo un trattino dopo l'ultima battuta.</li>
+  </ul>
+
+  <h2 id="storta">L'immagine è storta, al contrario o ha fasce nere</h2>
+  <ul class="points">
+    <li><b>Storta:</b> <a href="/app/video/istruzioni/scena/#angoli">sposta gli angoli</a>.</li>
+    <li><b>Al contrario, come allo specchio:</b> accendi o spegni <a href="/app/video/istruzioni/scena/#dietro">Da dietro</a>.</li>
+    <li><b>Fasce nere ai lati:</b> in <b>Posizione e taglio</b> scegli <a href="/app/video/istruzioni/regolare/#posizione">Riempi</a>.</li>
+  </ul>
+
+  <h2 id="powerpoint">Il PowerPoint non entra o non ha le animazioni</h2>
+  <ul class="points">
+    <li><b>Video dice che non può aprirlo:</b> passa da un PDF, come spiegato in <a href="/app/video/istruzioni/powerpoint/#senza">Se sul computer non c'è PowerPoint</a>.</li>
+    <li><b>PowerPoint non risponde:</b> apri la presentazione in PowerPoint, chiudi i messaggi che mostra e riprova.</li>
+    <li><b>È protetto da una password:</b> salvane una copia senza.</li>
+    <li><b>Mancano le animazioni:</b> usa <a href="/app/video/istruzioni/powerpoint/#animazioni">PowerPoint dal vivo</a>.</li>
+  </ul>
+
+  <h2 id="clic">Il mouse non fa niente</h2>
+  <p>In alto leggi <b>Bloccato</b>: premi <b>Sblocca</b>, oppure <kbd>Ctrl</kbd> <kbd>L</kbd>.</p>
+
+  <h2 id="lavoro">Ho perso una modifica</h2>
+  <ul class="points">
+    <li><b>L'hai appena fatta:</b> con la tastiera, premi <kbd>Ctrl</kbd> <kbd>Z</kbd>.</li>
+    <li><b>È di ieri o più vecchia:</b> apri <b>File → Versioni…</b> e <a href="/app/video/istruzioni/salvare/#torna">torna a una copia precedente</a>.</li>
+    <li><b>Video si è chiuso di colpo:</b> riaprilo e premi <b>Recupera</b>.</li>
+  </ul>
+
+  <h2 id="altro">Non è nell'elenco?</h2>
+  <p>Salva, chiudi e riapri Video. Poi <a href="https://github.com/tommi-tr/theatre-suite/issues/new">segnala il problema</a>, dicendo che cosa stavi facendo e che cosa hai visto.</p>
+</Guide>

@@ -1,0 +1,63 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="sera-dello-spettacolo">
+  <p>Le prime tre cose si fanno prima che entri il pubblico.</p>
+  <p>Ti serve la lista da spuntare? È in <a href="/app/video/istruzioni/prima-di-andare-in-scena/">Prima di andare in scena</a>, pronta da stampare.</p>
+
+  <h2 id="controlla">Controlla tutto</h2>
+  <ol class="steps">
+    <li><a href="/app/video/istruzioni/proiettore/">Collega il proiettore</a> e apri lo spettacolo.</li>
+    <li>In <b>Prepara</b>, in basso a destra, premi <b>Controlla tutto</b>.<span>Video cerca i file, prova ogni filmato e guarda se c'è il proiettore.</span></li>
+    <li>Leggi il risultato.<span>Se leggi <b>È tutto a posto</b> puoi andare avanti. Altrimenti ogni riga dice che cosa non va e, accanto, ha il pulsante per rimediare.</span></li>
+  </ol>
+  <Shot name="sera-controlla" alt="La finestra Controlla tutto con due avvisi: «Manca: notte.webm» con il pulsante Sostituisci, e «Nessun proiettore collegato» con il pulsante Schermi." caption="Due cose da sistemare: un video che manca e il proiettore non collegato." />
+
+  <h2 id="tappo">Scegli il tappo</h2>
+  <p>Il <b>tappo</b> è un'immagine che copre tutto quando sullo schermo compare qualcosa che il pubblico non deve vedere. Di solito è il titolo dello spettacolo.</p>
+  <ol class="steps">
+    <li>In <b>Prepara</b>, in alto a destra, apri <b>Tutto lo spettacolo</b>.</li>
+    <li>Sotto <b>Tappo</b> premi <b>Scegli…</b> e prendi l'immagine.<span>Da ora la fai comparire con il tasto <kbd>T</kbd>. Se non ne scegli una, lo schermo diventa di un colore scuro uniforme.</span></li>
+  </ol>
+
+  <h2 id="blocca">Blocca i clic</h2>
+  <p>Bloccare vuol dire che il mouse non fa più niente e funzionano solo i tasti dello spettacolo. Serve perché al buio un clic sbagliato potrebbe cambiare il passo in standby.</p>
+  <ol class="steps">
+    <li>Premi <b>Show</b>, poi <b>Dall'inizio</b> sotto l'elenco.<span>Lo schermo è nero e il primo passo è in standby.</span></li>
+    <li>In alto premi il <b>lucchetto</b>, oppure <kbd>Ctrl</kbd> <kbd>L</kbd>.<span>Compare la scritta <b>Bloccato</b>.</span></li>
+    <li>All'inizio dello spettacolo premi <kbd>Spazio</kbd>.<span>Il primo passo va in scena.</span></li>
+  </ol>
+  <Shot name="sera-blocco" alt="La scritta «Bloccato: funzionano solo i tasti dello spettacolo» con il pulsante Sblocca." />
+  <p>Anche il pulsante <b>GO</b> è coperto dal blocco: il GO si dà con la tastiera. Per tornare al mouse premi <b>Sblocca</b> o di nuovo <kbd>Ctrl</kbd> <kbd>L</kbd>.</p>
+
+  <h2 id="comandi">I comandi durante lo spettacolo</h2>
+  <div class="callout callout--info callout--key"><p>Per coprire lo schermo premi <kbd>T</kbd> o <b>Tappo</b>. Per spegnerlo premi <kbd>B</kbd> o <b>Nero</b>.</p></div>
+  <Shot name="sera-comandi" alt="I quattro comandi in basso a destra: Indietro, Pausa, Tappo e Nero, ognuno con il suo tasto." caption="Sono in basso a destra, accanto al loro tasto." />
+  <dl class="defs">
+    <div><dt>Tappo</dt><dd>Compare l'immagine che hai scelto. Di nuovo <kbd>T</kbd>: va via.</dd></div>
+    <div><dt>Nero</dt><dd>Lo schermo sfuma al nero. Di nuovo <kbd>B</kbd>: torna l'immagine.</dd></div>
+    <div><dt>Pausa</dt><dd>Il video, il timer o la sequenza si fermano dove sono. Di nuovo <kbd>P</kbd>: ripartono.</dd></div>
+    <div><dt>Indietro</dt><dd>Torna in scena il passo precedente.</dd></div>
+  </dl>
+  <Shot name="sera-tappo" alt="Tramonto su Tebe è in scena, ma l'immagine mostra il tappo, con il bordo ambra e la scritta Tappo in alto a destra." caption="Il tappo copre il video, che sotto continua." />
+  <p>Sotto il tappo e sotto il nero lo spettacolo va avanti. Quindi puoi coprire lo schermo, trovare il passo giusto, dare il GO e solo dopo scoprire.</p>
+  <div class="callout"><p>In pausa non usare il GO per ripartire: fa ripartire il video e, nello stesso momento, passa al passo successivo. Per riprendere premi <kbd>P</kbd> o <b>Pausa</b>.</p></div>
+
+  <h2 id="imprevisti">Se in scena cambia qualcosa</h2>
+  <dl class="defs">
+    <div><dt>Un attore salta una scena</dt><dd>Clicca <b>una volta</b> sul passo giusto: va in standby. Poi dai il GO quando serve. Se hai bloccato i clic, prima sblocca.</dd></div>
+    <div><dt>Hai dato il GO troppo presto</dt><dd>Premi <kbd>Backspace</kbd> o <b>Indietro</b>.</dd></div>
+    <div><dt>Un video deve ripartire da un certo punto</dt><dd>Trascina sulla barra verde sotto l'immagine.</dd></div>
+    <div><dt>Un video è troppo forte</dt><dd>Abbassa il cursore sotto l'elenco dei passi. Vale per tutti i video finché non lo rialzi.</dd></div>
+  </dl>
+  <div class="callout"><p><b>Indietro</b> rimanda in scena solo il passo precedente. Se quel passo è un sopratitolo, sotto resta il fondale nuovo: fai doppio clic sul fondale giusto e poi sul sopratitolo. Se non vuoi che si veda, prima copri con il tappo.</p></div>
+
+  <h2 id="telecomando">Dai il GO con un telecomando</h2>
+  <p>Funzionano i telecomandi per presentazioni, quelli con una chiavetta USB. Collega la chiavetta e resta in Show: il pulsante <b>avanti</b> dà il GO, quello <b>indietro</b> torna al passo precedente. Molti hanno anche il pulsante dello schermo nero, che qui fa <b>Nero</b>.</p>
+  <p>Con Show aperto il computer non va in sospensione. Con un portatile lascia comunque collegato il caricatore.</p>
+
+  <h2 id="cue">Se lo spettacolo lo conduci con Cue</h2>
+  <p>Cue fa partire insieme luci, suoni e proiezioni, dallo stesso GO. In quel caso qui prepari e salvi, poi chiudi Video: la sera apri solo Cue, che legge il file <i>.tvideo</i> e manda le immagini al proiettore. Leggi <a href="/app/cue/istruzioni/go-sul-copione/">Mettere i GO sul copione</a> nella guida di Cue.</p>
+</Guide>

@@ -1,0 +1,74 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="passi">
+  <p>Si lavora in <b>Prepara</b>, nell'elenco a sinistra.</p>
+
+  <h2 id="ordine">Metti i passi in ordine</h2>
+  <ol class="steps">
+    <li>Trascina una riga più in alto o più in basso.<span>Una linea mostra dove andrà. Quando la lasci, i numeri si aggiornano.</span></li>
+  </ol>
+  <p>Per spostarne più di una, cliccale tenendo premuto <kbd>Ctrl</kbd>, poi trascinale insieme. Con <kbd>Maiusc</kbd> prendi tutte quelle in mezzo.</p>
+  <p>Un passo nuovo si aggiunge sotto quello selezionato. Quindi, prima di aggiungere, clicca sulla riga giusta.</p>
+  <p>Sotto l'elenco ci sono tre pulsanti, che valgono per le righe selezionate.</p>
+  <Shot name="passi-strumenti" alt="Sotto l'elenco, da sinistra: una cartella, due fogli sovrapposti e un cestino." caption="Da sinistra: Metti in un gruppo, Duplica, Elimina." />
+  <p>Se sbagli, con la tastiera <kbd>Ctrl</kbd> <kbd>Z</kbd> annulla l'ultima modifica.</p>
+
+  <h2 id="gruppi">Riunisci i passi in un gruppo</h2>
+  <p>Un <b>gruppo</b> è una cartella di passi, per esempio tutti i sopratitoli di una scena. Serve a trovarli in fretta e a regolarli insieme.</p>
+  <ol class="steps">
+    <li>Seleziona le righe e premi il pulsante con la cartella, oppure <kbd>Ctrl</kbd> <kbd>G</kbd>.<span>Le righe finiscono sotto un titolo.</span></li>
+    <li>A destra scrivi il nome, per esempio <i>Sopratitoli · Prologo</i>.<span>Lo leggerai anche in Show.</span></li>
+  </ol>
+  <p>La freccetta accanto al nome chiude e apre il gruppo. Per scioglierlo premi <b>Sciogli il gruppo, tieni i passi</b>, a destra.</p>
+
+  <h2 id="note">Scrivi quando dare il GO</h2>
+  <p>Sotto l'anteprima c'è il riquadro <b>Note</b>. Scrivi la battuta o il gesto su cui dare il GO: in Show la leggi accanto al pulsante verde. Il pubblico non la vede.</p>
+  <Shot name="passi-note" alt="Il riquadro Note: «Mentre entra il pubblico. Passare alla prossima quando si abbassano le luci di sala.»" />
+  <p>Scrivi la nota sul passo che deve <b>arrivare</b>. Quando è in standby la trovi dopo la parola <b>Dopo</b>, sotto quella del passo in scena.</p>
+
+  <h2 id="transizione">Scegli come entra un passo</h2>
+  <p>La <b>transizione</b> è il modo in cui un'immagine prende il posto dell'altra. All'inizio è una dissolvenza di un secondo, uguale per tutti.</p>
+  <ol class="steps">
+    <li>Seleziona il passo che deve entrare e, a destra, guarda <b>Come entra</b>.</li>
+    <li>In <b>Transizione</b> scegli quella che ti serve.<span>Compare il cursore <b>Durata</b>, tranne che per il taglio.</span></li>
+    <li>Sotto l'anteprima premi <b>Prova</b>.<span>Vedi il passaggio dal passo precedente a questo. In sala non cambia niente.</span></li>
+  </ol>
+  <Shot name="passi-entra" alt="Il riquadro Come entra: Transizione «Tendina», durata 1,5 secondi." />
+  <dl class="defs">
+    <div><dt>Taglio</dt><dd>La nuova immagine appare di colpo.</dd></div>
+    <div><dt>Dissolvenza</dt><dd>Una sfuma nell'altra.</dd></div>
+    <div><dt>Attraverso il nero</dt><dd>La prima si spegne, poi si accende la seconda.</dd></div>
+    <div><dt>Tendina</dt><dd>La nuova copre la vecchia da un lato all'altro.</dd></div>
+    <div><dt>Scorrimento</dt><dd>La nuova spinge via la vecchia.</dd></div>
+    <div><dt>A cerchio</dt><dd>La nuova si apre dal centro.</dd></div>
+  </dl>
+  <p>Per cambiare quella di tutti i passi apri <b>Tutto lo spettacolo</b>, in alto a destra, e guarda <b>Transizione dello spettacolo</b>. I passi a cui ne hai data una diversa tengono la loro.</p>
+
+  <h2 id="da-solo">Fai arrivare un passo da solo</h2>
+  <p>Di solito ogni passo aspetta il GO. A volte però due passi devono seguirsi senza che tu prema niente: finisce il filmato e compare il titolo.</p>
+  <ol class="steps">
+    <li>Seleziona il <b>primo</b> dei due e, a destra, guarda <b>Cosa viene dopo</b>.</li>
+    <li>In <b>Quello dopo</b> scegli <b>Arriva da solo dopo…</b> e scrivi i secondi. Per un video puoi scegliere <b>Arriva da solo alla fine</b>.<span>Nell'elenco compare una freccetta in giù: dice che il passo seguente parte da sé.</span></li>
+  </ol>
+  <Shot name="passi-dopo" alt="Il riquadro Cosa viene dopo: «Arriva da solo dopo…», 5 secondi, e l'interruttore Saltalo spento." />
+  <p>In Show, in alto a destra sopra l'immagine, leggi tra quanti secondi arriva. Se hai fretta, il GO lo fa arrivare subito.</p>
+
+  <h2 id="intervallo">Prepara le immagini per l'intervallo</h2>
+  <ol class="steps">
+    <li>In alto premi <b>Altro → Sequenza di immagini…</b> e scegli le foto.<span>Nasce un gruppo che va avanti da solo.</span></li>
+    <li>A destra, in <b>Secondi per ognuno</b>, scrivi quanto resta ogni foto.<span>Vale per tutte.</span></li>
+    <li>In Show dai il GO.<span>Le foto girano e ricominciano da capo. Nel frattempo è già in standby il passo che viene dopo la sequenza.</span></li>
+    <li>Quando si riprende, dai di nuovo il GO.<span>La sequenza finisce e lo spettacolo continua.</span></li>
+  </ol>
+  <Shot name="passi-intervallo" alt="Il riquadro Cosa viene dopo del gruppo: «Va avanti da solo» acceso, 6 secondi per ognuno, «Ricomincia da capo» acceso." />
+
+  <h2 id="salta">Salta un passo senza toglierlo</h2>
+  <p>Stasera una scena è tagliata, ma domani torna. In <b>Cosa viene dopo</b> accendi <b>Saltalo</b>: il passo resta nell'elenco, grigio e con un occhio sbarrato, e il GO lo supera. Spegnilo quando ti serve di nuovo.</p>
+  <Shot name="passi-saltato" alt="L'editto di Creonte è grigio, con un occhio sbarrato a destra, tra La reggia di Tebe e Notte." />
+
+  <h2 id="nero">Metti un momento di buio</h2>
+  <p>Se tra due scene lo schermo deve restare spento premi <b>Altro → Nero</b>. È un passo come gli altri: arriva con il suo GO e con la sua transizione.</p>
+</Guide>

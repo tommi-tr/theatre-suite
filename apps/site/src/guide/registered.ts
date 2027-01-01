@@ -12,4 +12,4 @@ export { default as diaframma } from "./diaframma";
 
 // export { default as granvelo } from "./granvelo";
 
-// export { default as video } from "./video";
+export { default as video } from "./video";

@@ -1,0 +1,46 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="prime-proiezioni">
+  <p>Ti servono due immagini e un video. Il proiettore può restare spento.</p>
+
+  <h2 id="crea">Crea lo spettacolo</h2>
+  <ol class="steps">
+    <li>Apri Video e scrivi il titolo, per esempio <i>Antigone</i>.</li>
+    <li>Premi <b>Crea lo spettacolo</b>.<span>Si apre la modalità <b>Prepara</b>, con l'elenco dei passi ancora vuoto.</span></li>
+  </ol>
+  <Shot name="prime-nuovo" alt="Il riquadro Nuovo spettacolo con il titolo Antigone e il pulsante «Crea lo spettacolo»." />
+
+  <h2 id="aggiungi">Aggiungi immagini e video</h2>
+  <p>I pulsanti per aggiungere sono in alto a sinistra, sopra l'elenco.</p>
+  <Shot name="prime-pulsanti" alt="I cinque pulsanti: Immagini, Video, PowerPoint, Testi e Altro." />
+  <ol class="steps">
+    <li>Premi <b>Immagini</b>, seleziona i file tenendo premuto <kbd>Ctrl</kbd> e premi <b>Apri</b>.<span>Nell'elenco compare un passo per ogni immagine.</span></li>
+    <li>Premi <b>Video</b> e scegli un filmato.<span>Se lo spettacolo non ha ancora un file, Video chiede prima dove salvarlo. Crea una cartella apposta: il filmato viene copiato lì accanto.</span></li>
+    <li>Clicca su un passo dell'elenco.<span>Al centro lo vedi come lo vedrà il pubblico.</span></li>
+  </ol>
+  <p>Puoi anche trascinare i file da una cartella sull'elenco, nel punto in cui ti servono.</p>
+  <Shot name="prime-elenco" alt="Tre passi numerati: La reggia di Tebe, Tramonto su Tebe, che è un video di 12 secondi, e Ritratto." caption="Tre passi. Il video mostra anche la sua durata." />
+
+  <h2 id="go">Dai il GO</h2>
+  <p>Dare il GO significa mandare in scena il passo successivo.</p>
+  <ol class="steps">
+    <li>In alto premi <b>Show</b>, oppure <kbd>Ctrl</kbd> <kbd>2</kbd>. Se la finestra è stretta vedi solo il simbolo del sipario.<span>In basso, con il bordo ambra, c'è il primo passo: è <b>in standby</b>, cioè è il prossimo. Un avviso dice che il proiettore non c'è: per ora va bene così.</span></li>
+    <li>Premi <kbd>Spazio</kbd>, oppure il pulsante <b>GO</b>.<span>L'immagine compare in grande, con il bordo verde: è <b>in scena</b>. Lo standby passa al secondo passo.</span></li>
+    <li>Premi di nuovo <kbd>Spazio</kbd>.<span>L'immagine lascia il posto al video, che parte da solo.</span></li>
+  </ol>
+  <Shot name="prime-standby" alt="La parte bassa di Show: l'anteprima della reggia di Tebe con il bordo ambra, la scritta STANDBY e il pulsante verde GO." caption="Prima del GO: ecco che cosa sta per vedere il pubblico." />
+  <Shot name="prime-go" alt="Dopo il primo GO: la reggia di Tebe è IN SCENA in grande, il tramonto è in STANDBY in basso e nell'elenco a destra." caption="Dopo il primo GO. In grande ciò che è in scena, in basso ciò che arriva." />
+
+  <h2 id="indietro">Torna indietro</h2>
+  <div class="callout callout--info callout--key"><p>Se hai dato il GO troppo presto premi <kbd>Backspace</kbd>, oppure <b>Indietro</b> in basso a destra.</p></div>
+  <p>Torna in scena il passo precedente, e quello che avevi mandato per sbaglio è di nuovo in standby. Un video riparte dall'inizio.</p>
+  <p>Per ricominciare tutto premi <b>Dall'inizio</b>, sotto l'elenco. Lo schermo torna nero e il primo passo aspetta il GO.</p>
+
+  <h2 id="idea">Il GO fa una cosa sola</h2>
+  <p>Il GO manda in scena il passo in standby, qualunque sia. Un clic su un passo dell'elenco di Show non cambia ciò che vede il pubblico: lo mette soltanto in standby.</p>
+  <p>Quindi, se un attore salta una scena, clicchi sul passo giusto con calma e dai il GO quando serve.</p>
+  <div class="callout"><p>Il <b>doppio clic</b> invece manda quel passo in scena subito, senza aspettare il GO. Durante lo spettacolo clicca una volta sola.</p></div>
+</Guide>
