@@ -1,0 +1,55 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="uscite">
+  <p>Cue manda i suoni alle casse, le luci ai fari e le immagini al proiettore. Qui scegli da dove escono e controlli che arrivino. Fallo ogni volta che cambi sala o computer.</p>
+
+  <h2 id="controlli">Guarda se è tutto collegato</h2>
+  <p>Apri <b>Controlli</b>, in alto, oppure premi <kbd>Ctrl</kbd> <kbd>2</kbd>. Ogni riquadro dice se un collegamento funziona e ha un pulsante per provarlo. L'ingranaggio apre le sue impostazioni.</p>
+  <Shot name="uscite-schede" alt="I riquadri di Controlli: Audio, Luci DMX, Schermi, Secondario e Controller PlayStation, ognuno con il suo stato e un pulsante di prova." caption="Nelle immagini di questa guida le uscite sono simulate. Da te leggi il nome della scheda audio e del cavo." />
+
+  <h2 id="casse">Scegli le casse</h2>
+  <ol class="steps">
+    <li>Collega e accendi le casse, poi apri <b>Impostazioni → Uscite</b>.<span>In alto trovi <b>Uscita audio</b>.</span></li>
+    <li>Scegli la scheda audio per nome, non <b>Predefinita del sistema</b>.<span>Così i suoni vanno sempre lì, anche se Windows cambia la sua scelta quando colleghi qualcosa.</span></li>
+    <li>Premi <b>Prova il suono</b>, poi <b>Sinistra</b> e <b>Destra</b>.<span>Devi sentire prima una cassa, poi l'altra. Se sono scambiate, inverti i due cavi.</span></li>
+    <li>Premi <b>Si sente dai lati giusti</b>.<span>La prova è finita.</span></li>
+  </ol>
+  <Shot name="uscite-suono" alt="La finestra Prova il suono con i pulsanti Sinistra, Entrambi e Destra." />
+
+  <h2 id="luci">Collega le luci</h2>
+  <p>I fari ricevono i comandi da un cavo <b>USB-DMX</b>, che va dal computer all'impianto luci.</p>
+  <ol class="steps">
+    <li>Chiudi Granvelo.<span>Il cavo può usarlo un solo programma alla volta.</span></li>
+    <li>Collega il cavo, apri <b>Impostazioni → Uscite</b> e premi <b>Connetti</b>.<span>Lo stato dice che il cavo è connesso. Di solito Cue lo trova da solo.</span></li>
+    <li>In <b>Controlli</b>, nel riquadro <b>Luci DMX</b>, premi <b>Prova le luci</b>.<span>Tutti i fari si accendono a metà. Quelli spenti sono da controllare.</span></li>
+    <li>Premi <b>Ferma la prova</b>.<span>Le luci tornano com'erano.</span></li>
+  </ol>
+  <Shot name="uscite-impostazioni" alt="Impostazioni, Uscite: la scelta dell'uscita audio con il suo stato, poi il cavo USB-DMX con il suo stato." />
+  <p>Quando entri in Show il cavo si collega anche da solo.</p>
+
+  <h2 id="proiettore">Collega il proiettore</h2>
+  <ol class="steps">
+    <li>Collega e accendi il proiettore. In Windows premi <kbd>Windows</kbd> <kbd>P</kbd> e scegli <b>Estendi</b>.<span>Il proiettore diventa un secondo schermo, separato da quello con il copione.</span></li>
+    <li>In Cue apri <b>Impostazioni → Schermi</b> e, accanto allo schermo, scegli il proiettore.<span>Con <b>Il primo libero</b> Cue usa il primo che trova.</span></li>
+    <li>Premi <b>Apri</b>.<span>L'immagine va sul proiettore. Cue non la apre mai sopra il copione.</span></li>
+    <li>In <b>Controlli</b>, nel riquadro <b>Schermi</b>, premi <b>Griglia di prova</b>.<span>Vedi se i bordi entrano nel telo. La forma dell'immagine si corregge nell'app Video.</span></li>
+  </ol>
+  <Shot name="uscite-schermi" alt="Impostazioni, Schermi: l'anteprima dello schermo, la scelta del monitor, i pulsanti Apri e In una finestra, e «Apri gli schermi nello Show» acceso." />
+  <p>Se lasci acceso <b>Apri gli schermi nello Show</b>, la sera il proiettore parte da solo quando entri in Show.</p>
+  <div class="callout"><p>L'audio dei video esce dall'uscita predefinita di Windows, non da quella scelta in Cue. Se usi filmati con il suono, scegli le stesse casse anche nelle impostazioni audio di Windows.</p></div>
+
+  <h2 id="secco">Controlla tutti i GO in silenzio</h2>
+  <p>La <b>Prova a secco</b> scorre tutti i GO senza accendere, suonare o proiettare niente. Serve a scoprire una memoria o una traccia cancellata nell'app in cui l'avevi preparata.</p>
+  <ol class="steps">
+    <li>In <b>Controlli</b> premi <b>Prova in silenzio</b>.<span>Leggi quanti GO ha controllato e se manca qualcosa.</span></li>
+  </ol>
+  <Shot name="uscite-prova" alt="La Prova a secco con il risultato «12 GO e 21 azioni: tutto a posto»." />
+  <div class="callout"><p>La prova non si accorge di un file audio spostato. Per quello apri in <b>Prepara</b> la scheda <b>Audio</b> e controlla che nessun suono dica «file audio non trovato».</p></div>
+
+  <h2 id="lista">Segna ciò che hai controllato</h2>
+  <p>Sempre in <b>Controlli</b> c'è la lista <b>Prima del sipario</b>, a cui puoi aggiungere le tue voci, per esempio «Elmo della guardia in quinta». Resta salvata nello spettacolo. Alla replica dopo premi <b>Togli tutte le spunte</b> e ricominci.</p>
+  <p>Se vuoi un foglio, stampa la lista <a href="/app/cue/istruzioni/prima-di-andare-in-scena/">Prima di andare in scena</a>.</p>
+</Guide>
