@@ -2104,7 +2104,7 @@ a.row:hover .row__name {
   }
 
   /* The wide pictures keep a readable size and scroll sideways. */
-  .gshot--wide a {
+  .gshot--wide .gshot__view {
     overflow-x: auto;
   }
 

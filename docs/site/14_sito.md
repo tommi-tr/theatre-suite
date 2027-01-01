@@ -1,6 +1,7 @@
 # 14 — Sito: download, guide, prove online
 
-## Stato attuale (1 gennaio 2027, sito 0.15.2)
+## Stato attuale (1 gennaio 2027, sito 0.15.3)
+- **0.15.3**: sul telefono le schermate larghe delle guide scorrono da sole; prima scorreva di lato tutta la pagina.
 - **0.15.2**: base comune per le guide di tutte le app (elenco in `src/guide/registered.ts`, pagina iniziale e avviso inglese uguali per tutte, schermate per app). Chi visita non vede differenze. Come si aggiunge una guida: `16_scrivere_le_guide.md`, "Aggiungere la guida di un'app".
 - **0.15.0**: la **guida completa di Diaframma** a `/app/diaframma/istruzioni/`, tredici capitoli più "Prima di andare in scena" (si stampa su un foglio), "Qualcosa non va" e "Tasti e parole". Struttura comune in `layouts/Guide.astro` e `components/Shot.astro`, da riusare per le altre app. Solo in italiano: le pagine senza inglese passano `english` a `Base.astro`, così il pulsante EN porta all'avviso inglese. Dettagli in `docs/diaframma/GUIDA.md`.
 - **0.14.0**: titoli diretti e sottotitoli fatti di frasi; tolti i sopratitoli e i ruoli ("Il suono", "I copioni"…), al loro posto la descrizione; le pagine delle app hanno le schermate (`public/screens/<app>-<n>-<lingua>.webp`, testi in `lib/apps.ts` → `shots`) e in fondo le novità dell'app (`lib/news.ts`); le Guide sono divise in "Le app" e "Strumenti in più", con la pagina dell'estensione Chrome di Diaframma (`ChromeExtension.astro`); gli esempi sono di teatro greco e latino (Antigone).

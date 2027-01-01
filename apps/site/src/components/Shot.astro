@@ -21,6 +21,6 @@ const shown = Math.min(Math.round(width / 2), max ?? Infinity);
 ---
 
 <figure class:list={["gshot", { "gshot--wide": shown > 680 }]} style={`max-width: ${shown}px`}>
-  <img src={src} alt={alt} width={width} height={height} loading="lazy" />
+  <div class="gshot__view"><img src={src} alt={alt} width={width} height={height} loading="lazy" /></div>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
