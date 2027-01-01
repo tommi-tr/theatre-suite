@@ -139,3 +139,4 @@
 - 01/01/2027 · sito · Guida di Bardo: al posto di "Prima di andare in scena" c'è "Prima di dare il copione alla compagnia", perché Bardo non si usa durante lo spettacolo. "Partire da un copione che hai già" resta terzo (Tommaso).
 - 01/01/2027 · Video · L'immagine non va mai sul monitor dove c'è la finestra di Video, per non perdere di vista i comandi (motivo approvato da Tommaso).
 - 01/01/2027 · sito · Guida di Video: dieci capitoli invece di sedici, accorpati su richiesta di Tommaso; Cue ha solo un paragrafo con il link alla sua guida.
+- 01/01/2027 · Video · In pausa il GO riprende soltanto, e Indietro rimette anche lo sfondo che c'era prima, come in Cue (deciso da Tommaso; da fare nell'app).
