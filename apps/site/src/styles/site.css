@@ -387,6 +387,58 @@ a {
   display: flex;
 }
 
+/* ---------- Page of an app ---------- */
+
+.shots {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  padding-top: 56px;
+}
+
+.shot h2 {
+  font-size: 30px;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.shot p {
+  color: var(--text-2);
+  max-width: 34em;
+  margin: 8px 0 20px;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px rgba(20, 21, 26, 0.14);
+}
+
+.appnews {
+  list-style: none;
+  padding: 0;
+}
+
+.appnews li {
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+}
+
+.appnews .ver__what {
+  max-width: 46em;
+}
+
+.rows__t {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  padding-bottom: 14px;
+}
+
 /* ---------- Rows (apps) ---------- */
 
 .rows {

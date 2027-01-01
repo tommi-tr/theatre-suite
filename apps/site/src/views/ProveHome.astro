@@ -9,9 +9,8 @@ const s = pick(
   {
     title: "Prove online",
     description: "Un calendario condiviso per le prove del tuo spettacolo: proponi le date, gli attori rispondono dal telefono, il piano dice quali scene provare. Senza registrazione.",
-    eyebrow: "Prove online",
-    h1: "Una data che vada bene a tutti.",
-    lead: "Proponi le possibili prove e manda un link al gruppo. Gli attori rispondono dal telefono, e tu vedi subito quali scene si possono provare e quando.",
+    h1: "Organizza le prove",
+    lead: "Proponi le date e manda un link al gruppo. Gli attori rispondono dal telefono e tu vedi quali scene si possono provare.",
     steps: [
       ["Metti le date", "Tocca i giorni sul calendario, uno per uno o tutti i martedì insieme."],
       ["Manda il link", "Ognuno sceglie chi interpreta e tocca sì, forse o no."],
@@ -31,9 +30,8 @@ const s = pick(
   {
     title: "Rehearsals online",
     description: "A shared calendar for your show's rehearsals: suggest dates, the actors answer from their phones, the plan says which scenes to rehearse. No sign-up.",
-    eyebrow: "Rehearsals online",
-    h1: "A date that works for everyone.",
-    lead: "Suggest the possible rehearsals and send one link to the group. The actors answer from their phones, and you see at once which scenes can be rehearsed and when.",
+    h1: "Plan rehearsals",
+    lead: "Suggest dates and send one link to the group. The actors answer from their phones and you see which scenes can be rehearsed.",
     steps: [
       ["Add the dates", "Tap the days on the calendar, one by one or every Tuesday at once."],
       ["Send the link", "Everyone picks who they play and taps yes, maybe or no."],
@@ -56,7 +54,6 @@ const s = pick(
 <Base title={s.title} description={s.description} current="prove" lang={lang}>
   <div class="wrap pv-hero">
     <div class="pv-hero__text">
-      <div class="eyebrow">{s.eyebrow}</div>
       <h1 class="title">{s.h1}</h1>
       <p class="lead">{s.lead}</p>
       <ol class="pv-steps">

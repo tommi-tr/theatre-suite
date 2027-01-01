@@ -5,15 +5,14 @@ import { pick, type Lang } from "../i18n";
 const { lang } = Astro.props as { lang: Lang };
 const s = pick(
   lang,
-  { title: "Cerca", desc: "Cerca nel sito di Theatre Suite.", h1: "Cerca nel sito.", js: "La ricerca ha bisogno di JavaScript.", off: "La ricerca non è disponibile in questo momento. Riprova fra poco." },
-  { title: "Search", desc: "Search the Theatre Suite site.", h1: "Search the site.", js: "Search needs JavaScript.", off: "Search is not available right now. Try again in a moment." },
+  { title: "Cerca", desc: "Cerca nel sito di Theatre Suite.", h1: "Cerca", js: "La ricerca ha bisogno di JavaScript.", off: "La ricerca non è disponibile in questo momento. Riprova fra poco." },
+  { title: "Search", desc: "Search the Theatre Suite site.", h1: "Search", js: "Search needs JavaScript.", off: "Search is not available right now. Try again in a moment." },
 );
 ---
 
 <Base lang={lang} title={s.title} description={s.desc} current="cerca" indexed={false}>
   <div class="wrap">
     <div class="pagehead">
-      <div class="eyebrow">{s.title}</div>
       <h1 class="title">{s.h1}</h1>
     </div>
     <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />

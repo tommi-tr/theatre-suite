@@ -6,8 +6,8 @@ import { pick, type Lang } from "../i18n";
 const { lang } = Astro.props as { lang: Lang };
 const s = pick(
   lang,
-  { eyebrow: "Domande dal pubblico", h1: "Domande frequenti.", title: "Domande frequenti", desc: "Theatre Suite è gratis? I file restano tuoi? Serve internet? Le risposte alle domande più comuni sulle app per il teatro." },
-  { eyebrow: "Questions from the audience", h1: "Frequently asked questions.", title: "FAQ", desc: "Is Theatre Suite free? Do your files stay yours? Do you need internet? Answers to the most common questions about the theatre apps." },
+  { h1: "Domande frequenti", title: "Domande frequenti", desc: "Theatre Suite è gratis? I file restano tuoi? Serve internet? Le risposte alle domande più comuni sulle app per il teatro." },
+  { h1: "Frequently asked questions", title: "FAQ", desc: "Is Theatre Suite free? Do your files stay yours? Do you need internet? Answers to the most common questions about the theatre apps." },
 );
 ---
 
@@ -30,7 +30,6 @@ const s = pick(
 >
   <div class="wrap">
     <div class="pagehead">
-      <div class="eyebrow">{s.eyebrow}</div>
       <h1 class="title">{s.h1}</h1>
     </div>
 

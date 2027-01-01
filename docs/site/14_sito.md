@@ -1,6 +1,8 @@
 # 14 — Sito: download, guide, prove online
 
-## Stato attuale (31 dicembre 2026, sito 0.13.0)
+## Stato attuale (1 gennaio 2027, sito 0.14.0)
+- **0.14.0, in attesa dell'ok sull'anteprima** (non ancora unita): titoli diretti e sottotitoli fatti di frasi; tolti i sopratitoli e i ruoli ("Il suono", "I copioni"…), al loro posto la descrizione; le pagine delle app hanno le schermate (`public/screens/<app>-<n>-<lingua>.webp`, testi in `lib/apps.ts` → `shots`) e in fondo le novità dell'app (`lib/news.ts`); le Guide sono divise in "Le app" e "Strumenti in più", con la pagina dell'estensione Chrome di Diaframma (`ChromeExtension.astro`); gli esempi sono di teatro greco e latino (Antigone).
+- Le schermate vengono da `/?demo` delle app (ramo `claude/demo-classici`, 1280×800 a 1,25×): si rifanno quando cambia l'interfaccia.
 - **0.13.0**: il manuale delle memorie dinamiche ha **57 funzioni** invece di 84 (tolte quelle di rado utili) e quelle dal vivo si suonano con **controller, tastiera o mouse**; `follow` muove le teste mobili.
 - **0.12.0**: nel manuale delle memorie dinamiche la parte **"Suonate dal vivo, con il controller"** e le sue funzioni (`knob`, `trigger`, `strike`, `tap`…). Sulla pagina il controller è finto, come la musica. È detto che una memoria dinamica vale per l'intera memoria.
 - **0.11.1**: la pagina si chiama **"Memorie dinamiche"** ovunque (titolo, scheda di Granvelo, Guide): lo stesso nome dell'app, così si riconosce. Nessun nome di intelligenze artificiali nei testi (deciso da Tommaso il 31/12).

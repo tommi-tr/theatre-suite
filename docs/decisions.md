@@ -121,6 +121,7 @@
 - 30/12/2026 · Tutte · Sito e app avanzano separati (chiesto da Tommaso): le modifiche al solo sito o ai documenti non avviano le build delle app. Stessa repository, niente ramo permanente per il sito.
 - 30/12/2026 · Granvelo · Sei pagine (Palco, Luci, Indirizzi, Banco, Sequenza, Show) e un solo pulsante Connessioni al posto di Allestimento · Banco · Show (chiesto da Tommaso). Le memorie seguono sempre le luci quando cambia un indirizzo, anche nei file già fatti; una sola sequenza per file; "controller" senza marche.
 - 30/12/2026 · Granvelo · Le americane si creano e si tolgono solo nella pagina Palco, non più trascinando una luce; luci aggiunte ed eliminate solo nella pagina Luci.
+- 2027-01-01 · Suite · Tutti gli esempi (demo, segnaposto, citazioni) vengono dal teatro greco e latino: niente Goldoni né Shakespeare. Nel sito titoli diretti, sottotitoli fatti di frasi e nessuna etichetta di ruolo delle app.
 - 01/01/2027 · suite · Si pubblica solo su richiesta di Tommaso; la CI costruisce solo le app toccate (o tutte se cambiano le parti comuni).
 - 01/01/2027 · suite · Claude consiglia prima di eseguire quando una richiesta ha un costo inatteso o c'è una strada migliore; parlare del modo di lavorare non fa partire build (chiesto da Tommaso).
 - 01/01/2027 · suite · Il Mac (codice e build) solo su richiesta di Tommaso, anche per le versioni stabili: si passa da Beta e `promote.yml` con `mac: later`.

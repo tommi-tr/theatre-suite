@@ -26,6 +26,9 @@ export const HIDDEN = true;
  */
 export const DOWNLOADS_ENABLED = false;
 
+/** How to add the Chrome extension of Diaframma. */
+export const CHROME_PATH = "/app/diaframma/estensione-chrome/";
+
 /** The manual of the dynamic memories of Granvelo, and the same text for the artificial intelligences. */
 export const LIGHTS_PATH = "/app/granvelo/memorie-dinamiche/";
 export const LIGHTS_TEXT_PATH = "/app/granvelo/memorie-dinamiche.txt";

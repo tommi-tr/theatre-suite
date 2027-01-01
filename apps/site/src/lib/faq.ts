@@ -24,8 +24,8 @@ export function faqGroups(lang: Lang): FaqGroup[] {
   if (lang === "en") {
     return [
       {
-        title: "How we think",
-        intro: "Theatre Suite comes from amateur theatre. These are the ideas behind every app.",
+        title: "Our ideas",
+        intro: "Theatre Suite was born in amateur theatre.",
         items: [
           {
             q: "Are the apps free?",
@@ -71,7 +71,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
         ],
       },
       {
-        title: "Every day",
+        title: "Daily use",
         items: [
           {
             q: "How do I update the apps?",
@@ -95,8 +95,8 @@ export function faqGroups(lang: Lang): FaqGroup[] {
   }
   return [
     {
-      title: "Come la pensiamo",
-      intro: "Theatre Suite nasce dal teatro amatoriale. Queste sono le idee che guidano ogni app.",
+      title: "Le nostre idee",
+      intro: "Theatre Suite nasce nel teatro amatoriale.",
       items: [
         {
           q: "Le app sono gratuite?",
@@ -145,7 +145,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
       ],
     },
     {
-      title: "Ogni giorno",
+      title: "Uso quotidiano",
       items: [
         {
           q: "Come aggiorno le app?",

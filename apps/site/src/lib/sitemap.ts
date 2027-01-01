@@ -1,5 +1,5 @@
 import { APPS } from "./apps";
-import { LIGHTS_PATH } from "../config";
+import { CHROME_PATH, LIGHTS_PATH } from "../config";
 import { lp, type Lang } from "../i18n";
 
 export interface MapLink {
@@ -33,6 +33,7 @@ export function siteMap(lang: Lang): MapGroup[] {
         label: app.name,
         children: [
           { href: lp(lang, `/app/${app.slug}/istruzioni/`), label: en ? "Instructions" : "Istruzioni" },
+          ...(app.slug === "diaframma" ? [{ href: lp(lang, CHROME_PATH), label: en ? "Chrome extension" : "Estensione Chrome" }] : []),
           ...(app.slug === "granvelo" ? [{ href: lp(lang, LIGHTS_PATH), label: en ? "Dynamic memories" : "Memorie dinamiche" }] : []),
         ],
       })),

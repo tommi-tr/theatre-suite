@@ -27,17 +27,17 @@ if (shots) await mkdir(shots, { recursive: true });
 /** A small script with a line that must never leave the computer. */
 const SECRET = "A line nobody online may read";
 function script(lang) {
-  const names = ["Mirandolina", "Cavaliere", "Marchese", "Conte", "Fabrizio", "Ortensia", "Dejanira", "Servitore"];
+  const names = ["Antigone", "Creonte", "Ismene", "Emone", "Tiresia", "Euridice", "Corifeo", "Guardia"];
   const scene = (id, title, who) => [{ type: "scene", attrs: { id, title } }, ...who.map((i) => ({ type: "speech", attrs: { speaker: `c${i}` }, content: [{ type: "text", text: `${SECRET}. `.repeat(6 + i * 3) }] }))];
   const it = lang === "it";
   return JSON.stringify({
     format: "bardo",
     formatVersion: 1,
-    data: { meta: { title: "La locandiera" }, characters: names.map((name, i) => ({ id: `c${i}`, name })) },
+    data: { meta: { title: "Antigone" }, characters: names.map((name, i) => ({ id: `c${i}`, name })) },
     content: [
       { type: "act", attrs: { title: "" } },
-      ...scene("s1", it ? "Il Marchese e il Conte" : "The Marquis and the Count", [2, 3]),
-      ...scene("s2", it ? "Il Cavaliere si lamenta" : "The Knight complains", [1, 2, 3]),
+      ...scene("s1", it ? "Il bando di Creonte" : "Creon's edict", [2, 3]),
+      ...scene("s2", it ? "La guardia" : "The guard", [1, 2, 3]),
       ...scene("s3", it ? "La padrona di casa" : "The mistress of the inn", [0, 1, 2, 3]),
       { type: "act", attrs: { title: "" } },
       ...scene("s4", it ? "Il pranzo" : "The dinner", [0, 1, 7]),
@@ -78,7 +78,7 @@ async function scenario(lang) {
   const o = await desk.newPage();
   watch(o, `${lang} director`);
   await o.goto(`${base}${root}/prove/`);
-  await o.getByLabel(t.cTitle).fill("La locandiera");
+  await o.getByLabel(t.cTitle).fill("Antigone");
   await o.getByLabel(t.cYou).fill("Livia");
   await o.getByLabel(t.cNote).fill(lang === "it" ? "Portate il copione. Il debutto è a fine mese." : "Bring your script. We open at the end of the month.");
   await shot(o, "home-desktop", true);
@@ -98,7 +98,7 @@ async function scenario(lang) {
   await o.getByText(t.keepAfterCopy).waitFor();
   assert.equal(await o.evaluate(() => navigator.clipboard.readText()), o.url());
   await o.getByRole("button", { name: t.keepDone }).click();
-  await o.getByRole("heading", { name: "La locandiera" }).waitFor();
+  await o.getByRole("heading", { name: "Antigone" }).waitFor();
   await count(o.getByText(t.keepTitle), 0);
 
   // --- Dates: a series, then a single one.
@@ -132,11 +132,11 @@ async function scenario(lang) {
   // --- Scenes from the script: only the names may leave the computer.
   await o.getByRole("tab", { name: t.tabScenes }).click();
   await shot(o, "scenes-empty");
-  await o.locator('input[type="file"]').setInputFiles({ name: "La locandiera.bardo", mimeType: "application/json", buffer: Buffer.from(script(lang)) });
-  await o.getByRole("button", { name: /Mirandolina$/ }).first().waitFor();
+  await o.locator('input[type="file"]').setInputFiles({ name: "Antigone.bardo", mimeType: "application/json", buffer: Buffer.from(script(lang)) });
+  await o.getByRole("button", { name: /Antigone$/ }).first().waitFor();
   await saved(o);
   const kept = await readFile(store, "utf8");
-  assert.ok(kept.includes("Mirandolina"), "the names of the characters are kept");
+  assert.ok(kept.includes("Antigone"), "the names of the characters are kept");
   assert.ok(!kept.includes(SECRET), "the text of the play is never sent");
   // The keyboard moves in the table and changes a cell.
   const cell = o.locator('[data-cell="0,0"]');
@@ -183,8 +183,8 @@ async function scenario(lang) {
     return page;
   };
   const [anna, bruno] = await Promise.all([
-    actor("Anna", ["Mirandolina"], ["yes", "maybe", "yes", "no", "yes", "yes", "yes"], lang === "it" ? "Arrivo alle 21:30" : "I get there at 9:30"),
-    actor("Bruno", ["Cavaliere"], ["yes", "yes", "no", "yes", "yes", "maybe", "yes"], ""),
+    actor("Anna", ["Antigone"], ["yes", "maybe", "yes", "no", "yes", "yes", "yes"], lang === "it" ? "Arrivo alle 21:30" : "I get there at 9:30"),
+    actor("Bruno", ["Creonte"], ["yes", "yes", "no", "yes", "yes", "maybe", "yes"], ""),
   ]);
   await shot(anna, "actor-answers-phone", true);
   // One actor does not see the others.
@@ -196,7 +196,7 @@ async function scenario(lang) {
   await nina.goto(link);
   await nina.locator(".pv-ask").nth(0).locator(".pv-reply .is-yes").click();
   await nina.getByText(t.tNeedWho).waitFor();
-  await nina.locator(".pv-pick label", { hasText: "Mirandolina" }).click();
+  await nina.locator(".pv-pick label", { hasText: "Antigone" }).click();
   await nina.getByText(t.tNickTaken).waitFor();
   await shot(nina, "actor-nick-phone", true);
   await nina.getByLabel(t.tNick).fill("anna");
@@ -224,11 +224,11 @@ async function scenario(lang) {
   const first = (await call("GET", door, undefined, "session")).body.view;
   const role = (name) => first.characters.find((c) => c.name === name).id;
   const company = [
-    ["Carlo", ["Marchese"], "ynyyymy"],
-    ["Dina", ["Conte"], "yyymyyy"],
-    ["Ettore", ["Fabrizio", "Servitore"], "nyyyymy"],
-    ["Franca", ["Ortensia"], "yynyy"],
-    ["Gino", ["Dejanira"], ""],
+    ["Carlo", ["Ismene"], "ynyyymy"],
+    ["Dina", ["Emone"], "yyymyyy"],
+    ["Ettore", ["Tiresia", "Guardia"], "nyyyymy"],
+    ["Franca", ["Euridice"], "yynyy"],
+    ["Gino", ["Corifeo"], ""],
   ];
   for (const [name, roles, marks] of company) {
     const token = (await call("POST", door, { name })).body.token;
@@ -290,7 +290,7 @@ async function scenario(lang) {
   await o.locator("dialog").getByRole("button", { name: t.pPublish }).click();
   await o.getByRole("heading", { name: t.pPublishedNow }).waitFor();
   const plan = await o.locator("dialog pre").textContent();
-  assert.ok(plan.includes("La locandiera") && plan.includes(link));
+  assert.ok(plan.includes("Antigone") && plan.includes(link));
   await shot(o, "published-desktop");
   await o.getByRole("button", { name: t.done }).click();
   const [ics] = await Promise.all([o.waitForEvent("download"), o.getByRole("button", { name: t.pIcs }).click()]);

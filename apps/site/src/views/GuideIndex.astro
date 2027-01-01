@@ -1,45 +1,53 @@
 ---
 import Base from "../layouts/Base.astro";
 import AppLogo from "../components/AppLogo.astro";
-import { APPS, appText, inkStyle } from "../lib/apps";
-import { LIGHTS_PATH } from "../config";
+import { APPS, summaryOf } from "../lib/apps";
+import { CHROME_PATH, LIGHTS_PATH } from "../config";
 import { lp, pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
-const granvelo = APPS.find((a) => a.slug === "granvelo")!;
+const bySlug = (slug: string) => APPS.find((a) => a.slug === slug)!;
 const s = pick(
   lang,
   {
     title: "Guide",
-    desc: "Le istruzioni delle app di Theatre Suite: suono, copioni, luci, regia dal vivo e proiezioni.",
-    eyebrow: "Dietro le quinte",
-    h1: "Istruzioni delle app.",
-    lead: "Una guida per ogni app. Per installare la suite c'è la pagina Scarica.",
-    lights: "Memorie dinamiche",
-    lightsRole: "Le luci che si muovono da sole",
+    desc: "Le istruzioni delle app di Theatre Suite e degli strumenti in più.",
+    lead: "Qui trovi una guida per ogni app.",
+    apps: "Le app",
+    extra: "Strumenti in più",
+    chrome: "Estensione Chrome di Diaframma",
+    chromeText: "Comandi ogni scheda di Chrome separatamente.",
+    lights: "Memorie dinamiche di Granvelo",
+    lightsText: "Fai muovere le luci da sole.",
     faq: "Domande frequenti →",
   },
   {
     title: "Guides",
-    desc: "Instructions for the Theatre Suite apps: sound, scripts, lighting, live show control and projections.",
-    eyebrow: "Behind the scenes",
-    h1: "App instructions.",
-    lead: "One guide for every app. To install the suite, see the Download page.",
-    lights: "Dynamic memories",
-    lightsRole: "Lights that move by themselves",
+    desc: "Instructions for the Theatre Suite apps and for the extra tools.",
+    lead: "Here you find a guide for every app.",
+    apps: "The apps",
+    extra: "Extra tools",
+    chrome: "Diaframma extension for Chrome",
+    chromeText: "Control every Chrome tab separately.",
+    lights: "Dynamic memories of Granvelo",
+    lightsText: "Make the lights move by themselves.",
     faq: "Frequently asked questions →",
   },
 );
+const extras = [
+  { app: bySlug("diaframma"), path: CHROME_PATH, name: s.chrome, text: s.chromeText },
+  { app: bySlug("granvelo"), path: LIGHTS_PATH, name: s.lights, text: s.lightsText },
+];
 ---
 
 <Base lang={lang} title={s.title} description={s.desc} current="guide">
   <div class="wrap">
     <div class="pagehead">
-      <div class="eyebrow">{s.eyebrow}</div>
-      <h1 class="title">{s.h1}</h1>
+      <h1 class="title">{s.title}</h1>
       <p class="lead">{s.lead}</p>
     </div>
-    <div class="section" style="padding-top: 40px">
+    <section class="section" style="padding-top: 40px">
+      <h2 class="rows__t">{s.apps}</h2>
       <ul class="rows">
         {
           APPS.map((app) => (
@@ -47,20 +55,29 @@ const s = pick(
               <a class="row row--slim" href={lp(lang, `/app/${app.slug}/istruzioni/`)}>
                 <AppLogo app={app} size={36} />
                 <span class="row__name row__name--sm">{app.name}</span>
-                <span class="row__role app-ink" style={inkStyle(app)}>{appText(app, lang).role}</span>
+                <span class="row__text">{summaryOf(app, lang)}</span>
               </a>
             </li>
           ))
         }
-        <li>
-          <a class="row row--slim" href={lp(lang, LIGHTS_PATH)}>
-            <AppLogo app={granvelo} size={36} />
-            <span class="row__name row__name--sm">{s.lights}</span>
-            <span class="row__role app-ink" style={inkStyle(granvelo)}>{s.lightsRole}</span>
-          </a>
-        </li>
+      </ul>
+    </section>
+    <section class="section">
+      <h2 class="rows__t">{s.extra}</h2>
+      <ul class="rows">
+        {
+          extras.map((x) => (
+            <li>
+              <a class="row row--slim" href={lp(lang, x.path)}>
+                <AppLogo app={x.app} size={36} />
+                <span class="row__name row__name--sm">{x.name}</span>
+                <span class="row__text">{x.text}</span>
+              </a>
+            </li>
+          ))
+        }
       </ul>
       <a class="more" href={lp(lang, "/domande/")}>{s.faq}</a>
-    </div>
+    </section>
   </div>
 </Base>
