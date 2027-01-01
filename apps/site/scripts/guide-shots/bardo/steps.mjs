@@ -146,7 +146,9 @@ export default function steps({ app, group, save, crop }) {
     await wait(p);
     await crop(p, "salvare-menu", [".bd-menu"], 0);
     const q = await open({ autosave: JSON.stringify({ savedAt: "", filePath: null, dirty: true, file: LISTS }), crashed: true }, { width: 1100 });
-    await crop(q, "salvare-ripristinato", [q.getByText("Bardo si è chiuso inaspettatamente")], 9);
+    // The message alone: the whole line is too wide to be read on a page.
+    const banner = await q.locator(".ts-banner").boundingBox();
+    await save("salvare-ripristinato", await q.screenshot({ clip: { ...banner, width: 430 } }));
   });
 
   // 6. Acts and scenes.
