@@ -1,0 +1,33 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="telefono">
+  <p>Con il telefono accendi una luce mentre sei sulla scala a puntarla, senza gridare a qualcuno in regia. Non installi niente: si apre una pagina nel browser.</p>
+
+  <h2 id="collega">Collega il telefono</h2>
+  <ol class="steps">
+    <li>Collega telefono e computer allo stesso Wi-Fi.<span>Non serve che il Wi-Fi abbia internet.</span></li>
+    <li>Apri <b>Connessioni → Telefono</b> e attiva <b>Telecomando dal telefono</b>.<span>Compare un codice QR. La prima volta Windows chiede se consentire Granvelo sulle reti private: rispondi <b>Consenti</b>.</span></li>
+    <li>Inquadra il codice con la fotocamera del telefono e apri il link.<span>In alto leggi il titolo dello spettacolo.</span></li>
+    <li>Sul computer apri <b>Banco</b> o <b>Show</b>.<span>Nelle altre pagine i cursori del telefono restano fermi.</span></li>
+  </ol>
+  <Shot name="telefono-qr" alt="La pagina Connessioni, Telefono: l'interruttore acceso, il codice QR, l'indirizzo e il codice di accesso." />
+  <p>Possono collegarsi più telefoni. Per allontanarli tutti premi <b>Nuovo codice</b>: chi aveva il vecchio non entra più.</p>
+
+  <h2 id="pagine">Che cosa trovi</h2>
+  <Shot name="telefono-banco" alt="Il telefono sulla pagina Banco: in onda e pronta, i pulsanti GO, Indietro e Pausa, poi un cursore per ogni luce." />
+  <dl class="defs">
+    <div><dt>Banco</dt><dd>Un cursore per luce. Con la freccetta apri tutti i suoi canali, e in alto cerchi una luce per numero o nome. In fondo ci sono i gruppi e il Grand Master.</dd></div>
+    <div><dt>DMX</dt><dd>La mappa degli indirizzi. Tocca un canale per sapere quale luce lo usa.</dd></div>
+    <div><dt>Schema</dt><dd>Il disegno delle luci con gli indirizzi. Tocca una luce per accenderla e provarla.</dd></div>
+  </dl>
+  <Shot name="telefono-schema" alt="Il telefono sulla pagina Schema: il palco visto dall'alto con le luci numerate e, sotto, l'elenco con gli indirizzi." />
+  <p>Se sul computer è aperto <b>Show</b>, in <b>Banco</b> compaiono anche <b>GO</b>, <b>Indietro</b> e <b>Pausa</b>.</p>
+
+  <h2 id="sera">La sera dello spettacolo</h2>
+  <p>Quando attivi <b>Lock</b> sul computer, dal telefono funzionano solo GO, Indietro e Pausa. Durante l'emergenza il telefono non comanda niente.</p>
+  <p>Se il telefono non ti serve spegni <b>Telecomando dal telefono</b>, così nessuno dà un GO per sbaglio dalla tasca.</p>
+  <p>Non riesci a collegarti? Leggi <a href="/app/granvelo/istruzioni/qualcosa-non-va/#telefono">Il telefono non si collega</a>.</p>
+</Guide>

@@ -1,0 +1,129 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="qualcosa-non-va">
+  <p>Cerca ciò che vedi. Prima trovi il rimedio, poi il motivo.</p>
+
+  <ul class="symptoms" data-pagefind-ignore>
+    <li><a href="#niente">Non si accende nessuna luce</a></li>
+    <li><a href="#cavo">Granvelo non trova il cavo</a></li>
+    <li><a href="#una">Una luce non si accende</a></li>
+    <li><a href="#due">Si accende la luce sbagliata, o due insieme</a></li>
+    <li><a href="#colore">Il colore è sbagliato</a></li>
+    <li><a href="#deboli">Le luci sono più deboli del previsto</a></li>
+    <li><a href="#go">Premo Spazio e non cambia niente</a></li>
+    <li><a href="#altra">È partita la memoria sbagliata</a></li>
+    <li><a href="#da-sola">Una memoria è partita da sola</a></li>
+    <li><a href="#pulsanti">I pulsanti non rispondono</a></li>
+    <li><a href="#ritocco">Ho cambiato una luce ed è tornata come prima</a></li>
+    <li><a href="#testa">La testa mobile guarda altrove</a></li>
+    <li><a href="#musica">Le luci non seguono la musica</a></li>
+    <li><a href="#telefono">Il telefono non si collega</a></li>
+    <li><a href="#controller">Il controller non risponde</a></li>
+    <li><a href="#scatti">Il disegno va a scatti</a></li>
+    <li><a href="#accese">Ho chiuso Granvelo e le luci sono rimaste accese</a></li>
+    <li><a href="#lavoro">Ho perso una modifica</a></li>
+  </ul>
+
+  <h2 id="niente">Non si accende nessuna luce</h2>
+  <p>Guarda la spina in alto a sinistra, accanto a <b>Connessioni</b>.</p>
+  <ul class="points">
+    <li><b>È grigia o rossa:</b> apri <b>Connessioni → Cavo DMX</b> e premi <b>Collega il cavo</b>.</li>
+    <li><b>È verde e in Show leggi Blackout o Fade to black:</b> premi <kbd>B</kbd> o <kbd>F</kbd>, oppure il pulsante dell'avviso.</li>
+    <li><b>È verde e non ci sono avvisi:</b> controlla che il <b>Grand Master</b> e i gruppi siano alzati.</li>
+  </ul>
+  <p>Se non basta, in <b>Connessioni → Cavo DMX</b> premi <b>Avvia la prova</b>. Se non risponde nemmeno una luce, guarda che siano alimentate e che il primo cavo DMX sia ben inserito. Poi prova a cambiare <b>Tipo di cavo</b>, prima <b>Pro</b> e poi <b>Open DMX</b>, collegando di nuovo ogni volta.</p>
+
+  <h2 id="cavo">Granvelo non trova il cavo</h2>
+  <ul class="points">
+    <li><b>Nessun cavo USB-DMX trovato:</b> cambia porta USB, aspetta un minuto e premi <b>Aggiorna elenco</b>. La prima volta Windows deve preparare il driver, e può servirgli internet.</li>
+    <li><b>Il cavo è usato da un altro programma:</b> chiudi Cue e gli altri programmi di luci, poi riprova.</li>
+    <li><b>Qual è il cavo DMX?</b> Sono collegati più dispositivi simili: scegli quello giusto in <b>Dispositivi trovati</b>.</li>
+  </ul>
+
+  <h2 id="una">Una luce non si accende</h2>
+  <p>Nella pagina <b>DMX</b> selezionala e premi <b>Tutto al massimo</b>.</p>
+  <ul class="points">
+    <li><b>Ora si accende:</b> la luce va bene. Nella memoria i suoi cursori sono a zero, oppure è abbassato il suo gruppo.</li>
+    <li><b>Resta spenta:</b> confronta l'indirizzo in Granvelo con quello scritto dietro la luce, e guarda che arrivi la corrente.</li>
+    <li><b>È grigia nell'elenco:</b> è segnata come <b>Non usata in questa produzione</b>. Togli la scelta nella pagina <b>Luci</b>.</li>
+  </ul>
+  <p>Se sono spente anche tutte quelle dopo, il problema è nel cavo tra l'ultima accesa e la prima spenta.</p>
+
+  <h2 id="due">Si accende la luce sbagliata, o due insieme</h2>
+  <p>Apri <b>DMX → Mappa degli indirizzi</b> e cerca i canali ambra: due luci usano gli stessi numeri. Dai a una un altro indirizzo, e cambialo anche sul suo tastierino.</p>
+  <p>Se la mappa è a posto, è sbagliato il numero scritto dietro una delle luci. Due luci uguali con lo stesso indirizzo si accendono sempre insieme.</p>
+
+  <h2 id="colore">Il colore è sbagliato</h2>
+  <p>Nella pagina <b>DMX</b>, in <b>Canali</b>, metti i colori nell'ordine scritto nel manuale della luce. I passi sono in <a href="/app/granvelo/istruzioni/collegare-le-luci/#prova">Collegare le luci vere</a>.</p>
+  <p>Se con ogni cursore succede qualcosa di strano, per esempio la luce lampeggia, è impostata su un numero di canali diverso. Cambialo sulla luce, oppure scegli un altro tipo nella pagina <b>Luci</b>.</p>
+
+  <h2 id="deboli">Le luci sono più deboli del previsto</h2>
+  <p>Alza il <b>Grand Master</b> e i gruppi, a destra dei cursori. Non fanno parte delle memorie, quindi restano bassi anche quando cambi scena.</p>
+
+  <h2 id="go">Premo Spazio e non cambia niente</h2>
+  <ul class="points">
+    <li><b>Il riquadro verde è cambiato, le luci no:</b> lo spettacolo va avanti, ma non arriva alle luci. Vedi <a href="#niente">Non si accende nessuna luce</a>.</li>
+    <li><b>Non c'è nessun riquadro ambra:</b> sei all'ultima memoria. Clicca su un'altra, oppure premi <b>Dall'inizio</b>.</li>
+    <li><b>Non sei in Show:</b> nelle altre pagine <kbd>Spazio</kbd> non è il GO.</li>
+    <li><b>È aperta una finestra, o hai cliccato su un altro programma:</b> chiudila, poi clicca su un punto vuoto di Granvelo.</li>
+    <li><b>Le luci di emergenza sono accese:</b> premi prima <b>Torna allo spettacolo</b>.</li>
+  </ul>
+
+  <h2 id="altra">È partita la memoria sbagliata</h2>
+  <p>Premi <kbd>Backspace</kbd> o <b>Indietro</b>. Poi clicca sulla memoria giusta e, quando è ambra, premi <kbd>Spazio</kbd> o <b>GO</b>.</p>
+  <p>Il GO manda in scena sempre la memoria ambra. Se era quella sbagliata, qualcuno l'ha cambiata con un clic, oppure l'ordine nella <a href="/app/granvelo/istruzioni/sequenza/">Sequenza</a> è da correggere.</p>
+
+  <h2 id="da-sola">Una memoria è partita da sola</h2>
+  <p>Nella pagina <b>Sequenza</b> spegni <b>Parte da sola</b> sulla riga di quella memoria. Se era già spento, guarda chi ha il <a href="/app/granvelo/istruzioni/telefono/">telefono</a> collegato: può dare il GO anche lui.</p>
+
+  <h2 id="pulsanti">I pulsanti non rispondono</h2>
+  <ul class="points">
+    <li><b>In Show leggi «Bloccato»:</b> tieni premuto quel pulsante, oppure premi <kbd>Ctrl</kbd> <kbd>L</kbd>.</li>
+    <li><b>Vedi una fascia blu:</b> sei in Blind, e i cursori non muovono il palco. Premi <b>Esci da Blind</b> o <kbd>Esc</kbd>.</li>
+    <li><b>I cursori si muovono ma la luce no:</b> in quella memoria la comanda un <a href="/app/granvelo/istruzioni/luci-che-si-muovono/">effetto dinamico</a>.</li>
+  </ul>
+
+  <h2 id="ritocco">Ho cambiato una luce ed è tornata come prima</h2>
+  <p>Dopo ogni ritocco premi <b>Salva</b> nel <b>Banco</b>, a destra. Altrimenti il cambiamento vale solo finché quella memoria è in scena.</p>
+
+  <h2 id="testa">La testa mobile guarda altrove</h2>
+  <p>Nella pagina <b>Luci</b> apri <b>Taratura teste</b> e premi <b>Rifai</b>. Serve ogni volta che la testa viene smontata o cambiate teatro. I passi sono in <a href="/app/granvelo/istruzioni/teste-mobili/#taratura">Puntare le teste mobili</a>.</p>
+  <p>Se la sbaglia anche dopo, controlla le misure nella pagina <b>Palco</b>: la taratura si basa su quelle.</p>
+
+  <h2 id="musica">Le luci non seguono la musica</h2>
+  <p>In <b>Connessioni → Musica</b> premi <b>Prova</b> mentre la musica suona. Se la barra è ferma scegli un'altra voce dall'elenco, perché il suono esce da un'altra scheda. Se la barra si muove, controlla che nella riga della memoria ci sia la parola <code>listen</code>.</p>
+
+  <h2 id="telefono">Il telefono non si collega</h2>
+  <ol class="steps">
+    <li>Controlla che telefono e computer siano sullo stesso Wi-Fi.<span>Con i dati mobili il telefono non vede il computer.</span></li>
+    <li>In <b>Connessioni → Telefono</b> inquadra di nuovo il codice QR.<span>L'indirizzo può cambiare quando il computer cambia rete.</span></li>
+    <li>Se non basta, in Windows apri <b>Consenti app tramite firewall</b> e metti la spunta a Granvelo sulle reti private.<span>La prima volta Windows lo chiede da solo. Se avevi risposto di no, si cambia qui.</span></li>
+  </ol>
+  <p>Alcune reti di teatri e alberghi impediscono ai dispositivi di parlarsi. In quel caso usa il Wi-Fi creato da un telefono.</p>
+  <p>Se la pagina si apre ma i cursori sono spenti, sul computer apri <b>Banco</b> o <b>Show</b> e controlla che non ci sia <b>Lock</b>.</p>
+
+  <h2 id="controller">Il controller non risponde</h2>
+  <ul class="points">
+    <li><b>Dopo una pausa:</b> premi il pulsante centrale per riaccenderlo. Senza cavo si spegne da solo.</li>
+    <li><b>Hai cliccato su un altro programma:</b> clicca sulla finestra di Granvelo.</li>
+    <li><b>È la prima volta:</b> in <b>Connessioni → Controller</b> attiva <b>Usa un controller</b> e premi un tasto.</li>
+    <li><b>Fa solo il GO:</b> è attivo <b>Lock</b>.</li>
+  </ul>
+
+  <h2 id="scatti">Il disegno va a scatti</h2>
+  <p>In <b>Impostazioni → Anteprima</b> scegli <b>Essenziale</b>. Le luci vere non dipendono dal disegno e continuano a muoversi in modo regolare.</p>
+
+  <h2 id="accese">Ho chiuso Granvelo e le luci sono rimaste accese</h2>
+  <p>Riaprilo, collega il cavo, vai in <b>Show</b> e premi <kbd>B</kbd> o <b>Blackout</b>. Poi chiudi. Granvelo non spegne le luci da solo, così se il computer ha un problema il palco non resta al buio.</p>
+
+  <h2 id="lavoro">Ho perso una modifica</h2>
+  <ul class="points">
+    <li><b>L'hai appena fatta:</b> premi <kbd>Ctrl</kbd> <kbd>Z</kbd>, oppure la freccia indietro in alto a destra.</li>
+    <li><b>È di ieri o più vecchia:</b> apri <b>File → Versioni…</b> e cerca una copia precedente. Leggi la pagina <a href="/app/granvelo/istruzioni/versioni/#torna">Tornare indietro: le versioni salvate</a>.</li>
+  </ul>
+
+  <h2 id="altro">Non è nell'elenco?</h2>
+  <p>Chiudi e riapri Granvelo. Poi <a href="https://github.com/tommi-tr/theatre-suite/issues/new">segnala il problema</a>, dicendo che cosa stavi facendo e che cosa hai visto. Se riguarda il cavo, in <b>Connessioni → Cavo DMX</b> premi <b>Copia i dettagli del cavo</b> e incollali nel messaggio.</p>
+</Guide>

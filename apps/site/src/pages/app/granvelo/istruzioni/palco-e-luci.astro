@@ -1,0 +1,56 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="palco-e-luci">
+  <p>Più il disegno somiglia al tuo teatro, più l'anteprima è affidabile: a casa vedi dove cade la luce e in teatro trovi poco da correggere.</p>
+
+  <h2 id="misure">Le misure del palco</h2>
+  <p>Nella pagina <b>Palco</b> (<kbd>Ctrl</kbd> <kbd>1</kbd>), a sinistra, scrivi larghezza, profondità e altezza in metri. Il disegno si aggiorna subito, mentre le luci restano dove sono: se cambi le misure a lavoro iniziato, controlla le loro posizioni.</p>
+
+  <h2 id="americane">Le americane</h2>
+  <p>Le <b>americane</b> sono le barre a cui si appendono le luci.</p>
+  <Shot name="palco-misure" alt="La colonna della pagina Palco: le tre misure, le due americane con il numero di luci e il pulsante Aggiungi un'americana." />
+  <ol class="steps">
+    <li>Premi <b>Aggiungi un'americana</b>.<span>La barra compare sul palco.</span></li>
+    <li>Clicca sul suo nome nell'elenco e scrivi <b>Profondità Y</b> e <b>Altezza Z</b>.<span>La profondità si misura dal bordo del palco verso il fondo, l'altezza dal pavimento.</span></li>
+  </ol>
+  <p>Puoi anche trascinarla con il mouse. Se la sposti, le luci appese si spostano con lei.</p>
+
+  <h2 id="aggiungi">Aggiungi le luci</h2>
+  <ol class="steps">
+    <li>Nella pagina <b>Luci</b> (<kbd>Ctrl</kbd> <kbd>2</kbd>) premi <b>Aggiungi luce</b>, oppure il tasto <kbd>Ins</kbd>.</li>
+    <li>Scegli il tipo che somiglia di più alla tua luce.<span>Sotto ogni nome leggi quanti canali ha, cioè quanti comandi riceve. Se non sai quale scegliere, guarda questo numero nel manuale della luce.</span></li>
+    <li>Scegli quante sono, come si chiamano e dove stanno.<span>«PAR» diventa PAR 1, PAR 2 e così via.</span></li>
+    <li>Lascia <b>Primo indirizzo libero</b> e conferma.<span>L'indirizzo serve solo quando colleghi le luci vere, e lo puoi cambiare.</span></li>
+  </ol>
+  <Shot name="palco-luci" alt="La pagina Luci: a sinistra l'elenco diviso per posizione, in sala, prima e seconda americana; a destra il palco in prospettiva con i simboli delle luci." />
+
+  <h2 id="posiziona">Mettile al loro posto</h2>
+  <p>Con lo strumento <b>Posiziona</b> (tasto <kbd>M</kbd>) trascini le luci sul palco disegnato. Vicino a un'americana la luce si appende, vicino a terra si appoggia.</p>
+  <dl class="defs">
+    <div><dt>Su e giù</dt><dd>Trascina tenendo premuto <kbd>Maiusc</kbd>.</dd></div>
+    <div><dt>Solo in una direzione</dt><dd>Mentre trascini tieni premuto <kbd>X</kbd>, <kbd>Y</kbd> o <kbd>Z</kbd>: quella coordinata resta ferma.</dd></div>
+    <div><dt>Misure esatte</dt><dd>Seleziona la luce e, a destra, apri <b>Posizione</b>. X va da sinistra a destra vista dal pubblico, e lo zero è il centro del palco.</dd></div>
+    <div><dt>Cambiare vista</dt><dd>In alto a destra scegli <b>Prospettiva</b>, <b>Pianta</b> o <b>Frontale</b>. In Prospettiva il tasto sinistro del mouse ruota, il destro sposta e la rotella avvicina.</dd></div>
+  </dl>
+
+  <h2 id="orienta">Puntale</h2>
+  <ol class="steps">
+    <li>Seleziona una o più luci.<span>Per sceglierne più d'una clicca tenendo premuto <kbd>Ctrl</kbd>.</span></li>
+    <li>Scegli lo strumento <b>Orienta</b> (tasto <kbd>O</kbd>).<span>Sul pavimento compare un mirino, con il cerchio di luce intorno.</span></li>
+    <li>Trascina il mirino dove deve cadere la luce.<span>Il cerchio si sposta e si allarga come succederebbe davvero.</span></li>
+  </ol>
+  <Shot name="palco-orienta" alt="Il palco con lo strumento Orienta: dalla luce 6 appesa in alto parte una linea tratteggiata fino al mirino sul pavimento, circondato da un cerchio." />
+  <p>In <b>Posizione</b> puoi cambiare anche <b>Fascio</b>, ovvero quanto si apre la luce, in gradi. Questo puntamento serve al disegno: le luci fisse del teatro si orientano a mano. Le <a href="/app/granvelo/istruzioni/teste-mobili/">teste mobili</a>, invece, si muovono davvero.</p>
+
+  <h2 id="copie">Copiare, togliere, mettere da parte</h2>
+  <dl class="defs">
+    <div><dt>Duplicare</dt><dd>Seleziona la luce e premi <kbd>Ctrl</kbd> <kbd>D</kbd>, oppure il pulsante con i due fogli accanto a <b>Aggiungi luce</b>.</dd></div>
+    <div><dt>Eliminare</dt><dd>Premi <kbd>Canc</kbd> o il cestino. Gli indirizzi delle altre luci non cambiano.</dd></div>
+    <div><dt>Cambiare nome</dt><dd>Fai doppio clic sulla luce nell'elenco, oppure premi <kbd>F2</kbd>.</dd></div>
+    <div><dt>Non usarla per questo spettacolo</dt><dd>A destra, in <b>Luce</b>, attiva <b>Non usata in questa produzione</b>. Resta nel disegno in grigio e tiene il suo indirizzo, ma non si accende. È utile per le luci fisse del teatro che questa volta non servono.</dd></div>
+  </dl>
+  <p>Se sbagli premi <kbd>Ctrl</kbd> <kbd>Z</kbd>, oppure la freccia indietro in alto a destra.</p>
+</Guide>

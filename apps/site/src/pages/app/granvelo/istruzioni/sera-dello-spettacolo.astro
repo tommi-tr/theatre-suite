@@ -1,0 +1,66 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="sera-dello-spettacolo">
+  <p>La sera usi solo la pagina <b>Show</b> (<kbd>Ctrl</kbd> <kbd>6</kbd>). Prima che entri il pubblico segui la lista <a href="/app/granvelo/istruzioni/prima-di-andare-in-scena/">Prima di andare in scena</a>.</p>
+
+  <h2 id="schermo">Leggere lo schermo</h2>
+  <Shot name="sera-nastro" alt="La striscia dello Show durante un passaggio: la memoria 2 è in onda nel riquadro verde, la barra del passaggio è al 46 per cento, la 3 è pronta nel riquadro ambra." caption="Il passaggio verso la memoria 2 è in corso. La 3 è in standby: qui c'è scritto PRONTA." />
+  <dl class="defs">
+    <div><dt>Verde, IN ONDA</dt><dd>È la memoria in scena.</dd></div>
+    <div><dt>Ambra, PRONTA</dt><dd>È la memoria in standby, ovvero quella che parte al prossimo GO.</dd></div>
+    <div><dt>In mezzo</dt><dd>Leggi quanto durerà il passaggio, e mentre avviene la barra si riempie.</dd></div>
+    <div><dt>A destra</dt><dd>Trovi le memorie successive.</dd></div>
+  </dl>
+
+  <h2 id="go">Dare il GO</h2>
+  <ol class="steps">
+    <li>Premi <b>Dall'inizio</b>.<span>La prima memoria diventa ambra. Il palco non cambia.</span></li>
+    <li>Al momento giusto premi <kbd>Spazio</kbd> o <b>GO</b>.<span>Le luci cambiano con i tempi che hai deciso e la memoria seguente diventa ambra.</span></li>
+  </ol>
+  <div class="callout callout--info callout--key"><p><kbd>Spazio</kbd> o <b>GO</b> manda in scena la memoria ambra. Prima di premere, leggine il nome.</p></div>
+  <p>Non devi aspettare che un passaggio finisca. Se dai il GO a metà, le luci ripartono dal punto in cui sono, senza scatti.</p>
+  <Shot name="sera-comandi" alt="La riga dei comandi: GO, Indietro, Pausa, Dall'inizio, Controllo luci e Lock." />
+
+  <h2 id="rimediare">Rimediare a un errore</h2>
+  <dl class="defs">
+    <div><dt>GO dato troppo presto</dt><dd>Premi <kbd>Backspace</kbd> o <b>Indietro</b>. Torna la memoria precedente, e quella sbagliata è di nuovo in standby.</dd></div>
+    <div><dt>Un attore salta una scena</dt><dd>Clicca sulla memoria che serve, tra quelle a destra. Diventa ambra e parte al prossimo GO.</dd></div>
+    <div><dt>Il cambio va troppo avanti</dt><dd>Premi <kbd>P</kbd> o <b>Pausa</b>: le luci si fermano a metà strada. Per riprendere premi di nuovo <kbd>P</kbd> o <b>Riprendi</b>.</dd></div>
+  </dl>
+  <Shot name="sera-salto" alt="Dopo il clic: in onda c'è la memoria 2, in standby la 6, La guardia porta Antigone." />
+  <p>Mentre sei in pausa non usare il GO per riprendere, perché manda in scena la memoria seguente.</p>
+
+  <h2 id="buio">Fare buio</h2>
+  <p>I tre comandi sono in basso a destra.</p>
+  <Shot name="sera-fondo" alt="In fondo alla finestra: Blackout B, Fade to black 5 secondi F, Emergenza E E." />
+  <dl class="defs">
+    <div><dt>Blackout <kbd>B</kbd></dt><dd>Spegne tutto di colpo. Premi di nuovo per riaccendere.</dd></div>
+    <div><dt>Fade to black <kbd>F</kbd></dt><dd>Porta al buio in 5 secondi, e con lo stesso tempo torna. La durata si cambia in <b>Impostazioni → Memorie</b>.</dd></div>
+  </dl>
+  <p>Finché il palco è al buio leggi un avviso in alto, e il GO continua a funzionare sotto. Quindi puoi fare buio, dare il GO e riaccendere già sulla scena nuova.</p>
+
+  <h2 id="emergenza">Accendere tutto in emergenza</h2>
+  <div class="callout">
+    <p>Se qualcuno si fa male o bisogna uscire, premi due volte <kbd>E</kbd> entro tre secondi, oppure clicca due volte su <b>Emergenza</b>. Tutte le luci diventano bianche al massimo.</p>
+  </div>
+  <p>Servono due colpi perché uno sbagliato non illumini la sala a metà spettacolo. Per tornare premi <b>Torna allo spettacolo</b> o di nuovo <kbd>E</kbd> <kbd>E</kbd>: nel frattempo GO, Blackout e gli altri comandi aspettano.</p>
+  <p>In <b>Impostazioni → Memorie</b> puoi scegliere una memoria tua al posto del bianco. Queste sono le luci di scena: quelle di sicurezza del teatro sono un altro impianto.</p>
+
+  <h2 id="lock">Bloccare i clic</h2>
+  <p>Premi <b>Lock</b> o <kbd>Ctrl</kbd> <kbd>L</kbd> prima di cominciare. Un clic distratto non potrà più spostare cursori o cambiare pagina.</p>
+  <Shot name="sera-lock" alt="Il pulsante Lock attivo: Bloccato, tieni premuto per sbloccare." />
+  <p>Restano attivi GO, Indietro, Pausa, Blackout, Fade to black ed Emergenza. Non puoi però cambiare la memoria in standby: se un attore salta una scena, prima sblocca tenendo premuto lo stesso pulsante, oppure con <kbd>Ctrl</kbd> <kbd>L</kbd>.</p>
+
+  <h2 id="ritocchi">Ritoccare una luce in scena</h2>
+  <p>In <b>Show</b> i cursori del Banco sono sotto i comandi. <b>Compatto</b> ne mostra uno per luce, <b>Esteso</b> li mostra tutti, <b>No</b> li nasconde.</p>
+  <p>Il ritocco si vede subito, ma dura solo fino al GO seguente. Per tenerlo anche nelle prossime repliche, salva la memoria dal <b>Banco</b>.</p>
+
+  <h2 id="cavo">Se si stacca il cavo</h2>
+  <p>In alto compare un avviso rosso. Rimetti il cavo, anche in un'altra porta USB: Granvelo prova a ricollegarsi ogni secondo e appena ci riesce manda la scena giusta. Intanto puoi continuare a dare i GO.</p>
+
+  <h2 id="fine">A fine spettacolo</h2>
+  <p>Premi <kbd>F</kbd> o <b>Fade to black</b> e aspetta il buio, poi chiudi. Granvelo non spegne le luci da solo quando si chiude, così un errore non lascia gli attori al buio.</p>
+</Guide>

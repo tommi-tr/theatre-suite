@@ -1,0 +1,46 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="teste-mobili">
+  <p>Una <b>testa mobile</b> è una luce che gira su se stessa. Invece di regolarla a mano in ogni scena, dai un nome ai posti che contano, come «Altare», e ce la mandi con un clic.</p>
+
+  <h2 id="punti">Crea i punti</h2>
+  <ol class="steps">
+    <li>Nella pagina <b>Palco</b> (<kbd>Ctrl</kbd> <kbd>1</kbd>) scorri la colonna fino a <b>Punti sul palco</b> e premi <b>Aggiungi un punto</b>.<span>Sul palco compare un segno.</span></li>
+    <li>Dagli un nome e trascinalo al suo posto.<span>L'altezza Z è quella a cui punta il fascio: 1,3 metri è il petto di una persona in piedi.</span></li>
+  </ol>
+
+  <h2 id="taratura">Tara le teste</h2>
+  <p>Granvelo non può sapere com'è montata la tua testa: se è storta o girata dall'altra parte, guarderebbe nel posto sbagliato. Con la <b>taratura</b> gli mostri tre angoli del palco, e da lì calcola tutti gli altri punti.</p>
+  <p>Serve la luce vera, collegata e accesa. Si fa una volta per ogni teatro, oppure quando sposti la testa. Prima controlla che nella pagina <b>Palco</b> le misure siano quelle giuste.</p>
+  <ol class="steps">
+    <li>Nella pagina <b>Luci</b> scegli <b>Taratura teste</b> e premi <b>Inizia la taratura</b>.<span>Un punto ambra su quel pulsante dice che ci sono teste ancora da tarare.</span></li>
+    <li>Premi <b>Accendila e comincia</b>.<span>Si accende solo quella luce.</span></li>
+    <li>Guarda il palco vero e trascina nel riquadro finché il centro del fascio è sull'angolo indicato. Puoi usare anche le frecce, e con <kbd>Maiusc</kbd> vanno piano.</li>
+    <li>Premi <b>È sull'angolo</b> o <kbd>Invio</kbd>, poi fai lo stesso con gli altri due.<span>Sinistra e destra sono quelle viste dal pubblico.</span></li>
+    <li>Con <b>Prova: la testa va a</b> mandala su un punto e guarda se è giusto.</li>
+    <li>Premi <b>Salva la taratura</b>.<span>Quando chiudi, il palco torna com'era.</span></li>
+  </ol>
+  <Shot name="teste-angolo" alt="La taratura della luce 12: a sinistra il palco visto dall'alto con i quattro angoli numerati, a destra il riquadro in cui trascinare e il pulsante È sull'angolo." />
+  <p>Se un angolo è coperto dalla scenografia, premi <b>Un angolo non si vede? Usa altri posti</b>.</p>
+
+  <h2 id="manda">Mandala su un punto</h2>
+  <ol class="steps">
+    <li>Nel <b>Banco</b> seleziona la testa mobile.</li>
+    <li>A destra, accanto a <b>Colore</b>, scegli <b>Punti</b> e clicca sul posto.<span>La testa si gira e resta legata a quel punto.</span></li>
+    <li>Salva la memoria.</li>
+  </ol>
+  <Shot name="teste-punti" alt="I punti Centro, Gradini e Altare nel Banco: la luce 12 è legata a Gradini." />
+  <p>La memoria ricorda il punto, non solo la posizione dei motori. Quindi, se alla prova generale l'altare viene spostato, sposti il punto nella pagina <b>Palco</b> e le teste si correggono in tutte le memorie. Con <kbd>Ctrl</kbd> <kbd>Z</kbd>, o con la freccia indietro in alto, torna tutto com'era.</p>
+  <p>Se muovi la testa a mano, con i cursori <b>Pan</b> (gira) e <b>Tilt</b> (alza e abbassa), si sgancia dal punto e non lo segue più in quella memoria.</p>
+
+  <h2 id="buio">Spostarle al buio</h2>
+  <p>Quando una testa accesa cambia posizione, il pubblico vede il fascio attraversare il palco. Per evitarlo, nella pagina <b>Sequenza</b> attiva <b>Teste mobili al buio</b> sulla memoria di arrivo.</p>
+  <p>Al GO le teste si spengono, si spostano e si riaccendono già al posto nuovo, nello stesso tempo del passaggio. Sotto la riga puoi scegliere quali devono invece restare accese e muoversi a vista.</p>
+
+  <h2 id="segui">Seguire un attore</h2>
+  <p>Con una memoria dinamica la testa diventa un <b>seguipersona</b>, ovvero un faro che accompagna chi cammina. Crea una <a href="/app/granvelo/istruzioni/luci-che-si-muovono/">memoria dinamica</a> con <code>light(12) = follow()</code>, usando il numero della tua testa.</p>
+  <p>Quando è in scena muovi la luce con le frecce della tastiera, trascinando il mouse sul palco disegnato o con la levetta destra di un <a href="/app/granvelo/istruzioni/controller/">controller</a>. Anche qui la testa deve essere tarata.</p>
+</Guide>

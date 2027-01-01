@@ -1,0 +1,46 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="prima-di-andare-in-scena">
+  <p>Da fare nell'ordine, prima che entri il pubblico.</p>
+  <button class="btn btn--dark guide__print" type="button" data-print>Stampa la lista</button>
+
+  <h2 id="computer">Il computer</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Il caricatore è collegato.</span></label></li>
+    <li><label><input type="checkbox" /><span>Le notifiche di Windows sono spente.<small>Attiva «Non disturbare».</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Cue e gli altri programmi che usano le luci sono chiusi.</span></label></li>
+  </ul>
+
+  <h2 id="spettacolo">Lo spettacolo</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>È aperto lo spettacolo di stasera.<small>Il nome è in alto a sinistra.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Il test di affidabilità non segnala problemi.<small>Impostazioni → Test. Prova tutta la sequenza senza accendere niente.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Il file è salvato.</span></label></li>
+  </ul>
+
+  <h2 id="luci">Le luci</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>La spina in alto a sinistra è verde.<small>Se non lo è: Connessioni → Cavo DMX → Collega il cavo.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Ogni luce si accende.<small>Show → Controllo luci.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>Le teste mobili guardano i punti giusti.</span></label></li>
+    <li><label><input type="checkbox" /><span>I gruppi e il Grand Master sono al massimo, o dove li vuoi.</span></label></li>
+    <li><label><input type="checkbox" /><span>Il buio e il ritorno funzionano.<small>Premi B due volte.</small></span></label></li>
+    <li><label><input type="checkbox" /><span>L'emergenza accende il palco.<small>Premi E due volte. Aspetta due secondi, poi di nuovo E due volte per tornare.</small></span></label></li>
+  </ul>
+
+  <h2 id="via">Pronti</h2>
+  <ul class="checks">
+    <li><label><input type="checkbox" /><span>Il telecomando dal telefono è spento, oppure sai chi lo usa.</span></label></li>
+    <li><label><input type="checkbox" /><span>Se usi un controller, è carico o ha il cavo, e l'hai provato.</span></label></li>
+    <li><label><input type="checkbox" /><span>Sei in <b>Show</b>, hai premuto <b>Dall'inizio</b> e nel riquadro ambra c'è la prima memoria.</span></label></li>
+    <li><label><input type="checkbox" /><span>I clic sono bloccati.<small>Lock, oppure Ctrl L.</small></span></label></li>
+  </ul>
+
+  <p>I passi sono spiegati in <a href="/app/granvelo/istruzioni/collegare-le-luci/">Collegare le luci vere</a> e in <a href="/app/granvelo/istruzioni/sera-dello-spettacolo/">La sera dello spettacolo</a>. Le spunte di questa pagina non vengono salvate.</p>
+
+  <script>
+    document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
+  </script>
+</Guide>

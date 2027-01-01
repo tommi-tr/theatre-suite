@@ -1,0 +1,64 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="collegare-le-luci">
+  <p>Il <b>DMX</b> è il segnale che dice a ogni luce quanto accendersi e di che colore. Esce dal computer con un cavo USB-DMX, arriva alla prima luce e prosegue con altri cavi da una luce all'altra.</p>
+
+  <h2 id="cavo">Collega il cavo</h2>
+  <ol class="steps">
+    <li>Inserisci il cavo USB-DMX nel computer e l'altro capo nella prima luce.<span>La prima volta Windows può impiegare un minuto a preparare il driver. Granvelo non installa niente.</span></li>
+    <li>In alto a sinistra premi <b>Connessioni</b>, poi scegli <b>Cavo DMX</b>.</li>
+    <li>Premi <b>Collega il cavo</b>.<span>Il riquadro diventa verde e dice «Le luci sono collegate». Da questo momento le luci vere seguono ciò che fai in Banco e in Show.</span></li>
+    <li>Premi <b>Avvia la prova</b>.<span>I canali si accendono uno alla volta a metà intensità: guarda se le luci rispondono. Poi ferma la prova con lo stesso pulsante.</span></li>
+  </ol>
+  <Shot name="cavo-collegato" alt="La pagina Connessioni con Cavo DMX aperto: il riquadro verde Le luci sono collegate, la prova dell'uscita, il tipo di cavo e i dispositivi trovati." />
+  <p>Da ogni pagina controlli il collegamento guardando la spina in alto a sinistra, accanto a <b>Connessioni</b>: è verde se le luci ricevono, grigia se non arriva niente, rossa se c'è un problema.</p>
+  <Shot name="cavo-simboli" alt="Il pulsante Connessioni con tre simboli: la spina verde, il telefono e il controller grigi." />
+  <div class="callout"><p>Un cavo serve un solo programma alla volta. Se è aperta Cue, o un altro programma di luci, chiudilo prima di collegare.</p></div>
+  <p>A casa, senza cavo, scegli <b>Lavora senza cavo</b>: funziona tutto, ma solo sul palco disegnato.</p>
+
+  <h2 id="indirizzi">Dai gli indirizzi</h2>
+  <p>Tutte le luci ricevono lo stesso segnale. L'<b>indirizzo DMX</b> dice a ognuna quale parte ascoltare, perciò deve essere uguale in due posti: dietro la luce, sul suo tastierino, e in Granvelo.</p>
+  <p>Una luce occupa tanti numeri quanti sono i suoi canali. Un PAR da 4 canali con indirizzo 1 usa i numeri da 1 a 4, quindi la luce seguente può partire dal 5.</p>
+  <p>Se le luci hanno già un indirizzo, scrivilo in Granvelo:</p>
+  <ol class="steps">
+    <li>Apri la pagina <b>DMX</b> (<kbd>Ctrl</kbd> <kbd>3</kbd>) e clicca su una luce.</li>
+    <li>A destra scrivi il numero in <b>Indirizzo DMX</b> e premi <kbd>Invio</kbd>.<span>Sotto leggi quali canali occupa.</span></li>
+  </ol>
+  <Shot name="dmx-indirizzo" alt="Il riquadro della luce 8, Controluce sinistra: indirizzo DMX 021, canali occupati da 21 a 27, e sotto i cursori di Prova questa luce." />
+  <p>Se invece parti da zero, fai numerare a Granvelo:</p>
+  <ol class="steps">
+    <li>Premi <b>Numera a clic</b>, lascia 1 come primo indirizzo e premi <b>Inizia</b>.</li>
+    <li>Clicca sulle luci nell'ordine in cui le collegherai.<span>Ognuna prende il primo numero dopo i canali della precedente.</span></li>
+    <li>Premi <b>Fatto</b> o <kbd>Esc</kbd>.<span>Ora riporta gli stessi numeri sui tastierini delle luci.</span></li>
+  </ol>
+  <Shot name="dmx-numera-barra" alt="La barra di Numera a clic: prossimo indirizzo 013, tre luci numerate, i pulsanti Annulla l'ultima e Fatto." />
+  <p>Un punto ambra sulla pagina <b>DMX</b>, in alto, avvisa che qualche luce è senza indirizzo o usa i canali di un'altra. Per trovarla apri <b>Mappa degli indirizzi</b>: i canali contesi sono in ambra.</p>
+  <Shot name="dmx-mappa" alt="La mappa dei 512 canali: ogni luce è una fila di caselle colorate con il suo numero, e sopra si legge nessun conflitto." />
+  <p>Le luci alogene collegate a un dimmer non hanno un indirizzo proprio: usa quello del dimmer, contando il numero della presa.</p>
+
+  <h2 id="prova">Prova ogni luce</h2>
+  <ol class="steps">
+    <li>Nella pagina <b>DMX</b> seleziona la luce e cerca <b>Prova questa luce</b>, a destra.</li>
+    <li>Premi <b>Tutto al massimo</b>, oppure alza un cursore.<span>Si accende solo quella luce, e le memorie non cambiano.</span></li>
+    <li>Premi <b>Fine prova</b>.<span>Il palco torna com'era.</span></li>
+  </ol>
+  <p>Se alzi il rosso e si accende il verde, l'ordine dei canali della tua luce è diverso. Lo trovi nel manuale della luce, e lo correggi qui sotto, in <b>Canali</b>, con le frecce accanto a ogni nome. Poi <b>Applica a tutte le luci di questo tipo</b> ripete la correzione sulle altre.</p>
+  <Shot name="dmx-canali" alt="L'elenco dei canali della luce 8: Main, Rosso, Verde, Blu, Bianco, Ambra e UV, con le frecce per spostarli e il pulsante Applica a tutte le luci di questo tipo." />
+  <p>Controlla anche che il numero di canali sia lo stesso. Molti fari a LED si possono impostare, per esempio, su 4 o su 7 canali.</p>
+
+  <h2 id="controllo">Controllale tutte in fila</h2>
+  <p>Il <b>Controllo luci</b> accende una luce alla volta. Lo apri con la lampadina in alto nella pagina <b>DMX</b>, oppure da <b>Show</b>.</p>
+  <ol class="steps">
+    <li>Premi <b>Inizia il controllo</b>.<span>Si accende la prima luce e tutte le altre si spengono.</span></li>
+    <li>Guarda il palco e premi <b>Funziona</b> o <b>Non va</b>.<span>Passa da solo alla luce seguente.</span></li>
+    <li>Alla fine premi <b>Fine</b> o <kbd>Esc</kbd>.<span>Le luci tornano com'erano, e quelle che non vanno restano segnate nell'elenco.</span></li>
+  </ol>
+  <Shot name="controllo" alt="Il Controllo luci sulla luce 1, Sala 1, con livello, colori e i pulsanti Funziona e Non va." />
+
+  <h2 id="insieme">Il disegno e il palco vanno insieme</h2>
+  <p>L'indirizzo unisce la luce disegnata a quella vera. Le memorie, invece, ricordano la luce e non il numero: se un faro si rompe e ne monti uno uguale con un altro indirizzo, cambi il numero qui e tutte le memorie restano giuste.</p>
+  <p>Granvelo comanda al massimo 512 canali, con un solo cavo. Se chiudi il programma o premi <b>Disconnetti</b>, le luci non vengono spente: prima fai <a href="/app/granvelo/istruzioni/sera-dello-spettacolo/#buio">buio</a>.</p>
+</Guide>

@@ -1,0 +1,58 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="prime-memorie">
+  <p>In una decina di minuti crei un'alba e una notte, poi passi dall'una all'altra con il GO. Non ti serve nessuna luce vera: guardi l'effetto sul palco disegnato.</p>
+
+  <h2 id="nuovo">Crea lo spettacolo</h2>
+  <ol class="steps">
+    <li>Apri Granvelo e scrivi il titolo sotto <b>Nuovo spettacolo</b>.<span>Le misure del palco vanno bene così: le correggerai quando vorrai.</span></li>
+    <li>Premi <b>Crea lo spettacolo</b>.<span>Si apre la pagina <b>Palco</b>, con il palco vuoto.</span></li>
+  </ol>
+  <Shot name="prime-nuovo" alt="Il riquadro Nuovo spettacolo: il titolo Antigone, le misure del palco e il pulsante Crea lo spettacolo." max={420} />
+
+  <h2 id="luci">Aggiungi quattro luci</h2>
+  <ol class="steps">
+    <li>Apri la pagina <b>Luci</b> (<kbd>Ctrl</kbd> <kbd>2</kbd>) e premi <b>Aggiungi la prima luce</b>.<span>Si apre l'elenco dei tipi di luce.</span></li>
+    <li>Scegli <b>PAR LED RGBW</b>.<span>È un faro a LED che fa i colori mescolando rosso, verde, blu e bianco.</span></li>
+    <li>In <b>Quante</b> metti 4, poi premi <b>Aggiungi 4 luci</b>.<span>Le vedi appese in alto, sul palco disegnato. Sono già selezionate tutte e quattro.</span></li>
+  </ol>
+  <Shot name="prime-aggiungi" alt="La finestra Aggiungi luci: è scelto PAR LED RGBW, quante 4, dove Una nuova americana." max={520} />
+
+  <h2 id="alba">Fai l'alba</h2>
+  <ol class="steps">
+    <li>Apri la pagina <b>Banco</b> (<kbd>Ctrl</kbd> <kbd>4</kbd>).<span>Ogni luce ha la sua scheda, con un cursore per colore. Sono tutti a zero, quindi il palco è al buio.</span></li>
+    <li>Se le luci non sono più selezionate, clicca sul nome della prima e poi sulle altre tenendo premuto <kbd>Ctrl</kbd>.<span>Le schede selezionate hanno il bordo colorato.</span></li>
+    <li>A destra, sotto <b>Colore</b>, clicca sul bianco caldo.<span>I cursori salgono da soli e sul palco disegnato le quattro luci si accendono.</span></li>
+    <li>Trascina un cursore in su o in giù.<span>Cambia anche nelle altre luci, perché sono selezionate insieme.</span></li>
+  </ol>
+  <Shot name="prime-cursori" alt="Il Banco: in alto il palco visto dal pubblico e dall'alto con quattro fasci caldi, in basso le schede delle quattro luci con i cursori alzati." />
+
+  <h2 id="salva">Salva le due memorie</h2>
+  <p>Una <b>memoria</b> è la fotografia delle luci in questo momento: quanto è accesa ognuna e di che colore.</p>
+  <ol class="steps">
+    <li>In alto a destra premi <b>Salva come nuova</b>, scrivi «Alba» e premi <b>Salva memoria</b>.<span>Compare più in basso, nell'elenco delle memorie, con il numero 1.</span></li>
+    <li>Ora clicca sul blu.<span>Il palco cambia colore, ma la memoria 1 resta com'era: leggi <b>modificata, non salvata</b>.</span></li>
+    <li>Premi di nuovo <b>Salva come nuova</b>, scrivi «Notte» e premi <b>Salva memoria</b>.<span>Adesso hai la memoria 1 e la 2.</span></li>
+  </ol>
+  <Shot name="prime-salva" alt="Il riquadro In scena con i campi Numero 1 e Nome Alba e il pulsante Salva memoria." />
+  <div class="callout"><p>Con <b>Salva</b> riscrivi la memoria in scena, con <b>Salva come nuova</b> ne crei un'altra e la prima non cambia.</p></div>
+
+  <h2 id="go">Dai il GO</h2>
+  <ol class="steps">
+    <li>Apri la pagina <b>Show</b> (<kbd>Ctrl</kbd> <kbd>6</kbd>) e premi <b>Dall'inizio</b>.<span>Nel riquadro ambra c'è «Alba»: è in standby, cioè partirà al prossimo GO.</span></li>
+    <li>Premi <kbd>Spazio</kbd> o il pulsante <b>GO</b>.<span>«Alba» passa nel riquadro verde e in ambra arriva «Notte».</span></li>
+    <li>Premi di nuovo <kbd>Spazio</kbd> o <b>GO</b>.<span>In tre secondi le luci passano dal bianco caldo al blu.</span></li>
+  </ol>
+  <Shot name="prime-go" alt="La striscia dello Show: Alba in onda nel riquadro verde, Notte pronta in quello ambra, in mezzo la scritta Crossfade 3 s." caption="Sullo schermo la memoria in standby è indicata con la parola PRONTA." />
+  <div class="callout callout--info callout--key">
+    <p><kbd>Spazio</kbd> o <b>GO</b> manda in scena la memoria del riquadro ambra, qualunque sia.</p>
+  </div>
+  <p>I tempi li hai decisi prima, quindi la sera devi scegliere solo il momento. E se un attore salta una scena, clicchi sulla memoria giusta: diventa ambra lei, e il GO resta lo stesso gesto.</p>
+
+  <h2 id="salva-file">Salva il lavoro</h2>
+  <p>Premi <kbd>Ctrl</kbd> <kbd>S</kbd>, oppure apri il menu <b>File</b> in alto e scegli <b>Salva</b>. Le memorie, le luci e il palco finiscono tutti nello stesso file.</p>
+  <p>Per guardare uno spettacolo già completo, nello stesso menu scegli <b>Apri lo spettacolo di prova</b>. È un'<i>Antigone</i> con quindici luci e nove memorie, e non tocca i tuoi file.</p>
+</Guide>
