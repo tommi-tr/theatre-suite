@@ -4,11 +4,11 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 
 ## Promemoria per l'utente
 - **Cue**: test globale in `docs/cue/COME_PROVARE.md`; per la prova vera di primario e secondario servono due PC Windows e un cavo Ethernet; il pedale (Arduino) è rimandato a una chat apposita.
-- **Sito (14)**: collegare il repository a Vercel con Root Directory `apps/site`; segreto `VERCEL_DEPLOY_HOOK` su GitHub; CNAME nel pannello DNS di `tomru.it` (Aruba?); scegliere il nome definitivo del sottodominio; dire se nel piè di pagina vuole il proprio nome come titolare. Leggere con il launcher davanti guide e descrizioni delle app (scritte dai documenti, non da una prova).
+- **Sito (14)**: segreto `VERCEL_DEPLOY_HOOK` su GitHub; CNAME nel pannello DNS di `tomru.it` (Aruba?); scegliere il nome definitivo del sottodominio; dire se nel piè di pagina vuole il proprio nome come titolare. Leggere con il launcher davanti guide e descrizioni delle app (scritte dai documenti, non da una prova).
 - **Impostazioni GitHub** (le scritture sono bloccate per Claude): Settings → Security: Secret protection (Secret scanning, Push protection) e Private vulnerability reporting; Off Agentic autofix e AI Scan. Settings → Actions → General → "Require approval for all outside collaborators". About ⚙ → Description: "Desktop apps for the theatre: sound cues, scripts, production, lighting, show control, projections. Windows and macOS."
 - **Prima installazione del launcher**: dai rilasci di `theatre-suite` (o dal sito, quando sarà aperto); **tutte le altre app si installano dal launcher**.
 - **Feedback** = issue pubbliche su `theatre-suite`. **Mai dati veri nel repository pubblico** (messaggi, rubriche, copioni, foto).
-- **Istruzioni del progetto (Progetto Claude)**: incollare di nuovo `docs/suite/istruzioni-progetto-claude-ai.md` (cambiate il 29 e il 30/12: GitHub lo gestisce Claude, Cantinella messa da parte).
+- **Istruzioni del progetto (Progetto Claude)**: incollare di nuovo `docs/suite/istruzioni-progetto-claude-ai.md` (cambiate l'ultima volta il 01/01/2027: si pubblica solo su richiesta).
 - Installer non firmati: "Windows ha protetto il PC" → Ulteriori informazioni → Esegui comunque (spiegato sul sito, in guida e in una finestra sulla home).
 
 ## Problemi aperti
@@ -17,8 +17,6 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Cue, rimandati** (13): pedale Arduino, telefoni dei camerini, PDF con le note, spegnimento dei proiettori dalla rete (PJLink).
 - Bardo: possibile anomalia tra due pagine con battuta vuota (non riprodotta). Diaframma: VLC solo con scorciatoie predefinite; MP3/AAC ~15 ms; linea del pallino sopra "USCITE".
 - **Dal controllo trasversale** (11): menu condiviso in `packages/ui`, icone import/export, contrasto dei testi tenui, componenti condivisi per chip / stati vuoti, `closeLabel` tradotto ovunque.
-- **Porte di sviluppo**: elenco in `00_indice_e_stato.md`; prossima libera 1428.
-- **Nomi di file**: mai due file che differiscono solo per le maiuscole.
 - Da decidere: firma digitale (Windows) e iscrizione Apple (99 $ l'anno: toglierebbe "Apri comunque" e le richieste ripetute dei permessi), licenza (per ora nessuna: tutti i diritti riservati).
 - **Loghi ripetuti nel sito** (`apps/site/src/lib/apps.ts`): se un logo cambia in 02, cambiarlo anche lì. **Testi del sito in due lingue**: ogni testo nuovo va scritto in italiano e in inglese (14).
 
@@ -26,8 +24,8 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 1. Launcher a 0.4.2 o successivo **verificato installato** (i 0.3.x leggono ancora `theatre-suite-releases`).
 2. Cancellare il repository `tommi-tr/theatre-suite-releases` (Settings → Danger zone).
 3. Cancellare il secret `RELEASES_TOKEN` e **revocare il token personale** (profilo → Settings → Developer settings → Personal access tokens).
-5. Numerazione 1.0: decidere quali app salgono; versione in `package.json`, `Cargo.toml`, `tauri.conf.json`, `Cargo.lock`. Il formato dei file diventa la versione 1 pubblica; `HIDDEN = false` nel sito.
-6. **Email di contatto** (deciso dall'utente il 30/12: si fa alla release pubblica, prima di `HIDDEN = false`): creare un indirizzo apposta, non quello personale, e metterlo in `apps/site/src/views/Privacy.astro`, in italiano e in inglese, accanto al nome del responsabile dei dati.
+4. Numerazione 1.0: decidere quali app salgono; versione in `package.json`, `Cargo.toml`, `tauri.conf.json`, `Cargo.lock`. Il formato dei file diventa la versione 1 pubblica; `HIDDEN = false` nel sito.
+5. **Email di contatto** (deciso dall'utente il 30/12: si fa alla release pubblica, prima di `HIDDEN = false`): creare un indirizzo apposta, non quello personale, e metterlo in `apps/site/src/views/Privacy.astro`, in italiano e in inglese, accanto al nome del responsabile dei dati.
 
 ## Come provare (lista rapida)
 - **Granvelo**: `docs/granvelo/12_granvelo_avanzamento.md`, "Come provare la 0.6.0"; prova del cavo in `10_granvelo.md`. Anteprima del design: https://claude.ai/artifact/SKcCiWaAjvocz6wt9EEmiN
@@ -36,7 +34,6 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Giro del 16/11**: in ogni app logo + `Spettacolo / file` è il pulsante "Torna al launcher" (anche Ctrl+Maiusc+L); "Modifiche non salvate" con Annulla · Non salvare · Salva. Dettaglio in 11.
 - Launcher: 07. Diaframma e Bardo: 05 e 08.
 - **Sito**: anteprima di stile (iniziale) https://claude.ai/artifact/MdpVAvZuwTgzdByFessu2G; il sito vero in locale: `pnpm --filter site build` e `preview`, http://localhost:1426/ (italiano) e `/en/`; online, nell'anteprima di Vercel una volta collegato il progetto.
-- **Sito online senza download** (dopo l'unione della PR del sito 0.5.2): Vercel → importare la repo con Root Directory `apps/site`; poi dominio e record DNS (Aruba). Per riaccendere i download: `DOWNLOADS_ENABLED = true` in `apps/site/src/config.ts`. Dettaglio in `docs/site/14_sito.md`.
 - **Prove di dicembre (12/12)**: su Windows reale provare "Aggiorna tutto" del launcher con due app da aggiornare, il trascinamento dei GO sul copione in Cue.
 - **Diaframma 0.3.3 su Windows (14/12)**: in Prove spostare Spotify, Chrome e il lettore interno su un'altra uscita, dall'elenco Uscita e trascinando il pallino, e controllare che restino lì; chiudere Diaframma e controllare che tornino com'erano.
 - **Revisione del 18/12** (dopo i rilasci): reinstallare l'estensione Chrome di Diaframma (0.2.0, nuova porta); provare su Windows l'installazione di un'app dal launcher e, con due PC, l'abbinamento di Cue (anche sbagliando il codice 5 volte); il telefono di Diaframma e di Granvelo (nuovo server interno).
@@ -57,3 +54,4 @@ Lista viva: ogni voce su **una riga**, si aggiunge in fondo alla sezione e si ca
 - **Estensione Chrome (1/1/2027)**: la guida del sito (`/app/diaframma/estensione-chrome/`) non è mai stata seguita su un computer vero: provarla.
 - **Schermate del sito (1/1/2027)**: nelle pagine inglesi di Video, Cue e Granvelo nomi e testi di esempio restano in italiano (servono demo nella lingua scelta). Rifare le schermate dopo le Beta di Granvelo e Cue e a ogni cambio di interfaccia.
 - **Demo con Antigone**: al rilascio alzare la versione di Bardo, Video, Granvelo e Cue (non ancora fatto). Bardo e Video si possono pubblicare subito, appena Tommaso dice "pubblica".
+- **Launcher 0.7.2 (30/12)**: Beta per Windows nel launcher, in attesa della tua prova; se va bene si dice a Claude di renderla stabile.
