@@ -4,7 +4,7 @@
  * empty ones as they are: that way the guides written at the same time do not clash.
  */
 
-// export { default as bardo } from "./bardo";
+export { default as bardo } from "./bardo";
 
 export { default as cue } from "./cue";
 

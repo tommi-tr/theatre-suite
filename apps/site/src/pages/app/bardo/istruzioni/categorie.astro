@@ -1,0 +1,43 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="categorie">
+  <p>Un'anfora che si rompe in scena va trovata prima delle prove. Se nel testo segni la parola «anfora» come oggetto, Bardo la mette nell'elenco degli oggetti e sa in quali scene serve.</p>
+  <p>Le <b>categorie</b> sono sei: personaggio, oggetto, scenografia, costume, luce e suono.</p>
+  <Shot name="segnare-categorie" alt="I pulsanti delle categorie: Personaggio, Oggetto, Scenografia, Costume, Luce, Suono e Altro." max={320} />
+
+  <h2 id="segna">Segna una parola</h2>
+  <ol class="steps">
+    <li>Nel testo seleziona la parola trascinando il mouse, per esempio <b>velo</b>.<span>Prendi solo la parola, senza l'articolo: negli elenchi comparirà così come l'hai selezionata.</span></li>
+    <li>In alto clicca sulla categoria, qui <b>Costume</b>.<span>Sotto la parola compaiono dei puntini. Li vedi solo tu: non si stampano.</span></li>
+    <li>Se la parola c'è anche altrove, in basso compare un avviso. Clicca su <b>Segnale tutte</b>.<span>Vengono segnate anche le altre.</span></li>
+  </ol>
+  <Shot name="segnare-tutte" alt="L'avviso: velo ora è Costume. Compare altre 1 volte. Accanto, il pulsante Segnale tutte." max={520} />
+  <p>Con la tastiera premi <kbd>Ctrl</kbd> e un numero da <kbd>1</kbd> a <kbd>6</kbd>, nell'ordine dei pulsanti: <kbd>Ctrl</kbd> <kbd>2</kbd> è un oggetto, <kbd>Ctrl</kbd> <kbd>4</kbd> un costume.</p>
+  <div class="callout"><p>L'avviso non conta le parole che hanno l'apostrofo davanti, come «l'anfora». Cercale con <b>Trova</b>, o <kbd>Ctrl</kbd> <kbd>F</kbd>, e segnale una per una.</p></div>
+
+  <h2 id="scrivendo">Segna mentre scrivi</h2>
+  <p>Quando una parola è già stata segnata, Bardo la riconosce: scrivi le prime lettere e te la propone. Premi <kbd>Tab</kbd> o clicca sulla proposta, e la parola si completa già segnata.</p>
+  <Shot name="segnare-suggerimento" alt="In una didascalia è scritto vecchia anf, e sotto Bardo propone anfora, con l'etichetta Oggetto." />
+  <p>La proposta non compare nelle prime quattro parole di una riga nuova, perché lì Bardo aspetta il nome di un personaggio.</p>
+
+  <h2 id="togli">Togli il segno</h2>
+  <p>Clicca sulla parola e premi <kbd>Ctrl</kbd> <kbd>0</kbd>, oppure usa il tasto destro e scegli <b>Togli segno</b>. La parola resta nel testo, ma sparisce dagli elenchi. Succede lo stesso se cancelli la frase, quindi l'elenco degli oggetti non contiene mai cose che in scena non servono più.</p>
+
+  <h2 id="maiuscolo">Perché gli oggetti diventano maiuscoli</h2>
+  <p>Quando segni un oggetto, nel copione si legge in maiuscolo: «prende l'ANFORA». Così chi prepara la scena lo trova scorrendo la pagina. Se non ti piace, in <b>Formatta</b> cerca <b>Categorie nel testo</b> a sinistra, clicca su <b>Oggetto</b> e cambia <b>Lettere</b>.</p>
+
+  <h2 id="reparto">Prepara la copia per un reparto</h2>
+  <p>A chi cura gli oggetti non servono le battute evidenziate, ma gli oggetti.</p>
+  <ol class="steps">
+    <li>In alto clicca su <b>Invia</b>, poi su <b>Copia per un reparto</b>.</li>
+    <li>Scegli la categoria, per esempio <b>Oggetto</b>.<span>Nell'anteprima si evidenziano tutti gli oggetti segnati.</span></li>
+    <li>Clicca su <b>Salva PDF</b>.</li>
+  </ol>
+  <p>Ogni copia ha una sola categoria. Se una persona segue luci e suoni, le servono due PDF. Conviene prepararli quando il testo è definitivo, perché una battuta cambiata può spostare anche una luce.</p>
+
+  <h2 id="nuove">Aggiungi una categoria tua</h2>
+  <p>Se ti servono, per esempio, le proiezioni, clicca su <b>Altro</b>, scrivi il nome e aggiungila. Da quel momento funziona come le altre. In <b>Altro → Gestisci categorie…</b> vedi tutte le parole segnate e le scene in cui compaiono, e puoi correggerle.</p>
+</Guide>

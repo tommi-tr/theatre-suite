@@ -1,0 +1,36 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="elenchi">
+  <p>Bardo può scrivere da solo il sommario, l'elenco degli oggetti e la tabella di chi è in scena. Li ricava dal testo: se sposti una scena o togli un oggetto, si correggono.</p>
+  <Shot name="elenchi-indice" alt="L'indice degli oggetti: anfora, corona e pugnale, ognuno con le scene e le pagine in cui compare." caption="I.1 vuol dire atto primo, scena prima." />
+
+  <h2 id="inserisci">Inserisci un elenco</h2>
+  <ol class="steps">
+    <li>Clicca nel punto del copione in cui lo vuoi, per esempio alla fine dell'ultima riga.</li>
+    <li>In alto clicca su <b>Elenco</b>.<span>Si apre la finestra <b>Elenco automatico</b>.</span></li>
+    <li>In <b>Parti da</b> scegli quello che ti serve, per esempio <b>Indice degli oggetti</b>.<span>A destra vedi come verrà.</span></li>
+    <li>Clicca su <b>Inserisci nel copione</b>.</li>
+  </ol>
+  <p>L'indice degli oggetti contiene solo le parole che <a href="/app/bardo/istruzioni/categorie/#segna">hai segnato come oggetto</a>. Se è vuoto, non ne hai ancora segnata nessuna.</p>
+
+  <h2 id="quali">Quale ti serve</h2>
+  <dl class="defs">
+    <div><dt>Sommario</dt><dd>Atti e scene con la pagina. Utile all'inizio di un testo lungo.</dd></div>
+    <div><dt>Indice degli oggetti</dt><dd>Per chi deve trovarli e metterli al loro posto.</dd></div>
+    <div><dt>Luci per scena</dt><dd>Le luci segnate nel testo, divise per scena.</dd></div>
+    <div><dt>Presenze per scena</dt><dd>Una tabella con un punto dove il personaggio è in scena.</dd></div>
+    <div><dt>Elenco dei personaggi</dt><dd>Un secondo elenco, oltre a quello che c'è già dopo il frontespizio.</dd></div>
+  </dl>
+
+  <h2 id="presenze">Usa la tabella per organizzare le prove</h2>
+  <p>La tabella delle presenze ti dice chi convocare. Nell'esempio, per provare la scena I.1 bastano due attrici, quindi gli altri possono arrivare più tardi.</p>
+  <p>Per inserirla clicca su <b>Tabella</b> e scegli <b>Presenze per scena</b>.</p>
+  <Shot name="elenchi-presenze" alt="La finestra Elenco automatico con la tabella Presenze per scena: una riga per personaggio, una colonna per scena, un punto dove il personaggio è presente." max={760} />
+  <p>Un personaggio risulta presente se parla o se è segnato in una didascalia. Se sta in scena in silenzio e nessuna didascalia lo nomina, <a href="/app/bardo/istruzioni/atti-e-scene/#luogo">aggiungilo nella finestra della scena</a>.</p>
+
+  <h2 id="modifica">Cambia o elimina un elenco</h2>
+  <p>Non puoi scrivere dentro un elenco automatico, perché lo riscrive Bardo. Cliccaci sopra: si riapre la finestra, dove cambi il titolo, l'ordine e ciò che compare accanto a ogni voce. Per toglierlo clicca su <b>Elimina elenco</b>. Le parole segnate nel testo restano.</p>
+</Guide>

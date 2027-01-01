@@ -1,0 +1,38 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="personaggi">
+  <p>Ogni nome che scrivi davanti a una battuta entra da solo nella pagina dei personaggi. Da lì puoi descriverlo e cambiargli nome in tutto il copione.</p>
+
+  <h2 id="descrivi">Descrivi i personaggi</h2>
+  <ol class="steps">
+    <li>Nell'elenco a sinistra clicca su <b>Personaggi</b>, poi clicca sull'elenco nella pagina.<span>Si apre la finestra <b>Personaggi</b>.</span></li>
+    <li>Clicca sul nome di un personaggio, per esempio <b>Creonte</b>.<span>Sotto si aprono le sue caselle.</span></li>
+    <li>In <b>Descrizione breve</b> scrivi <i>re di Tebe</i>.<span>Nel copione leggi «Creonte, re di Tebe».</span></li>
+    <li>Clicca su <b>Fatto</b>.</li>
+  </ol>
+  <Shot name="personaggi-scheda" alt="La finestra Personaggi con Creonte aperto: nome, descrizione breve, nome nelle battute, descrizione lunga, interpretato da. Accanto a ogni personaggio c'è il numero di battute." max={620} />
+  <p>In alto, <b>Nel copione mostra</b> decide se stampare solo i nomi, la descrizione breve o quella lunga. Con <b>Ordine</b> li metti in ordine alfabetico, di entrata in scena, oppure a mano con le freccette accanto ai nomi.</p>
+
+  <h2 id="rinomina">Cambia nome a un personaggio</h2>
+  <p>Nella stessa finestra correggi la casella <b>Nome</b>. Cambia l'elenco, cambia davanti a tutte le sue battute e cambia nelle didascalie in cui il nome è segnato, cioè ha i puntini sotto.</p>
+  <div class="callout callout--info callout--key"><p>Se nelle battute qualcuno pronuncia quel nome, lì non cambia: per Bardo è una parola come le altre. Cercala con <b>Sostituisci</b>, in alto, oppure con <kbd>Ctrl</kbd> <kbd>H</kbd>.</p></div>
+
+  <h2 id="nome-corto">Scrivi un nome più corto davanti alle battute</h2>
+  <p>Se il personaggio si chiama «Creonte, re di Tebe» ma davanti alle battute vuoi solo «Creonte», lascia in <b>Nome</b> quello completo e scrivi quello corto in <b>Nome nelle battute</b>. Gli elenchi useranno il nome completo.</p>
+
+  <h2 id="elimina">Elimina un personaggio</h2>
+  <p>Apri il personaggio e clicca su <b>Elimina</b>. Il testo delle sue battute non si perde: diventa didascalia. Se vuoi darle a un altro, prima clicca sul nome davanti a ogni battuta e scegli chi la dice, poi elimina.</p>
+
+  <h2 id="cast">Scrivi chi interpreta chi</h2>
+  <ol class="steps">
+    <li>Nell'elenco a sinistra clicca su <b>Cast e troupe</b>, poi clicca sull'elenco nella pagina.<span>Si apre la finestra <b>Cast e troupe</b>.</span></li>
+    <li>In <b>Interpreti</b> scrivi il nome dell'attore accanto al personaggio.</li>
+    <li>In alto scrivi regia, luci e gli altri ruoli.<span>Se ne manca uno, clicca su <b>Aggiungi un ruolo</b>.</span></li>
+    <li>Clicca su <b>Fatto</b>.</li>
+  </ol>
+  <Shot name="personaggi-cast" alt="La finestra Cast e troupe: in alto regia, luci e audio con i nomi, sotto ogni personaggio con il suo interprete." max={600} />
+  <p>Gli interpreti compaiono anche in <a href="/app/bardo/istruzioni/copie-per-gli-attori/#attore">Invia</a>, accanto al personaggio: quando prepari le copie vedi subito a chi va ognuna.</p>
+</Guide>

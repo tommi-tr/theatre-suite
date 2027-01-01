@@ -1,0 +1,50 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="copione-esistente">
+  <p>Se il copione è già scritto in Word o in un file di testo, Bardo lo legge e riconosce da solo atti, scene, personaggi, battute e didascalie. Il file originale non viene toccato.</p>
+
+  <h2 id="importa">Importa il file</h2>
+  <ol class="steps">
+    <li>Apri <b>File</b> in alto e clicca su <b>Importa da Word o testo…</b></li>
+    <li>Clicca su <b>Scegli un file…</b> e prendi il tuo copione.<span>Bardo ti dice quante cose ha riconosciuto.</span></li>
+    <li>Controlla i numeri, soprattutto quello dei personaggi.<span>Se sono molti più del previsto, Bardo ha preso per nomi delle parole che non lo sono. Se sono zero, non ha capito come sono scritti i nomi.</span></li>
+    <li>Clicca su <b>Apri in Bardo</b>.<span>Il copione si apre già impaginato.</span></li>
+    <li>Salva con <kbd>Ctrl</kbd> <kbd>S</kbd>, oppure con <b>File → Salva</b>.<span>Nasce il file di Bardo, separato da quello di Word.</span></li>
+  </ol>
+  <Shot name="importa-riepilogo" alt="Il riepilogo dell'importazione: titolo, personaggi, atti, scene, battute, didascalie e altri paragrafi, ognuno con il suo numero." max={560} />
+
+  <h2 id="riconosce">Che cosa riconosce</h2>
+  <p>I nomi dei personaggi devono essere all'inizio della riga, sempre scritti allo stesso modo. Questi vanno bene:</p>
+  <dl class="defs">
+    <div><dt>Nome e due punti</dt><dd>ANTIGONE: Solleverai con me quel morto?</dd></div>
+    <div><dt>Nome da solo in maiuscolo</dt><dd>ANTIGONE, e la battuta nella riga sotto.</dd></div>
+    <div><dt>Atti e scene</dt><dd>«ATTO PRIMO», «Scena II» su una riga a sé.</dd></div>
+    <div><dt>Didascalie</dt><dd>Tra parentesi o in corsivo.</dd></div>
+  </dl>
+  <p>Il file deve finire in <b>.docx</b> o <b>.txt</b>. Bardo non legge i PDF e i vecchi file <b>.doc</b>: aprili in Word, se ci riesce, e salvali come <b>.docx</b>.</p>
+
+  <h2 id="sistema">Sistema ciò che non ha riconosciuto</h2>
+  <p>Nel riepilogo, <b>Altri paragrafi</b> sono le righe che Bardo non ha capito. Il testo c'è tutto, ma quelle righe non sono né battute né didascalie. Per metterle a posto:</p>
+  <ol class="steps">
+    <li>Clicca sulla riga.</li>
+    <li>In alto clicca su <b>Battuta</b>.<span>Bardo ti chiede chi parla.</span></li>
+    <li>Scegli il personaggio.<span>Il suo nome compare a sinistra della battuta.</span></li>
+  </ol>
+  <Shot name="importa-chi-parla" alt="Sotto una riga senza nome, Bardo chiede Chi parla? e propone Antigone, Ismene e Creonte." />
+  <p>Il riepilogo nomina il tasto <kbd>Tab</kbd>, ma su queste righe non funziona: usa il pulsante.</p>
+  <p>Se invece la riga è una didascalia, clicca su <b>Didascalia</b> o premi <kbd>Ctrl</kbd> <kbd>D</kbd>.</p>
+  <p>Se un nome è scritto in due modi, per esempio «CREONTE» e «CREONTE RE», Bardo ne fa due personaggi. Correggi il nome nel file di partenza e importalo di nuovo: fai prima che a sistemare le battute una per una.</p>
+
+  <h2 id="incolla">Aggiungi un pezzo di testo</h2>
+  <p>Se ti arriva una scena nuova per e-mail, non serve un file.</p>
+  <ol class="steps">
+    <li>Copia il testo.</li>
+    <li>In Bardo clicca su una riga vuota, nel punto in cui va messo.</li>
+    <li>Premi <kbd>Ctrl</kbd> <kbd>V</kbd>.<span>Nomi, battute e didascalie vengono riconosciuti come nell'importazione.</span></li>
+  </ol>
+  <div class="callout"><p>Per incollare delle battute usa la tastiera. Con il pulsante <b>Incolla</b> il testo arriva lo stesso, ma tutte le righe diventano didascalie.</p></div>
+  <p>Se invece vuoi il testo così com'è, per esempio dentro una battuta che esiste già, premi <kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>V</kbd> oppure clicca con il tasto destro e scegli <b>Incolla solo testo</b>.</p>
+</Guide>
