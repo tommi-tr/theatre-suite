@@ -15,7 +15,7 @@ Approvati da Tommaso il 1/1/2027. Le regole di scrittura sono in `docs/site/16_s
 
 ## I capitoli
 1. **Che cosa fa Diaframma**: una schermata e, in poche righe con i link, a che cosa servono Spettacolo, Prove, Console, telefono ed estensione Chrome. Chi legge non deve chiedersi più avanti che cosa siano.
-2. **I primi tre suoni**: caricarli, dare il GO, fermare tutto (idea 1).
+2. **Le prime tracce**: caricarle, dare il GO, fermare tutto (idea 1).
 3. **Mettere in ordine la scaletta**: aggiungere, spostare, saltare una traccia.
 4. **Far entrare e uscire la musica**: sfumare, incrociare, attaccare (idea 2).
 5. **Salvare e cambiare computer** (idea 3).

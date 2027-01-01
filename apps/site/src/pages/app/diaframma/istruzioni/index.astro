@@ -2,7 +2,7 @@
 import Base from "../../../../layouts/Base.astro";
 import AppLogo from "../../../../components/AppLogo.astro";
 import { APPS } from "../../../../lib/apps";
-import { CHROME_PATH, ISSUES_URL } from "../../../../config";
+import { CHROME_PATH } from "../../../../config";
 import { CHAPTERS, EXTRAS, GUIDE_PATH, chapterPath } from "../../../../guide/diaframma";
 
 const app = APPS.find((a) => a.slug === "diaframma")!;
@@ -16,7 +16,7 @@ const app = APPS.find((a) => a.slug === "diaframma")!;
         <AppLogo app={app} size={56} />
         <h1 class="title">Guida di Diaframma</h1>
       </div>
-      <p class="lead">Se è la prima volta, leggi i primi quattro capitoli nell'ordine: sono quelli che servono per uno spettacolo semplice. Gli altri aprili quando ti servono.</p>
+      <p class="lead">I primi quattro capitoli sono quelli che servono per andare subito in scena, con gli altri sblocchi tutte le potenzialità di Diaframma.</p>
     </div>
     <ol class="chapters">
       {CHAPTERS.map((c) => <li><a href={chapterPath(c.slug)}><b>{c.title}</b><span>{c.text}</span></a></li>)}
@@ -27,7 +27,6 @@ const app = APPS.find((a) => a.slug === "diaframma")!;
         {EXTRAS.map((c) => <li><a href={chapterPath(c.slug)}><b>{c.title}</b><span>{c.text}</span></a></li>)}
         <li><a href={CHROME_PATH}><b>Estensione per Chrome</b><span>Comandi ogni scheda di Chrome separatamente.</span></a></li>
       </ul>
-      <p class="chapters__note">I passi sono stati seguiti nell'interfaccia vera di Diaframma 0.4.0 per Windows, ma senza casse, telefono e Spotify collegati. Queste prove sono in corso: se qualcosa non corrisponde, <a href={ISSUES_URL}>segnalalo</a>.</p>
     </section>
   </div>
 </Base>

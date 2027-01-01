@@ -14,6 +14,41 @@ Gente di teatro amatoriale: appassionati, esperti e no. Due letture diverse, da 
 - **Solo sul sito**, in `/app/<app>/istruzioni/`. Nessuna copia dentro le app: sarebbe un secondo testo da aggiornare.
 - Un pulsante nel launcher e nelle app, e il tasto F1, apriranno la guida sul sito (`docs/da-fare.md`).
 
+## Come corregge Tommaso
+**Leggi questa sezione prima di scrivere e rileggi il testo contro di essa prima di consegnare.** Viene dalle sue correzioni alla guida di Diaframma (1/1/2027). Una correzione fatta su una pagina vale per **tutte le pagine e per tutte le guide**: applicala ovunque senza aspettare che la ripeta.
+
+1. **Come lo diresti a voce.** Le frasi si legano con i connettori (perché, così, quando, ovvero, ma). Tre frasi una dopo l'altra costringono chi legge a fare da sé i collegamenti.
+2. **Ogni frase ha il suo verbo** e si capisce da sola.
+3. **Dire che cosa sono le cose.** Un nome sottolineato non basta: «Leggi la pagina …».
+4. **Concreto e letterale.** Niente metafore e niente parole da bambini: il termine giusto ("forma d'onda"), spiegato se serve.
+5. **Solo ciò che serve a chi legge.** Quante tracce ha l'esempio, che cosa ho usato io, come ho verificato: sono cose mie.
+6. **Esempi di vita vera**, non definizioni: «anche YouTube aperto sul browser», «anche senza stare in regia».
+7. **Ciò che serve spesso si deve vedere**: il tasto per fermare la musica sta in un riquadro, non in fondo a un elenco.
+8. **Prima di una funzione, che cosa vuol dire e perché serve** (vale per "Blocca" e per ogni parola dell'app).
+9. **Mouse e tastiera, sempre insieme.** Accanto a ogni scorciatoia, il pulsante; se il pulsante non c'è, «con la tastiera».
+10. **Se parli di un pulsante, fallo vedere**, soprattutto quando è un'icona senza nome.
+
+| Scritto da Claude | Come lo vuole Tommaso |
+|---|---|
+| La sera della replica. | Per la sera della replica. |
+| Comincia da *I primi tre suoni*. | Leggi la pagina *Le prime tracce*. |
+| I suoni sono in ordine e li fai partire con il GO. | I suoni sono pronti per la messa in scena e li fai partire in ordine con il GO. |
+| Ogni riga è una traccia: un file audio con le istruzioni su come parte e come finisce. | Ogni riga è una traccia, ovvero un file audio e le sue istruzioni per la riproduzione. |
+| Dai il GO | Dare il GO significa fare play |
+| Aspetta qualche secondo e premi di nuovo Spazio. | Quando vuoi cambiare traccia premi di nuovo Spazio. |
+| Il disegno del suono | La forma d'onda |
+| Controlla la scaletta senza sentirla | Controlla la scaletta, ma in silenzio |
+| Diaframma tiene sveglio il computer. | Diaframma impedisce al computer di andare in sospensione e allo schermo di spegnersi. |
+| Premi P. Per ripartire premi Spazio. | Premi P. Per ripartire premi P o Spazio. |
+| Un secondo clic le spegne. | Un secondo clic su quei pulsanti toglie le scelte. |
+
+## Forma delle pagine
+- **Sottotitolo = la frase dell'indice**, che dice che cosa si impara, né più né meno. Lo mette l'impaginazione da `guide/<app>.ts`: nelle pagine non si scrive.
+- La pagina iniziale della guida dice che i primi capitoli bastano per andare in scena e che gli altri sbloccano tutto il resto.
+- In fondo: **Pagina precedente** e **Pagina successiva** (mai "Prima" e "Dopo").
+- Le immagini **non si aprono al clic**, e non si spiega come ingrandirle.
+- Niente avvisi in fondo su che cosa è stato provato: le prove stanno in `docs/da-fare.md`.
+
 ## Struttura
 - **Capitoli per compiti**, non per schermate né per funzioni: il titolo dice che cosa vuole fare la persona.
 - **Dall'essenziale all'approfondito, senza livelli visibili**: niente "base" e "avanzato", niente "puoi fermarti qui". Chi si ferma dopo i primi capitoli sa già andare in scena; chi arriva in fondo conosce tutto.
@@ -39,6 +74,7 @@ Si deve sempre capire che cosa produce che cosa: **faccio questo → succede que
 
 ## Schermate
 - Servono, e si prendono da `/?demo` dell'app, mai da spettacoli veri.
+- Nomi dei pulsanti presi dal dizionario italiano dell'app, non tradotti a memoria: alcuni restano in inglese (Stop all), altri no (Riprendi tutto).
 - Ritagliate sul punto di cui si parla, accanto al passo; una intera solo per orientarsi nel primo capitolo.
 - Se aiuta, due affiancate: prima e dopo l'azione.
 - Il passo si deve capire anche senza immagine: testo alternativo sempre, e nessuna informazione solo nell'immagine.
@@ -46,12 +82,12 @@ Si deve sempre capire che cosa produce che cosa: **faccio questo → succede que
 
 ## Scrittura
 - **Tono**: un collega esperto seduto accanto in regia. Dà del tu, calmo e concreto. Niente pubblicità; mai "semplicemente", "basta", "ovviamente".
-- Frasi corte. Prima la risposta, poi il perché. I dettagli tecnici in fondo alla voce.
+- Frasi brevi ma collegate (vedi "Come corregge Tommaso"). Prima la risposta, poi il perché. I dettagli tecnici in fondo alla voce.
 - **Una parola per ogni cosa**, la stessa dell'app, spiegata in mezza riga la prima volta. I pulsanti con il nome esatto, in grassetto.
 - **"Standby"** è ciò che parte al prossimo GO, in tutta la suite.
 - Ogni voce sta in piedi da sola: niente "come visto sopra", ma un link.
 - Avvisi prima del passo rischioso, e solo se si può perdere lavoro o rovinare una serata.
-- Si dicono anche i limiti: che cosa l'app non fa e che cosa non è stato provato.
+- Si dicono anche i limiti: che cosa l'app non fa.
 - Gli esempi vengono da un solo spettacolo: *Antigone*.
 - Italiano e inglese. Prima si approva l'italiano, poi si traduce.
 
@@ -59,7 +95,9 @@ Si deve sempre capire che cosa produce che cosa: **faccio questo → succede que
 1. Idee chiave e indice, approvati da Tommaso.
 2. Due capitoli di prova con schermate, in anteprima: si aggiustano tono e aspetto lì.
 3. Il resto.
-4. **Ogni passo si segue nell'app** prima di scriverlo. Ciò che qui non si può provare (suono, luci, proiettori, telefono) si elenca in `docs/da-fare.md` per Tommaso.
+4. Tommaso legge e corregge a gruppi di pagine. Le correzioni si applicano anche alle pagine che non ha ancora letto, e le regole nuove si scrivono qui nella stessa consegna.
+5. Se dice che l'app dovrebbe comportarsi in un altro modo, la guida descrive quello e la modifica all'app va in `docs/da-fare.md`, avvisandolo che per ora non coincidono.
+6. **Ogni passo si segue nell'app** prima di scriverlo. Ciò che qui non si può provare (suono, luci, proiettori, telefono) si elenca in `docs/da-fare.md` per Tommaso.
 
 ## È riuscita quando
 Una persona della compagnia che non conosce l'app segue i primi capitoli senza chiedere nulla, e trova la risposta a un dubbio in meno di un minuto.

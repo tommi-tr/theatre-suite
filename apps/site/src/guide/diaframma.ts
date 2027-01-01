@@ -13,7 +13,7 @@ export interface Chapter {
 
 export const CHAPTERS: Chapter[] = [
   { slug: "che-cosa-fa", title: "Che cosa fa Diaframma", text: "Le tre modalità, il telefono e Chrome in una pagina." },
-  { slug: "primi-suoni", title: "I primi tre suoni", text: "Carichi tre file, dai il GO e fermi tutto." },
+  { slug: "primi-suoni", title: "Le prime tracce", text: "Carichi i file, dai il GO e fermi tutto." },
   { slug: "scaletta", title: "Mettere in ordine la scaletta", text: "Aggiungi, sposti e salti le tracce." },
   { slug: "entrate-e-uscite", title: "Far entrare e uscire la musica", text: "Sfumi, incroci e attacchi un suono all'altro." },
   { slug: "salvare", title: "Salvare e cambiare computer", text: "Porti lo spettacolo altrove senza perdere i suoni." },

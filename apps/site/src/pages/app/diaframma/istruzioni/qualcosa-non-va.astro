@@ -3,7 +3,7 @@ import Guide from "../../../../layouts/Guide.astro";
 ---
 
 <Guide slug="qualcosa-non-va">
-  <p class="guide__lead">Cerca ciò che vedi o senti. Prima trovi il rimedio, poi il motivo.</p>
+  <p>Cerca ciò che vedi o senti. Prima trovi il rimedio, poi il motivo.</p>
 
   <ul class="symptoms" data-pagefind-ignore>
     <li><a href="#niente">Non si sente niente</a></li>
@@ -26,14 +26,14 @@ import Guide from "../../../../layouts/Guide.astro";
   <p>Guarda in alto il riquadro della traccia in onda.</p>
   <ul class="points">
     <li><b>Il tempo scorre:</b> Diaframma sta suonando. Controlla che le casse siano accese, poi l'elenco <b>Uscita</b>, il volume sotto il pulsante GO e quello di Windows.</li>
-    <li><b>Il tempo è fermo:</b> è in pausa. Premi <kbd>Spazio</kbd> o <kbd>P</kbd>.</li>
+    <li><b>Il tempo è fermo:</b> è in pausa. Premi <kbd>Spazio</kbd> o <kbd>P</kbd>, oppure <b>Riprendi tutto</b>.</li>
     <li><b>Non c'è nessuna traccia:</b> vedi <a href="#go">Premo Spazio e non parte niente</a>.</li>
   </ul>
   <p>Per sapere se il problema è nelle casse o nella traccia, apri <b>Impostazioni → Spettacolo</b> e premi <b>Suona il suono di prova</b>. Se non senti nemmeno quello, il problema è fuori da Diaframma.</p>
 
   <h2 id="casse">Il suono esce dalle casse sbagliate</h2>
-  <p>Controlla che la scheda audio sia collegata. Poi, nell'elenco <b>Uscita</b>, scegli un'altra voce e di nuovo quella giusta. Se la scaletta è bloccata, prima sbloccala.</p>
-  <p>Quando l'uscita scelta si scollega, Diaframma passa a quella predefinita di Windows per non lasciarti in silenzio. In basso a sinistra leggi sempre da dove esce davvero il suono.</p>
+  <p>Se durante lo spettacolo si stacca il cavo USB delle casse, il suono passa agli altoparlanti del computer, così non resti in silenzio. Ricollega il cavo, poi nell'elenco <b>Uscita</b> scegli un'altra voce e di nuovo le tue casse. Se la scaletta è bloccata, prima sbloccala.</p>
+  <p>In basso a sinistra leggi sempre da dove esce davvero il suono.</p>
 
   <h2 id="go">Premo Spazio e non parte niente</h2>
   <ul class="points">
@@ -44,7 +44,7 @@ import Guide from "../../../../layouts/Guide.astro";
   </ul>
 
   <h2 id="altra">È partita la traccia sbagliata</h2>
-  <p>Premi <kbd>Esc</kbd>: il suono sfuma. Scrivi il numero di quella giusta, premi <kbd>Invio</kbd>, poi <kbd>Spazio</kbd>.</p>
+  <p>Premi <kbd>Esc</kbd> o <b>Stop all</b>: il suono sfuma. Clicca sul nome di quella giusta (o digita il suo numero e premi <kbd>Invio</kbd>), poi premi <kbd>Spazio</kbd> o <b>GO</b>.</p>
   <p>Il GO avvia sempre la riga ambra. Di solito lo standby è stato spostato con un clic o con le frecce. Prima del GO guarda il riquadro accanto al pulsante: dice il nome di ciò che sta per partire.</p>
 
   <h2 id="di-colpo">La musica si ferma di colpo</h2>
@@ -60,7 +60,7 @@ import Guide from "../../../../layouts/Guide.astro";
   <p>Con quelle due uscite, quando il suono finisce parte subito quello in standby. Te ne accorgi prima: accanto al GO leggi <b>Parte da sola</b>.</p>
 
   <h2 id="non-finisce">Un suono non finisce mai</h2>
-  <p>Dai il GO per passare al prossimo, o premi <kbd>Esc</kbd> per fermarlo. Poi spegni <b>Loop</b> nella sua riga: è acceso, e il suono si ripete finché non dai il GO.</p>
+  <p>Dai il GO per passare al prossimo, o premi <kbd>Esc</kbd> (oppure <b>Stop all</b>) per fermarlo. Poi spegni <b>Loop</b> nella sua riga: è acceso, e il suono si ripete finché non dai il GO.</p>
 
   <h2 id="insieme">Si sentono due suoni insieme</h2>
   <ul class="points">
@@ -101,7 +101,7 @@ import Guide from "../../../../layouts/Guide.astro";
 
   <h2 id="lavoro">Ho perso una modifica</h2>
   <ul class="points">
-    <li><b>L'hai appena fatta:</b> premi <kbd>Ctrl</kbd> <kbd>Z</kbd>.</li>
+    <li><b>L'hai appena fatta:</b> con la tastiera, premi <kbd>Ctrl</kbd> <kbd>Z</kbd>.</li>
     <li><b>È di ieri o più vecchia:</b> apri <b>File → Versioni…</b> e cerca una copia precedente. <a href="/app/diaframma/istruzioni/versioni/#torna">Ecco come tornare indietro</a>.</li>
   </ul>
 
