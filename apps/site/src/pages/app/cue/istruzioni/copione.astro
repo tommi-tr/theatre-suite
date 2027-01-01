@@ -1,0 +1,51 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="copione">
+  <p>Il copione resta al centro in <b>Prepara</b> e in <b>Show</b>. Qui impari a scriverci sopra le note, a leggerlo al buio e a guardare avanti senza perdere il segno.</p>
+
+  <h2 id="muoviti">Muoviti nel testo</h2>
+  <dl class="defs">
+    <div><dt>Scorrere</dt><dd>La rotella del mouse, oppure <kbd>↑</kbd> <kbd>↓</kbd>. <kbd>Pag↑</kbd> e <kbd>Pag↓</kbd> cambiano pagina.</dd></div>
+    <div><dt>Ingrandire</dt><dd>I pulsanti <b>−</b> e <b>+</b> in basso, oppure <kbd>←</kbd> <kbd>→</kbd>.</dd></div>
+    <div><dt>Allargare</dt><dd>Trascina la linea tra il copione e le colonne.</dd></div>
+  </dl>
+  <p>Se preferisci cambiare pagina con <kbd>←</kbd> <kbd>→</kbd>, scegli <b>Cambio pagina</b> in <b>Impostazioni → Copione</b>.</p>
+
+  <h2 id="note">Scrivi una nota</h2>
+  <p>Le note servono a chi conduce: una pausa, un oggetto da preparare, un'entrata.</p>
+  <ol class="steps">
+    <li>In <b>Prepara</b> porta il puntatore sulla battuta e premi <kbd>K</kbd>, oppure premi <b>Nota</b> in basso.<span>A sinistra nasce una nota, legata a quel punto del testo. Con il pulsante nasce a metà della parte che vedi.</span></li>
+    <li>Scrivi, poi clicca fuori.<span>La nota resta visibile anche in Show.</span></li>
+  </ol>
+  <Shot name="copione-note" alt="La colonna delle note accanto al copione di Antigone. Una nota dice «Pausa breve prima della risposta» ed è unita alla battuta." />
+  <p>Per correggerla cliccaci sopra. Per toglierla premi la <b>×</b>. Una nota non si sposta: se è nel punto sbagliato, toglila e riscrivila.</p>
+
+  <h2 id="sbirciata">Guarda avanti senza perdere il segno</h2>
+  <p>La <b>sbirciata</b> ti fa controllare una pagina più avanti e poi ti riporta dov'eri.</p>
+  <ol class="steps">
+    <li>Tieni premuto <kbd>Ctrl</kbd> e scorri con la rotella.<span>Il copione si muove. In alto leggi a quale GO tornerai.</span></li>
+    <li>Lascia <kbd>Ctrl</kbd>.<span>Il copione torna al punto di prima.</span></li>
+  </ol>
+  <Shot name="copione-sbirciata" alt="Durante la sbirciata, in alto si legge «Sbirciata, lascia Ctrl per tornare al GO 6»." />
+
+  <h2 id="scura">Leggi al buio</h2>
+  <p>In una regia buia una pagina bianca abbaglia, e la sua luce si può vedere dalla sala.</p>
+  <ol class="steps">
+    <li>Apri <b>Impostazioni → Copione</b> e scegli <b>Carta scura</b>.<span>Il testo diventa chiaro su fondo scuro.</span></li>
+    <li>Se è ancora troppo forte, abbassa <b>Luminosità della carta scura</b>.<span>Cambia solo il modo in cui lo vedi: il copione resta com'è.</span></li>
+  </ol>
+  <Shot name="copione-scura" alt="Il copione con la carta scura: testo chiaro su fondo nero." />
+
+  <h2 id="scorrimento">Fai scorrere il copione da solo</h2>
+  <p>A ogni GO il copione arriva da solo a quello successivo. Nelle scene lunghe, in cui tra un GO e l'altro passano molte pagine, può anche scorrere piano mentre gli attori recitano.</p>
+  <ol class="steps">
+    <li>In <b>Show</b> premi <b>Scorrimento automatico</b>, in basso.<span>Il copione comincia a muoversi.</span></li>
+    <li>Con <b>−</b> e <b>+</b> trova la velocità della compagnia.<span>Il numero dice quanto va veloce rispetto al normale.</span></li>
+    <li>Se vuoi guardare altrove, scorri con la rotella o con le frecce.<span>Lo scorrimento si ferma. Riparte quando premi <b>Segui</b>.</span></li>
+  </ol>
+  <Shot name="copione-scorrimento" alt="I comandi dello scorrimento: pausa, meno, la velocità, più e il pulsante Segui." />
+  <p>Se una scena va più in fretta delle altre, in <b>Prepara</b> clicca sul GO con cui comincia e cambia <b>Da qui: velocità</b>. Vale da quel punto in poi.</p>
+</Guide>

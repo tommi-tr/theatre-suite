@@ -1,6 +1,6 @@
 # Guida di Bardo: idee e indice
 
-Stato: **online** a `/app/bardo/istruzioni/` (1/1/2027, sito 0.16.0), descrive Bardo 0.4.0. Indice approvato da Tommaso. Le regole di scrittura sono in `docs/site/16_scrivere_le_guide.md`.
+Stato: **online** a `/app/bardo/istruzioni/` (1/1/2027, sito 0.17.0), descrive Bardo 0.4.0. Indice approvato da Tommaso. Le regole di scrittura sono in `docs/site/16_scrivere_le_guide.md`.
 
 ## Le quattro idee
 1. **Tu scrivi il testo, Bardo fa la pagina.** Allineamenti, numeri e salti di pagina si fanno da soli. Quindi non si mettono spazi o righe vuote per sistemare il foglio: se aggiungi una scena a metà, tutto il resto si rinumera.

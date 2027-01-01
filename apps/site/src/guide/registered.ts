@@ -6,7 +6,7 @@
 
 export { default as bardo } from "./bardo";
 
-// export { default as cue } from "./cue";
+export { default as cue } from "./cue";
 
 export { default as diaframma } from "./diaframma";
 

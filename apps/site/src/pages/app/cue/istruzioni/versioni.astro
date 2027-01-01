@@ -1,0 +1,29 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="versioni">
+  <p>Una <b>versione</b> è una copia intera dello spettacolo com'era in quel momento, copione compreso. Serve per provare un'idea e poter tornare indietro anche dopo giorni.</p>
+
+  <h2 id="salva">Salva una versione</h2>
+  <ol class="steps">
+    <li>Apri <b>File → Versioni…</b><span>Vedi le copie già fatte.</span></li>
+    <li>Scrivi una nota, per esempio <i>Dopo la prova generale</i>, e premi <b>Salva come versione</b>.<span>La copia compare nell'elenco con la data. Il tuo file viene salvato e continui a lavorare su quello.</span></li>
+  </ol>
+  <Shot name="versioni" alt="La finestra Versioni: l'elenco delle copie con data e nota, tra cui «Dopo la prova generale». Ognuna ha il pulsante Torna a questa." />
+  <p>Fallo prima di un cambiamento grosso: un taglio nel copione, un finale diverso, il debutto.</p>
+
+  <h2 id="torna">Torna a una versione</h2>
+  <ol class="steps">
+    <li>In <b>File → Versioni…</b> trova la copia e premi <b>Torna a questa</b>.<span>Cue ti chiede conferma.</span></li>
+    <li>Premi <b>Torna indietro</b>.<span>Lo spettacolo torna com'era. Quello che avevi adesso diventa a sua volta una copia, quindi non lo perdi.</span></li>
+  </ol>
+
+  <h2 id="automatiche">Le copie automatiche</h2>
+  <p>Cue ne fa una da solo prima del primo salvataggio di ogni giornata di lavoro e prima di tornare indietro. Tiene le ultime trenta. Quelle che salvi tu restano finché non le cancelli.</p>
+
+  <h2 id="dove">Che cosa c'è dentro e dove stanno</h2>
+  <p>Le copie sono in una cartella accanto al file, con lo stesso nome e <i>.versions</i> alla fine. Se sposti lo spettacolo, porta anche quella.</p>
+  <div class="callout"><p>La versione contiene il copione, i GO e le note. Le luci, i suoni e i video stanno nei loro file: se li hai cambiati in Granvelo, Diaframma o Video, torna indietro anche lì, con il loro <b>File → Versioni…</b></p></div>
+</Guide>

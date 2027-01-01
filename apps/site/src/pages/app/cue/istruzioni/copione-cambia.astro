@@ -1,0 +1,39 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="copione-cambia">
+  <p>Durante le prove il testo cambia: si tagliano battute, si aggiungono pagine. Puoi mettere il copione nuovo al posto del vecchio senza rifare i GO e le note.</p>
+
+  <h2 id="pdf">Se il copione è un PDF</h2>
+  <ol class="steps">
+    <li>Salva una versione, come spiegato in <a href="/app/cue/istruzioni/versioni/">Tornare indietro</a>.<span>Dopo la sostituzione <kbd>Ctrl</kbd> <kbd>Z</kbd> non torna al copione vecchio: la versione sì.</span></li>
+    <li>Apri <b>File → Sostituisci copione…</b> e scegli il PDF nuovo.<span>Cue cerca nel testo nuovo il punto di ogni GO e di ogni nota, poi ti mostra un elenco.</span></li>
+    <li>Guarda le righe <b>da controllare</b> e togli la spunta a quelle sbagliate.<span>Quelle senza spunta tengono la pagina e l'altezza che avevano, e le sposterai a mano.</span></li>
+    <li>Premi <b>Applica</b>.<span>Le pagine cambiano. Le altre modifiche allo spettacolo restano.</span></li>
+    <li>Scorri il copione e controlla che ogni GO sia sulla sua battuta.<span>Se uno è fuori posto, trascina il suo pallino.</span></li>
+  </ol>
+  <div class="callout"><p>Cue riconosce i punti dal testo. Se il PDF è una scansione, cioè una foto delle pagine, non c'è testo da leggere e i GO vanno controllati tutti.</p></div>
+
+  <h2 id="bardo">Se il copione è di Bardo</h2>
+  <p>Con un copione di Bardo ogni GO è legato alla sua battuta, non alla pagina. Se aggiungi due scene prima, il GO si sposta con lei.</p>
+  <ol class="steps">
+    <li>Modifica il copione in Bardo, salvalo e torna a Cue in <b>Prepara</b>.<span>In alto compare un avviso.</span></li>
+    <li>Premi <b>Aggiorna il copione</b>.<span>Leggi quali battute sono state riscritte, aggiunte e tolte, e quali GO controllare.</span></li>
+    <li>Guarda le righe in ambra, poi premi <b>Applica</b>.<span>Il copione è aggiornato.</span></li>
+  </ol>
+  <Shot name="cambia-avviso" alt="L'avviso «Il copione è cambiato in Bardo», con i pulsanti Più avanti e Aggiorna il copione." />
+  <Shot name="cambia-aggiorna" alt="La finestra Aggiorna il copione: una battuta riscritta, una aggiunta e una tolta. Sotto, il GO 3 e il GO 7 sono da controllare." caption="Il GO 7 stava su una battuta tolta: va dopo quella precedente." />
+  <p>Se non è il momento, premi <b>Più avanti</b>. In Show l'avviso non compare, così nessuno cambia il copione durante una replica.</p>
+
+  <h2 id="dal-copione">Crea i GO dalle parole segnate in Bardo</h2>
+  <p>In Bardo puoi segnare nel testo le luci e i suoni, per esempio la parola «tuono». Cue può trasformare quei segni in GO.</p>
+  <ol class="steps">
+    <li>Collega prima i file di luci e suoni in <b>File collegati</b>.<span>Cue vi cerca una memoria o una traccia con lo stesso nome.</span></li>
+    <li>Apri <b>File → GO dal copione…</b><span>Vedi l'elenco dei segni, con la pagina e ciò che è stato trovato.</span></li>
+    <li>Togli la spunta a ciò che non vuoi e premi <b>Aggiungi</b>.<span>I GO nascono sulle loro battute. Dove leggevi «da collegare» trovi un GO con una nota: la luce o il suono li aggiungi tu.</span></li>
+  </ol>
+  <Shot name="cambia-proposte" alt="GO dal copione: la luce Alba e il suono Tuono sono pronti, la luce Luce calda è già nel GO 9. Il pulsante dice Aggiungi 2." />
+  <p>Le pagine che vedi in Cue possono essere diverse da quelle che stampi da Bardo. Le battute sono le stesse.</p>
+</Guide>
