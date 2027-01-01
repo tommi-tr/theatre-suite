@@ -45,6 +45,7 @@ Deciso da Tommaso il 1° gennaio 2027. Vale solo se e quando «Organizza le prov
 - Sfumature leggerissime in colori e bianchi; niente bagliori.
 - Disegno al 62–66% dell'icona, 68% nelle piccole (fino a 32 px).
 - Geist, colori Grafite e accenti delle app: invariati.
+- **Peso del colore**: nessuna icona deve spiccare sulle altre (ritocco del 1° gennaio 2027, approvato da Tommaso). Imago ha il fascio pieno ma più piccolo, con il cerchio più grande. Sonus non ha il riquadro attorno all'onda: barre più grandi e parte non riprodotta in grigio chiaro.
 - **Logo di suite e launcher**: la machina vista da davanti, **cinque tiri**, uno per app nell'ordine delle app, convergenti in un cerchio bianco; dietro le funi verticali con ombra scura sfumata. L'insieme richiama una M.
 
 Il nome «Atrium» per il launcher è scartato: non va usato da nessuna parte.
