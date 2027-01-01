@@ -56,7 +56,7 @@ const s = pick(
     <div class="prose" style="margin-top: 40px">
       <h2>{s.h}</h2>
       <ol>
-        {s.steps.map((step) => <li><p set:html={step} /></li>)}
+        {s.steps.map((step) => <li><div set:html={step} /></li>)}
       </ol>
       <h2>{s.privacyH}</h2>
       <p>{s.privacy}</p>
