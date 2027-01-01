@@ -1,6 +1,6 @@
 # Guida di Video: idee e indice
 
-**Proposta del 1/1/2027, in attesa dell'ok di Tommaso.** Nessun capitolo è ancora scritto. Le regole di scrittura sono in `docs/site/16_scrivere_le_guide.md`, il modello è la guida di Diaframma.
+**Online dall'1/1/2027** a `/app/video/istruzioni/` (sito 0.18.0), idee e indice approvati da Tommaso. Le regole di scrittura sono in `docs/site/16_scrivere_le_guide.md`, il modello è la guida di Diaframma.
 
 ## Le quattro idee
 1. **Il GO fa una cosa sola**: porta in scena il passo in standby. Cliccare un passo nell'elenco di Show lo mette solo in standby. Quindi puoi cercare e cambiare il prossimo passo senza che il pubblico se ne accorga.
@@ -30,8 +30,11 @@ I primi sei bastano per andare in scena.
 - Su Windows non è ancora stato provato niente (proiettore, video, PowerPoint): quei passi si scrivono in base al codice e vanno tra le sue prove.
 - Cue: un paragrafo nel capitolo 6, con il link alla sua guida.
 
-## Domanda aperta
-Perché l'immagine non va mai sul monitor di Video? La decisione è scritta, il motivo no.
+- L'immagine non va mai sul monitor di Video per non perdere di vista i comandi: se la proiezione coprisse lo schermo, non si vedrebbe più che cosa viene dopo.
+
+## Schermate
+- Testi: `apps/site/src/pages/app/video/istruzioni/`, indice in `src/guide/video.ts`, schermate in `public/guide/video/`.
+- Per rifarle, da `apps/site`: `node scripts/guide-shots/video/retake.mjs` (tutte) oppure con l'inizio dei nomi (`… retake.mjs sera- passi-note`). Le prende dal ramo `claude/demo-classici`, che ha gli esempi di *Antigone*, senza toccare il ramo in uso. Quando quella demo è in `main` si usa `node scripts/guide-shots/shots.mjs video`.
 
 ## Da sapere
 - Nessuna Beta di Video e nessuna PR aperta ne cambia le schermate (controllato il 1/1/2027).
@@ -40,3 +43,4 @@ Perché l'immagine non va mai sul monitor di Video? La decisione è scritta, il 
 - L'app dice già "standby": nessuna nota da aggiungere. In Show, "IN SCENA" è ciò che si vede ora.
 - Modificare un passo **mentre è in scena** si vede subito sul proiettore: va detto nei capitoli 2 e 6.
 - Nella demo non si provano: proiettore, PowerPoint, copia dei video, versioni, telecamera vera. Si scrivono in base al codice e vanno tra le prove di Tommaso.
+- Quando si correggono i difetti in `docs/da-fare.md` (1/1/2027): togliere dal capitolo 6 gli avvisi sul GO in pausa e su Indietro, e dal capitolo 9 il modo di togliere solo l'immagine sopra, se cambia.

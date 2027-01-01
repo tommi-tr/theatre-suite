@@ -1,6 +1,7 @@
 # 14 — Sito: download, guide, prove online
 
-## Stato attuale (1 gennaio 2027, sito 0.17.0)
+## Stato attuale (1 gennaio 2027, sito 0.18.0)
+- **0.18.0**: la **guida completa di Video** a `/app/video/istruzioni/`, dieci capitoli più "Prima di andare in scena" (si stampa), "Qualcosa non va" e "Tasti e parole". Esempi da *Antigone*. Solo in italiano. Idee, indice e schermate: `docs/video/GUIDA.md`.
 - **0.17.0**: la **guida completa di Bardo** a `/app/bardo/istruzioni/`, tredici capitoli più "Prima di dare il copione alla compagnia" (si stampa), "Qualcosa non va" e "Tasti e parole". Esempi da *Antigone*. Solo in italiano. Idee, indice e schermate: `docs/bardo/GUIDA.md`.
 - **0.16.0**: la **guida completa di Cue** a `/app/cue/istruzioni/`, quattordici capitoli più le tre parti in fondo, solo in italiano. Nella pagina di Cue il secondo computer non è più descritto come riserva. Dettagli in `docs/cue/GUIDA.md`.
 - **0.15.3**: sul telefono le schermate larghe delle guide scorrono da sole; prima scorreva di lato tutta la pagina.

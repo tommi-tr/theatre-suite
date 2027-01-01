@@ -6,6 +6,7 @@
 - Un video che il computer non riproduce si vede subito: fascia rossa e riga segnata, già quando il passo è in standby.
 - **Da provare su Windows**: proiettore vero, video dentro il programma installato, diapositive e PowerPoint dal vivo con PowerPoint, telecamera, staccare e riattaccare il proiettore, computer lenti.
 - **Da provare su Mac**: tutto (il codice si compila; niente PowerPoint dal vivo).
+- **Guida per chi usa l'app**: sul sito, `/app/video/istruzioni/` (1/1/2027). Idee, indice e schermate: `docs/video/GUIDA.md`. Se cambia l'interfaccia si aggiornano testi e schermate.
 - Cue legge i `.tvideo` dalla 0.8.0 (Prepara → File collegati).
 
 ## Cos'è
