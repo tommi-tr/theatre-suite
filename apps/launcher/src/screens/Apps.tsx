@@ -46,7 +46,7 @@ export function AppsScreen() {
   );
 }
 
-/** The website: one sentence, with its address in bold in the middle of it. */
+/** The website: two sentences, each starting its own line, with the address and the planner in bold. */
 function Website() {
   const t = useT();
   const text = t("On the website {site} you find the guides to every app and the frequently asked questions. With {planner} you know in advance who in the cast is coming and which scenes you can rehearse, without chasing anyone.");
@@ -56,7 +56,12 @@ function Website() {
     <section className="ln-site">
       <Icon name="window" size={24} />
       <p>
-        {text.split(/(\{site\}|\{planner\})/).map((part) => (bold[part] ? <strong key={part}>{bold[part]}</strong> : part))}
+        {text.split(/(?<=\.) /).map((sentence) => (
+          <span key={sentence}>
+            {/* The word before a name in bold ("With", "Con") never stays alone at the end of a line. */}
+            {sentence.replace(" {planner}", "\u00a0{planner}").split(/(\{site\}|\{planner\})/).map((part) => (bold[part] ? <strong key={part}>{bold[part]}</strong> : part))}
+          </span>
+        ))}
       </p>
       <Button onClick={() => void openSite()}>{t("Go to the website")}</Button>
     </section>

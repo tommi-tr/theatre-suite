@@ -35,7 +35,7 @@ export const it: Dict = {
   "Recent files": "File recenti",
   "The files you open in the apps will appear here.": "Qui compariranno i file che apri nelle app.",
   "On the website {site} you find the guides to every app and the frequently asked questions. With {planner} you know in advance who in the cast is coming and which scenes you can rehearse, without chasing anyone.":
-    "Sul sito {site} trovi le guide di ogni app e le domande frequenti. Con {planner} sai in anticipo chi del cast ci sarà e quali scene puoi provare, senza rincorrere nessuno.",
+    "Sul sito {site} trovi le guide di ogni app e le domande frequenti. Con {planner} sai in anticipo chi del cast ci\u00a0sarà e quali scene puoi provare, senza rincorrere\u00a0nessuno.",
   "Plan rehearsals": "Organizza le prove",
   "Go to the website": "Vai al sito",
 
