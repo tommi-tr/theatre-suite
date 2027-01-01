@@ -1,7 +1,7 @@
 import { APPS } from "./apps";
 import { CHROME_PATH, LIGHTS_PATH } from "../config";
 import { lp, type Lang } from "../i18n";
-import { CHAPTERS, EXTRAS, chapterPath } from "../guide/diaframma";
+import { chapterPath, guideOf, pagesOf } from "../guide";
 
 export interface MapLink {
   href: string;
@@ -13,6 +13,12 @@ export interface MapLink {
 export interface MapGroup {
   title: string;
   links: MapLink[];
+}
+
+/** The chapters of the guide of an app, if it has one. */
+function chaptersOf(app: string): MapLink[] | undefined {
+  const guide = guideOf(app);
+  return guide && pagesOf(guide).map((c) => ({ href: chapterPath(app, c.slug), label: c.title }));
 }
 
 /** Every page of the site, as the site map page shows it. */
@@ -37,7 +43,7 @@ export function siteMap(lang: Lang): MapGroup[] {
             href: lp(lang, `/app/${app.slug}/istruzioni/`),
             label: en ? "Instructions" : "Istruzioni",
             // The chapters are only in Italian for now.
-            ...(app.slug === "diaframma" && !en ? { children: [...CHAPTERS, ...EXTRAS].map((c) => ({ href: chapterPath(c.slug), label: c.title })) } : {}),
+            ...(en ? {} : { children: chaptersOf(app.slug) }),
           },
           ...(app.slug === "diaframma" ? [{ href: lp(lang, CHROME_PATH), label: en ? "Chrome extension" : "Estensione Chrome" }] : []),
           ...(app.slug === "granvelo" ? [{ href: lp(lang, LIGHTS_PATH), label: en ? "Dynamic memories" : "Memorie dinamiche" }] : []),

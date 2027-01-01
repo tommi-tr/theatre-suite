@@ -1,6 +1,7 @@
 ---
 import Base from "./Base.astro";
-import { CHAPTERS, EXTRAS, GUIDE_PATH, chapterPath } from "../guide/diaframma";
+import { appOfPage, chapterPath, guideOf, guidePath } from "../guide";
+import { APPS } from "../lib/apps";
 
 interface Props {
   slug: string;
@@ -9,32 +10,39 @@ interface Props {
 }
 
 const { slug, class: extra } = Astro.props;
-const i = CHAPTERS.findIndex((c) => c.slug === slug);
-const chapter = CHAPTERS[i] ?? EXTRAS.find((c) => c.slug === slug)!;
-const before = i > 0 ? CHAPTERS[i - 1] : undefined;
-const after = i >= 0 ? (CHAPTERS[i + 1] ?? EXTRAS[0]) : undefined;
+const app = appOfPage(Astro.url.pathname);
+const guide = guideOf(app);
+if (!guide) throw new Error(`The guide of "${app}" is not in src/guide/registered.ts`);
+const { chapters, extras } = guide;
+const i = chapters.findIndex((c) => c.slug === slug);
+const chapter = chapters[i] ?? extras.find((c) => c.slug === slug);
+if (!chapter) throw new Error(`The chapter "${slug}" is not in src/guide/${app}.ts`);
+const before = i > 0 ? chapters[i - 1] : undefined;
+const after = i >= 0 ? (chapters[i + 1] ?? extras[0]) : undefined;
+const name = APPS.find((a) => a.slug === app)!.name;
+const home = guidePath(app);
 ---
 
-<Base title={`${chapter.title} · Diaframma`} description={`Guida di Diaframma. ${chapter.text}`} current="guide" english={GUIDE_PATH}>
+<Base title={`${chapter.title} · ${name}`} description={`Guida di ${name}. ${chapter.text}`} current="guide" english={home}>
   <div class="wrap guide">
     <nav class="guide__nav" aria-label="Capitoli della guida" data-pagefind-ignore>
-      <a class="guide__home" href={GUIDE_PATH}>Guida di Diaframma</a>
+      <a class="guide__home" href={home}>Guida di {name}</a>
       <ol>
-        {CHAPTERS.map((c) => <li><a href={chapterPath(c.slug)} aria-current={c === chapter ? "page" : undefined}>{c.title}</a></li>)}
+        {chapters.map((c) => <li><a href={chapterPath(app, c.slug)} aria-current={c === chapter ? "page" : undefined}>{c.title}</a></li>)}
       </ol>
       <ul>
-        {EXTRAS.map((c) => <li><a href={chapterPath(c.slug)} aria-current={c === chapter ? "page" : undefined}>{c.title}</a></li>)}
+        {extras.map((c) => <li><a href={chapterPath(app, c.slug)} aria-current={c === chapter ? "page" : undefined}>{c.title}</a></li>)}
       </ul>
     </nav>
     <article class:list={["guide__text", extra]}>
-      <p class="eyebrow guide__crumb" data-pagefind-ignore><a href={GUIDE_PATH}>Guida di Diaframma</a>{i >= 0 && ` / ${i + 1}`}</p>
+      <p class="eyebrow guide__crumb" data-pagefind-ignore><a href={home}>Guida di {name}</a>{i >= 0 && ` / ${i + 1}`}</p>
       <h1>{chapter.title}</h1>
       <p class="guide__lead">{chapter.text}</p>
       <slot />
       <nav class="guide__next" aria-label="Altri capitoli" data-pagefind-ignore>
-        {before && <a href={chapterPath(before.slug)}><span>Pagina precedente</span>{before.title}</a>}
-        {after && <a class="is-next" href={chapterPath(after.slug)}><span>Pagina successiva</span>{after.title}</a>}
-        {i < 0 && <a href={GUIDE_PATH}><span>Torna a</span>Guida di Diaframma</a>}
+        {before && <a href={chapterPath(app, before.slug)}><span>Pagina precedente</span>{before.title}</a>}
+        {after && <a class="is-next" href={chapterPath(app, after.slug)}><span>Pagina successiva</span>{after.title}</a>}
+        {i < 0 && <a href={home}><span>Torna a</span>Guida di {name}</a>}
       </nav>
     </article>
   </div>

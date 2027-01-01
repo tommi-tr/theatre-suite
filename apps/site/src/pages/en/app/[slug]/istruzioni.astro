@@ -1,13 +1,16 @@
 ---
-import View from "../../../../views/Manual.astro";
+import Manual from "../../../../views/Manual.astro";
+import GuideInItalian from "../../../../views/GuideInItalian.astro";
+import { guideOf } from "../../../../guide";
 import { APPS } from "../../../../lib/apps";
 
 export function getStaticPaths() {
-  // Diaframma has its own guide, in `app/diaframma/istruzioni/`.
-  return APPS.filter((app) => app.slug !== "diaframma").map((app) => ({ params: { slug: app.slug }, props: { app } }));
+  return APPS.map((app) => ({ params: { slug: app.slug }, props: { app } }));
 }
 
 const { app } = Astro.props;
+// The short instructions stay until the guide of the app is in `src/guide/registered.ts`.
+const guide = guideOf(app.slug);
 ---
 
-<View lang="en" app={app} />
+{guide ? <GuideInItalian app={app} guide={guide} /> : <Manual lang="en" app={app} />}

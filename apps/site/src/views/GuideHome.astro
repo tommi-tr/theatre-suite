@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro";
+import AppLogo from "../components/AppLogo.astro";
+import { chapterPath, guidePath } from "../guide";
+import type { Guide } from "../guide/types";
+import type { AppInfo } from "../lib/apps";
+
+/** The first page of the guide of an app. */
+const { app, guide } = Astro.props as { app: AppInfo; guide: Guide };
+---
+
+<Base title={`Guida di ${app.name}`} description={guide.description} current="guide" english={guidePath(app.slug)}>
+  <div class="wrap">
+    <div class="pagehead">
+      <div class="eyebrow"><a href="/guide/">Guide</a></div>
+      <div class="apphead">
+        <AppLogo app={app} size={56} />
+        <h1 class="title">Guida di {app.name}</h1>
+      </div>
+      <p class="lead">{guide.lead}</p>
+    </div>
+    <ol class="chapters">
+      {guide.chapters.map((c) => <li><a href={chapterPath(app.slug, c.slug)}><b>{c.title}</b><span>{c.text}</span></a></li>)}
+    </ol>
+    <section class="section">
+      <h2 class="rows__t">Sempre a portata di mano</h2>
+      <ul class="chapters chapters--plain">
+        {guide.extras.map((c) => <li><a href={chapterPath(app.slug, c.slug)}><b>{c.title}</b><span>{c.text}</span></a></li>)}
+        {guide.tools?.map((t) => <li><a href={t.path}><b>{t.title}</b><span>{t.text}</span></a></li>)}
+      </ul>
+    </section>
+  </div>
+</Base>
