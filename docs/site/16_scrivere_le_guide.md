@@ -37,6 +37,16 @@ Si deve sempre capire che cosa produce che cosa: **faccio questo → succede que
 - Si chiude con una conseguenza pratica ("quindi, se un attore salta una scena…").
 - **Solo motivi veri**: dalle specifiche e da `docs/decisions.md`. Se un motivo manca si chiede a Tommaso, non si inventa.
 
+## Forma delle pagine (correzioni di Tommaso, 1/1/2027)
+- **Sottotitolo = la frase dell'indice**, né più né meno: lo scrive l'impaginazione da `guide/<app>.ts`.
+- In fondo: **Pagina precedente** e **Pagina successiva**.
+- Le immagini **non si aprono al clic**, e non si spiega come ingrandirle.
+- Frasi come si direbbero a voce, legate da connettori; niente frasi senza verbo.
+- Un rimando dice che è una pagina: "Leggi la pagina …", non "È in …".
+- Ogni scorciatoia da tastiera ha accanto **come fare con il mouse**, se si può.
+- Termini tecnici giusti ("forma d'onda"), mai versioni infantili.
+- Non contare gli esempi per l'utente ("i tre file"): interessa il gesto, non quanti sono.
+
 ## Schermate
 - Servono, e si prendono da `/?demo` dell'app, mai da spettacoli veri.
 - Ritagliate sul punto di cui si parla, accanto al passo; una intera solo per orientarsi nel primo capitolo.

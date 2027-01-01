@@ -1846,10 +1846,6 @@ a.row:hover .row__name {
   margin: 22px 0 8px;
 }
 
-.gshot a {
-  display: block;
-}
-
 .gshot img {
   display: block;
   width: 100%;
@@ -1872,6 +1868,12 @@ a.row:hover .row__name {
 
 .guide__text .callout {
   margin-top: 24px;
+}
+
+/* The one thing to remember of a section. */
+.guide__text .callout--key p {
+  font-size: 20px;
+  font-weight: 600;
 }
 
 /* A table of choices: the name on the left, what it does on the right. */

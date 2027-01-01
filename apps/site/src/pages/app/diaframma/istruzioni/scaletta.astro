@@ -4,7 +4,7 @@ import Shot from "../../../../components/Shot.astro";
 ---
 
 <Guide slug="scaletta">
-  <p class="guide__lead">Una scaletta cambia fino all'ultimo giorno. Qui aggiungi suoni, li sposti, li togli e ne salti uno senza perderlo.</p>
+  <p>Una scaletta cambia fino all'ultimo giorno.</p>
 
   <h2 id="aggiungi">Aggiungi altri suoni</h2>
   <ol class="steps">
@@ -35,22 +35,28 @@ import Shot from "../../../../components/Shot.astro";
   <ul class="points">
     <li>Clicca sul nome di una traccia.</li>
     <li>Premi <kbd>↑</kbd> o <kbd>↓</kbd> per andare alla riga prima o dopo.</li>
-    <li>Scrivi il numero della traccia e premi <kbd>Invio</kbd>. È il modo più veloce in una scaletta lunga.</li>
+    <li>Con la tastiera, digita il numero della traccia e premi <kbd>Invio</kbd>. È il modo più veloce in una scaletta lunga.</li>
   </ul>
   <Shot name="scaletta-numero" alt="Mentre scrivi, il riquadro accanto al GO mostra il numero 5 e la scritta «Digita il numero, poi Invio»." />
   <p>Dopo il GO lo standby passa alla traccia seguente. Quindi, se salti alla 5, poi si va avanti con la 6.</p>
 
   <h2 id="togli">Gli altri pulsanti della riga</h2>
   <dl class="defs">
-    <div><dt>Load</dt><dd>Mette un altro file in quella riga. Restano entrata, uscita, volume ed equalizzatore. Tagli, curve e punti di ripetizione si azzerano, perché valevano per il file di prima.</dd></div>
+    <div><dt>Load</dt><dd>Mette un altro file in quella riga, e la traccia riparte da zero: entrata, uscita, volume, equalizzatore, tagli, curve e punti di ripetizione. Se invece ricarichi lo stesso file di prima, per esempio perché l'hai rinominato, la traccia resta com'era.</dd></div>
     <div><dt>Duplicate</dt><dd>Crea una copia subito sotto, con le stesse impostazioni. Serve quando un suono torna due volte.</dd></div>
     <div><dt>Clear</dt><dd>Svuota la riga. Il posto e il numero restano.</dd></div>
     <div><dt>Delete</dt><dd>Toglie la riga. Le tracce sotto scalano di un numero.</dd></div>
   </dl>
-  <p>I file audio sul computer non vengono toccati. Se sbagli, <kbd>Ctrl</kbd> <kbd>Z</kbd> annulla l'ultima modifica alla scaletta.</p>
+  <p>I file audio sul computer non vengono toccati. Se sbagli, con la tastiera <kbd>Ctrl</kbd> <kbd>Z</kbd> annulla l'ultima modifica alla scaletta.</p>
   <p>Mentre una traccia suona non puoi svuotarla, toglierla o nasconderla: i pulsanti sono spenti.</p>
 
   <h2 id="compatta">Vedi più tracce insieme</h2>
-  <p>I tre pulsanti in alto a destra, prima di <b>Blocca</b>, cambiano la vista. Il primo riduce ogni traccia a una riga sottile: comodo la sera, quando devi leggere e non modificare.</p>
-  <Shot name="scaletta-compatta" alt="La vista compatta: tutte le tracce di Antigone su righe sottili, con entrata, disegno del suono, uscita e durata." />
+  <p>In alto a destra, prima di <b>Blocca</b>, ci sono tre pulsanti che cambiano la vista.</p>
+  <Shot name="scaletta-vista" alt="I tre pulsanti della vista, accanto al pulsante Blocca." />
+  <dl class="defs">
+    <div><dt>Il primo</dt><dd>Riduce ogni traccia a una riga sottile: comodo la sera, quando devi leggere e non modificare. Un secondo clic torna alla vista normale.</dd></div>
+    <div><dt>Il secondo</dt><dd>Chiude le regolazioni di tutte le tracce e torna alla vista normale.</dd></div>
+    <div><dt>Il terzo</dt><dd>Apre le regolazioni di tutte le tracce.</dd></div>
+  </dl>
+  <Shot name="scaletta-compatta" alt="La vista compatta: tutte le tracce di Antigone su righe sottili, con entrata, forma d'onda, uscita e durata." />
 </Guide>

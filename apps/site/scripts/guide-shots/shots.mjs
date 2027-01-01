@@ -99,6 +99,9 @@ group(["scaletta-"], async () => {
   await wait(p);
   await p.mouse.move(5, 5);
   await crop(p, "scaletta-compatta", [row(p, 1), row(p, 7)], 8);
+  // Wide, so that the button beside them still says its name.
+  const wide = await app.open({ ...SMALL, width: 1360 });
+  await crop(wide, "scaletta-vista", [".df-viewbtns", ".df-viewbtns + button"], 8);
 });
 
 // 4. In and out.

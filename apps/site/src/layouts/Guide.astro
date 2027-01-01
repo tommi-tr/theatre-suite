@@ -29,10 +29,11 @@ const after = i >= 0 ? (CHAPTERS[i + 1] ?? EXTRAS[0]) : undefined;
     <article class:list={["guide__text", extra]}>
       <p class="eyebrow guide__crumb" data-pagefind-ignore><a href={GUIDE_PATH}>Guida di Diaframma</a>{i >= 0 && ` / ${i + 1}`}</p>
       <h1>{chapter.title}</h1>
+      <p class="guide__lead">{chapter.text}</p>
       <slot />
       <nav class="guide__next" aria-label="Altri capitoli" data-pagefind-ignore>
-        {before && <a href={chapterPath(before.slug)}><span>Prima</span>{before.title}</a>}
-        {after && <a class="is-next" href={chapterPath(after.slug)}><span>Dopo</span>{after.title}</a>}
+        {before && <a href={chapterPath(before.slug)}><span>Pagina precedente</span>{before.title}</a>}
+        {after && <a class="is-next" href={chapterPath(after.slug)}><span>Pagina successiva</span>{after.title}</a>}
         {i < 0 && <a href={GUIDE_PATH}><span>Torna a</span>Guida di Diaframma</a>}
       </nav>
     </article>
