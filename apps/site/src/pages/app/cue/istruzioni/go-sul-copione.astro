@@ -1,0 +1,56 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="go-sul-copione">
+  <p>Ogni GO sta su una riga precisa del copione. Qui impari a metterne quanti ne servono, a riunire più cose in uno e a spostarli. Si lavora in <b>Prepara</b>.</p>
+
+  <h2 id="insieme">Fai partire più cose insieme</h2>
+  <p>Al tuono servono un lampo, un suono e un'immagine nello stesso istante. Se li metti in un solo GO, li fai partire con un solo tasto.</p>
+  <ol class="steps">
+    <li>Trascina sul copione la memoria del lampo, dalla scheda <b>Luci</b>.<span>Nasce un GO.</span></li>
+    <li>Apri la scheda <b>Audio</b> e trascina il tuono sulla linea dello stesso GO.<span>Il tuono entra in quel GO: nella colonna <b>Audio</b> compare il suo riquadro.</span></li>
+    <li>Apri la scheda <b>Video</b> e fai lo stesso con l'immagine.<span>Ora il GO ha un riquadro in ogni colonna.</span></li>
+  </ol>
+  <Shot name="go-uniti" alt="Lo STBY 7 ha tre riquadri: la memoria Lampo nelle luci, il Tuono nell'audio, la Tempesta nel video. Sotto, il GO 7.1 dice «parte da sola»." caption="Lampo, tuono e tempesta partono con lo stesso GO." />
+  <p>Se lasci l'elemento lontano dalla linea, nasce un altro GO. In questo caso premi <kbd>Ctrl</kbd> <kbd>Z</kbd> e riprova.</p>
+  <p>Con la tastiera: clicca sull'elemento, porta il puntatore sulla linea del GO e premi <kbd>N</kbd>.</p>
+
+  <h2 id="sposta">Sposta un GO</h2>
+  <ol class="steps">
+    <li>Trascina il pallino che sta sul testo, in su o in giù.<span>Il GO segue il pallino. Se superi un altro GO, i numeri si aggiornano da soli.</span></li>
+  </ol>
+
+  <h2 id="pannello">Guarda e cambia un GO</h2>
+  <p>Clicca sul pulsante del GO, o sul suo pallino. A destra si apre il pannello con tutto ciò che fa.</p>
+  <Shot name="go-pannello" alt="Il pannello del GO 2: nome, due azioni (la memoria La reggia, giorno, e l'immagine L'editto di Creonte), Ferma un suono, Chi lo dà, Parte da sola, Zona di velocità, Nota ed Elimina il GO." />
+  <dl class="defs">
+    <div><dt>Nome</dt><dd>Una parola per riconoscerlo, per esempio <i>Temporale</i>. Puoi lasciarlo vuoto.</dd></div>
+    <div><dt>Azioni</dt><dd>Ciò che parte con il GO. La <b>×</b> toglie una cosa sola. I tempi si possono cambiare: leggi <a href="/app/cue/istruzioni/tempi-e-volumi/">Ritoccare tempi e volumi</a>.</dd></div>
+    <div><dt>Nota</dt><dd>Un promemoria per chi conduce.</dd></div>
+    <div><dt>Chi lo dà</dt><dd>Serve solo se <a href="/app/cue/istruzioni/due-computer/">conducete in due</a>.</dd></div>
+    <div><dt>Elimina il GO</dt><dd>Toglie il GO dal copione. La luce e il suono restano nella libreria.</dd></div>
+  </dl>
+
+  <h2 id="ferma">Ferma un suono con un GO</h2>
+  <p>Quando parte un suono, quello di prima continua. Se il vento deve smettere all'entrata di Creonte, serve un GO che lo ferma.</p>
+  <ol class="steps">
+    <li>Clicca sul GO in cui il suono deve finire, oppure creane uno vuoto con <b>Nuovo GO qui</b> o <kbd>N</kbd>.<span>A destra vedi il suo pannello.</span></li>
+    <li>Premi <b>Ferma un suono…</b> e scegli la traccia, oppure <b>Tutti i suoni</b>.<span>Tra le azioni compare la riga che ferma il suono.</span></li>
+    <li>In <b>Fade out</b> scrivi in quanti secondi deve sparire.<span>Al GO il suono si abbassa in quel tempo, poi tace.</span></li>
+  </ol>
+  <Shot name="go-ferma" alt="Le azioni di un GO: la memoria Sera e, sotto, Ferma Canto del coro con un Fade out di 3 secondi. In fondo il pulsante Ferma un suono." />
+
+  <h2 id="da-sola">Fai partire un GO da solo</h2>
+  <p>Dopo il lampo la luce deve tornare normale, sempre allo stesso modo. Puoi far partire il secondo GO alla fine del primo, senza premere niente.</p>
+  <ol class="steps">
+    <li>Clicca sul secondo GO e accendi <b>Parte da sola</b>.<span>Il suo numero diventa, per esempio, <b>7.1</b>, e sotto leggi «parte da sola».</span></li>
+  </ol>
+  <p>Parte quando finisce ciò che ha fatto il GO prima, nella stessa colonna: una luce aspetta la luce, un suono aspetta il suono. Se premi <kbd>Spazio</kbd> prima, parte subito.</p>
+  <div class="callout"><p>Dopo un suono che si ripete, o un video senza fine, il GO non parte mai da solo: quel suono non finisce.</p></div>
+  <p>Le luci e i suoni che hai già impostato per partire da soli in Granvelo e Diaframma lo fanno anche qui.</p>
+
+  <h2 id="altezza">A che cosa serve il trattino sotto un suono</h2>
+  <p>Il riquadro di un suono ha un trattino sul bordo in basso. Trascinandolo lo allunghi fino alla battuta in cui il suono dovrebbe finire. È solo un promemoria per gli occhi: la durata vera non cambia.</p>
+</Guide>

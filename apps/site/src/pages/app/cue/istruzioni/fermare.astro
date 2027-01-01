@@ -1,0 +1,61 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="fermare">
+  <p>Un attore si ferma, parte un suono sbagliato, qualcuno si fa male. Per ogni caso c'è un comando, nella barra in basso di <b>Show</b> e sulla tastiera.</p>
+  <Shot name="fermare-barra" alt="I comandi in basso in Show: Pausa P, Piazzato Q, Tappo T, Blackout B, Fade to black F, Emergenza E E." />
+
+  <h2 id="quale">Quale usare</h2>
+  <dl class="defs">
+    <div><dt>Fermare tutto per un attimo</dt><dd><a href="#pausa">Pausa</a>, <kbd>P</kbd></dd></div>
+    <div><dt>Far tacere i suoni</dt><dd><a href="#audio">Stop audio</a>, <kbd>Esc</kbd></dd></div>
+    <div><dt>Mettere la scena al buio</dt><dd><a href="#buio">Blackout</a>, <kbd>B</kbd>, o <a href="#buio">Fade to black</a>, <kbd>F</kbd></dd></div>
+    <div><dt>Avere subito una luce sicura</dt><dd><a href="#piazzato">Piazzato</a>, <kbd>Q</kbd></dd></div>
+    <div><dt>Coprire la proiezione</dt><dd><a href="#tappo">Tappo</a>, <kbd>T</kbd></dd></div>
+    <div><dt>Interrompere per un pericolo</dt><dd><a href="#emergenza">Emergenza</a>, <kbd>E</kbd> <kbd>E</kbd></dd></div>
+  </dl>
+
+  <h2 id="pausa">Pausa</h2>
+  <ol class="steps">
+    <li>Premi <b>Pausa</b> o <kbd>P</kbd>.<span>Le luci che stavano cambiando, i suoni e i video si fermano dove sono.</span></li>
+    <li>Premi di nuovo <b>Pausa</b> o <kbd>P</kbd>.<span>Tutto riprende da quel punto.</span></li>
+  </ol>
+  <div class="callout"><p>Per riprendere usa <b>Pausa</b> o <kbd>P</kbd>, non lo <kbd>Spazio</kbd>. Per ora in pausa lo <kbd>Spazio</kbd> riprende e, insieme, dà il GO in standby. Con un prossimo aggiornamento riprenderà soltanto.</p></div>
+
+  <h2 id="audio">Stop audio</h2>
+  <p>Con la tastiera premi <kbd>Esc</kbd>: tutti i suoni sfumano e si fermano. Le luci e gli schermi non cambiano, e il prossimo GO funziona normalmente.</p>
+  <p>Se un suono è soltanto troppo forte o troppo piano, premi <kbd>−</kbd> o <kbd>+</kbd>: cambia di poco il volume dell'ultimo suono partito.</p>
+
+  <h2 id="buio">Blackout e Fade to black</h2>
+  <p><b>Blackout</b> (<kbd>B</kbd>) spegne le luci di colpo. <b>Fade to black</b> (<kbd>F</kbd>) le spegne piano, in alcuni secondi. Lo stesso comando le riaccende.</p>
+  <Shot name="fermare-blackout" alt="La fascia in alto: «Blackout. Il palco è al buio. Sotto il GO funziona. Premi B per riaccendere.»" />
+  <p>Mentre è buio puoi dare i GO: le luci cambiano senza vedersi, e quando riaccendi trovi quella dell'ultimo GO dato. Suoni e proiezioni continuano.</p>
+  <p>La durata del Fade to black si sceglie in <b>Impostazioni → Uscite</b>.</p>
+
+  <h2 id="piazzato">Piazzato</h2>
+  <p>Il <b>piazzato</b> è una luce semplice che illumina tutta la scena. È utile se una memoria è sbagliata e gli attori restano al buio.</p>
+  <ol class="steps">
+    <li>Prima dello spettacolo scegli quale memoria usare, in <b>Impostazioni → Uscite → Memoria del Piazzato rapido</b>.<span>Senza questa scelta il comando non sa che cosa accendere.</span></li>
+    <li>In Show premi <b>Piazzato</b> o <kbd>Q</kbd>.<span>La scena si illumina con quella memoria.</span></li>
+    <li>Premilo di nuovo.<span>Torna la luce di prima.</span></li>
+  </ol>
+
+  <h2 id="tappo">Tappo</h2>
+  <p>Il <b>tappo</b> è un'immagine che copre gli schermi, di solito nera o con il titolo. La scegli nell'app Video. Serve se sul telo compare qualcosa che il pubblico non deve vedere.</p>
+  <p>Premi <b>Tappo</b> o <kbd>T</kbd> per metterlo, e di nuovo per toglierlo. Si toglie da solo al primo GO che manda un'immagine.</p>
+
+  <h2 id="emergenza">Emergenza</h2>
+  <p>È per i pericoli veri: accende la scena e fa silenzio, così tutti vedono e sentono che cosa dire e dove andare.</p>
+  <ol class="steps">
+    <li>Premi due volte di seguito <kbd>E</kbd>, oppure clicca due volte su <b>Emergenza</b>.<span>Si accendono le luci di emergenza scelte in Granvelo; se non le hai scelte, tutti i fari bianchi. I suoni tacciono all'istante e gli schermi si coprono.</span></li>
+    <li>Quando si può ricominciare premi <b>Torna allo spettacolo</b>.<span>Tornano le luci e gli schermi di prima. I suoni restano fermi: ripartono con i prossimi GO.</span></li>
+  </ol>
+  <Shot name="fermare-emergenza" alt="La fascia rossa Emergenza: luci accese, suoni fermi. A destra il pulsante Torna allo spettacolo." />
+  <p>Servono due colpi perché nessuno la faccia partire sfiorando un tasto. Finché è attiva, lo <kbd>Spazio</kbd> non dà GO.</p>
+  <div class="callout"><p>I comandi di Cue non sostituiscono le luci di sicurezza e le procedure della sala.</p></div>
+
+  <h2 id="ripartire">Riparti dal punto giusto</h2>
+  <p>Dopo un'interruzione scorri il copione fino alla battuta da cui riprendete e clicca sul GO che serve: diventa ambra. Premi <kbd>Spazio</kbd> quando siete pronti.</p>
+</Guide>

@@ -1,0 +1,54 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="condurre">
+  <p>In <b>Show</b> segui il copione e dai i GO. Per entrarci premi <b>Show</b> in alto, oppure <kbd>Ctrl</kbd> <kbd>3</kbd>.</p>
+
+  <h2 id="colori">Leggi i colori</h2>
+  <Shot name="show-prima" alt="Il copione con i GO. Il GO 6 è verde e le sue colonne dicono IN SCENA. Lo STBY 7 è ambra e le sue colonne dicono STANDBY. Ciò che è passato è grigio." />
+  <dl class="defs">
+    <div><dt>Verde</dt><dd>L'ultimo GO che hai dato. Nelle colonne, <b>IN SCENA</b> è ciò che il pubblico vede e sente adesso.</dd></div>
+    <div><dt>Ambra, «STBY»</dt><dd>Il GO in standby: parte al prossimo <kbd>Spazio</kbd>.</dd></div>
+    <div><dt>Grigio</dt><dd>È già passato.</dd></div>
+  </dl>
+
+  <h2 id="go">Dai i GO</h2>
+  <ol class="steps">
+    <li>Leggi il copione fino alla linea ambra.<span>Nelle colonne vedi che cosa sta per partire.</span></li>
+    <li>Al momento giusto premi <kbd>Spazio</kbd>.<span>Parte tutto ciò che è nel GO. Lo standby passa al successivo e il copione scorre da solo fin lì.</span></li>
+  </ol>
+  <p>In basso a sinistra leggi da quanto dura lo spettacolo e a che GO sei. Il tempo comincia dal primo GO e si ferma quando premi <b>Pausa</b>.</p>
+
+  <h2 id="indietro">Annulla un GO dato per sbaglio</h2>
+  <ol class="steps">
+    <li>Premi <kbd>Backspace</kbd>.<span>Le luci tornano a quelle di prima, con i loro tempi. I suoni partiti con quel GO sfumano in un secondo e mezzo, e gli schermi tornano com'erano. Il GO è di nuovo in standby.</span></li>
+  </ol>
+  <div class="callout"><p>Se quel GO aveva fermato un suono, il suono non riparte.</p></div>
+
+  <h2 id="salta">Salta a un altro punto</h2>
+  <p>Un attore salta una pagina: devi saltarla anche tu.</p>
+  <ol class="steps">
+    <li>Scorri con la rotella o con <kbd>↓</kbd> fino al punto in cui siete.<span>In scena non cambia niente.</span></li>
+    <li>Clicca sul GO che vuoi dare dopo.<span>Diventa ambra. Non è ancora partito niente.</span></li>
+    <li>Premi <kbd>Spazio</kbd>.<span>Parte quel GO, e da lì lo spettacolo continua in ordine.</span></li>
+  </ol>
+  <Shot name="show-salto" alt="Il GO 6 è ancora verde. Con un clic lo standby è passato dal 7 al 7.1, che ora è ambra." caption="Il 7 è saltato: in scena resta il GO 6 finché non premi Spazio." />
+  <p>I GO saltati non partono. Se uno di loro cambiava la luce, la scena resta con quella di prima. Puoi cliccare anche su un GO già dato, per ripeterlo.</p>
+
+  <h2 id="blocca">Blocca i clic</h2>
+  <p>Con il blocco un clic per sbaglio non sposta lo standby. I tasti dello spettacolo continuano a funzionare e la rotella scorre il copione.</p>
+  <ol class="steps">
+    <li>In Show premi il <b>lucchetto</b> in alto, oppure <kbd>Ctrl</kbd> <kbd>L</kbd>.<span>Compare un riquadro con i tasti che restano attivi.</span></li>
+    <li>Per sbloccare tieni premuto <b>Tieni premuto per sbloccare</b>, oppure premi di nuovo <kbd>Ctrl</kbd> <kbd>L</kbd>.<span>I clic tornano a funzionare.</span></li>
+  </ol>
+  <Shot name="show-blocco" alt="Il riquadro Bloccato: funzionano solo i tasti dello spettacolo. A destra il pulsante Tieni premuto per sbloccare." />
+
+  <h2 id="problemi">Se succede qualcosa in scena</h2>
+  <div class="callout callout--info callout--key"><p><kbd>P</kbd> o <b>Pausa</b> ferma luci, suoni e video dove sono. <kbd>Esc</kbd> fa tacere i suoni. <kbd>E</kbd> <kbd>E</kbd>, o due clic su <b>Emergenza</b>, accende le luci e ferma tutto.</p></div>
+  <p>Ogni comando è spiegato in <a href="/app/cue/istruzioni/fermare/">Fermare e rimediare</a>.</p>
+
+  <h2 id="pedale">Dai il GO con un pedale</h2>
+  <p>Cue accetta un pedale USB che manda il tasto <kbd>F13</kbd>: si imposta nel programma del pedale. Vale come GO anche mentre stai scrivendo.</p>
+</Guide>

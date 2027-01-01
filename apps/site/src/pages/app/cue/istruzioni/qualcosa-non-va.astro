@@ -1,0 +1,119 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="qualcosa-non-va">
+  <p>Cerca ciò che vedi o senti. Prima trovi il rimedio, poi il motivo.</p>
+
+  <ul class="symptoms" data-pagefind-ignore>
+    <li><a href="#go">Premo Spazio e non parte niente</a></li>
+    <li><a href="#sbagliato">Ho dato il GO sbagliato</a></li>
+    <li><a href="#audio">Non si sente niente</a></li>
+    <li><a href="#luci">I fari non si accendono</a></li>
+    <li><a href="#buio">La scena è rimasta al buio</a></li>
+    <li><a href="#schermo">Il proiettore non mostra niente</a></li>
+    <li><a href="#video-muto">I video sono muti o escono dalle casse sbagliate</a></li>
+    <li><a href="#continua">Un suono non smette</a></li>
+    <li><a href="#da-solo">Un GO è partito da solo, o non è partito</a></li>
+    <li><a href="#clic">I clic non funzionano</a></li>
+    <li><a href="#file">Un file dice «Non trovato» o «Cambiato»</a></li>
+    <li><a href="#manca">Non trovo una luce o un suono nella libreria</a></li>
+    <li><a href="#copione">Il copione non si apre o i GO sono fuori posto</a></li>
+    <li><a href="#secondario">I due computer non si vedono</a></li>
+    <li><a href="#controller">Il controller non risponde</a></li>
+    <li><a href="#lavoro">Ho perso una modifica</a></li>
+  </ul>
+
+  <h2 id="go">Premo Spazio e non parte niente</h2>
+  <ul class="points">
+    <li><b>Sei in Prepara o in Controlli:</b> il GO funziona solo in <b>Show</b>.</li>
+    <li><b>È aperta una finestra</b>, o il cursore è nella chat: chiudi la finestra, o clicca sul copione.</li>
+    <li><b>Hai cliccato su un altro programma:</b> i tasti vanno a lui. Clicca sulla finestra di Cue.</li>
+    <li><b>In alto leggi «Emergenza»:</b> premi <b>Torna allo spettacolo</b>.</li>
+    <li><b>Il GO è grigio, o l'altro l'ha prenotato:</b> lo dà l'altro computer. Leggi <a href="/app/cue/istruzioni/due-computer/#chi">Decidi chi dà un GO</a>.</li>
+    <li><b>Nessun GO è ambra:</b> lo spettacolo è finito. Clicca sul GO che vuoi dare.</li>
+  </ul>
+
+  <h2 id="sbagliato">Ho dato il GO sbagliato</h2>
+  <p>Premi subito <kbd>Backspace</kbd>: luci e schermi tornano come prima, e i suoni partiti con quel GO sfumano. Poi clicca sul GO giusto e premi <kbd>Spazio</kbd>.</p>
+  <p>Lo <kbd>Spazio</kbd> fa partire sempre il GO ambra. Prima di premerlo guarda la linea ambra: dice che cosa sta per succedere.</p>
+
+  <h2 id="audio">Non si sente niente</h2>
+  <p>Apri <b>Controlli</b> e premi <b>Prova il suono</b>.</p>
+  <ul class="points">
+    <li><b>Lo senti:</b> le casse vanno bene. In <b>Prepara</b>, nella scheda <b>Audio</b>, cerca la scritta «file audio non trovato». Il file audio è stato spostato: aprilo in Diaframma e ritrovalo.</li>
+    <li><b>Non lo senti:</b> controlla che le casse siano accese, il volume di Windows, e in <b>Impostazioni → Uscite</b> che sia scelta la scheda giusta.</li>
+  </ul>
+
+  <h2 id="luci">I fari non si accendono</h2>
+  <ul class="points">
+    <li><b>Il cavo non è connesso:</b> chiudi Granvelo, poi in <b>Impostazioni → Uscite</b> premi <b>Connetti</b>. Il cavo può usarlo un solo programma alla volta.</li>
+    <li><b>In alto una fascia dice che il cavo è scollegato:</b> rimetti il cavo USB. Cue si ricollega da solo, e intanto le luci restano com'erano.</li>
+    <li><b>Il cavo è connesso:</b> premi <b>Prova le luci</b> in Controlli. Se non si accende niente, controlla la corrente e il cavo che va ai fari.</li>
+  </ul>
+
+  <h2 id="buio">La scena è rimasta al buio</h2>
+  <p>Guarda la fascia in alto. Se dice <b>Blackout</b> premi <kbd>B</kbd>, se dice <b>Fade to black</b> premi <kbd>F</kbd>. Se non dice niente, la memoria in scena è buia: premi <b>Piazzato</b> o <kbd>Q</kbd> per avere subito luce, e pensa dopo al resto.</p>
+
+  <h2 id="schermo">Il proiettore non mostra niente</h2>
+  <ul class="points">
+    <li><b>In Controlli lo schermo è chiuso:</b> premi <b>Apri gli schermi</b>.</li>
+    <li><b>Il proiettore mostra il copione:</b> premi <kbd>Windows</kbd> <kbd>P</kbd> e scegli <b>Estendi</b>. Ora è una copia del tuo schermo.</li>
+    <li><b>Lo schermo è aperto ma nero:</b> forse è il <b>Tappo</b>. Premi <kbd>T</kbd> per toglierlo.</li>
+    <li><b>Si è staccato il cavo:</b> ricollegalo. L'immagine torna da sola.</li>
+  </ul>
+
+  <h2 id="video-muto">I video sono muti o escono dalle casse sbagliate</h2>
+  <p>Nelle impostazioni audio di Windows scegli le casse dello spettacolo come uscita predefinita. Il suono dei video esce sempre da lì, mentre i suoni di Diaframma escono dalla scheda scelta in Cue.</p>
+
+  <h2 id="continua">Un suono non smette</h2>
+  <p>Premi <kbd>Esc</kbd>: tutti i suoni sfumano. Poi, in <b>Prepara</b>, aggiungi al GO giusto <b>Ferma un suono…</b> In Cue un suono nuovo non ferma quello di prima, a meno che tu non lo dica: leggi <a href="/app/cue/istruzioni/go-sul-copione/#ferma">Ferma un suono con un GO</a>.</p>
+
+  <h2 id="da-solo">Un GO è partito da solo, o non è partito</h2>
+  <ul class="points">
+    <li><b>È partito e non doveva:</b> in <b>Prepara</b> cliccaci sopra e spegni <b>Parte da sola</b>. Forse l'impostazione arriva da Granvelo o da Diaframma.</li>
+    <li><b>Doveva partire e non parte:</b> premi <kbd>Spazio</kbd>. Il GO prima ha un suono che si ripete o un video senza fine, quindi non finisce mai.</li>
+  </ul>
+
+  <h2 id="clic">I clic non funzionano</h2>
+  <p>Tieni premuto <b>Tieni premuto per sbloccare</b>, oppure premi <kbd>Ctrl</kbd> <kbd>L</kbd>. È attivo il <a href="/app/cue/istruzioni/condurre/#blocca">blocco</a>.</p>
+
+  <h2 id="file">Un file dice «Non trovato» o «Cambiato»</h2>
+  <ul class="points">
+    <li><b>Non trovato:</b> premi <b>Trova…</b> e sceglilo. È stato spostato o rinominato.</li>
+    <li><b>Cambiato:</b> guarda i GO che lo usano, poi premi <b>Ho controllato</b>. Qualcuno l'ha modificato in Granvelo, Diaframma o Video.</li>
+    <li><b>Altro spettacolo:</b> al posto di quel file ce n'è uno diverso con lo stesso nome. Controlla di avere la cartella giusta.</li>
+    <li><b>Troppo recente:</b> aggiorna le app dal launcher. Il file è stato fatto con una versione più nuova.</li>
+  </ul>
+
+  <h2 id="manca">Non trovo una luce o un suono nella libreria</h2>
+  <p>Salva il file nell'app in cui l'hai preparato, poi torna alla finestra di Cue: si aggiorna da sola. Le tracce nascoste e quelle senza file audio non compaiono.</p>
+
+  <h2 id="copione">Il copione non si apre o i GO sono fuori posto</h2>
+  <ul class="points">
+    <li><b>Il PDF ha una password:</b> Cue non lo apre. Chiedine una copia senza password.</li>
+    <li><b>I GO non sono sulle loro battute:</b> trascina i loro pallini. Succede se il copione nuovo è molto diverso, o se è una scansione.</li>
+  </ul>
+
+  <h2 id="secondario">I due computer non si vedono</h2>
+  <ol class="steps">
+    <li>Aspetta un minuto dopo aver collegato il cavo.<span>I computer devono accordarsi.</span></li>
+    <li>Controlla che uno sia <b>Primario</b> e l'altro <b>Secondario</b>, e che Cue abbia la stessa versione.<span>Il numero è in alto, accanto al nome Cue.</span></li>
+    <li>In Windows apri <b>Consenti app tramite Windows Firewall</b> e cerca Cue.<span>Deve avere la spunta, altrimenti Windows lo blocca. Fallo su tutti e due.</span></li>
+    <li>Sul secondario scrivi a mano l'indirizzo del primario, sotto <b>Il primario non si trova?</b><span>Lo leggi nelle impostazioni di rete di Windows del primario.</span></li>
+  </ol>
+  <p>Se il codice non viene accettato dopo più tentativi, premi <b>Nuovo codice</b> sul primario.</p>
+
+  <h2 id="controller">Il controller non risponde</h2>
+  <p>Premi un suo pulsante per svegliarlo, chiudi le finestre aperte e clicca sulla finestra di Cue. Se usi il Bluetooth, prova con il cavo. Il GO funziona solo in <b>Show</b>.</p>
+
+  <h2 id="lavoro">Ho perso una modifica</h2>
+  <ul class="points">
+    <li><b>L'hai appena fatta:</b> premi <kbd>Ctrl</kbd> <kbd>Z</kbd>.</li>
+    <li><b>Il computer si è spento:</b> riapri Cue e premi <b>Recupera</b>.</li>
+    <li><b>È di giorni fa:</b> cerca in <b>File → Versioni…</b>, come spiegato in <a href="/app/cue/istruzioni/versioni/#torna">Tornare indietro</a>.</li>
+  </ul>
+
+  <h2 id="altro">Non è nell'elenco?</h2>
+  <p>Chiudi e riapri Cue, poi premi <b>Recupera</b> se compare. Se il problema resta, <a href="https://github.com/tommi-tr/theatre-suite/issues/new">segnalalo</a>, dicendo che cosa stavi facendo e che cosa è successo.</p>
+</Guide>

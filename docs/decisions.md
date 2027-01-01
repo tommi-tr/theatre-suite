@@ -133,3 +133,5 @@
 - 01/01/2027 · Diaframma · Se l'uscita scelta si stacca: avviso ben visibile, e al ricollegamento il suono ci torna da solo (deciso da Tommaso; da fare).
 - 01/01/2027 · suite · Il selettore in alto tiene il nome che ha in ogni app: modalità (Diaframma, Cue, Video), pagina (Granvelo), fase (Bardo). Le guide usano la parola dell'app.
 - 01/01/2027 · sito · Guide di tutte le app su una base comune: ogni app ha file propri e una riga in `src/guide/registered.ts`, così più chat possono scriverle insieme.
+- 01/01/2027 · Cue · In pausa il GO riprende soltanto, come in Diaframma (deciso da Tommaso; da fare nell'app).
+- 01/01/2027 · Cue · Il primario sta in regia e il secondario dietro le quinte: si conduce in due, e se il collegamento cade resta la regia. Non è un computer di riserva.

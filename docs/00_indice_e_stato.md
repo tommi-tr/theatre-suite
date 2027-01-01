@@ -32,7 +32,7 @@ Si apre solo quello che serve.
 | Cue (regia dal vivo, primario e secondario) | `docs/cue/13_cue.md` (+ `WORKPLAN.md`, `FORMAT.md`, `NETWORK.md`, `COME_PROVARE.md`, `README.md`, `design/`) |
 | Video (tutto ciò che si proietta: immagini, video, PowerPoint, sopratitoli) | `docs/video/15_video.md` (+ `FORMAT.md`; per usarlo da un'altra app `packages/projection/README.md`) |
 | Sito di download, guide, FAQ, dominio, Vercel | `docs/site/14_sito.md` (+ `apps/site/README.md`) |
-| Scrivere o correggere la guida di un'app | `docs/site/16_scrivere_le_guide.md` (Diaframma: anche `docs/diaframma/GUIDA.md`) |
+| Scrivere o correggere la guida di un'app | `docs/site/16_scrivere_le_guide.md` (anche `docs/diaframma/GUIDA.md` e `docs/cue/GUIDA.md`) |
 | Cosa resta da provare su Windows e su Mac dopo il giro di dicembre | `docs/suite/13_prove_da_fare.md` |
 | Istruzioni brevi del Progetto Claude | `docs/suite/istruzioni-progetto-claude-ai.md` |
 | «Ex machina»: nuova identità **non applicata** (nomi, icone, estensioni, piano). Solo quando Tommaso ne parla | `docs/proposte/ex-machina/LEGGIMI.md` |

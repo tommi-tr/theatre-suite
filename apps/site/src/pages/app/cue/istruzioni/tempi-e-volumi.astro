@@ -1,0 +1,44 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+import Shot from "../../../../components/Shot.astro";
+---
+
+<Guide slug="tempi-e-volumi">
+  <p>Durante le prove scopri che una luce sale troppo in fretta, o che un suono è troppo forte. Puoi correggerli in Cue, senza riaprire Granvelo o Diaframma.</p>
+
+  <h2 id="cambia">Cambia un tempo o un volume</h2>
+  <ol class="steps">
+    <li>In <b>Prepara</b> clicca sul GO.<span>A destra vedi le sue azioni, con i valori decisi nelle altre app.</span></li>
+    <li>Clicca sul valore e scrivi quello nuovo.<span>Diventa ambra: vuol dire che in Cue è diverso dal file originale.</span></li>
+    <li>Per tornare al valore originale premi la freccia che ha accanto.<span>Il colore torna normale.</span></li>
+  </ol>
+  <Shot name="ritocchi-tempi" alt="La memoria Finale: Entra 5 secondi ed Esce 5 secondi sono in ambra, con la freccia per tornare al valore originale. Ritardo è 0." />
+  <dl class="defs">
+    <div><dt>Entra, Esce</dt><dd>Per le luci: in quanto tempo sale quella nuova e in quanto scende quella di prima.</dd></div>
+    <div><dt>Volume, Fade in</dt><dd>Per i suoni: quanto è forte e in quanto tempo sale dal silenzio.</dd></div>
+    <div><dt>Ritardo</dt><dd>Quanto aspetta dopo il GO. Serve se, per esempio, il tuono deve seguire il lampo di due secondi.</dd></div>
+  </dl>
+  <p>La modifica vale solo per quel GO. Se la stessa memoria è anche in un altro GO, lì non cambia.</p>
+
+  <h2 id="volume">Cambia il volume durante lo spettacolo</h2>
+  <p>In <b>Show</b>, con la tastiera, premi <kbd>+</kbd> o <kbd>−</kbd>: cambi il volume dell'ultimo suono partito, un decibel alla volta. È una differenza piccola, quindi puoi premere più volte senza che il pubblico senta uno scatto.</p>
+
+  <h2 id="fine">Decidi che cosa tenere</h2>
+  <p>A fine serata scegli se i cambi fatti durante lo spettacolo valgono anche per la prossima replica.</p>
+  <ol class="steps">
+    <li>In <b>Controlli</b> premi <b>Fine spettacolo</b>.<span>Leggi quali GO sono cambiati.</span></li>
+    <li>Premi <b>Tieni le modifiche</b>, oppure <b>Dimentica</b>.<span>Se le dimentichi, tornano i valori che c'erano prima della serata.</span></li>
+    <li>Salva con <b>File → Salva</b> o <kbd>Ctrl</kbd> <kbd>S</kbd>.<span>Domani ritrovi lo spettacolo così.</span></li>
+  </ol>
+  <Shot name="ritocchi-fine" alt="Fine spettacolo: due GO modificati, i pulsanti Tieni le modifiche e Dimentica, Salva come nuova versione, Scrivi nei file di Diaframma e Granvelo." />
+
+  <h2 id="scrivi">Porta le modifiche nelle altre app</h2>
+  <p>I ritocchi stanno solo in Cue. Se vuoi ritrovarli anche aprendo Granvelo e Diaframma, per esempio perché la prossima volta userai solo quelli, falli scrivere nei loro file.</p>
+  <ol class="steps">
+    <li>Chiudi i file in Granvelo e Diaframma.<span>Così non rischi di salvarci sopra la copia vecchia.</span></li>
+    <li>In <b>Fine spettacolo</b> premi <b>Scrivi nei file di Diaframma e Granvelo…</b><span>Vedi ogni valore, prima e dopo.</span></li>
+    <li>Lascia la spunta su quelli che vuoi e premi <b>Scrivi</b>.<span>Cue conserva prima una copia di ogni file, poi lo aggiorna.</span></li>
+  </ol>
+  <Shot name="ritocchi-scrivi" alt="L'elenco delle modifiche da scrivere in Suoni.diaframma e Luci.granvelo, con il valore vecchio e quello nuovo." />
+  <p>Alcuni ritocchi restano solo in Cue, perché nelle altre app non c'è un posto in cui scriverli. Li trovi elencati in fondo alla finestra.</p>
+</Guide>

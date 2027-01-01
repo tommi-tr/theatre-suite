@@ -1,0 +1,70 @@
+---
+import Guide from "../../../../layouts/Guide.astro";
+---
+
+<Guide slug="tasti-e-parole">
+  <p>Prima i tasti, poi il significato delle parole che trovi nell'app.</p>
+
+  <h2 id="show">Tasti in Show</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Spazio</kbd></dt><dd>GO. Anche <kbd>F13</kbd>, per i pedali.</dd></div>
+    <div><dt><kbd>Backspace</kbd></dt><dd>Annulla l'ultimo GO e lo rimette in standby.</dd></div>
+    <div><dt><kbd>P</kbd></dt><dd>Pausa. Di nuovo: riprende.</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Fa sfumare tutti i suoni.</dd></div>
+    <div><dt><kbd>Q</kbd></dt><dd>Piazzato. Di nuovo: torna la luce di prima.</dd></div>
+    <div><dt><kbd>T</kbd></dt><dd>Tappo sugli schermi. Di nuovo: lo toglie.</dd></div>
+    <div><dt><kbd>B</kbd></dt><dd>Blackout. Di nuovo: riaccende.</dd></div>
+    <div><dt><kbd>F</kbd></dt><dd>Fade to black. Di nuovo: riaccende.</dd></div>
+    <div><dt><kbd>E</kbd> <kbd>E</kbd></dt><dd>Emergenza, due volte di seguito.</dd></div>
+    <div><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Volume dell'ultimo suono partito.</dd></div>
+    <div><dt><kbd>C</kbd>, tenuto premuto</dt><dd>Prenota il GO, se conducete in due.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>L</kbd></dt><dd>Blocca e sblocca i clic.</dd></div>
+  </dl>
+
+  <h2 id="copione">Tasti per il copione</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>↑</kbd> <kbd>↓</kbd>, o <kbd>W</kbd> <kbd>S</kbd></dt><dd>Scorre.</dd></div>
+    <div><dt><kbd>Pag↑</kbd> <kbd>Pag↓</kbd></dt><dd>Pagina prima o dopo.</dd></div>
+    <div><dt><kbd>←</kbd> <kbd>→</kbd>, o <kbd>A</kbd> <kbd>D</kbd></dt><dd>Rimpicciolisce e ingrandisce, o cambia pagina se l'hai scelto nelle Impostazioni.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> e rotella</dt><dd>Sbirciata: lasciando <kbd>Ctrl</kbd> torni dov'eri.</dd></div>
+  </dl>
+
+  <h2 id="prepara">Tasti in Prepara</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>N</kbd></dt><dd>Nuovo GO dove si trova il puntatore.</dd></div>
+    <div><dt><kbd>K</kbd></dt><dd>Nuova nota dove si trova il puntatore.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Z</kbd> / <kbd>Ctrl</kbd> <kbd>Y</kbd></dt><dd>Annulla e ripete.</dd></div>
+  </dl>
+
+  <h2 id="sempre">Tasti che valgono sempre</h2>
+  <dl class="defs defs--keys">
+    <div><dt><kbd>Ctrl</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Prepara, Controlli, Show.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>N</kbd></dt><dd>Comincia uno spettacolo nuovo.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>O</kbd></dt><dd>Apre uno spettacolo.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Salva. Con <kbd>Maiusc</kbd> salva con un altro nome.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>,</kbd></dt><dd>Apre le Impostazioni.</dd></div>
+  </dl>
+  <p>I tasti di Show, del copione e di Prepara si cambiano in <b>Impostazioni → Tasti</b>. Premi <b>Salva i tasti</b> per confermare, o <b>Ripristina predefiniti</b> per tornare a questi.</p>
+
+  <h2 id="parole">Le parole</h2>
+  <dl class="defs">
+    <div id="blackout"><dt>Blackout</dt><dd>Tutte le luci spente di colpo. <a href="/app/cue/istruzioni/fermare/#buio">Come si usa</a></dd></div>
+    <div id="blocco"><dt>Blocco</dt><dd>Ferma i clic in Show, non i tasti dello spettacolo. <a href="/app/cue/istruzioni/condurre/#blocca">Come si usa</a></dd></div>
+    <div id="dmx"><dt>DMX</dt><dd>Il linguaggio con cui il computer parla ai fari. Ci arriva con un cavo USB-DMX.</dd></div>
+    <div id="emergenza"><dt>Emergenza</dt><dd>Luci accese, suoni fermi, schermi coperti. <a href="/app/cue/istruzioni/fermare/#emergenza">Come si usa</a></dd></div>
+    <div id="fade"><dt>Fade in, fade out</dt><dd>Il suono entra salendo dal silenzio, o esce scendendo.</dd></div>
+    <div id="fade-to-black"><dt>Fade to black</dt><dd>Le luci si spengono piano. <a href="/app/cue/istruzioni/fermare/#buio">Come si usa</a></dd></div>
+    <div id="collegati"><dt>File collegati</dt><dd>I file di Granvelo, Diaframma e Video da cui Cue legge luci, suoni e proiezioni. <a href="/app/cue/istruzioni/primo-go/#collega">Come si collegano</a></dd></div>
+    <div id="parola-go"><dt>GO</dt><dd>Un momento dello spettacolo in cui cambia qualcosa, e il comando che lo fa partire.</dd></div>
+    <div id="in-scena"><dt>In scena</dt><dd>Ciò che il pubblico vede e sente adesso. Il suo GO è verde.</dd></div>
+    <div id="memoria"><dt>Memoria</dt><dd>Un quadro di luce salvato in Granvelo.</dd></div>
+    <div id="piazzato"><dt>Piazzato</dt><dd>Una luce semplice che illumina tutta la scena. <a href="/app/cue/istruzioni/fermare/#piazzato">Come si usa</a></dd></div>
+    <div id="prenota"><dt>Prenotare</dt><dd>Fare in modo che il prossimo GO possa darlo solo tu. <a href="/app/cue/istruzioni/due-computer/#prenota">Come si fa</a></dd></div>
+    <div id="primario"><dt>Primario, secondario</dt><dd>Il computer in regia, collegato a casse e luci, e quello dietro le quinte. <a href="/app/cue/istruzioni/due-computer/">Come si usano</a></dd></div>
+    <div id="prova-a-secco"><dt>Prova a secco</dt><dd>Controlla tutti i GO senza accendere né suonare niente. <a href="/app/cue/istruzioni/uscite/#secco">Come si fa</a></dd></div>
+    <div id="sbirciata"><dt>Sbirciata</dt><dd>Guardare un altro punto del copione e tornare dov'eri. <a href="/app/cue/istruzioni/copione/#sbirciata">Come si fa</a></dd></div>
+    <div id="standby"><dt>Standby (STBY)</dt><dd>Il GO che partirà al prossimo <kbd>Spazio</kbd>. È ambra.</dd></div>
+    <div id="tappo"><dt>Tappo</dt><dd>Un'immagine che copre gli schermi. <a href="/app/cue/istruzioni/fermare/#tappo">Come si usa</a></dd></div>
+    <div id="traccia"><dt>Traccia</dt><dd>Un suono preparato in Diaframma.</dd></div>
+  </dl>
+</Guide>
