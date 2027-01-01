@@ -125,3 +125,6 @@
 - 01/01/2027 · suite · Si pubblica solo su richiesta di Tommaso; la CI costruisce solo le app toccate (o tutte se cambiano le parti comuni).
 - 01/01/2027 · suite · Claude consiglia prima di eseguire quando una richiesta ha un costo inatteso o c'è una strada migliore; parlare del modo di lavorare non fa partire build (chiesto da Tommaso).
 - 01/01/2027 · suite · Il Mac (codice e build) solo su richiesta di Tommaso, anche per le versioni stabili: si passa da Beta e `promote.yml` con `mac: later`.
+- 01/01/2027 · suite · Guide solo sul sito, per compiti, dall'essenziale all'approfondito senza livelli visibili; accanto al come si spiega il perché, con causa ed effetto sempre espliciti e schermate. Regole in `docs/site/16_scrivere_le_guide.md`.
+- 01/01/2027 · suite · La cosa che parte al prossimo GO si chiama "standby" in tutta la suite (Diaframma diceva "attenzione").
+- 01/01/2027 · suite · F1 aprirà la guida sul sito e le guide interne di Diaframma e Bardo si toglieranno: un solo testo da aggiornare.
