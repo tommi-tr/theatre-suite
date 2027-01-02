@@ -1,0 +1,67 @@
+---
+import Base from "../layouts/Base.astro";
+import { APPS } from "../lib/apps";
+import { pick, type Lang } from "../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = pick(
+  lang,
+  {
+    title: "Licenze",
+    desc: "Le parti di altri autori che si trovano nelle app e in questo sito, con le loro licenze.",
+    lead: "Le app e questo sito contengono anche lavori di altri autori. Qui trovi i loro nomi e le loro licenze.",
+    listsH: "Gli elenchi completi",
+    lists: "Un elenco per ogni programma, con autori, licenze e testi. Sono in inglese, come gli originali.",
+    site: "Questo sito",
+    fontsH: "I caratteri",
+    fonts: "I caratteri usati dal sito e dalle app sono di altri autori e hanno una licenza libera, la SIL Open Font License 1.1.",
+    in: "Bardo e Cue",
+    all: "app e sito",
+    sourceH: "Il codice sorgente",
+    source: "Accanto a ogni voce degli elenchi c'è l'indirizzo da cui si scarica il suo codice sorgente.",
+  },
+  {
+    title: "Licences",
+    desc: "The parts by other authors found in the apps and in this site, with their licences.",
+    lead: "The apps and this site also contain the work of other authors. Here you find their names and their licences.",
+    listsH: "The complete lists",
+    lists: "One list for each program, with authors, licences and texts.",
+    site: "This site",
+    fontsH: "The typefaces",
+    fonts: "The typefaces used by the site and the apps are by other authors, under a free licence, the SIL Open Font License 1.1.",
+    in: "Bardo and Cue",
+    all: "apps and site",
+    sourceH: "The source code",
+    source: "Next to every entry of the lists is the address where its source code can be downloaded.",
+  },
+);
+const fonts = [
+  { name: "Geist, Geist Mono", by: "Vercel, basement.studio, The Geist Project Authors", where: s.all },
+  { name: "Source Serif 4", by: "Adobe", where: s.in },
+  { name: "Courier Prime", by: "The Courier Prime Project Authors", where: s.in },
+];
+const lists = [{ slug: "launcher", name: "Launcher" }, ...APPS.filter((a) => a.slug !== "launcher").map((a) => ({ slug: a.slug, name: a.name })), { slug: "site", name: s.site }];
+---
+
+<Base lang={lang} title={s.title} description={s.desc}>
+  <div class="wrap">
+    <div class="pagehead">
+      <h1 class="title">{s.title}</h1>
+      <p class="lead">{s.lead}</p>
+    </div>
+    <div class="plain legal">
+      <h2>{s.listsH}</h2>
+      <p>{s.lists}</p>
+      <ul>
+        {lists.map((l) => <li><a href={`/licenses/${l.slug}.txt`}>{l.name}</a></li>)}
+      </ul>
+      <h2>{s.fontsH}</h2>
+      <p>{s.fonts}</p>
+      <ul>
+        {fonts.map((f) => <li><b>{f.name}</b>: {f.by} ({f.where})</li>)}
+      </ul>
+      <h2>{s.sourceH}</h2>
+      <p>{s.source}</p>
+    </div>
+  </div>
+</Base>

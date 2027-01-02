@@ -1599,6 +1599,10 @@ a.row:hover .row__name {
   max-width: 40em;
 }
 
+.legal__small {
+  font-size: 13px;
+}
+
 @media (min-width: 900px) {
   .apptop {
     display: grid;
