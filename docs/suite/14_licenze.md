@@ -6,7 +6,7 @@ Tutto ciò che distribuiamo e non è nostro: che cosa è, con quale licenza, che
 - **Online sul sito**: pagina `/licenze/` (e `/en/licenze/`), da un piccolo collegamento in fondo a Privacy e condizioni, con un elenco completo per ogni app (`/licenses/<app>.txt`).
 - **Pronto, aspetta "pubblica"** (ramo `claude/sleepy-planck-jzzpxn`): l'elenco dentro ogni app installata, la voce "Licenze" in fondo alle Impostazioni, il generatore e il controllo della CI.
 - **Aspettano una decisione di Tommaso**: dizionario italiano di Bardo, Liberation Sans in Cue e Video, Source Serif 4. Vedi "Da decidere". Nulla è stato cambiato.
-- **Le versioni già uscite** non hanno l'elenco dentro l'app (solo la licenza dei caratteri). Si sistema con la prossima versione di ogni app; fino ad allora l'elenco è sul sito.
+- **Le versioni già uscite** non hanno l'elenco dentro l'app: launcher 0.8.0 e Cue 0.9.0 (Beta) portano solo la licenza dei caratteri, le altre nemmeno quella. Si sistema con la prossima versione di ogni app; fino ad allora l'elenco è sul sito.
 
 ## Inventario
 Conteggi del 2/1/2027, Windows e Mac insieme. Le versioni precise sono negli elenchi generati.
