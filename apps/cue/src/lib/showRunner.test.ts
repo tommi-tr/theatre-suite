@@ -10,7 +10,7 @@ import { dmxLinkText, dmxProblemText } from "./dmx";
 import { runCommands, type RunnerDeps } from "./showRunner";
 import { loadLibrary, loadSource, linkSourceFile, sourceStatusText } from "./sources";
 
-const SHOW = "C:\\Spettacoli\\La locandiera\\Serata.tcue";
+const SHOW = "C:\\Spettacoli\\Antigone\\Serata.tcue";
 const it_ = makeT(DICTS, "it");
 
 async function setup() {
@@ -38,14 +38,14 @@ describe("demo sources from the preview's files", () => {
     putDemoSources();
     const lib = await loadLibrary(DEMO_SOURCES, SHOW);
     expect(lib.sources.map((s) => s.status.state)).toEqual(["ok", "ok", "ok"]);
-    expect(lib.sources[0].absPath).toBe("C:\\Spettacoli\\La locandiera\\Luci.granvelo");
+    expect(lib.sources[0].absPath).toBe("C:\\Spettacoli\\Antigone\\Luci.granvelo");
     expect(lib.missing(DEMO_GOS)).toEqual([]);
   });
 
   it("say in Italian what is wrong", async () => {
     const missing = await loadSource({ id: "x", app: "granvelo", path: "Altro.granvelo" }, SHOW);
     expect(missing.status.state).toBe("missing");
-    expect(sourceStatusText(it_, missing)).toBe("File non trovato: C:\\Spettacoli\\La locandiera\\Altro.granvelo");
+    expect(sourceStatusText(it_, missing)).toBe("File non trovato: C:\\Spettacoli\\Antigone\\Altro.granvelo");
     const unsaved = await loadSource({ id: "x", app: "granvelo", path: "Luci.granvelo" }, null);
     expect(unsaved.status.state).toBe("missing");
     const newer = { ...missing, status: { state: "newer" as const } };
@@ -55,8 +55,8 @@ describe("demo sources from the preview's files", () => {
 
   it("link a chosen file relative to the show", async () => {
     putDemoSources();
-    const r = (await linkSourceFile("C:\\Spettacoli\\La locandiera\\Luci.granvelo", SHOW, () => "new"))!;
-    expect(r.link).toMatchObject({ id: "new", app: "granvelo", path: "Luci.granvelo", docId: DEMO_SOURCES[0].docId, name: "La locandiera — luci" });
+    const r = (await linkSourceFile("C:\\Spettacoli\\Antigone\\Luci.granvelo", SHOW, () => "new"))!;
+    expect(r.link).toMatchObject({ id: "new", app: "granvelo", path: "Luci.granvelo", docId: DEMO_SOURCES[0].docId, name: "Antigone — luci" });
     expect(r.loaded.lights).toHaveLength(10);
     expect(await linkSourceFile("C:\\x.wav", SHOW, () => "n")).toBeNull();
   });

@@ -1,6 +1,6 @@
 {
   "name": "bardo",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@fontsource/courier-prime": "5.3.1",
-    "@fontsource/source-serif-4": "5.3.2",
     "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-clipboard-manager": "2.5.0",
     "@tauri-apps/plugin-dialog": "2.9.0",

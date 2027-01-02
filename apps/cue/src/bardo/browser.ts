@@ -4,20 +4,24 @@ import type { PdfImage } from "./pdfWriter";
 
 /** buildScript in the app: the fonts from the app's own files, the pictures through a canvas. */
 
-const urls = import.meta.glob<string>(
-  [
-    "/node_modules/@fontsource/source-serif-4/files/source-serif-4-{latin,latin-ext,greek,cyrillic}-{400,600}-{normal,italic}.woff",
-    "/node_modules/@fontsource/geist-sans/files/geist-sans-latin-{400,600}-normal.woff",
-    "/node_modules/@fontsource/courier-prime/files/courier-prime-{latin,latin-ext}-{400,700}-{normal,italic}.woff",
-  ],
-  { query: "?url", import: "default", eager: true },
+/** The addresses of the files named in build.ts, by the name of the file. */
+const urls = Object.entries(
+  import.meta.glob<string>(
+    [
+      "../../../../packages/ui/fonts/source-serif-4/*.woff",
+      "/node_modules/@fontsource/geist-sans/files/geist-sans-latin-{400,600}-normal.woff",
+      "/node_modules/@fontsource/courier-prime/files/courier-prime-{latin,latin-ext}-{400,700}-{normal,italic}.woff",
+    ],
+    { query: "?url", import: "default", eager: true },
+  ),
 );
 
 async function readFile(f: FontFile): Promise<Uint8Array> {
-  const url = urls[`/node_modules/@fontsource/${f.dir}/files/${f.file}.woff`];
-  if (!url) throw new Error(`missing font ${f.file}`);
+  const name = f.path.slice(f.path.lastIndexOf("/"));
+  const url = urls.find(([path]) => path.endsWith(name))?.[1];
+  if (!url) throw new Error(`missing font ${name}`);
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`font ${f.file}: ${res.status}`);
+  if (!res.ok) throw new Error(`font ${name}: ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());
 }
 

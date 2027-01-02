@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { padButtonName, padCommands, pads, STICKS_AT_REST, type PadButton, type PadSticks, type TFunc } from "@theatre-suite/core";
-import { FINE, SPOT_SPEEDS, SHORT_HOLD_MS, padActionLabel, padBlock, padMapOf, padPress, stickColour, type PadAction, type PadBlock } from "../../lib/pad";
+import { FINE, KEPT_KEYS, SPOT_SPEEDS, SHORT_HOLD_MS, keepsButton, padActionLabel, padBlock, padMapOf, padPress, stickColour, type PadAction, type PadBlock } from "../../lib/pad";
+import { freeButtons, freeSticks, keptButtons, startLivePad } from "@theatre-suite/show-files/granvelo/livePad";
 import { isOnOff } from "../../model/fixtureTypes";
 import { hasRaisedFaders } from "../../model/deskRaised";
 import { byNumber, intensityOf, withIntensity } from "../../model/desk";
@@ -401,7 +402,7 @@ function moveHeads(t: TFunc, w: { doc: GranveloDoc; f: Fixture; ids: Id[] }, dt:
   const rough = heads.find((f) => !headSetup(f).calibration && !warnedHeads.has(f.id));
   if (!rough || heads.some((f) => tiesBefore[f.id])) return;
   warnedHeads.add(rough.id);
-  toast(t("Light {n} is not calibrated: on the real stage its spot may go another way. Calibrate it in the Addresses page.", { n: rough.number }));
+  toast(t("Light {n} is not calibrated: on the real stage its spot may go another way. Calibrate it in the Lights page.", { n: rough.number }));
 }
 
 function sayUntied(t: TFunc, doc: GranveloDoc, before: Ties) {
@@ -523,7 +524,16 @@ function run(t: TFunc, a: PadAction) {
   }
 }
 
+const uses = () => useOutput.getState().padUses;
+const mapNow = (short: boolean) => freeButtons(padMapOf(settings().padMap, short), uses(), keepsButton);
+
 const blockNow = (): PadBlock | null => padBlock({ on: settings().gamepad, dialog: !!useUi.getState().dialog || questionOpen(), focused: appFocused() });
+
+/** May the hands play the lights? Not with a question open; in the window of the code they may, to try it. */
+function handsFree(): boolean {
+  const { dialog } = useUi.getState();
+  return appFocused() && (dialog === null || dialog === "code") && document.querySelectorAll(".ts-overlay").length <= (dialog ? 1 : 0);
+}
 
 /** The controller works until the returned function is called (Banco and Show). */
 export function startPad(t: TFunc): () => void {
@@ -535,7 +545,7 @@ export function startPad(t: TFunc): () => void {
   const stops = [
     padCommands<PadAction>({
       ...common,
-      map: () => padMapOf(settings().padMap, false),
+      map: () => mapNow(false),
       kind: (a) => (padPress(a) === "hold" ? "hold" : padPress(a) === "while" ? "while" : "press"),
       end: (a) => {
         if (a === "solo" || a === "group") endLook(a);
@@ -545,12 +555,33 @@ export function startPad(t: TFunc): () => void {
         }
       },
       onSticks: (s) => {
-        sticks = s;
+        sticks = freeSticks(s, uses());
         moving(t);
       },
     }),
-    padCommands<PadAction>({ ...common, map: () => padMapOf(settings().padMap, true), kind: () => "hold", holdMs: SHORT_HOLD_MS }),
+    padCommands<PadAction>({ ...common, map: () => mapNow(true), kind: () => "hold", holdMs: SHORT_HOLD_MS }),
   ];
+  // A dynamic memory played by hand: it gets what its code uses, also while its code is being tried.
+  let live: (() => void) | null = null;
+  const follow = () => {
+    if (!!live === uses().length > 0) return;
+    if (live) {
+      live();
+      live = null;
+      return;
+    }
+    live = startLivePad({
+      monitor: pads,
+      uses,
+      may: handsFree,
+      pad: () => settings().gamepad,
+      kept: () => keptButtons(settings().padMap, keepsButton),
+      keptKeys: () => KEPT_KEYS,
+      send: (p) => void useOutput.getState().pad(p).catch(() => {}),
+    });
+  };
+  follow();
+  stops.push(useOutput.subscribe(follow), () => live?.());
   return () => {
     for (const stop of stops) stop();
     sticks = STICKS_AT_REST;

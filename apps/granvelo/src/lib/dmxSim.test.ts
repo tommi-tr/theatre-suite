@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createSimDmx, SimCore, TEST_RISE } from "./dmxSim";
 import type { EngineLayout, EngineTransition } from "./dmx";
+import type { PadInput, Sound } from "@theatre-suite/light-code";
+import type { EngineFx } from "@theatre-suite/show-files/granvelo/engine";
 import vectors from "../model/engineVectors.json";
 
 const ALL: EngineLayout = { intensity: new Array(512).fill(1), mover: new Array(512).fill(-1), moverIntensity: [] };
@@ -146,6 +148,9 @@ interface Step {
   t: number;
   do?: string;
   values?: Pair[];
+  fx?: EngineFx;
+  sound?: Sound;
+  pad?: PadInput;
   target?: Pair[];
   transition?: EngineTransition;
   layout?: "all" | EngineLayout;
@@ -174,14 +179,16 @@ describe("shared engine vectors (browser simulator = native engine)", () => {
       const core = new SimCore();
       for (const s of c.steps) {
         core.advance(s.t);
+        if (s.sound) core.setSound(s.sound);
+        if (s.pad) core.setPad(s.pad);
         switch (s.do) {
           case undefined:
             break;
           case "setUniverse":
-            core.setUniverse(sparse(s.values));
+            core.setUniverse(sparse(s.values), s.fx);
             break;
           case "fadeTo":
-            core.fadeTo(sparse(s.target), s.transition!, s.layout === "all" ? ALL : s.layout!);
+            core.fadeTo(sparse(s.target), s.transition!, s.layout === "all" ? ALL : s.layout!, 0, s.fx);
             break;
           case "pause":
             core.pause();
@@ -240,8 +247,8 @@ describe("simulated engine: bad values and universes", () => {
 
   it("knows only universe 1", async () => {
     const sim = createSimDmx({ now: () => 0, timer: false });
-    await expect(sim.setUniverse(uni([[0, 1]]), 2)).rejects.toThrow(/universe 2/);
-    await expect(sim.setUniverse(uni([[0, 1]]), 1)).resolves.toBeUndefined();
+    await expect(sim.setUniverse(uni([[0, 1]]), null, 2)).rejects.toThrow(/universe 2/);
+    await expect(sim.setUniverse(uni([[0, 1]]), null, 1)).resolves.toBeUndefined();
     await expect(sim.fadeTo({ target: uni([]), transition: tr(0, 0), layout: ALL, universe: 3 })).rejects.toThrow();
     expect(await sim.fadeTo({ target: uni([]), transition: tr(0, 0), layout: ALL })).toBeGreaterThan(0);
   });

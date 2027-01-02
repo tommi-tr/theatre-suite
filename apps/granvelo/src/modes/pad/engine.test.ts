@@ -297,6 +297,51 @@ describe("the controller in the Show", () => {
   });
 });
 
+describe("a dynamic memory that uses the controller", () => {
+  const pad = vi.fn(async (_p: unknown) => {});
+  beforeEach(() => {
+    pad.mockClear();
+    useOutput.setState({ pad, padUses: ["circle", "leftStick", "cross"] } as never);
+    run(40);
+  });
+  afterEach(() => useOutput.setState({ padUses: [] }));
+
+  it("its buttons and sticks go to the lights and lose their command; the others keep it", () => {
+    const before = setUniverse.mock.calls.length;
+    down = ["circle"];
+    run(60);
+    expect(pad).toHaveBeenLastCalledWith({ sticks: [0, 0, 0, 0, 0, 0], down: 2, keys: 0, mouse: [0, -1, 0] });
+    expect(usePad.getState().look).toBeNull();
+    down = [];
+    run(60);
+    stick([0, -1, 0, 0], 400);
+    expect(pad.mock.calls).toContainEqual([{ sticks: [0, 1, 0, 0, 0, 0], down: 0, keys: 0, mouse: [0, -1, 0] }]);
+    expect(setUniverse.mock.calls.length).toBe(before); // the colour of the light did not change
+    tap("r1");
+    expect(useUi.getState().fixtureId).toBe("c3");
+  });
+
+  it("GO keeps its button, and the code does not get it", () => {
+    useDesk.getState().loadMemory("m1");
+    useOutput.setState({ padUses: ["cross"] });
+    run(40);
+    pad.mockClear();
+    tap("cross");
+    expect(fadeTo).toHaveBeenCalledTimes(1);
+    expect(pad).not.toHaveBeenCalled();
+  });
+
+  it("works while its code is written, not under another window", () => {
+    useUi.setState({ dialog: "code" });
+    down = ["circle"];
+    run(60);
+    expect(pad).toHaveBeenLastCalledWith(expect.objectContaining({ down: 2 }));
+    useUi.setState({ dialog: "settings" });
+    run(60);
+    expect(pad).toHaveBeenLastCalledWith(expect.objectContaining({ down: 0 }));
+  });
+});
+
 describe("small rules", () => {
   it("the stick is a colour wheel: up red, right towards green, nothing near the centre", () => {
     expect(stickColour(0.1, 0.1)).toBeNull();

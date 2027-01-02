@@ -195,6 +195,13 @@ class Setter {
       else if (ink.caps === "lower") for (const l of c.toLocaleLowerCase()) push(l, ink.size);
       else {
         const upper = c.toLocaleUpperCase();
+        // The small capital drawn in the font, as Bardo does; reduced capitals only where there is none.
+        const own = ink.caps === "small" && upper !== c ? face.fonts.find((f) => f.glyph(c.codePointAt(0)!)) : undefined;
+        const g = own?.smallCap(own.glyph(c.codePointAt(0)!));
+        if (own && g) {
+          out.push({ font: own, g, u: upper, size: ink.size, slant: face.slant, bold: face.bold, ink, w: own.advance(g) * ink.size + ink.spacing, kern: 0, br: false });
+          continue;
+        }
         const size = ink.caps === "small" && upper !== c ? ink.size * SMALL : ink.size;
         for (const l of upper) push(l, size);
       }

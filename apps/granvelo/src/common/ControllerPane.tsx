@@ -99,10 +99,7 @@ export function ControllerPane() {
         <Button
           variant="sm"
           icon="info"
-          onClick={() => {
-            useUi.getState().closeDialog();
-            showSide(t, "guide");
-          }}
+          onClick={() => showSide(t, "guide")}
         >
           {t("Instructions")}
         </Button>

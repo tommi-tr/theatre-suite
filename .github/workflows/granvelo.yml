@@ -25,6 +25,8 @@ on:
       - ".github/workflows/site.yml"
       - ".github/workflows/site-redeploy.yml"
       - ".github/workflows/promote.yml"
+      - "tools/licenses/**"
+      - ".github/workflows/licenses.yml"
     tags: ["granvelo-v*"]
   # Only changes to this app or to the shared parts build it. The lock files alone do not: every new version of any
   # app changes them, and a new dependency also changes a Cargo.toml or package.json.
@@ -56,7 +58,7 @@ jobs:
     with:
       app: granvelo
       product: Granvelo
-      js-tests: "--filter @theatre-suite/core --filter granvelo"
-      rust-tests: "-p granvelo -p dmx-engine --lib"
+      js-tests: "--filter @theatre-suite/core --filter @theatre-suite/light-code --filter granvelo"
+      rust-tests: "-p granvelo -p dmx-engine -p sound-listen --lib"
       release: ${{ inputs.release || '' }}
       notes: ${{ inputs.notes || '' }}

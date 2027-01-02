@@ -7,6 +7,8 @@ import { isSending, useOutput } from "../../store/output";
 import { useUi } from "../../store/ui";
 import { Intro, LightStep, Strip, Summary } from "./CheckParts";
 import "./check.css";
+import { isDynamic } from "@theatre-suite/show-files/granvelo/dynamic";
+import { useDesk } from "../../store/desk";
 
 /** Level of the lights during the check: full, or half "so as not to dazzle". */
 export type CheckLevel = 1 | 0.5;
@@ -39,6 +41,8 @@ export function CheckDialog() {
     const b = before.current;
     before.current = null;
     if (!b) return;
+    // A dynamic memory was moving: the desk sends it again, instead of a still picture of it.
+    if (useDesk.getState().active && isDynamic(useDesk.getState()) && !b.testChannels) return useDesk.getState().resend();
     const out = useOutput.getState();
     void out
       .setUniverse(b.values)

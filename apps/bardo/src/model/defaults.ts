@@ -1,13 +1,15 @@
 import type { Node as PMNode } from "prosemirror-model";
 import { DEFAULT_CHARACTERS_CONFIG, DEFAULT_TITLE_CONFIG, emptyData, newId } from "@theatre-suite/show-files/bardo/defaults";
 import { schema } from "./schema";
-import type { DocLang } from "./types";
+import { langFields } from "./language";
+import type { ScriptLang } from "./types";
 
 export * from "@theatre-suite/show-files/bardo/defaults";
 
 /** A new, empty script: title page, characters, first act and scene, an empty line. */
-export function newScriptDoc(lang: DocLang): PMNode {
-  const data = emptyData(lang);
+export function newScriptDoc(chosen: ScriptLang): PMNode {
+  const { lang, english } = langFields(chosen);
+  const data = { ...emptyData(lang), ...(english ? { english } : {}) };
   const n = schema.nodes;
   return n.doc.create({ data }, [
     n.auto.create({ id: newId("auto"), kind: "title", config: DEFAULT_TITLE_CONFIG }),

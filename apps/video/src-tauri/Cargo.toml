@@ -1,6 +1,6 @@
 [package]
 name = "video"
-version = "0.2.0"
+version = "0.2.1"
 description = "Video — everything projected in a show: images, videos, slides, titles (Theatre Suite)"
 authors = ["Theatre Suite"]
 edition = "2024"

@@ -1,36 +1,27 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { readFileSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { pdfjsData as pdfjsFiles } from "../../packages/ui/pdfjs-data";
 
 /**
- * pdf.js data served from the app itself, never from the network: CMaps (Asian fonts), the standard fonts
- * (PDFs that do not embed Times, Helvetica…), the wasm decoders (JPEG 2000, JBIG2) and the ICC profiles.
- * Development: served from node_modules under /pdfjs/; build: copied to dist/pdfjs/.
+ * pdf.js data served from the app itself, never from the network (which files: packages/ui/pdfjs-data.ts).
+ * Development: served under /pdfjs/; build: copied to dist/pdfjs/.
  */
 function pdfjsData(): Plugin {
-  const root = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
-  const DIRS = ["cmaps", "standard_fonts", "wasm", "iccs"];
+  const files = pdfjsFiles(import.meta.url);
   return {
     name: "video-pdfjs-data",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const m = /^\/pdfjs\/([a-z_]+)\/([\w.-]+)$/.exec((req.url ?? "").split("?")[0]);
-        if (!m || !DIRS.includes(m[1])) return next();
-        try {
-          const data = readFileSync(join(root, m[1], m[2]));
-          res.setHeader("Content-Type", m[2].endsWith(".wasm") ? "application/wasm" : "application/octet-stream");
-          res.end(data);
-        } catch {
-          next();
-        }
+        const path = /^\/pdfjs\/([^?]+)/.exec(req.url ?? "")?.[1];
+        const file = path && files.get(path);
+        if (!file) return next();
+        res.setHeader("Content-Type", file.endsWith(".wasm") ? "application/wasm" : "application/octet-stream");
+        res.end(readFileSync(file));
       });
     },
     generateBundle() {
-      for (const dir of DIRS)
-        for (const name of readdirSync(join(root, dir)))
-          this.emitFile({ type: "asset", fileName: `pdfjs/${dir}/${name}`, source: readFileSync(join(root, dir, name)) });
+      for (const [path, file] of files) this.emitFile({ type: "asset", fileName: `pdfjs/${path}`, source: readFileSync(file) });
     },
   };
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parse, serialize } from "./file";
 import { aimHead, guessHead, aimRow, headDirection, headLooksAt, headModel, isHead, readHeadPosition, recalcTies, solveCalibration, withHeadPosition, type HeadModel } from "./heads";
+import { Play, PAD_AT_REST, SILENCE, overlay } from "@theatre-suite/light-code";
+import { codeRig, compileFor } from "./dynamic";
 import { captureState, setMemoryBinding, stateValues } from "./memories";
 import { docWith, light } from "./testkit";
 import { DEFAULT_DOC_SETTINGS, type Memory, type Vec3 } from "./types";
@@ -143,6 +145,43 @@ describe("points of the stage in the memories", () => {
     const gone = file({ ...start, points: [start.points![1]] });
     expect(gone.memories[0].points).toBeUndefined();
     expect(gone.memories[2].points).toEqual({ h1: "desk" });
+  });
+});
+
+describe("a dynamic memory that follows a person", () => {
+  const values = { h1: withHeadPosition(head, head.channels.map(() => 0), { pan: 0.5, tilt: 0.5 }) };
+  const base = { ...docWith([head]), stage: { width: 10, depth: 8, height: 5 } };
+  /** Where the head looks after the right stick was held for a second. */
+  const after = (doc: typeof base, stick: [number, number]) => {
+    const { program, messages } = compileFor(doc, values, "light(1) = follow()");
+    const play = new Play(program, 0, 0);
+    play.set({ ...PAD_AT_REST, sticks: [0, 0, ...stick, 0, 0] });
+    for (let t = 0; t <= 1.0001; t += 0.025) play.advance(t, SILENCE);
+    const out = overlay(program, 1, SILENCE, new Uint8Array(512), play);
+    const row = head.channels.map((_, i) => out[doc.fixtures[0].address! - 1 + i]);
+    return { looks: headLooksAt(doc.fixtures[0], doc, row)!, messages };
+  };
+
+  it("starts where the head looks, and the stick moves its spot on the floor", () => {
+    expect(codeRig(base, values).lights[0].head?.looksAt?.x).toBeCloseTo(0.6, 2);
+    const still = after(base, [0, 0]);
+    expect(still.looks.x).toBeCloseTo(1, 1);
+    expect(still.looks.y).toBeCloseTo(1, 1);
+    expect(still.messages.map((m) => m.code)).toEqual(["roughHead"]);
+    const { looks } = after(base, [1, 0.5]);
+    expect(looks.x).toBeCloseTo(4, 1);
+    expect(looks.y).toBeCloseTo(1.75, 1);
+  });
+
+  it("a calibrated head lands on the same place, however it is mounted, and its address does not matter", () => {
+    const real: HeadModel = { position: at(1, 3, 4), rotation: rot("z", 40), panSign: -1, tiltZero: 0, panRange: 540, tiltRange: 270 };
+    const { calibration } = solveCalibration(CORNERS.map((c) => ({ ...aimHead(real, c), at: c })), head.position, { panRange: 540, tiltRange: 270 })!;
+    const f = { ...head, address: 200, head: { panRange: 540, tiltRange: 270, calibration } };
+    // In the middle of its travel it looks straight down, from (1, 3).
+    const { looks, messages } = after({ ...base, fixtures: [f] }, [1, 0.5]);
+    expect(messages).toEqual([]);
+    expect(looks.x).toBeCloseTo(4, 0);
+    expect(looks.y).toBeCloseTo(3.75, 0);
   });
 });
 

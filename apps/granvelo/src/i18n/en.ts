@@ -8,4 +8,5 @@ import type { Dict } from "@theatre-suite/core";
 export const en: Dict = {
   "Show (mode)": "Show",
   "None (desk)": "None",
+  "Off (lights)": "Off",
 };

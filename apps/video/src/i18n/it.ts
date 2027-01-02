@@ -154,7 +154,7 @@ export const it: Dict = {
   "First save the show: the videos are kept in a folder next to it.": "Prima salva lo spettacolo: i video stanno in una cartella accanto.",
   "Font": "Carattere",
   "For each paragraph": "Per ogni paragrafo",
-  "For example: La locandiera": "Per esempio: La locandiera",
+  "For example: Antigone": "Per esempio: Antigone",
   "For who is on or behind the stage: what is on, what comes next, notes and clock":
     "Per chi è in scena o dietro le quinte: cosa c'è, cosa viene dopo, note e orologio",
   "From": "Da",
@@ -197,8 +197,8 @@ export const it: Dict = {
     "Il suo monitor non è collegato: quando lo sarà, l'immagine torna da sola.",
   "Keep what is above": "Lascia ciò che è sopra",
   "Keys": "Tasti",
-  "La locandiera / Proiezioni: to look around without touching anything of yours.":
-    "La locandiera / Proiezioni: per guardarsi intorno senza toccare niente di tuo.",
+  "Antigone / Proiezioni: to look around without touching anything of yours.":
+    "Antigone / Proiezioni: per guardarsi intorno senza toccare niente di tuo.",
   "Language": "Lingua",
   "Largest size of the images": "Misura massima delle immagini",
   "Layer": "Livello",

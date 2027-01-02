@@ -28,7 +28,7 @@ describe("show.json", () => {
       format: "theatre.cue",
       formatVersion: 1,
       id: "a",
-      title: "La locandiera",
+      title: "Antigone",
       futureThing: { x: [1, 2, { y: null }] },
       gos: [{ id: "g1", anchor: { page: 3, y: 0.4, fromTheFuture: 7 }, actions: [{ id: "a1", kind: "light", extra: "keep" }], givenBy: "secondary", colour: "red" }],
       layout: { scriptWidth: 0.42, panes: { left: 1 } },
@@ -94,8 +94,8 @@ describe("show.json", () => {
   });
 
   it("makes a new show like the launcher's", () => {
-    const s = newShow("  La locandiera ", fixedId);
-    expect(s.title).toBe("La locandiera");
+    const s = newShow("  Antigone ", fixedId);
+    expect(s.title).toBe("Antigone");
     expect(s.id).toBe("id-made-here");
     expect(parseShow(serializeShow(s))).toEqual(s);
   });

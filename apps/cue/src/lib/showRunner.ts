@@ -1,3 +1,4 @@
+import type { PadUse } from "@theatre-suite/show-files/granvelo/livePad";
 import type { DmxApi } from "@theatre-suite/show-files/granvelo/dmxApi";
 import type { EngineCommand } from "../model/playback";
 import type { Library } from "../model/sources";
@@ -17,6 +18,8 @@ export interface RunnerDeps {
   library: Library;
   /** Runs the commands to the screens. */
   video?: (cmd: VideoCommand) => void | Promise<void>;
+  /** What of the controller the lights on stage use (a dynamic memory played live). */
+  onPadUses?: (uses: readonly PadUse[]) => void;
   onError?: (cmd: EngineCommand, error: unknown) => void;
   /** Timer for sounds with a delay (default setTimeout; tests pass their own). */
   later?: (fn: () => void, ms: number) => void;
@@ -27,6 +30,7 @@ export async function runCommand(cmd: EngineCommand, d: RunnerDeps): Promise<voi
     case "light": {
       const p = d.library.fadePayload(cmd.ref, cmd.transition);
       if (!p) throw new Error(`memory not found: ${cmd.ref?.sourceId}/${cmd.ref?.itemId}`);
+      d.onPadUses?.(p.fx?.program.pad ?? []);
       await d.dmx.fadeTo(p);
       return;
     }
@@ -86,6 +90,7 @@ export async function runCommand(cmd: EngineCommand, d: RunnerDeps): Promise<voi
         await d.dmx.blackout(false);
         await d.dmx.releaseBlack(0);
         const values = d.library.emergencyValues();
+        d.onPadUses?.([]);
         if (values) await d.dmx.setUniverse(values);
       } else {
         await d.dmx.blackout(!!cmd.blackout);

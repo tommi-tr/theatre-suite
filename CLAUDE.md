@@ -45,13 +45,14 @@ Gli altri documenti si aprono solo se servono. Il codice vince sempre sui docume
 - Mai due file che differiscono solo per le maiuscole (Windows e Mac).
 - **Mac**: menu, stampa, computer sveglio e file aperti dal Finder passano da `crates/suite-shell` e `packages/ui`; le differenze di testo sono chiavi `@mac` nei dizionari; dopo aver cambiato permessi, tipi di file o CSP di un'app si lancia `node tools/mac/config.mjs`.
 - Prima di scegliere versioni di librerie, controlla quelle attuali e dillo.
+- **Licenze di terze parti**: dopo ogni cambio di dipendenze (anche solo di versione) si lancia `pnpm licenses:write`; font, icone, suoni o codice altrui aggiunti a mano si dichiarano in `tools/licenses/manual.mjs` (`docs/suite/14_licenze.md`).
 - Ogni consegna cambia la versione dell'app (`package.json`, `src-tauri/Cargo.toml`, `tauri.conf.json`, riga in `Cargo.lock`) e deve avere la build verde su GitHub Actions prima dell'unione.
 - Rilasci: li crea la CI quando Claude lo chiede (vedi "Flusso di lavoro", 5). Mai rilasciare con la build rossa.
 - Mai dati veri (messaggi, rubriche, copioni, foto) nella repository pubblica.
 
 ## Comandi
 `pnpm install` · `pnpm -r typecheck` · `pnpm --filter <app> exec vitest run` ·
-`cargo test -p suite-link -p launcher-core -p audio-engine -p dmx-engine -p phone-server -p suite-shell -p projection -p cue -p video` ·
+`cargo test -p suite-link -p launcher-core -p audio-engine -p dmx-engine -p phone-server -p suite-shell -p projection -p cue -p video -p sound-listen` ·
 anteprima di un'app nel browser: `/?demo` (porte: Diaframma 1420, Bardo 1421, Granvelo 1423, launcher 1424, Cue 1425, sito 1426, Video 1427).
 Librerie Linux per compilare i crate Tauri: `libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libsoup-3.0-dev librsvg2-dev libudev-dev`.
 

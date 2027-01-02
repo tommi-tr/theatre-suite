@@ -3,7 +3,6 @@ import { useT } from "@theatre-suite/core";
 import { Button, Segmented } from "@theatre-suite/ui";
 import { listOrder } from "../model/ops";
 import { LightPlot } from "../plot/LightPlot";
-import { PlotJumpBar } from "../plot/PlotJumpBar";
 import { useDoc } from "../store/doc";
 import { useUi } from "../store/ui";
 import { isTyping, questionOpen } from "./desk/parts";
@@ -22,7 +21,7 @@ import "./setup/setup.css";
 
 /**
  * The three pages where the show is put together: Palco (size, trusses, scenery, points), Luci (which lights, where they
- * are, where they point) and Indirizzi (DMX addresses, light plot, trying each light). Everything edits the document
+ * are, where they point, how the heads are mounted) and DMX (light plot, addresses, trying each light). Everything edits the document
  * through the store (undo/redo, "changed" mark), so what is changed in one page is changed in all the others.
  */
 export function PlacesMode({ page }: { page: "stage" | "lights" | "addresses" }) {
@@ -44,7 +43,7 @@ export function PlacesMode({ page }: { page: "stage" | "lights" | "addresses" })
 
   // Keyboard, wherever the focus is in the page (the list handles its own keys first).
   // Palco: Canc deletes what is selected. Luci: Canc deletes, Ctrl D duplicates, Ins adds, M / O choose the tool.
-  // Luci and Indirizzi: Ctrl A selects all, F2 renames. Everywhere: Esc deselects.
+  // Luci and DMX: Ctrl A selects all, F2 renames. Everywhere: Esc deselects.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || questionOpen() || isTyping(e.target) || useUi.getState().dialog) return;
@@ -124,7 +123,7 @@ export function PlacesMode({ page }: { page: "stage" | "lights" | "addresses" })
   );
 }
 
-/** Indirizzi, centre: the map of the 512 addresses or the light plot; light check and print. */
+/** DMX, centre: the light plot or the map of the 512 addresses; light check and print. */
 function AddressesCentre() {
   const t = useT();
   const doc = useDoc((s) => s.doc)!;
@@ -133,7 +132,7 @@ function AddressesCentre() {
   const numbering = useSetup((s) => s.numbering);
   const none = doc.fixtures.length === 0;
   return (
-    <main className={`gv-su-centre${centre === "map" ? "" : " gv-su-centre--stage"}`}>
+    <main className={`gv-su-centre${centre === "plot" ? " gv-su-centre--stage" : ""}`}>
       <div className="gv-su-stage gv-su-stage__row">
         <Segmented<AddressCentre>
           ariaLabel={t("What the centre shows")}
@@ -141,8 +140,8 @@ function AddressesCentre() {
           value={centre}
           onChange={(v) => useSetup.getState().setCentre(v)}
           options={[
-            { value: "map", label: t("Address map") },
             { value: "plot", label: t("Light plot") },
+            { value: "map", label: t("Address map") },
           ]}
         />
         <span className="ts-spacer" />
@@ -163,8 +162,6 @@ function AddressesCentre() {
       {centre === "plot" ? (
         <LightPlot />
       ) : (
-        <>
-          <PlotJumpBar />
           <AddressMap
             doc={doc}
             selected={selected}
@@ -175,7 +172,6 @@ function AddressesCentre() {
               else ui.setSelection([id], id, id);
             }}
           />
-        </>
       )}
       <NumberingBar />
     </main>

@@ -5,6 +5,7 @@ import { Button, Dialog } from "@theatre-suite/ui";
 import { checkNow, ignoreAll, replaceAll, replaceWord, spellErrors, type SpellError } from "../../editor/spell";
 import { spellAvailable, spellSuggest } from "../../lib/api";
 import { getData } from "../../model/defaults";
+import { SCRIPT_LANGS, scriptLang } from "../../model/language";
 import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
 import { addToDictionary } from "../spelling";
@@ -22,7 +23,7 @@ export function SpellingDialog() {
   const { view } = useScript();
   const enabled = useSettings((s) => s.settings.spellcheck);
   const [cur, setCur] = useState<SpellError | null>(null);
-  const [state, setState] = useState<"checking" | "word" | "done">("checking");
+  const [state, setState] = useState<"checking" | "word" | "done" | "missing">("checking");
   const [suggestions, setSuggestions] = useState<string[] | null>(null);
   const [value, setValue] = useState("");
   const [changed, setChanged] = useState(0);
@@ -64,7 +65,7 @@ export function SpellingDialog() {
     walk.current = { origin: whole ? Number.MAX_SAFE_INTEGER : sel.from, wrapped: whole, added: new Set() };
     checkNow(view)
       .then(() => live && next(start))
-      .catch(() => live && setState("done"));
+      .catch(() => live && setState("missing"));
     return () => {
       live = false;
     };
@@ -75,7 +76,7 @@ export function SpellingDialog() {
   useEffect(() => {
     if (!view || !cur) return;
     let live = true;
-    spellSuggest(getData(view.state.doc).lang, cur.word)
+    spellSuggest(scriptLang(getData(view.state.doc)), cur.word)
       .then((s) => {
         if (!live) return;
         setSuggestions(s);
@@ -89,7 +90,7 @@ export function SpellingDialog() {
 
   if (!view) return null;
   const data = getData(view.state.doc);
-  const langName = data.lang === "en" ? "English" : "Italiano";
+  const langName = SCRIPT_LANGS.find((l) => l.value === scriptLang(data))?.label ?? "";
 
   const doChange = () => {
     if (!cur || !value.trim() || value === cur.word) return next(cur ? cur.to : 0);
@@ -143,6 +144,8 @@ export function SpellingDialog() {
     );
   } else if (state === "checking") {
     body = <p className="bd-help">{t("Checking the script…")}</p>;
+  } else if (state === "missing") {
+    body = <p className="bd-help">{t("The spelling dictionary cannot be read. Installing Bardo again puts it back.")}</p>;
   } else if (state === "done" || !cur) {
     body = (
       <div className="bd-spell-done">

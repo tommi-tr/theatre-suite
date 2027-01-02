@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { LANGS, useT, type Lang, type ThemePref } from "@theatre-suite/core";
-import { Button, Dialog, Icon, Kbd, Segmented, Switch, confirmYesNo } from "@theatre-suite/ui";
+import { Button, Dialog, Icon, Kbd, Segmented, SettingsFooter, Switch, confirmYesNo } from "@theatre-suite/ui";
 import { addItem, deleteItem, moveItem, renameItem, updateData } from "../../editor/commands";
 import { getIndex } from "../../editor/plugins";
 import { defaultCategories, newId } from "../../model/defaults";
 import { formatMinutes, WORDS_PER_MINUTE } from "../../model/derive";
 import { nextMajor, nextVersion } from "../../model/file";
 import { shortRef } from "../../model/numbering";
-import type { CatIcon, DocLang } from "../../model/types";
+import { SCRIPT_LANGS, langFields, scriptLang, type ScriptLang } from "../../model/language";
+import type { CatIcon } from "../../model/types";
 import { restoreVersion, saveAsNewVersion, openSample } from "../../lib/files";
+import { licenses } from "../../lib/licenses";
+import { APP_NAME } from "../../lib/version";
 import { useDoc } from "../../store/doc";
 import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
@@ -362,7 +365,7 @@ export function SettingsDialog({ extra }: { extra?: string } = {}) {
   const update = useSettings((x) => x.update);
   const { view, data } = useScript();
   return (
-    <Dialog title={t("Settings")} icon="settings" onClose={close} width={600} footer={<><span className="ts-spacer" /><Button variant="primary" icon="check" onClick={close}>{t("Done")}</Button></>}>
+    <Dialog title={t("Settings")} icon="settings" onClose={close} width={600} footer={<SettingsFooter text={`${APP_NAME} · Theatre Suite`} doneLabel={t("Done")} onDone={close} licenses={licenses} />}>
       <div className="bd-section-title">{t("Bardo")}</div>
       <div className="bd-set-row">
         <span className="bd-set-row__label ts-spacer">{t("Language of the interface")}</span>
@@ -410,7 +413,7 @@ export function SettingsDialog({ extra }: { extra?: string } = {}) {
       </div>
       <div className="bd-set-row">
         <span className="bd-set-row__label ts-spacer">{t("Language of new scripts")}</span>
-        <Segmented ariaLabel={t("Language of new scripts")} small value={s.docLang} onChange={(v: DocLang) => update({ docLang: v })} options={[{ value: "it", label: "Italiano" }, { value: "en", label: "English" }]} />
+        <Segmented ariaLabel={t("Language of new scripts")} small value={s.docLang} onChange={(v: ScriptLang) => update({ docLang: v })} options={SCRIPT_LANGS} />
       </div>
       {view && data ? (
         <div className="bd-set-row">
@@ -418,7 +421,7 @@ export function SettingsDialog({ extra }: { extra?: string } = {}) {
             {t("Language of this script")}
             <div className="bd-help">{t("Decides “Atto primo” or “Act One”, hyphenation and spelling.")}</div>
           </span>
-          <Segmented ariaLabel={t("Language of this script")} small value={data.lang} onChange={(v: DocLang) => updateData(view, (d) => ({ ...d, lang: v }))} options={[{ value: "it", label: "Italiano" }, { value: "en", label: "English" }]} />
+          <Segmented ariaLabel={t("Language of this script")} small value={scriptLang(data)} onChange={(v: ScriptLang) => updateData(view, (d) => ({ ...d, ...langFields(v) }))} options={SCRIPT_LANGS} />
         </div>
       ) : null}
       <div className="bd-section-title" style={{ marginTop: 16 }}>
@@ -462,7 +465,7 @@ export function GuideDialog() {
               openSample(t);
             }}
           >
-            {t("Open the example (Hamlet)")}
+            {t("Open the example (Antigone)")}
           </Button>
           <span className="ts-spacer" />
           <Button variant="primary" onClick={close}>

@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { useT } from "@theatre-suite/core";
+import { isDynamic } from "@theatre-suite/show-files/granvelo/dynamic";
+import { liveKeys } from "@theatre-suite/show-files/granvelo/liveKeys";
 import { heldUniverse, shownUniverse } from "../../model/desk";
 import { applyMasters } from "../../model/universe";
 import { useDesk } from "../../store/desk";
@@ -8,9 +10,10 @@ import { useOutput } from "../../store/output";
 import { useStageDetail } from "../../store/previewDetail";
 import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
-import { StageView, StageView2D, type OnStagePress, type StageCamera } from "../../stage";
+import { StageView, StageView2D, type OnStagePress, type StageCamera, type StageTouch } from "../../stage";
 import { selectLight } from "./DeskFaders";
 import { scrollCardIntoView } from "./parts";
+import { usePlayed } from "../code/usePlayed";
 
 const PICK = { lights: true };
 
@@ -29,14 +32,17 @@ export function DeskStage() {
   const override = useDesk((s) => s.override);
   const selection = useUi((s) => s.selection);
   const detail = useStageDetail();
+  const dynamic = useDesk((s) => isDynamic(s));
   const seen = useSettings((s) => s.settings.deskSeen);
   const views: readonly StageCamera[] = seen === "both" ? ["front", "plan"] : seen === "free" ? ["perspective"] : [seen];
-  // During a transition: what is going out, step by step. While ○ or △ is held the picture does what the stage does.
-  const under = useOutput((s) => (s.live.fade.active ? s.under : null));
+  // During a transition, or with a dynamic memory: what is going out, step by step. While ○ or △ is held the picture does what the stage does.
+  const under = useOutput((s) => (s.live.fade.active || dynamic ? s.under : null));
   const fading = useMemo(() => under && applyMasters({ fixtures: doc.fixtures, groups: [] }, under, { grandMaster: gm }), [doc.fixtures, under, gm]);
+  // In Blind the memory being changed plays here alone.
+  const played = usePlayed(doc, blind?.values ?? null, blind?.code ?? "", gm);
   const shown = useMemo(
-    () => (fading && !blind ? fading : override && !blind ? heldUniverse(doc, override(doc, values), gm) : shownUniverse(doc, blind ? blind.values : values, gm)),
-    [doc.fixtures, doc.groups, blind ? blind.values : values, gm, override, !!blind, fading],
+    () => (played ? played : fading && !blind ? fading : override && !blind ? heldUniverse(doc, override(doc, values), gm) : shownUniverse(doc, blind ? blind.values : values, gm)),
+    [doc.fixtures, doc.groups, blind ? blind.values : values, gm, override, !!blind, fading, played],
   );
   const real = useMemo(() => (blind ? (fading ?? shownUniverse(doc, values, gm)) : null), [doc.fixtures, doc.groups, values, gm, !!blind, fading]);
   const live = useDesk((s) => s.liveMemoryId);
@@ -49,6 +55,9 @@ export function DeskStage() {
     } else if (hit.kind === "empty" && !info.shift && !info.ctrl) useUi.getState().setSelection([]);
     return null;
   };
+  // The dynamic memory on stage may be played with the mouse, here.
+  const withMouse = useOutput((s) => liveKeys.wantsMouse(s.padUses));
+  const onPlay = (at: StageTouch | null) => liveKeys.drag(at && { x: at.x / doc.stage.width + 0.5, depth: at.y === null ? null : at.y / doc.stage.depth, up: at.up });
   const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery, points: doc.points }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery, doc.points]);
   const ties = useDesk((s) => (s.blind ? s.blind.ties : s.ties));
   // The points the selected heads are tied to stand out.
@@ -69,6 +78,7 @@ export function DeskStage() {
           hotPoints={hotPoints}
           pick={PICK}
           onPress={onPress}
+          onPlay={withMouse && !blind ? onPlay : undefined}
           className="gv-dstage__view"
           label={camera === "plan" ? t("Stage seen from above") : camera === "front" ? t("Stage seen from the audience") : t("Stage in 3D")}
         />

@@ -31,12 +31,15 @@ export function normalizeData(raw: unknown): DocData {
   for (const b of defaultCategories(lang)) if (!cats.some((c) => c.id === b.id)) cats.push(b);
   const printed = r.printed && typeof r.printed === "object" && Array.isArray((r.printed as { pages?: unknown }).pages) ? (r.printed as DocData["printed"]) : undefined;
   const spellIgnore = Array.isArray(r.spellIgnore) ? (r.spellIgnore as unknown[]).filter((x): x is string => typeof x === "string") : undefined;
-  const { printed: _p, spellIgnore: _s, ...rest } = r;
+  const english = r.english === "us" || r.english === "gb" ? r.english : undefined;
+  const { printed: _p, spellIgnore: _s, english: _e, ...rest } = r;
   void _p;
   void _s;
+  void _e;
   return {
     ...rest,
     lang,
+    ...(english ? { english } : {}),
     meta: {
       ...(r.meta && typeof r.meta === "object" ? r.meta : {}),
       title: str(r.meta?.title),

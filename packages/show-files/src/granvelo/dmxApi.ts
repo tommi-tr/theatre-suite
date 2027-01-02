@@ -1,4 +1,5 @@
-import type { FadePayload } from "./engine";
+import type { PadInput } from "@theatre-suite/light-code";
+import type { EngineFx, FadePayload } from "./engine";
 
 /**
  * The DMX output engine as the interface sees it, shared by Granvelo and Cue: the native engine
@@ -109,10 +110,12 @@ export interface DmxApi {
   connect(request: ConnectRequest): Promise<void>;
   /** Stops sending; no blackout is sent. */
   disconnect(): Promise<void>;
-  /** Immediate values; ends a running fade. */
-  setUniverse(values: ArrayLike<number>, universe?: number): Promise<void>;
+  /** Immediate values, with an effect over them if there is one; ends a running fade and any other effect. */
+  setUniverse(values: ArrayLike<number>, fx?: EngineFx | null, universe?: number): Promise<void>;
   /** Starts a transition from the current values; resolves to its id. */
   fadeTo(payload: FadePayload): Promise<number>;
+  /** What the controller is doing, for the dynamic memories that use it. */
+  pad(input: PadInput): Promise<void>;
   pause(): Promise<void>;
   resume(): Promise<void>;
   stopFade(): Promise<void>;

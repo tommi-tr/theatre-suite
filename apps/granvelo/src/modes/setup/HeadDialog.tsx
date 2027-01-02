@@ -19,6 +19,8 @@ import { useUi } from "../../store/ui";
 import { FieldNumber, lightName } from "./common";
 import { applyReport } from "./PointsPanel";
 import { useSetup } from "./store";
+import { isDynamic } from "@theatre-suite/show-files/granvelo/dynamic";
+import { useDesk } from "../../store/desk";
 
 /**
  * Calibration of the moving heads. Nobody can know from the drawing how a real head was hung: the person points it at
@@ -83,8 +85,11 @@ interface Run {
   like: HeadCalibration | null;
 }
 
+/** The stage as it was; a dynamic memory was moving, so the desk sends it again instead of a still picture of it. */
 const giveBack = (values: Uint8Array) =>
-  useOutput
+  useDesk.getState().active && isDynamic(useDesk.getState())
+    ? useDesk.getState().resend()
+    : void useOutput
     .getState()
     .setUniverse(values)
     .catch((e) => console.error("[head] restore", e));

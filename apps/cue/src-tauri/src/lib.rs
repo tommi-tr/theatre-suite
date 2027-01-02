@@ -184,6 +184,7 @@ pub fn run() {
             dmx::dmx_disconnect,
             dmx::dmx_set_universe,
             dmx::dmx_fade_to,
+            dmx::dmx_pad,
             dmx::dmx_pause,
             dmx::dmx_resume,
             dmx::dmx_stop_fade,

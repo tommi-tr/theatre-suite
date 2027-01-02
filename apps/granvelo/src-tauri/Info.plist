@@ -13,5 +13,9 @@
   <true/>
   <key>NSLocalNetworkUsageDescription</key>
   <string>Used only by the page for your phone, when you turn it on, and to talk to the other computers of the show.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Used only by the lights that follow the music. Nothing is recorded.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Used only by the lights that follow the music, if you choose a microphone. Nothing is recorded.</string>
 </dict>
 </plist>

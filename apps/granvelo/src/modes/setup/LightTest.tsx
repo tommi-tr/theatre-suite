@@ -15,7 +15,7 @@ import "../desk/desk.css";
 const say = (e: unknown) => useUi.getState().showToast(String(e), "error");
 
 /**
- * Indirizzi, "Try this light": its channels as faders, straight to the light, to see at once whether red is on the first
+ * DMX, "Try this light": its channels as faders, straight to the light, to see at once whether red is on the first
  * channel. It starts with the first fader touched; the other lights do not change; leaving the light or the page puts back
  * what was there. No memory is touched.
  */

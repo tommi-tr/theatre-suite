@@ -1,6 +1,8 @@
 # 15 — Video (tutto ciò che si proietta)
 
 ## Stato attuale (aggiornare a fine lavoro)
+**0.2.1** (2/1/2027, Beta per Windows): licenze, Liberation Sans 2.1.5, esempi dal teatro greco. Da provare: un PDF in Arial o Helvetica.
+
 **Video** (`it.theatresuite.video`, file `.tvideo`, porta 1427), **0.2.0** (23/12/2026): prima versione completa.
 - **Provato**: test automatici; interfaccia nel browser (`/?demo`); programma vero su Linux con due monitor simulati (la finestra va sul secondo, a tutto schermo; staccandolo compare l'avviso, riattaccandolo l'immagine torna; la tastiera resta a Video anche cliccando sul proiettore); diapositive con LibreOffice. A ogni build la CI controlla su Windows e su Mac che un MP4 (H.264 + AAC, anche lungo) parta e si sposti (`crates/projection/examples/video_probe.rs`).
 - Un video che il computer non riproduce si vede subito: fascia rossa e riga segnata, già quando il passo è in standby.

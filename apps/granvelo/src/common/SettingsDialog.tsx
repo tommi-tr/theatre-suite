@@ -10,6 +10,7 @@ import {
   SettingsRow as Row,
   type SettingsCategory,
 } from "@theatre-suite/ui";
+import { licenses } from "../lib/licenses";
 import { APP_NAME, APP_VERSION, LOGO } from "../lib/version";
 import { useDoc } from "../store/doc";
 import { useSettings, type PreviewDetail, type Units } from "../store/settings";
@@ -41,7 +42,7 @@ export function SettingsDialog() {
       onClose={close}
       closeLabel={t("Close")}
       width={820}
-      footer={<SettingsFooter text={`Granvelo ${APP_VERSION} · Theatre Suite`} doneLabel={t("Done")} onDone={close} />}
+      footer={<SettingsFooter text={`Granvelo ${APP_VERSION} · Theatre Suite`} doneLabel={t("Done")} onDone={close} licenses={licenses} />}
     >
       <SettingsLayout
         categories={TABS.map((x) => ({ ...x, label: t(x.label) }))}

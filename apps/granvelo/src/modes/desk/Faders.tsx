@@ -47,12 +47,15 @@ export interface LightCardsProps {
   onPick?: (id: Id, index: number, add: boolean) => void;
   /** Copying: the light copied, the ones that can take it, the ones that already have; a click on a card copies there. */
   copy?: { from: Id; targets: ReadonlySet<Id>; done: ReadonlySet<Id>; onCopy: (id: Id) => void } | null;
+  /** The channels a dynamic memory moves, light by light, and where they are now (null = not on stage). */
+  controlled?: ReadonlyMap<Id, ReadonlySet<number>>;
+  moving?: FixtureValues | null;
 }
 
 /** What the single fader of the compact density moves: the intensity, or the first channel of a light that has none (smoke). */
 export const compactTarget = (f: Pick<Fixture, "channels">): "intensity" | "first" => (intensityIndexes(f).length ? "intensity" : "first");
 
-export function LightCards({ fixtures, values, selection, density, units, onSelect, onChannel, onIntensity, points = [], ties = {}, loose = {}, onTie, current = null, disabled = false, picked = null, onPick, copy = null }: LightCardsProps) {
+export function LightCards({ fixtures, values, selection, density, units, onSelect, onChannel, onIntensity, points = [], ties = {}, loose = {}, onTie, current = null, disabled = false, picked = null, onPick, copy = null, controlled, moving = null }: LightCardsProps) {
   const t = useT();
   if (density === "mini") return null;
   const sel = new Set(selection);
@@ -73,6 +76,8 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
         const tied = head ? points.find((p) => p.id === ties[f.id]) : undefined;
         const was = head && !tied ? points.find((p) => p.id === loose[f.id]) : undefined;
         const tieText = tied ? t("tied to {point}", { point: tied.name }) : was ? t("untied from {point}", { point: was.name }) : null;
+        const moved = controlled?.get(f.id);
+        const now = moved && moving ? valuesOf(f, moving) : null;
         const stop = current?.id === f.id ? current.stop : null;
         const isCurrent = (i: number) => !!stop && (stop.kind === "channel" ? stop.index === i : stop.kind === "level" && intensityIndexes(f).includes(i));
         return (
@@ -102,6 +107,11 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
               {density !== "narrow" ? <FixtureSymbol kind={type.symbol} state={off ? "unused" : "normal"} rotate={symbolRotation(f)} size={density === "compact" ? 18 : 22} lens={lens} /> : null}
               <span className="gv-lcard__num">{f.number}</span>
               {density === "extended" ? <span className="gv-lcard__name ts-ellipsis">{name}</span> : null}
+              {moved ? (
+                <span className="gv-movemark" title={t("Moves by itself")}>
+                  <Icon name="sparkle" size={11} />
+                </span>
+              ) : null}
               {density !== "extended" && (tied || was) ? (
                 <span className="gv-tiemark" data-state={tied ? "tied" : "loose"}>
                   <Icon name={tied ? "link" : "alert"} size={11} />
@@ -156,6 +166,7 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
                         onOff={isOnOff(f) && ch.function === "dimmer"}
                         current={isCurrent(i)}
                         picked={picked?.id === f.id && picked.indexes.includes(i)}
+                        moving={now && moved!.has(i) ? now[i] : undefined}
                         onPick={onPick && !still ? (add) => onPick(f.id, i, add) : undefined}
                       />
                     );
@@ -174,6 +185,7 @@ export function LightCards({ fixtures, values, selection, density, units, onSele
                         disabled={still}
                         narrow
                         onOff={isOnOff(f)}
+                        moving={now ? (first ? now[0] : intensityOf(f, now)) : undefined}
                         current={!!stop && (stop.kind === "level" || (stop.kind === "channel" && (first ? stop.index === 0 : intensityIndexes(f).includes(stop.index))))}
                       />
                     );

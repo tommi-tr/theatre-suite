@@ -33,7 +33,7 @@ export function StartScreen() {
                 className="ts-input"
                 value={title}
                 maxLength={200}
-                placeholder={t("For example: La locandiera")}
+                placeholder={t("For example: Antigone")}
                 onChange={(e) => setTitle(e.currentTarget.value)}
                 onKeyDown={(e) => e.key === "Enter" && createDoc(title)}
               />
@@ -59,7 +59,7 @@ export function StartScreen() {
                   <Icon name="sparkle" size={20} />
                 </span>
                 <span className="vd-startcard__title">{t("Open the demo show")}</span>
-                <span className="vd-startcard__text">{t("La locandiera / Proiezioni: to look around without touching anything of yours.")}</span>
+                <span className="vd-startcard__text">{t("Antigone / Proiezioni: to look around without touching anything of yours.")}</span>
               </button>
             ) : null}
           </div>

@@ -14,6 +14,7 @@ exe="$bundle/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutab
 archs=$(lipo -archs "$exe"); echo "Processors: $archs"
 [[ "$archs" == *arm64* && "$archs" == *x86_64* ]]
 [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$bundle/Contents/Info.plist")" == "$version" ]]
+test -s "$bundle/Contents/Resources/licenses/third-party.txt"
 codesign --verify --deep --strict --verbose=2 "$bundle"
 codesign -dv "$bundle" 2>&1 | grep -E "Identifier|Signature|Sealed"
 

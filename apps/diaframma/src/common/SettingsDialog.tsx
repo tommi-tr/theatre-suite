@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { isMac, LANGS, useT, type Lang } from "@theatre-suite/core";
-import { Button, Dialog, Icon, Segmented, Switch, type IconName } from "@theatre-suite/ui";
+import { Button, Dialog, Icon, Segmented, SettingsFooter, Switch, type IconName } from "@theatre-suite/ui";
 import { api } from "../lib/api";
+import { licenses } from "../lib/licenses";
 import { APP_VERSION } from "../lib/version";
 import { useSettings, DEFAULT_SETTINGS, type Settings } from "../state/settings";
 import { matchVolumes, useDoc } from "../state/doc";
@@ -83,17 +84,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         icon="settings"
         onClose={onClose}
         width={840}
-        footer={
-          <>
-            <span className="ts-muted" style={{ fontSize: 11.5 }}>
-              Diaframma {APP_VERSION} · Theatre Suite
-            </span>
-            <span className="ts-spacer" />
-            <Button variant="primary" icon="check" onClick={onClose}>
-              {t("Done")}
-            </Button>
-          </>
-        }
+        footer={<SettingsFooter text={`Diaframma ${APP_VERSION} · Theatre Suite`} doneLabel={t("Done")} onDone={onClose} licenses={licenses} />}
       >
         <div className="df-settings">
           <div className="df-settabs" role="tablist" aria-label={t("Settings")}>

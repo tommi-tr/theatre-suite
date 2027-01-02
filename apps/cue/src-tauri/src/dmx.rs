@@ -10,18 +10,35 @@
 //! - Command names and arguments are those of Granvelo's `dmx_*` commands, so the payloads built
 //!   by `@theatre-suite/show-files/granvelo` (`memoryGoArgs`, `fadeToArgs`) work unchanged.
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use tauri::{AppHandle, Emitter, Manager};
 
 use dmx_engine::discovery::DeviceInfo;
 use dmx_engine::engine::ConnectRequest;
 use dmx_engine::fade::{Layout, Transition};
+use dmx_engine::fx::Fx;
+use dmx_engine::pad::PadInput;
 use dmx_engine::{DmxEngine, EventSink, Snapshot, seconds};
+use sound_listen::{Listener, Source};
 
-/// The engine, started on first use.
+/// The engine, started on first use, and the ear of the lights that follow the music.
 #[derive(Default)]
-pub struct CueDmx(Mutex<Option<Arc<DmxEngine>>>);
+pub struct CueDmx {
+    engine: Mutex<Option<Arc<DmxEngine>>>,
+    ear: OnceLock<Listener>,
+}
+
+impl CueDmx {
+    fn ear(&self) -> &Listener {
+        self.ear.get_or_init(Listener::start)
+    }
+}
+
+/// The lights listen to the output Cue plays on (`None` = the usual one of the computer).
+pub fn listen_to(app: &AppHandle, output: Option<String>) {
+    app.state::<CueDmx>().ear().set_source(Source { microphone: false, device: output });
+}
 
 /// Cue's name of an engine event (`dmx-status` → `cue-dmx-status`).
 pub fn event_name(engine_event: &str) -> String {
@@ -30,7 +47,7 @@ pub fn event_name(engine_event: &str) -> String {
 
 fn engine(app: &AppHandle) -> Arc<DmxEngine> {
     let state = app.state::<CueDmx>();
-    let mut slot = state.0.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut slot = state.engine.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(e) = slot.as_ref() {
         return e.clone();
     }
@@ -38,17 +55,21 @@ fn engine(app: &AppHandle) -> Arc<DmxEngine> {
     let sink: EventSink = Arc::new(move |event: &str, payload: serde_json::Value| {
         let _ = handle.emit(&event_name(event), payload);
     });
-    let e = Arc::new(DmxEngine::start(sink));
+    let e = Arc::new(DmxEngine::start_listening(sink, Some(Box::new(state.ear().clone()))));
     *slot = Some(e.clone());
     e
 }
 
 /// Stops the engine thread (app exit). Nothing is sent: the lights stay as they are.
 pub fn shutdown(app: &AppHandle) {
-    if let Some(state) = app.try_state::<CueDmx>()
-        && let Some(e) = state.0.lock().unwrap_or_else(PoisonError::into_inner).take() {
+    if let Some(state) = app.try_state::<CueDmx>() {
+        if let Some(e) = state.engine.lock().unwrap_or_else(PoisonError::into_inner).take() {
             e.shutdown();
         }
+        if let Some(ear) = state.ear.get() {
+            ear.stop();
+        }
+    }
 }
 
 // ---------------- Tauri commands ----------------
@@ -72,21 +93,27 @@ pub fn dmx_disconnect(app: AppHandle) -> Result<(), String> {
     engine(&app).disconnect()
 }
 
-/// Immediate values (up to 512; missing ones are 0). Ends a running fade.
+/// Immediate values (up to 512; missing ones are 0), with the effect of a dynamic memory over them. Ends a running fade.
 #[tauri::command]
-pub fn dmx_set_universe(app: AppHandle, values: Vec<u8>, universe: Option<u16>) -> Result<(), String> {
-    engine(&app).set_universe(values, universe)
+pub fn dmx_set_universe(app: AppHandle, values: Vec<u8>, fx: Option<Fx>, universe: Option<u16>) -> Result<(), String> {
+    engine(&app).set_universe(values, fx, universe)
 }
 
 /// A transition from the current values to `target`; returns its id (for `cue-dmx-progress`).
 #[tauri::command]
-pub fn dmx_fade_to(app: AppHandle, target: Vec<u8>, transition: Transition, layout: Layout, universe: Option<u16>) -> Result<u64, String> {
-    engine(&app).fade_to(target, transition, layout, universe)
+pub fn dmx_fade_to(app: AppHandle, target: Vec<u8>, transition: Transition, layout: Layout, fx: Option<Fx>, universe: Option<u16>) -> Result<u64, String> {
+    engine(&app).fade_to(target, transition, layout, fx, universe)
 }
 
 #[tauri::command]
 pub fn dmx_pause(app: AppHandle) -> Result<(), String> {
     engine(&app).pause()
+}
+
+/// What the controller is doing, for the dynamic memories that use it.
+#[tauri::command]
+pub fn dmx_pad(app: AppHandle, input: PadInput) -> Result<(), String> {
+    engine(&app).set_pad(input)
 }
 
 #[tauri::command]

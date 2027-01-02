@@ -2,7 +2,10 @@ import {
   emergencyValues,
   fadePayload,
   GranveloFileError,
+  applyMasters,
   memoryById,
+  memoryFx,
+  memoryPicture,
   memoryTarget,
   memoryThumbnail,
   patchValues,
@@ -374,7 +377,7 @@ export class Library {
     const doc = this.granveloDoc(ref.sourceId);
     const m = doc ? memoryById(doc, ref.itemId) : undefined;
     if (!doc || !m) return null;
-    return fadePayload(doc, memoryTarget(doc, m), transition);
+    return fadePayload(doc, memoryTarget(doc, m), transition, memoryFx(doc, m));
   }
 
   /**
@@ -386,7 +389,8 @@ export class Library {
       const doc = s.granvelo;
       if (!doc || !usable(s) || !doc.settings.emergencyMemoryId) continue;
       const m = memoryById(doc, doc.settings.emergencyMemoryId);
-      if (m) return Array.from(memoryTarget(doc, m));
+      // A dynamic memory stands still in an emergency, at its brightest.
+      if (m) return Array.from(applyMasters(doc, memoryPicture(doc, m)));
     }
     const doc = this.granveloDoc();
     return doc ? Array.from(patchValues(doc, emergencyValues(doc, {}, doc.settings.emergencyLights))) : null;

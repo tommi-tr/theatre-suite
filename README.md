@@ -65,6 +65,8 @@ Issues are public: please don't write passwords or private data. The launcher ha
 ## License
 
 No license has been chosen yet: for now the source is visible but all rights are reserved.
+The parts by other authors keep their own licenses: each app carries the list (`licenses/third-party.txt`), written by
+`pnpm licenses:write` and checked by the CI.
 
 ## Builds
 

@@ -18,6 +18,7 @@ export const itV09: Dict = {
 
   "Show on the plot": "Mostra nello schema",
   Addresses: "Indirizzi",
+  DMX: "DMX",
   Names: "Nomi",
   Colours: "Colori",
   Aiming: "Puntamento",

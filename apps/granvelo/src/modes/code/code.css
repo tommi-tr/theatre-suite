@@ -1,0 +1,428 @@
+/* The window of the code of a dynamic memory. */
+.gv-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  height: min(66vh, 640px);
+}
+.gv-code__write,
+.gv-code__see {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gv-code__see > .ts-seg {
+  align-self: flex-start;
+}
+.gv-code__bar,
+.gv-code__stagebar,
+.gv-code__try {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+}
+.gv-code__try {
+  flex-wrap: wrap;
+}
+.gv-code__chosen {
+  min-width: 0;
+  color: var(--text-2);
+}
+.gv-code__ai {
+  flex: none;
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.gv-code__num {
+  width: 64px;
+}
+.gv-code__name {
+  width: 220px;
+}
+
+/* ---------- The field ---------- */
+.gv-code__field {
+  flex: 1;
+  min-height: 120px;
+  overflow: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+}
+.gv-code__field:focus-within {
+  border-color: var(--accent-line);
+}
+.gv-code__inner {
+  display: flex;
+  min-width: 100%;
+  min-height: 100%;
+  width: max-content;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 24px;
+}
+.gv-code__nums {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  min-width: 38px;
+  padding: 10px 8px 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  background: var(--bg);
+  color: var(--text-3);
+  font-size: 12px;
+  user-select: none;
+}
+.gv-code__nums [data-level="error"] {
+  color: var(--stop);
+  font-weight: 600;
+}
+.gv-code__nums [data-level="warning"] {
+  color: var(--sb);
+  font-weight: 600;
+}
+.gv-code__paper {
+  position: relative;
+  flex: 1;
+}
+.gv-code__paper > pre,
+.gv-code__paper > textarea {
+  margin: 0;
+  padding: 10px 16px 10px 4px;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0;
+  tab-size: 2;
+  white-space: pre;
+}
+.gv-code__paper > pre {
+  min-width: 100%;
+  width: max-content;
+  min-height: 100%;
+  color: var(--text);
+  pointer-events: none;
+}
+.gv-code__paper > textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  background: none;
+  color: transparent;
+  caret-color: var(--text);
+}
+.gv-code__paper > textarea::placeholder {
+  color: var(--text-3);
+}
+.gv-code__paper > textarea::selection {
+  background: var(--accent-line);
+  color: transparent;
+}
+.gv-code__paper [data-ink="function"] {
+  color: var(--accent);
+}
+.gv-code__paper [data-ink="light"] {
+  color: var(--pre);
+}
+.gv-code__paper [data-ink="number"],
+.gv-code__paper [data-ink="value"] {
+  color: var(--sb);
+}
+.gv-code__paper [data-ink="text"] {
+  color: var(--go);
+}
+.gv-code__paper [data-ink="note"] {
+  color: var(--text-3);
+}
+/* A colour is underlined with itself. */
+.gv-code__paper [data-ink="color"] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+.gv-code__paper [data-level="error"],
+.gv-code__paper [data-ink="bad"] {
+  text-decoration: underline wavy var(--stop) 1px;
+  text-underline-offset: 4px;
+}
+.gv-code__paper [data-level="warning"] {
+  text-decoration: underline wavy var(--sb) 1px;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Words that can come next ---------- */
+.gv-code__hints {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  height: 28px;
+  overflow: hidden;
+  flex-wrap: wrap;
+}
+.gv-code__hints button,
+.gv-fx__group button {
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+.gv-code__hints button:hover,
+.gv-fx__group button:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-3);
+  color: var(--text);
+}
+.gv-code__hints button[title="Tab"] {
+  border-color: var(--accent-line);
+  color: var(--text);
+}
+.gv-code__says {
+  flex: none;
+  max-height: 96px;
+  min-height: 24px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.gv-code__says li[data-level="ok"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--go);
+}
+.gv-code__says button {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gv-code__says b {
+  flex: none;
+  font-weight: 600;
+}
+.gv-code__says .ts-icon,
+.gv-code__says svg {
+  flex: none;
+  align-self: center;
+}
+.gv-code__says [data-level="error"] svg,
+.gv-code__says [data-level="error"] b {
+  color: var(--stop);
+}
+.gv-code__says [data-level="warning"] svg,
+.gv-code__says [data-level="warning"] b {
+  color: var(--sb);
+}
+
+/* ---------- Right side ---------- */
+.gv-code__stage {
+  flex: 0 0 34%;
+  min-height: 150px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+}
+.gv-code__stage .gv-stage2d {
+  width: 100%;
+  height: 100%;
+}
+.gv-code__panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 6px;
+}
+.gv-fx,
+.gv-man {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.gv-fx h4,
+.gv-fx__card h4,
+.gv-man h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.gv-fx p,
+.gv-fx__card p,
+.gv-man p {
+  margin: 0;
+}
+.gv-fx code,
+.gv-fx__card code,
+.gv-man code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  color: var(--text);
+}
+.gv-fx__find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-3);
+}
+.gv-fx__find input {
+  flex: 1;
+}
+.gv-fx__group > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.gv-fx__group button[aria-pressed="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.gv-fx__card {
+  flex: 0 1 auto;
+  max-height: 46%;
+  overflow: auto;
+  font-size: 12.5px;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.gv-fx__card h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.gv-fx__card h4 .ts-muted {
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.gv-fx__card dl {
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.gv-fx__card dl > div {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 8px;
+}
+.gv-fx__card dt {
+  overflow-wrap: anywhere;
+}
+.gv-fx__card dd {
+  margin: 0;
+  color: var(--text-2);
+}
+.gv-fx__examples {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+}
+.gv-fx__examples button,
+.gv-man__code {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: left;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+.gv-fx__examples button:hover,
+.gv-man__code:hover {
+  border-color: var(--accent-line);
+}
+.gv-man__code > span {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  color: var(--text-2);
+}
+.gv-man section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gv-man h4 {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.gv-man table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.gv-man th,
+.gv-man td {
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.gv-man th {
+  font-weight: 600;
+  color: var(--text-3);
+}
+.gv-man td:first-child {
+  max-width: 220px;
+}
+
+@media (max-width: 1000px) {
+  .gv-code {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .gv-code__field {
+    min-height: 180px;
+  }
+  .gv-code__stage {
+    height: 220px;
+    flex-basis: 220px;
+  }
+}
+.gv-code__try[data-warn] {
+  color: var(--sb);
+}

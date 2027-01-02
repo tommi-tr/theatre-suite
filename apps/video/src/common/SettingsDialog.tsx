@@ -13,6 +13,7 @@ import {
 } from "@theatre-suite/ui";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { isTauri } from "../lib/api";
+import { licenses } from "../lib/licenses";
 import { APP_NAME, APP_VERSION, LOGO } from "../lib/version";
 import { useSettings } from "../store/settings";
 import { useUi, type SettingsTab } from "../store/ui";
@@ -41,7 +42,7 @@ export function SettingsDialog() {
       onClose={close}
       closeLabel={t("Close")}
       width={820}
-      footer={<SettingsFooter text={`Video ${APP_VERSION} · Theatre Suite`} doneLabel={t("Done")} onDone={close} />}
+      footer={<SettingsFooter text={`Video ${APP_VERSION} · Theatre Suite`} doneLabel={t("Done")} onDone={close} licenses={licenses} />}
     >
       <SettingsLayout
         categories={TABS.map((x) => ({ ...x, label: t(x.label) }))}

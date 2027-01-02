@@ -63,7 +63,7 @@ function Shell() {
   const [show, setShow] = useState<ShowInfo | null>(null);
   useEffect(() => {
     if (!isTauri) {
-      if (location.search.includes("demo")) setShow({ id: "demo", title: "Il giardino dei ciliegi", color: "#4a5fa8", dir: "C:\\Spettacoli\\Il giardino dei ciliegi" });
+      if (location.search.includes("demo")) setShow({ id: "demo", title: "Antigone", color: "#4a5fa8", dir: "C:\\Spettacoli\\Antigone" });
       return;
     }
     let alive = true;

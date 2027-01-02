@@ -1,0 +1,13 @@
+[package]
+name = "sound-listen"
+version = "0.1.0"
+description = "Theatre Suite — listens to the sound of the computer (or a microphone) for the lights that follow the music (Granvelo, Cue)"
+authors = ["Theatre Suite"]
+edition = "2024"
+rust-version = "1.92"
+publish = false
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+cpal = "0.18.2"
+dmx-engine = { path = "../dmx-engine" }

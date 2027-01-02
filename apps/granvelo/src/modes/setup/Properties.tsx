@@ -28,7 +28,7 @@ import { useDoc } from "../../store/doc";
 import { useUi } from "../../store/ui";
 import { deleteLights, duplicateLights, warnNewProblems } from "./actions";
 import { isHead } from "../../model/heads";
-import { HeadLine, HeadsSection } from "./PointsPanel";
+import { HeadLine } from "./PointsPanel";
 import { LightTest } from "./LightTest";
 import { ChannelsEditor } from "./ChannelsEditor";
 import { FieldNumber, Section, channelRange, common, conflictSentences, lightName, symbolRotation, trussName, useSelectedIds } from "./common";
@@ -47,7 +47,7 @@ function useEdit() {
 type PropsTab = "light" | "place" | "groups";
 type Page = "lights" | "addresses";
 
-/** Right column of Luci (what the light is, where it is, its groups) and of Indirizzi (address, test, channels, calibration). */
+/** Right column of Luci (what the light is, its calibration if it is a moving head, where it is, its groups) and of DMX (address, test, channels). */
 export function Properties({ page }: { page: Page }) {
   const t = useT();
   // The tab stays the same when the selection changes.
@@ -72,7 +72,6 @@ function NoSelection({ count, page }: { count: number; page: Page }) {
   const t = useT();
   if (page === "addresses")
     return (
-      <>
         <div className="gv-su-none">
           <span className="gv-su-none__icon" aria-hidden="true">
             <Icon name="grid" size={22} />
@@ -80,10 +79,6 @@ function NoSelection({ count, page }: { count: number; page: Page }) {
           <h3 className="gv-su-none__title">{count === 0 ? t("Nothing to edit yet") : t("Select a light")}</h3>
           {count > 0 ? <p className="gv-su-none__text">{t("Click a light in the list or on the map: here you give it its address, try it and set its channels.")}</p> : null}
         </div>
-        <div className="gv-propsbox gv-su-box">
-          <HeadsSection />
-        </div>
-      </>
     );
   return (
     <div className="gv-su-none">
@@ -120,6 +115,7 @@ function Body({ page, fixtures, doc, tab, onTab }: { page: Page; fixtures: Fixtu
   const typeId = common(fixtures, (f) => f.typeId);
   const sym = fixtureType(typeId ?? fixtures[0].typeId);
   const problems = useMemo(() => addressProblems(doc), [doc]);
+  const heads = byNumber(fixtures.filter(isHead));
   const unusedAll = fixtures.every((f) => f.unused);
   const unusedSome = fixtures.some((f) => f.unused);
 
@@ -224,6 +220,14 @@ function Body({ page, fixtures, doc, tab, onTab }: { page: Page; fixtures: Fixtu
         </label>
       </Section>
 
+      {heads.length ? (
+        <Section title={t("Moving head")}>
+          {heads.map((f) => (
+            <HeadLine key={f.id} f={f} />
+          ))}
+          <p className="gv-su-hint">{t("Calibrated, a head really looks at the points of the stage.")}</p>
+        </Section>
+      ) : null}
       <Section title={t("In this production")}>
         <div className="gv-su-switch">
           <Switch checked={unusedAll} label={t("Not used in this production")} onChange={(v) => edit((d) => setUnused(d, ids, v))} />
@@ -286,11 +290,10 @@ function Body({ page, fixtures, doc, tab, onTab }: { page: Page; fixtures: Fixtu
   );
 }
 
-/** Indirizzi: the address, trying the light, its channels and, for a moving head, its calibration. */
+/** DMX: the address, trying the light, its channels. */
 function AddressBody({ fixtures, doc, edit, problemCount }: { fixtures: Fixture[]; doc: GranveloDoc; edit: Edit; problemCount: number }) {
   const t = useT();
   const one = fixtures.length === 1 ? fixtures[0] : null;
-  const heads = byNumber(fixtures.filter(isHead));
   return (
     <>
       <Section title={t("DMX address")} hint={t("The DMX address is the number you set on the keypad behind the light.")}>
@@ -300,14 +303,6 @@ function AddressBody({ fixtures, doc, edit, problemCount }: { fixtures: Fixture[
       <Section title={t("Channels")}>
         {one ? <ChannelsEditor f={one} /> : <p className="gv-su-hint">{t("Select a single light to try it and to change the order and function of its channels.")}</p>}
       </Section>
-      {heads.length ? (
-        <Section title={t("Moving head")}>
-          {heads.map((f) => (
-            <HeadLine key={f.id} f={f} />
-          ))}
-          <p className="gv-su-hint">{t("Calibrated, a head really looks at the points of the stage.")}</p>
-        </Section>
-      ) : null}
     </>
   );
 }

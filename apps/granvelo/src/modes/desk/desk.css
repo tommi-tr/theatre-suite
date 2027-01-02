@@ -835,7 +835,7 @@
   top: 50%;
   transform: translateY(-50%);
   display: none;
-  gap: 2px;
+  gap: 0;
   padding: 2px;
   border-radius: 6px;
   background: var(--surface-2);
@@ -849,7 +849,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
+  width: 22px;
   height: 24px;
   padding: 0;
   border: 0;
@@ -948,4 +948,34 @@
 /* An on/off light: the fill is a block, never a level. */
 .gv-fader[data-onoff] .gv-fader__rail {
   background: repeating-linear-gradient(to top, var(--surface-3) 0 48%, transparent 48% 52%, var(--surface-3) 52% 100%);
+}
+
+/* ---------- Dynamic memories: what moves by itself ---------- */
+.gv-movemark {
+  flex: none;
+  display: inline-flex;
+  color: var(--accent);
+}
+.gv-onstage__code {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.gv-onstage__code svg {
+  flex: none;
+  color: var(--accent);
+}
+.gv-onstage__code:hover {
+  border-color: var(--accent);
 }

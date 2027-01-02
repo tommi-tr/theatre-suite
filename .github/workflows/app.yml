@@ -74,6 +74,12 @@ jobs:
         run: pnpm -r typecheck
       - name: The macOS settings follow the ones of the app
         run: node tools/mac/config.mjs --check
+      # Ordinary builds have licenses.yml; a release never goes out with an old list.
+      - uses: dtolnay/rust-toolchain@stable
+        if: inputs.release != '' || startsWith(github.ref, 'refs/tags/')
+      - name: The licences of the third-party parts
+        if: inputs.release != '' || startsWith(github.ref, 'refs/tags/')
+        run: pnpm licenses:check
       - name: Tests
         if: inputs.js-tests != ''
         run: pnpm ${{ inputs.js-tests }} test
@@ -101,6 +107,16 @@ jobs:
         run: cargo run -p projection --example video_probe
       - name: Build installer
         run: pnpm --filter ${{ inputs.app }} tauri build --bundles nsis
+      - name: The list of the licences is in the installer
+        if: inputs.app != 'cantinella'
+        shell: bash
+        run: 7z l "$(ls -t target/release/bundle/nsis/*-setup.exe | head -1)" | grep third-party.txt
+      - name: The dictionaries are separate files in the installer
+        if: inputs.app == 'bardo'
+        shell: bash
+        run: |
+          list=$(7z l "$(ls -t target/release/bundle/nsis/*-setup.exe | head -1)" | tr '\\' /)
+          for f in it/index.aff it/index.dic it/LICENSE en/index.aff en/index.dic en/LICENSE en-us/index.aff en-us/index.dic en-us/LICENSE; do grep "dictionaries/$f" <<< "$list"; done
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:

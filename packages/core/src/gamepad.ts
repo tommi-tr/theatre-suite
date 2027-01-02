@@ -439,6 +439,8 @@ export interface PadMonitor {
   sticks(): PadSticks;
   /** Where the sticks really are, −1 … 1, without dead zone nor curve (for a direction, e.g. on a colour wheel). */
   stickPositions(): PadSticks;
+  /** How far L2 and R2 are pulled, 0–1 (only 0 or 1 where they are plain buttons). */
+  triggers(): { l2: number; r2: number };
   /** The controller as the browser gives it, in its own order (to learn its layout); null = none. */
   raw(): (PadRaw & { id: string }) | null;
   /** The layouts learned, by the id of the controller: they come before the one of the browser. */
@@ -489,11 +491,25 @@ const browserSource: PadSource = {
   },
 };
 
+const NO_PULL = { l2: 0, r2: 0 };
+/** How far a trigger is pulled: its button may say it, or an axis that rests at the other end. */
+function pullOf(p: Gamepad, layout: PadLayout | null, down: readonly boolean[], b: "l2" | "r2"): number {
+  const at = PAD_BUTTONS.indexOf(b);
+  if (!down[at] && !layout && !p.buttons[at]?.value) return 0;
+  const i = layout?.buttons[b] ?? { button: at };
+  if ("axis" in i) {
+    const v = p.axes?.[i.axis] ?? 0;
+    return Math.abs(i.value) > 0.95 ? Math.min(1, Math.max(0, (v * Math.sign(i.value) + 1) / 2)) : down[at] ? 1 : 0;
+  }
+  return p.buttons[i.button]?.value || (down[at] ? 1 : 0);
+}
+
 export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
   let state = NONE;
   let current: string | null = null;
   let sticks: PadSticks = STICKS_AT_REST;
   let positions: PadSticks = STICKS_AT_REST;
+  let pulls = NO_PULL;
   let layouts: Readonly<Record<string, PadLayout>> = {};
   let chosen: PadKind | null = null;
   const watchers = new Set<() => void>();
@@ -568,6 +584,7 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
     }
     if (!p) {
       sticks = positions = STICKS_AT_REST;
+      pulls = NO_PULL;
       if (state !== NONE) set(NONE);
       stopTimer?.();
       stopTimer = null;
@@ -590,6 +607,7 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
     const now = src.now();
     sticks = readSticks(axes, standard || !!layout);
     positions = { lx: axes[0] ?? 0, ly: axes[1] ?? 0, rx: standard || layout ? (axes[2] ?? 0) : 0, ry: standard || layout ? (axes[3] ?? 0) : 0 };
+    pulls = { l2: pullOf(p, layout, raw, "l2"), r2: pullOf(p, layout, raw, "r2") };
     for (const [l, entry] of [...listeners]) {
       const events = entry.tracker.read(raw, now);
       let open = l.enabled();
@@ -624,12 +642,14 @@ export function createPadMonitor(src: PadSource = browserSource): PadMonitor {
     current = null;
     state = NONE;
     sticks = positions = STICKS_AT_REST;
+    pulls = NO_PULL;
   };
 
   return {
     getState: () => state,
     sticks: () => sticks,
     stickPositions: () => positions,
+    triggers: () => pulls,
     raw: () => {
       const p = find();
       return p && { id: p.id, buttons: p.buttons.map((b) => b.pressed), axes: [...(p.axes ?? [])] };

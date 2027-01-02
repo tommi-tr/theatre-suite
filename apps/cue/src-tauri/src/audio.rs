@@ -99,6 +99,7 @@ pub fn audio_list_devices() -> Vec<String> {
 /// state arrives with `cue-audio-state` (`engine.ready`, `engine.error`).
 #[tauri::command]
 pub fn audio_set_device(app: AppHandle, name: Option<String>) {
+    crate::dmx::listen_to(&app, name.clone());
     engine(&app).set_device(name);
 }
 

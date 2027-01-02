@@ -49,8 +49,8 @@ const plain = (s: string) => s.toLowerCase().replace(/\s+/g, "");
 const textOf = (p: PageText) => plain(p.items.map((i) => i.str).join(" "));
 
 beforeAll(async () => {
-  fonts = await loadFonts(async (f) => new Uint8Array(readFileSync(`node_modules/@fontsource/${f.dir}/files/${f.file}.woff`)));
-  source = JSON.parse(readFileSync("public/demo/locandiera.bardo", "utf8")) as BardoJson;
+  fonts = await loadFonts(async (f) => new Uint8Array(readFileSync(`../../${f.path}`)));
+  source = JSON.parse(readFileSync("public/demo/antigone.bardo", "utf8")) as BardoJson;
 });
 
 describe("the pages of a Bardo script", () => {
@@ -60,17 +60,29 @@ describe("the pages of a Bardo script", () => {
     expect(pages.length).toBe(b.pages);
     expect(lines?.length).toBe(b.lines.length);
     const speeches = lines!.filter((l) => l.kind === "speech");
-    expect(speeches.length).toBeGreaterThan(80);
+    expect(speeches.length).toBeGreaterThan(40);
     for (const l of speeches) {
       expect(l.endPage + l.endY).toBeGreaterThan(l.page + l.y);
       expect(textOf(pages[l.page - 1])).toContain(plain(l.text).slice(0, 25));
       expect(textOf(pages[l.page - 1])).toContain(plain(l.name));
     }
     // Title page, characters, then the act on a new page, with its number written by Bardo's rules.
-    expect(textOf(pages[0])).toContain("lalocandiera");
+    expect(textOf(pages[0])).toContain("antigone");
     expect(textOf(pages[1])).toContain("personaggi");
     expect(textOf(pages[2])).toContain("attoprimo");
     expect(textOf(pages[2])).toContain("scenaprima");
+  });
+
+  it("uses the small capitals drawn in the font, as Bardo does", () => {
+    const { fonts: [upright] } = fonts("serif", true, false);
+    const a = upright.glyph("a".codePointAt(0)!);
+    const cap = upright.smallCap(a);
+    expect(cap).toBeGreaterThan(0);
+    expect(cap).not.toBe(upright.glyph("A".codePointAt(0)!));
+    expect(upright.advance(cap)).toBeGreaterThan(upright.advance(a));
+    // The slanted one has none: reduced capitals.
+    const { fonts: [italic] } = fonts("serif", false, true);
+    expect(italic.smallCap(italic.glyph("a".codePointAt(0)!))).toBe(0);
   });
 
   it("gives the same bytes for the same script", async () => {
@@ -94,7 +106,7 @@ describe("the pages of a Bardo script", () => {
     for (let n = 0; n < 14; n++) {
       const f = copy();
       const at = f.content.findIndex((x) => x.type === "scene");
-      f.content.splice(at + 2, 0, ...Array.from({ length: 20 + n }, (_, i) => ({ type: "speech", attrs: { id: `x${i}`, speaker: "conte", name: "Conte" }, content: [{ type: "text", text: "Una battuta." }] })), { type: "scene", attrs: { id: "s-new", title: "", place: "Altrove", desc: "" } });
+      f.content.splice(at + 2, 0, ...Array.from({ length: 20 + n }, (_, i) => ({ type: "speech", attrs: { id: `x${i}`, speaker: "creonte", name: "Creonte" }, content: [{ type: "text", text: "Una battuta." }] })), { type: "scene", attrs: { id: "s-new", title: "", place: "Altrove", desc: "" } });
       const { lines } = await build(f);
       const i = lines.findIndex((l) => l.id === "s-new");
       expect(lines[i + 1].page).toBe(lines[i].page);
@@ -187,15 +199,15 @@ describe("the lights and sounds marked in Bardo", () => {
   it("become GOs at their point, with the memory or the track of the same name", async () => {
     const { pages, lines } = await pagesOf(await build(source));
     expect(lines!.flatMap((l) => l.cues ?? []).map((c) => [c.dept, c.name, c.text])).toEqual([
-      ["light", "Sera", "luce della sera"],
+      ["light", "Alba", "luce dell’alba"],
       ["audio", "Tuono", "tuono"],
       ["light", "Luce calda", "più calda"],
     ]);
     const texts = demoSourceTexts();
     const library = new Library([parseSource(DEMO_SOURCES[0], texts.lights), parseSource(DEMO_SOURCES[1], texts.sounds)]);
     const found = goProposals(lines!, pages, [], library);
-    expect(found.map((p) => [p.name, p.match?.name ?? null])).toEqual([["Sera", "Sera"], ["Tuono", "Tuono.wav"], ["Luce calda", null]]);
-    expect(found[0].anchor.quote).toContain("luce della sera");
+    expect(found.map((p) => [p.name, p.match?.name ?? null])).toEqual([["Alba", "Alba"], ["Tuono", "Tuono.wav"], ["Luce calda", null]]);
+    expect(found[0].anchor.quote).toContain("Sale la luce");
     expect(found[1].anchor.quote).toContain("tuono");
     let n = 0;
     const gos = withProposals([], found, (p) => `Luce: ${p.name}`, () => `x${++n}`);

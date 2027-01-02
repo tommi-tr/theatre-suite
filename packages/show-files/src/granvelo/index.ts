@@ -8,6 +8,7 @@ export * from "./fixtureTypes";
 export * from "./addresses";
 export * from "./universe";
 export * from "./memories";
+export * from "./dynamic";
 export * from "./crossfade";
 export * from "./engine";
 export * from "./enginePayload";

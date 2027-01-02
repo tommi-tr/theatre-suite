@@ -11,6 +11,7 @@ import { CAT_ICONS } from "./Popups";
 import { addToDictionary } from "./spelling";
 import { ignoreAll, replaceWord } from "../editor/spell";
 import { spellSuggest } from "../lib/api";
+import { scriptLang } from "../model/language";
 
 /** Right-click menu: clipboard, categories, element type, a few writing helpers. */
 export function ContextMenu({ view }: { view: EditorView }) {
@@ -23,7 +24,7 @@ export function ContextMenu({ view }: { view: EditorView }) {
     setSuggestions(null);
     if (!spell) return;
     let live = true;
-    spellSuggest(getData(view.state.doc).lang, spell.word)
+    spellSuggest(scriptLang(getData(view.state.doc)), spell.word)
       .then((s) => live && setSuggestions(s))
       .catch(() => live && setSuggestions([]));
     return () => {

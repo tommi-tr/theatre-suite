@@ -11,7 +11,7 @@ describe("reading sources", () => {
   it("lists the memories of a Granvelo show with stable keys", () => {
     const s = parseSource(LIGHTS, texts.lights, { absPath: DEMO_LIGHTS_PATH });
     expect(s.status).toEqual({ state: "ok" });
-    expect(s.title).toBe("La locandiera — luci");
+    expect(s.title).toBe("Antigone — luci");
     expect(s.lights).toHaveLength(10);
     const m7 = s.lights.find((l) => l.number === 7)!;
     expect(m7).toMatchObject({ key: { sourceId: DEMO_LIGHTS_ID, itemId: "mem7" }, name: "Lampo", autoFollow: true, startsByItself: false });
@@ -26,10 +26,10 @@ describe("reading sources", () => {
   it("lists the tracks of a Diaframma cue list", () => {
     const s = parseSource(SOUNDS, texts.sounds, { absPath: DEMO_SOUNDS_PATH });
     expect(s.status.state).toBe("ok");
-    expect(s.audio.map((a) => a.name)).toEqual(["Campane.wav", "Minuetto.mp3", "Valzer.mp3", "Pioggia.wav", "Tuono.wav", "Applausi.wav"]);
+    expect(s.audio.map((a) => a.name)).toEqual(["Trombe.wav", "Flauto.mp3", "Canto del coro.mp3", "Vento.wav", "Tuono.wav", "Applausi.wav"]);
     const valzer = s.audio[2];
     expect(valzer).toMatchObject({ number: 3, start: "afterPrevious", startsByItself: true, exit: "fadeOut", exitSec: 4, playSec: 120 });
-    expect(s.audio[0]).toMatchObject({ fadeInSec: 2, startsByItself: false, path: "C:\\Spettacoli\\La locandiera\\audio\\Campane.wav" });
+    expect(s.audio[0]).toMatchObject({ fadeInSec: 2, startsByItself: false, path: "C:\\Spettacoli\\Antigone\\audio\\Trombe.wav" });
     expect(s.audio[0].candidates).toHaveLength(1);
   });
 
@@ -38,8 +38,8 @@ describe("reading sources", () => {
     expect(s.status).toEqual({ state: "ok" });
     expect(s.title).toBe("Proiezioni");
     expect(s.videos.map((v) => v.id)).toEqual(["locanda", "lettera", "tempesta", "ritratto", "sur1", "sur2", "sur3"]);
-    expect(s.videos[0]).toMatchObject({ key: { sourceId: DEMO_VIDEO_ID, itemId: "locanda" }, name: "La locanda", kind: "image", thumb: "images/locanda.svg", group: null });
-    expect(s.videos[4].group).toMatchObject({ name: "Sopratitoli · Scena IX", index: 0, count: 3 });
+    expect(s.videos[0]).toMatchObject({ key: { sourceId: DEMO_VIDEO_ID, itemId: "locanda" }, name: "La reggia di Tebe", kind: "image", thumb: "images/locanda.svg", group: null });
+    expect(s.videos[4].group).toMatchObject({ name: "Sopratitoli · Prologo", index: 0, count: 3 });
     const lib = new Library([s]);
     expect(lib.video({ sourceId: DEMO_VIDEO_ID, itemId: "tempesta" })?.kind).toBe("video");
     expect(lib.video({ sourceId: DEMO_VIDEO_ID, itemId: "gone" })).toBeNull();
@@ -50,7 +50,7 @@ describe("reading sources", () => {
 
   it("plays the first existing candidate", () => {
     const s = parseSource(SOUNDS, texts.sounds, { absPath: "D:\\Copia\\Suoni.diaframma", trackPath: (c) => c[1] ?? null });
-    expect(s.audio[0].path).toBe("D:\\Copia\\audio\\Campane.wav");
+    expect(s.audio[0].path).toBe("D:\\Copia\\audio\\Trombe.wav");
   });
 
   it("says what is wrong with a file, in codes", () => {
@@ -130,7 +130,7 @@ describe("library", () => {
     expect(ids.length).toBe(6 + DEMO_GOS.flatMap((g) => g.actions).filter((a) => a.kind === "audio").length);
     const copy = sync[0].tracks.find((x) => x.id === "trk-applausi#a12s")!;
     expect(copy.volumeDb).toBe(-1);
-    expect(copy.path).toBe("C:\\Spettacoli\\La locandiera\\audio\\Applausi.wav");
+    expect(copy.path).toBe("C:\\Spettacoli\\Antigone\\audio\\Applausi.wav");
     // Times made explicit.
     expect(sync[0].tracks[0]).toMatchObject({ entry: "fadeIn", entrySec: 2, playSec: 42 });
     expect(sync[0].tracks[2]).toMatchObject({ exit: "fadeOut", exitSec: 4 });
@@ -153,9 +153,9 @@ describe("paths", () => {
   });
 
   it("makes paths relative to the show file, as the native side", () => {
-    const show = "C:\\Spettacoli\\La locandiera\\Serata.tcue";
-    expect(relativePath(show, "C:\\Spettacoli\\La locandiera\\Luci.granvelo")).toBe("Luci.granvelo");
-    expect(relativePath(show, "c:\\spettacoli\\la locandiera\\audio\\S.diaframma")).toBe("audio/S.diaframma");
+    const show = "C:\\Spettacoli\\Antigone\\Serata.tcue";
+    expect(relativePath(show, "C:\\Spettacoli\\Antigone\\Luci.granvelo")).toBe("Luci.granvelo");
+    expect(relativePath(show, "c:\\spettacoli\\antigone\\audio\\S.diaframma")).toBe("audio/S.diaframma");
     expect(relativePath(show, "C:\\Spettacoli\\Comune\\x.granvelo")).toBe("../Comune/x.granvelo");
     expect(relativePath(show, "D:\\x.granvelo")).toBeNull();
     expect(relativePath("/home/a/show/S.tcue", "/home/b/x.diaframma")).toBe("../../b/x.diaframma");
@@ -165,7 +165,7 @@ describe("paths", () => {
   it("links a file relative to the show when possible", () => {
     let n = 0;
     const id = () => `id${++n}`;
-    const l: SourceLink = newLink("granvelo", "C:\\Spettacoli\\La locandiera\\Luci.granvelo", "C:\\Spettacoli\\La locandiera\\Serata.tcue", id);
+    const l: SourceLink = newLink("granvelo", "C:\\Spettacoli\\Antigone\\Luci.granvelo", "C:\\Spettacoli\\Antigone\\Serata.tcue", id);
     expect(l).toEqual({ id: "id1", app: "granvelo", path: "Luci.granvelo" });
     expect(newLink("diaframma", "E:\\S.diaframma", "C:\\x\\S.tcue", id).path).toBe("E:\\S.diaframma");
     expect(newLink("diaframma", "E:\\S.diaframma", null, id).path).toBe("E:\\S.diaframma");

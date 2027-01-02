@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { debounce, type Lang, type ThemePref } from "@theatre-suite/core";
 import type { FormatModel } from "../format/model";
 import { normalizeFormat } from "../format/model";
-import type { DocLang } from "../model/types";
+import type { ScriptLang } from "../model/types";
 import { api, isTauri } from "../lib/api";
 
 export interface Settings {
@@ -14,7 +14,7 @@ export interface Settings {
   author: string;
   spellcheck: boolean;
   /** Language of new scripts. */
-  docLang: DocLang;
+  docLang: ScriptLang;
   recentFiles: string[];
   /** Models saved with "Salva come modello". */
   userModels: FormatModel[];
@@ -58,7 +58,8 @@ function normalize(raw: unknown): Settings {
     ...r,
     language: r.language === "en" ? "en" : "it",
     theme: r.theme === "dark" || r.theme === "system" ? r.theme : "light",
-    docLang: r.docLang === "en" ? "en" : "it",
+    // "en" is what Bardo wrote before American English: British.
+    docLang: r.docLang === "en-us" ? "en-us" : r.docLang === "en-gb" || (r.docLang as string) === "en" ? "en-gb" : "it",
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x) => typeof x === "string").slice(0, 10) : [],
     userModels: Array.isArray(r.userModels) ? r.userModels.map(normalizeFormat) : [],
     zoom: typeof r.zoom === "number" && r.zoom >= 0.5 && r.zoom <= 2 ? r.zoom : 1,

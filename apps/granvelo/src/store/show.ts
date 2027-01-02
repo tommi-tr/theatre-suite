@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { deskUniverse } from "../model/desk";
 import { fadePayload, intensityMask, memoryFadePayload } from "../model/enginePayload";
-import { stateUniverse } from "../model/memories";
+import { codeFx, memoryPicture } from "@theatre-suite/show-files/granvelo/dynamic";
 import { sequenceMemories } from "../model/sequence";
 import { initialShow, showReduce, type ShowAction, type ShowEffect, type ShowNotice, type ShowState } from "../model/show";
 import { emergencyValues, patchValues } from "../model/universe";
@@ -49,10 +49,10 @@ function context(doc: GranveloDoc | null, now: number) {
   };
 }
 
-/** The 512 values of the emergency: the chosen memory as saved, or every used light white at full. */
+/** The 512 values of the emergency: the chosen memory as saved (a dynamic one stands still, at its brightest), or every used light white at full. */
 export function emergencyUniverse(doc: GranveloDoc, memoryId: string | null, current: FixtureValues = {}): Uint8Array {
   const m = memoryId ? doc.memories.find((x) => x.id === memoryId) : undefined;
-  if (m) return stateUniverse(doc, m.state);
+  if (m) return memoryPicture(doc, m);
   // Positions, gobos… stay where the desk has them: moving heads do not swing around.
   return patchValues(doc, emergencyValues(doc, current, doc.settings.emergencyLights));
 }
@@ -92,7 +92,7 @@ function execute(doc: GranveloDoc | null, e: ShowEffect) {
       useDesk.setState((s) => ({ active: true, fadeTarget: s.values }));
       const d = useDesk.getState();
       const time = Math.max(0, doc.settings.defaultCrossfade);
-      sendFade(fadePayload(doc, deskUniverse(doc, d.values), { fadeIn: time, fadeOut: time, delay: 0, moveInDark: false }));
+      sendFade(fadePayload(doc, deskUniverse(doc, d.values), { fadeIn: time, fadeOut: time, delay: 0, moveInDark: false }, codeFx(doc, d.values, d.code)));
       run(out.setGrandMaster(d.grandMaster, intensityMask(doc)));
       if (e.blackout) run(out.blackout(true));
       if (e.ftb) run(out.fadeToBlack(0));

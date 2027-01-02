@@ -10,8 +10,9 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { isMac, keysText } from "@theatre-suite/core";
+import { isMac, keysText, useLang } from "@theatre-suite/core";
 import { Icon, type IconName } from "./icons";
+import { LicensesDialog, licensesWord } from "./licenses";
 
 const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ");
 
@@ -457,6 +458,9 @@ export function VFader({
 
 /* ---------------- Dialog ---------------- */
 
+/** The dialogs on the screen, the one in front last. */
+const openDialogs: object[] = [];
+
 export function Dialog({
   title,
   icon,
@@ -484,15 +488,21 @@ export function Dialog({
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
+    const me = {};
+    openDialogs.push(me);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
+      // With a window over another, Esc closes the one in front.
+      if (e.key === "Escape" && openDialogs.at(-1) === me) {
+        e.stopImmediatePropagation();
         e.preventDefault();
         closeRef.current();
       }
     };
     window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      openDialogs.splice(openDialogs.indexOf(me), 1);
+    };
   }, []);
   useEffect(() => {
     // Focus goes into the window once, when it opens (unless a field asked for it with autoFocus).
@@ -1241,17 +1251,28 @@ export function SettingsLayout<T extends string = string>({ categories, active, 
   );
 }
 
-/** Footer of a settings dialog: version text on the left, the "Done" button on the right. */
-export function SettingsFooter({ text, doneLabel, onDone }: { text: ReactNode; doneLabel: string; onDone: () => void }) {
+/** Footer of a settings dialog: version text on the left (then "Licences", if the list is given), the "Done" button on the right. */
+export function SettingsFooter({ text, doneLabel, onDone, licenses }: { text: ReactNode; doneLabel: string; onDone: () => void; licenses?: () => Promise<string> }) {
+  const lang = useLang();
+  const [open, setOpen] = useState(false);
   return (
     <>
       <span className="ts-muted" style={{ fontSize: 11.5 }}>
         {text}
+        {licenses ? (
+          <>
+            {text ? " · " : null}
+            <button type="button" className="ts-quietlink" onClick={() => setOpen(true)}>
+              {licensesWord(lang)}
+            </button>
+          </>
+        ) : null}
       </span>
       <span className="ts-spacer" />
       <Button variant="primary" icon="check" onClick={onDone}>
         {doneLabel}
       </Button>
+      {licenses && open ? <LicensesDialog load={licenses} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }

@@ -1,9 +1,9 @@
-import { occupiedChannels } from "./addresses";
 import { fadeLayout } from "./crossfade";
-import { stateUniverse } from "./memories";
-import { applyMasters, intensityIndexes } from "./universe";
+import { memoryFx } from "./dynamic";
+import { intensityMaskOf, stateUniverse } from "./memories";
+import { applyMasters } from "./universe";
 import { UNIVERSE_SIZE, type GranveloDoc, type Memory, type Transition } from "./types";
-import { asBytes, UNIVERSE_NUMBER, type EngineLayout, type EngineTransition, type FadePayload } from "./engine";
+import { asBytes, UNIVERSE_NUMBER, type EngineFx, type EngineLayout, type EngineTransition, type FadePayload } from "./engine";
 
 /**
  * From the document to the commands of the DMX engine. Pure functions: the engine knows nothing about lights,
@@ -51,15 +51,7 @@ export function engineLayout(doc: Pick<GranveloDoc, "fixtures">, stayLit: readon
 }
 
 /** 512 × (1 = the output master scales it). */
-export function intensityMask(doc: Pick<GranveloDoc, "fixtures">): number[] {
-  const mask = new Array<number>(UNIVERSE_SIZE).fill(0);
-  for (const f of doc.fixtures) {
-    if (f.unused) continue;
-    const chans = occupiedChannels(f);
-    for (const i of intensityIndexes(f)) if (chans[i] !== undefined) mask[chans[i] - 1] = 1;
-  }
-  return mask;
-}
+export const intensityMask = (doc: Pick<GranveloDoc, "fixtures">): number[] => intensityMaskOf(doc);
 
 /** The 512 values a memory brings on stage, groups applied, Grand Master not (the engine applies it). */
 export function memoryTarget(doc: Pick<GranveloDoc, "fixtures" | "groups">, memory: Pick<Memory, "state">): Uint8Array {
@@ -67,18 +59,18 @@ export function memoryTarget(doc: Pick<GranveloDoc, "fixtures" | "groups">, memo
 }
 
 /** The `fadeTo` payload: from whatever is on stage now to `target` with `transition`. */
-export function fadePayload(doc: Pick<GranveloDoc, "fixtures">, target: ArrayLike<number>, transition: Pick<Transition, "fadeIn" | "fadeOut" | "delay" | "moveInDark" | "stayLit">): FadePayload {
+export function fadePayload(doc: Pick<GranveloDoc, "fixtures">, target: ArrayLike<number>, transition: Pick<Transition, "fadeIn" | "fadeOut" | "delay" | "moveInDark" | "stayLit">, fx: EngineFx | null = null): FadePayload {
   const t = new Array<number>(UNIVERSE_SIZE).fill(0);
   for (let i = 0; i < Math.min(UNIVERSE_SIZE, target.length); i++) t[i] = Number.isFinite(target[i]) ? Math.max(0, Math.min(255, Math.round(target[i]))) : 0;
-  return { target: t, transition: plainTransition(transition), layout: engineLayout(doc, transition.moveInDark ? (transition.stayLit ?? []) : []) };
+  return { target: t, transition: plainTransition(transition), layout: engineLayout(doc, transition.moveInDark ? (transition.stayLit ?? []) : []), ...(fx ? { fx } : {}) };
 }
 
-/** GO to a memory: its values (groups applied) with its own transition. */
-export function memoryFadePayload(doc: Pick<GranveloDoc, "fixtures" | "groups">, memory: Pick<Memory, "state" | "transition">): FadePayload {
-  return fadePayload(doc, memoryTarget(doc, memory), memory.transition);
+/** GO to a memory: its values (groups applied) with its own transition, and its effects if it is a dynamic one. */
+export function memoryFadePayload(doc: Pick<GranveloDoc, "fixtures" | "groups" | "stage" | "trusses">, memory: Pick<Memory, "state" | "transition" | "code">): FadePayload {
+  return fadePayload(doc, memoryTarget(doc, memory), memory.transition, memoryFx(doc, memory));
 }
 
 /** The arguments of the native `dmx_fade_to` command for a payload (values as bytes, times cleaned, universe 1 by default). */
-export function fadeToArgs(p: FadePayload): { target: number[]; transition: EngineTransition; layout: EngineLayout; universe: number } {
-  return { target: asBytes(p.target), transition: cleanTransition(p.transition), layout: p.layout, universe: p.universe ?? UNIVERSE_NUMBER };
+export function fadeToArgs(p: FadePayload): { target: number[]; transition: EngineTransition; layout: EngineLayout; fx: EngineFx | null; universe: number } {
+  return { target: asBytes(p.target), transition: cleanTransition(p.transition), layout: p.layout, fx: p.fx ?? null, universe: p.universe ?? UNIVERSE_NUMBER };
 }
