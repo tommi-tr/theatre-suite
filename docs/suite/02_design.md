@@ -213,7 +213,7 @@ Il **ciclamino** (#F07CC4 / #B02A7F), proposto all'inizio per Bardo e di nuovo p
 
 ### Caratteri
 **Geist** per l'interfaccia e **Geist Mono** per numeri, tempi e codici, inclusi nell'app (funzionano offline). Eccezioni: il **testo del copione** in Bardo usa i caratteri tipografici del modello scelto (Source Serif 4, Courier Prime…), non quelli dell'interfaccia; in Cue il copione è il PDF così com'è.
-- **Da dove vengono**: file dentro ogni app e nel sito (pacchetti `@fontsource`, versioni fisse), mai da servizi esterni. Tutti con licenza libera SIL OFL 1.1: anche per usi commerciali, a patto che la licenza accompagni i file e che non si vendano da soli.
+- **Da dove vengono**: file dentro ogni app e nel sito (pacchetti `@fontsource`, versioni fisse; Source Serif 4 e Liberation Sans sono i file originali in `packages/ui/fonts`, da non modificare), mai da servizi esterni. Tutti con licenza libera SIL OFL 1.1: anche per usi commerciali, a patto che la licenza accompagni i file e che non si vendano da soli.
 - **Licenza**: nell'elenco delle parti di terzi di ogni app e del sito, generato dalle dipendenze (`docs/suite/14_licenze.md`). Un carattere nuovo ci entra da solo se arriva da un pacchetto; un file aggiunto a mano va dichiarato in `tools/licenses/manual.mjs`.
 - **Cambiare carattere**: si sostituiscono i pacchetti e le variabili `--font-ui` / `--font-mono` in `tokens.css`; restano da cambiare a mano i nomi scritti in Bardo (modelli), Cue (PDF) e Video (`packages/projection`).
 

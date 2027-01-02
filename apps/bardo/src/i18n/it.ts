@@ -607,6 +607,7 @@ export const it: Dict = {
   "Personal dictionary…": "Dizionario personale…",
   "Remove “{w}”": "Togli “{w}”",
   "Spelling check complete.": "Controllo ortografico completato.",
+  "The spelling dictionary cannot be read. Installing Bardo again puts it back.": "Il dizionario dell'ortografia non si riesce a leggere. Reinstallando Bardo torna al suo posto.",
   "Spelling is turned off.": "Il controllo ortografico è spento.",
   "Spelling works in the Bardo app on the computer.": "Il controllo ortografico funziona nell'app Bardo sul computer.",
   "Turn spelling on": "Accendi il controllo ortografico",

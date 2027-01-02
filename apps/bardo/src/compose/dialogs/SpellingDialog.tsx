@@ -22,7 +22,7 @@ export function SpellingDialog() {
   const { view } = useScript();
   const enabled = useSettings((s) => s.settings.spellcheck);
   const [cur, setCur] = useState<SpellError | null>(null);
-  const [state, setState] = useState<"checking" | "word" | "done">("checking");
+  const [state, setState] = useState<"checking" | "word" | "done" | "missing">("checking");
   const [suggestions, setSuggestions] = useState<string[] | null>(null);
   const [value, setValue] = useState("");
   const [changed, setChanged] = useState(0);
@@ -64,7 +64,7 @@ export function SpellingDialog() {
     walk.current = { origin: whole ? Number.MAX_SAFE_INTEGER : sel.from, wrapped: whole, added: new Set() };
     checkNow(view)
       .then(() => live && next(start))
-      .catch(() => live && setState("done"));
+      .catch(() => live && setState("missing"));
     return () => {
       live = false;
     };
@@ -143,6 +143,8 @@ export function SpellingDialog() {
     );
   } else if (state === "checking") {
     body = <p className="bd-help">{t("Checking the script…")}</p>;
+  } else if (state === "missing") {
+    body = <p className="bd-help">{t("The spelling dictionary cannot be read. Installing Bardo again puts it back.")}</p>;
   } else if (state === "done" || !cur) {
     body = (
       <div className="bd-spell-done">

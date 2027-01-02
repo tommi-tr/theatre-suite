@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { choose, covered } from "./spdx.mjs";
-import { ACCEPTED, CRATE_TEXTS, FILES, MANUAL, NOT_SHIPPED, NPM_TEXTS, SITE, WAITING } from "./manual.mjs";
+import { ACCEPTED, CRATE_TEXTS, FILES, MANUAL, NOT_SHIPPED, NPM_TEXTS, PDFJS_REPLACED, SEPARATE, SITE, WAITING } from "./manual.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const texts = fileURLToPath(new URL("texts/", import.meta.url));
@@ -37,12 +37,22 @@ function licenceFiles(dir, ids) {
   return (out.size ? [...out] : all).sort().map((f) => join(dir, f));
 }
 
+/** A GPL work must be a file installed beside the app, and nothing in the code of the app may build it in. */
+function separate(name, { app, folder }) {
+  const native = `apps/${app}/src-tauri`;
+  const resources = JSON.parse(readFileSync(join(root, native, "tauri.conf.json"), "utf8")).bundle.resources ?? {};
+  if (!resources[folder]) problems.add(`${name}: ${folder} must be in the resources of ${native}/tauri.conf.json`);
+  for (const f of run("git", ["ls-files", `${native}/src`]).split("\n").filter((x) => x.endsWith(".rs")))
+    if (/include_(str|bytes|dir)!\([^)]*dictionaries/.test(readFileSync(join(root, f), "utf8"))) problems.add(`${f}: builds ${folder} into the program (${name} must stay a separate file)`);
+}
+
 /** One part: what it is, under which licence we use it, where it comes from, its texts. */
 function part({ name, version = "", license, url, note, files }) {
   const label = version ? `${name} ${version}` : name;
   const chosen = choose(license, ACCEPTED);
   if (!chosen) {
-    if (WAITING[name] && WAITING[name] === license) waiting.add(`${name}: ${license}`);
+    if (SEPARATE[name]?.license === license) separate(name, SEPARATE[name]);
+    else if (WAITING[name] && WAITING[name] === license) waiting.add(`${name}: ${license}`);
     else problems.add(`${label}: licence not accepted: ${license || "none declared"}`);
   }
   const list = files(chosen ?? []);
@@ -121,7 +131,7 @@ function manualParts(app, npm) {
   if (pdfjs)
     for (const dir of ["cmaps", "standard_fonts", "wasm", "iccs"])
       for (const f of readdirSync(join(pdfjs.path, dir)).filter((x) => x.startsWith("LICENSE")))
-        if (!MANUAL.some((m) => m.in.includes(app) && m.files.includes(`npm:pdfjs-dist/${dir}/${f}`))) problems.add(`pdfjs-dist/${dir}/${f}: not in MANUAL (tools/licenses/manual.mjs)`);
+        if (!PDFJS_REPLACED.includes(`${dir}/${f}`) && !MANUAL.some((m) => m.in.includes(app) && m.files.includes(`npm:pdfjs-dist/${dir}/${f}`))) problems.add(`pdfjs-dist/${dir}/${f}: not in MANUAL (tools/licenses/manual.mjs)`);
   return MANUAL.filter((m) => m.in.includes(app)).map((m) => {
     const files = m.files.map(where);
     for (const f of files) if (!existsSync(f)) problems.add(`${m.name}: ${f} does not exist`);

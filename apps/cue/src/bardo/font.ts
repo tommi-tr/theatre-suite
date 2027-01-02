@@ -1,7 +1,7 @@
 import { unzlibSync } from "fflate";
 
 /**
- * The little that laying out and embedding a font needs: characters → glyphs, widths, kerning and the font file itself
+ * The little that laying out and embedding a font needs: characters → glyphs, widths, kerning, small capitals and the font file itself
  * (from the .woff that comes with the app: a wrapper with compressed tables). No hinting, no ligatures.
  */
 export interface Font {
@@ -20,6 +20,8 @@ export interface Font {
   glyph(codePoint: number): number;
   advance(glyph: number): number;
   kern(left: number, right: number): number;
+  /** The small capital the font draws for the glyph of a small letter (0: none, a reduced capital is used). */
+  smallCap(glyph: number): number;
 }
 
 interface Table {
@@ -196,6 +198,34 @@ function readKerning(d: Uint8Array): (l: number, r: number) => number {
   };
 }
 
+/** Glyph of a small letter → its small capital, from the "smcp" feature of GSUB (one glyph for one glyph). */
+function readSmallCaps(d: Uint8Array): Map<number, number> {
+  const v = view(d);
+  const out = new Map<number, number>();
+  const features = v.getUint16(6);
+  const lookups = v.getUint16(8);
+  for (let i = 0; i < v.getUint16(features); i++) {
+    const at = features + 2 + i * 6;
+    if (v.getUint32(at) !== 0x736d6370) continue;
+    const f = features + v.getUint16(at + 4);
+    for (let k = 0; k < v.getUint16(f + 2); k++) {
+      const lookup = lookups + v.getUint16(lookups + 2 + v.getUint16(f + 4 + k * 2) * 2);
+      for (let s = 0; s < v.getUint16(lookup + 4); s++) {
+        let sub = lookup + v.getUint16(lookup + 6 + s * 2);
+        let type = v.getUint16(lookup);
+        if (type === 7) {
+          type = v.getUint16(sub + 2);
+          sub += v.getUint32(sub + 4);
+        }
+        if (type !== 1) continue;
+        for (const [g, ci] of coverage(v, sub + v.getUint16(sub + 2)))
+          if (!out.has(g)) out.set(g, v.getUint16(sub) === 1 ? (g + v.getInt16(sub + 4)) & 0xffff : v.getUint16(sub + 6 + ci * 2));
+      }
+    }
+  }
+  return out;
+}
+
 export function readFont(name: string, woff: Uint8Array): Font {
   const { flavor, tables } = woffTables(woff);
   const table = (tag: string) => tables.find((t) => t.tag === tag)?.data;
@@ -214,6 +244,8 @@ export function readFont(name: string, woff: Uint8Array): Font {
   const cmap = readCmap(need("cmap"));
   const gpos = table("GPOS");
   const kern = gpos ? readKerning(gpos) : () => 0;
+  const gsub = table("GSUB");
+  const smallCaps = gsub ? readSmallCaps(gsub) : new Map<number, number>();
   const cache = new Map<number, number>();
   return {
     name,
@@ -225,6 +257,7 @@ export function readFont(name: string, woff: Uint8Array): Font {
     bbox: [36, 38, 40, 42].map((o) => head.getInt16(o) / upm) as Font["bbox"],
     italicAngle: post.getInt32(4) / 65536,
     glyph: (c) => cmap.get(c) ?? 0,
+    smallCap: (g) => smallCaps.get(g) ?? 0,
     advance: (g) => hmtx.getUint16(Math.min(g, metrics - 1) * 4) / upm,
     kern: (l, r) => {
       const key = l * 65536 + r;

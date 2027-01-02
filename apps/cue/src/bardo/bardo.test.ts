@@ -49,7 +49,7 @@ const plain = (s: string) => s.toLowerCase().replace(/\s+/g, "");
 const textOf = (p: PageText) => plain(p.items.map((i) => i.str).join(" "));
 
 beforeAll(async () => {
-  fonts = await loadFonts(async (f) => new Uint8Array(readFileSync(`node_modules/@fontsource/${f.dir}/files/${f.file}.woff`)));
+  fonts = await loadFonts(async (f) => new Uint8Array(readFileSync(`../../${f.path}`)));
   source = JSON.parse(readFileSync("public/demo/locandiera.bardo", "utf8")) as BardoJson;
 });
 
@@ -71,6 +71,18 @@ describe("the pages of a Bardo script", () => {
     expect(textOf(pages[1])).toContain("personaggi");
     expect(textOf(pages[2])).toContain("attoprimo");
     expect(textOf(pages[2])).toContain("scenaprima");
+  });
+
+  it("uses the small capitals drawn in the font, as Bardo does", () => {
+    const { fonts: [upright] } = fonts("serif", true, false);
+    const a = upright.glyph("a".codePointAt(0)!);
+    const cap = upright.smallCap(a);
+    expect(cap).toBeGreaterThan(0);
+    expect(cap).not.toBe(upright.glyph("A".codePointAt(0)!));
+    expect(upright.advance(cap)).toBeGreaterThan(upright.advance(a));
+    // The slanted one has none: reduced capitals.
+    const { fonts: [italic] } = fonts("serif", false, true);
+    expect(italic.smallCap(italic.glyph("a".codePointAt(0)!))).toBe(0);
   });
 
   it("gives the same bytes for the same script", async () => {

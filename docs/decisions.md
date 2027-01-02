@@ -146,3 +146,5 @@
 - 02/01/2027 · Granvelo · In pausa il GO riprende soltanto, come in Diaframma, Cue e Video (deciso da Tommaso; da fare nell'app).
 - 02/01/2027 · suite · Licenze di terze parti: informazioni complete ma mai in primo piano (chiesto da Tommaso). Sul sito una pagina linkata solo dal fondo di Privacy e dalla mappa; si resta su Geist. Inventario e questioni aperte in `docs/suite/14_licenze.md`.
 - 02/01/2027 · suite · L'elenco delle licenze è generato dalle dipendenze vere con uno script nostro (niente strumenti nuovi), salvato nella repository e controllato dalla CI; lo stesso file sta nella cartella dell'app, in Impostazioni → Licenze e sul sito. Accettate le licenze permissive e MPL 2.0; GPL e LGPL fermano la CI.
+- 02/01/2027 · Bardo · Dizionari in file separati accanto al programma, mai incorporati (quello italiano è GPL-3.0). Sostituisce la scelta del 3/12/2026. Ok di Tommaso.
+- 02/01/2027 · Bardo, Cue, Video · Caratteri tenuti nella repository, originali e mai modificati, in `packages/ui/fonts`: Source Serif 4 di Adobe (taglio SmText, maiuscoletto disegnato) e Liberation Sans 2.1.5 al posto di quella GPL di PDF.js. Ok di Tommaso.

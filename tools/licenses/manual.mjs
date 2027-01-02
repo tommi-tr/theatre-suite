@@ -12,13 +12,21 @@ export const ACCEPTED = [
 ];
 
 /**
- * Known licences outside ACCEPTED, waiting for a decision (docs/suite/14_licenze.md). The check names them every time and
- * goes on; the same licence on anything else still stops it. Remove the line once it is solved.
+ * Known licences outside ACCEPTED, waiting for a decision (docs/suite/14_licenze.md), as `name: licence`. The check names them
+ * every time and goes on; the same licence on anything else still stops it. Remove the line once it is solved.
  */
-export const WAITING = {
-  "Italian Writing Aids (dizionario italiano)": "GPL-3.0-only",
-  "Liberation Sans 1.07.4 (inside PDF.js)": "GPL-2.0-only WITH Font-exception-2.0",
+export const WAITING = {};
+
+/**
+ * Works under the GPL that an app carries beside itself as separate files, read while it runs and never built into it.
+ * The check wants them among the `resources` of the app, and out of its code.
+ */
+export const SEPARATE = {
+  "Italian Writing Aids (dizionario italiano)": { license: "GPL-3.0-only", app: "bardo", folder: "dictionaries/" },
 };
+
+/** Files of PDF.js that we do not distribute: ours take their place (packages/ui/pdfjs-data.ts). */
+export const PDFJS_REPLACED = ["standard_fonts/LICENSE_LIBERATION"];
 
 /** npm packages that are dependencies but never reach what we distribute. */
 export const NOT_SHIPPED = [
@@ -48,8 +56,6 @@ export const CRATE_TEXTS = [
 
 /** npm packages whose own licence file is missing or incomplete: the text to use instead. */
 export const NPM_TEXTS = {
-  // The package only says "Google Inc.": the copyright and the reserved name are the ones of Adobe.
-  "@fontsource/source-serif-4": "source-serif.txt",
   // No file at all: the text of the plugins in crates.io, from the same repository.
   "@tauri-apps/plugin-clipboard-manager": "tauri.txt",
   "@tauri-apps/plugin-dialog": "tauri.txt",
@@ -73,7 +79,7 @@ export const MANUAL = [
   { in: ["bardo"], name: "stream-browserify (adapted, inside docx)", license: "MIT", files: ["stream-browserify.txt"], url: "https://github.com/browserify/stream-browserify" },
   {
     in: ["bardo"], name: "Italian Writing Aids (dizionario italiano)", license: "GPL-3.0-only", files: ["repo:apps/bardo/src-tauri/dictionaries/it/LICENSE"],
-    url: "https://github.com/tommi-tr/theatre-suite/tree/main/apps/bardo/src-tauri/dictionaries/it", note: "Spelling dictionary, unchanged. The address is the one of its source files.",
+    url: "https://github.com/tommi-tr/theatre-suite/tree/main/apps/bardo/src-tauri/dictionaries/it", note: "Spelling dictionary, unchanged, in separate files beside the program. The address is the one of its source files.",
   },
   {
     in: ["bardo"], name: "en_GB-ise Hunspell dictionary", license: "MIT AND BSD-3-Clause", files: ["repo:apps/bardo/src-tauri/dictionaries/en/LICENSE"],
@@ -81,7 +87,14 @@ export const MANUAL = [
   },
   pdf("CMap resources", "BSD-3-Clause", ["cmaps/LICENSE"], "https://github.com/adobe-type-tools/cmap-resources"),
   pdf("Foxit fonts", "BSD-3-Clause", ["standard_fonts/LICENSE_FOXIT"], "https://pdfium.googlesource.com/pdfium/"),
-  { ...pdf("Liberation Sans 1.07.4", "GPL-2.0-only WITH Font-exception-2.0", ["standard_fonts/LICENSE_LIBERATION"], "https://github.com/liberationfonts/liberation-1.7-fonts"), note: "Font files, unchanged. The address is the one of their source files." },
+  {
+    in: ["cue", "video"], name: "Liberation Sans 2.1.5", license: "OFL-1.1", files: ["repo:packages/ui/fonts/liberation-sans/LICENSE"],
+    url: "https://github.com/liberationfonts/liberation-fonts", note: "Font files, unchanged.",
+  },
+  {
+    in: ["bardo", "cue"], name: "Source Serif 4 4.005", license: "OFL-1.1", files: ["repo:packages/ui/fonts/source-serif-4/LICENSE.md"],
+    url: "https://github.com/adobe-fonts/source-serif", note: "Font files, unchanged.",
+  },
   pdf("JBIG2 decoder of PDFium", "BSD-3-Clause AND Apache-2.0", ["wasm/LICENSE_JBIG2", "wasm/LICENSE_PDFJS_JBIG2"], "https://github.com/mozilla/pdf.js.jbig2"),
   pdf("OpenJPEG", "BSD-2-Clause", ["wasm/LICENSE_OPENJPEG", "wasm/LICENSE_PDFJS_OPENJPEG"], "https://github.com/mozilla/pdf.js.openjpeg"),
   pdf("qcms", "MIT", ["wasm/LICENSE_QCMS", "wasm/LICENSE_PDFJS_QCMS"], "https://github.com/mozilla/pdf.js.qcms"),
@@ -94,6 +107,7 @@ export const MANUAL = [
 /** Fonts, sounds, dictionaries, films and programs kept in the repository. A new one stops the check until it is listed here. */
 export const FILES = {
   "apps/bardo/src-tauri/dictionaries/": "see MANUAL",
+  "packages/ui/fonts/": "see MANUAL",
   "apps/diaframma/src-tauri/sounds/output-check.ogg": "ours, synthesised by apps/diaframma/tools/make_sounds.py",
   "apps/cue/public/demo/": "ours, made for the demo",
   "apps/video/public/demo/": "ours, made for the demo",

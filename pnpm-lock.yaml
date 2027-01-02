@@ -16,9 +16,6 @@ importers:
       '@fontsource/courier-prime':
         specifier: 5.3.1
         version: 5.3.1
-      '@fontsource/source-serif-4':
-        specifier: 5.3.2
-        version: 5.3.2
       '@tauri-apps/api':
         specifier: 2.13.0
         version: 2.13.0
@@ -168,9 +165,6 @@ importers:
       '@fontsource/geist-sans':
         specifier: 5.3.1
         version: 5.3.1
-      '@fontsource/source-serif-4':
-        specifier: 5.3.2
-        version: 5.3.2
       '@tauri-apps/api':
         specifier: 2.13.0
         version: 2.13.0
@@ -822,9 +816,6 @@ packages:
 
   '@fontsource/geist-sans@5.3.1':
     resolution: {integrity: sha512-uSKsOZOxmOnGwLeliFyzojmLwTrVoi45AzY2bOPUOwQP7dBl14y8ck0TpwX9filu59SjdLUOZMItNxBL1xzRRA==}
-
-  '@fontsource/source-serif-4@5.3.2':
-    resolution: {integrity: sha512-HA1ODuOAOy/gNDqPIqzFA9R6d0zmqtpHVBnhZzDBfvWVodYSy57CD0V5hHdduZ+67YV6w10tZqJ2ngrUAwuWKQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3318,8 +3309,6 @@ snapshots:
   '@fontsource/geist-mono@5.3.1': {}
 
   '@fontsource/geist-sans@5.3.1': {}
-
-  '@fontsource/source-serif-4@5.3.2': {}
 
   '@img/colour@1.1.0':
     optional: true

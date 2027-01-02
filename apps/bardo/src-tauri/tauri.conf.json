@@ -37,7 +37,8 @@
     ],
     "publisher": "Theatre Suite",
     "resources": {
-      "licenses/third-party.txt": "licenses/third-party.txt"
+      "licenses/third-party.txt": "licenses/third-party.txt",
+      "dictionaries/": "dictionaries/"
     },
     "copyright": "© 2027 Theatre Suite",
     "category": "Productivity",
