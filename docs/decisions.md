@@ -143,3 +143,4 @@
 - 01/01/2027 · Video · In pausa il GO riprende soltanto, e Indietro rimette anche lo sfondo che c'era prima, come in Cue (deciso da Tommaso; da fare nell'app).
 - 01/01/2027 · Bardo · La copia per un reparto potrà avere più categorie insieme, anche tutte, per un unico copione tecnico (deciso da Tommaso; da fare).
 - 01/01/2027 · sito · La guida di Granvelo descrive la Beta 0.10.0 ed esce prima che sia stabile, con una riga che dice la versione (deciso da Tommaso).
+- 02/01/2027 · Granvelo · In pausa il GO riprende soltanto, come in Diaframma, Cue e Video (deciso da Tommaso; da fare nell'app).

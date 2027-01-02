@@ -1,6 +1,20 @@
 {
-  "fetchedAt": "2027-01-01T12:38:14.917Z",
+  "fetchedAt": "2027-01-02T12:01:22.019Z",
   "releases": [
+    {
+      "tag": "launcher-v0.8.0",
+      "app": "launcher",
+      "version": "0.8.0",
+      "publishedAt": "2027-01-01T14:19:17Z",
+      "notes": "Novità da provare:\n- Dai tre puntini di ogni app: \"Guida sul sito\".\n- File recenti: clic sul titolo di una colonna per ordinarli; in Impostazioni scegli quanti mostrarne.\n- Aggiornando un'app non ricompare l'icona sul desktop: togline una, aggiorna e controlla.\n- Riquadro del sito ritoccato e nuovo piè di pagina.",
+      "assets": [
+        {
+          "name": "Theatre.Suite_0.8.0_x64-setup.exe",
+          "size": 5327174,
+          "sha256": "8674c9812c765327739d37fb18ddcd8f486857480fad146b2330867789ccc679"
+        }
+      ]
+    },
     {
       "tag": "launcher-v0.7.0",
       "app": "launcher",
