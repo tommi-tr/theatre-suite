@@ -29,5 +29,5 @@ Da `apps/site`: `node scripts/guide-shots/granvelo/retake.mjs` le rifà tutte, c
 ## Da sapere
 - **Versione**: descrive la **0.10.0**, che per ora è una Beta (deciso da Tommaso). Il capitolo 1 lo dice in una riga, che si può togliere quando la 0.10.0 è stabile. Se la Beta cambia schermate, si rifanno.
 - **"Standby"**: Granvelo scrive **PRONTA**. Nota alla prima comparsa (capitolo 2), nel capitolo 8 e in "Tasti e parole".
-- **Pausa e GO**: in pausa il GO manda in scena la memoria seguente. La guida lo avvisa nel capitolo 8. In Diaframma, Cue e Video Tommaso ha deciso che deve solo riprendere: per Granvelo va chiesto.
+- **Pausa e GO**: in pausa il GO riprende soltanto (deciso da Tommaso il 2/1/2027). La guida lo descrive già così nel capitolo 8, l'app non ancora: `docs/da-fare.md`.
 - **Non provato qui**: tutto ciò che riguarda cavo, luci, teste mobili, controller, telefono, musica, stampa, salvataggio e recupero è scritto in base al codice. L'elenco delle prove è in `docs/da-fare.md`.

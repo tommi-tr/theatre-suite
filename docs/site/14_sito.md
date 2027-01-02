@@ -2,6 +2,7 @@
 
 ## Stato attuale (2 gennaio 2027, sito 0.20.0)
 - **0.20.0**: pagina **Licenze** (`/licenze/`, vista `Licenses.astro`), raggiungibile dal piccolo collegamento in fondo a Privacy e condizioni e dalla mappa; un elenco per app a `/licenses/<app>.txt`, generato (`docs/suite/14_licenze.md`). In Privacy: la frase sui caratteri è passata lì, è aggiunto che le parti di altri autori seguono le loro licenze e che cosa fa il componente WebView2 di Microsoft. Nessuna riga nelle Novità, di proposito.
+- **0.19.2**: nella guida di Granvelo, in pausa il GO riprende soltanto (deciso da Tommaso; l'app va ancora corretta).
 - **0.19.1**: nella guida di Bardo la copia per i reparti è spiegata con più categorie insieme (chiesto da Tommaso), con un avviso finché l'app ne permette una sola.
 - **0.19.0**: la **guida completa di Granvelo** a `/app/granvelo/istruzioni/`, quindici capitoli più "Prima di andare in scena" (si stampa), "Qualcosa non va" e "Tasti e parole". Esempi da *Antigone*. Descrive la Beta 0.10.0. Solo in italiano. Idee, indice e schermate: `docs/granvelo/GUIDA.md`.
 - **0.18.1**: nelle Novità il launcher 0.8.0.
