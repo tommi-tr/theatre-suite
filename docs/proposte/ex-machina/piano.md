@@ -15,6 +15,8 @@ Nomi, descrizioni, estensioni, colori e regole delle icone: `identita.md`. Icone
 | video | Video | **Imago** | `.tvideo` | `.exima` |
 | cue | Cue | **Actus** | `.tcue` | `.exact` |
 
+Nome corto e lungo (`identita.md`): `productName`, cioè sistema operativo e icone, usa il **corto** (Lux); sito, schede del launcher, schermata di avvio e «Informazioni» mostrano il **lungo** (Lux ex machina). In `apps.rs` il nome da mostrare va quindi tenuto distinto da quello usato per riconoscere l'installazione.
+
 Suite e launcher: **Ex machina**. Ordine ovunque: Textus, Sonus, Lux, Imago, Actus (launcher, sito, tabelle, icone). Cantinella resta fuori.
 
 ## 2. Cosa NON cambia
