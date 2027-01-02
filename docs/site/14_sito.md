@@ -1,6 +1,7 @@
 # 14 — Sito: download, guide, prove online
 
-## Stato attuale (1 gennaio 2027, sito 0.19.0)
+## Stato attuale (2 gennaio 2027, sito 0.19.1)
+- **0.19.1**: nella guida di Bardo la copia per i reparti è spiegata con più categorie insieme (chiesto da Tommaso), con un avviso finché l'app ne permette una sola.
 - **0.19.0**: la **guida completa di Granvelo** a `/app/granvelo/istruzioni/`, quindici capitoli più "Prima di andare in scena" (si stampa), "Qualcosa non va" e "Tasti e parole". Esempi da *Antigone*. Descrive la Beta 0.10.0. Solo in italiano. Idee, indice e schermate: `docs/granvelo/GUIDA.md`.
 - **0.18.1**: nelle Novità il launcher 0.8.0.
 - **0.18.0**: la **guida completa di Video** a `/app/video/istruzioni/`, dieci capitoli più "Prima di andare in scena" (si stampa), "Qualcosa non va" e "Tasti e parole". Esempi da *Antigone*. Solo in italiano. Idee, indice e schermate: `docs/video/GUIDA.md`.

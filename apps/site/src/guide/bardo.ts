@@ -13,7 +13,7 @@ export default {
     { slug: "salvare", title: "Salvare e ritrovare il lavoro", text: "Conservi il copione e lo porti su un altro computer." },
     { slug: "atti-e-scene", title: "Atti, quadri e scene", text: "Dividi il testo, sposti le scene e scrivi dove si svolgono." },
     { slug: "personaggi", title: "Personaggi e cast", text: "Descrivi i personaggi, cambi un nome ovunque, scrivi chi li interpreta." },
-    { slug: "categorie", title: "Segnare oggetti, costumi, luci e suoni", text: "Dici a Bardo che cosa serve in scena e prepari la copia per un reparto." },
+    { slug: "categorie", title: "Segnare oggetti, costumi, luci e suoni", text: "Dici a Bardo che cosa serve in scena e prepari le copie per i reparti." },
     { slug: "elenchi", title: "Elenchi e tabelle che si aggiornano da soli", text: "Indice degli oggetti, sommario, chi c'è in ogni scena." },
     { slug: "aspetto", title: "Cambiare l'aspetto del copione", text: "Scegli un modello, sposti i nomi e cambi il carattere." },
     { slug: "rifinire-la-pagina", title: "Rifinire la pagina", text: "Margini, stampa sui due lati, immagini, testo libero." },
