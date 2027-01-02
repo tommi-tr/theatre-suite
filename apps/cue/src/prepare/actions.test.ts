@@ -15,7 +15,7 @@ const makeId = () => `t${++n}`;
 
 async function openDemoShow(withGos: boolean) {
   putDemoSources();
-  const show = { ...newShow("La locandiera", () => "id1"), ...(withGos ? demoCueFields() : { sources: demoCueFields().sources }) };
+  const show = { ...newShow("Antigone", () => "id1"), ...(withGos ? demoCueFields() : { sources: demoCueFields().sources }) };
   useDoc.getState().load(show as never, { filePath: DEMO_PATH, dirty: false });
   useUi.getState().selectGo(null);
   await useLibrary.getState().reload();
@@ -219,9 +219,9 @@ describe("linked files", () => {
   });
 
   it("refuses a file that is not of the suite", async () => {
-    expect(await linkSource("C:\\Spettacoli\\La locandiera\\Copione.pdf", makeId)).toMatchObject({ result: "refused", reason: "type" });
+    expect(await linkSource("C:\\Spettacoli\\Antigone\\Copione.pdf", makeId)).toMatchObject({ result: "refused", reason: "type" });
     // Known by its extension but not there / not in the format.
-    const r = await linkSource("C:\\Spettacoli\\La locandiera\\Altro.granvelo", makeId);
+    const r = await linkSource("C:\\Spettacoli\\Antigone\\Altro.granvelo", makeId);
     expect(r.result === "added" || r.result === "refused").toBe(true);
   });
 

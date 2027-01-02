@@ -42,7 +42,7 @@ export function NewShowDialog() {
           className="ts-input"
           value={title}
           maxLength={200}
-          placeholder={t("For example: La locandiera")}
+          placeholder={t("For example: Antigone")}
           onChange={(e) => setTitle(e.currentTarget.value)}
           onKeyDown={(e) => e.key === "Enter" && create()}
         />

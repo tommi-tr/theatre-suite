@@ -6,11 +6,11 @@ import { fixturesByPlace, trussOrdinal } from "./ops";
 import { litCount, memoriesInOrder } from "./memories";
 import { FIXTURE_TYPES } from "./fixtureTypes";
 
-describe("demo show La locandiera", () => {
+describe("demo show Antigone", () => {
   const doc = demoDoc();
 
   it("has 15 lights, 9 memories, an 8 × 6 × 4.5 m stage", () => {
-    expect(doc.title).toBe("La locandiera");
+    expect(doc.title).toBe("Antigone");
     expect(doc.fixtures).toHaveLength(15);
     expect(doc.memories).toHaveLength(9);
     expect(doc.stage).toEqual({ width: 8, depth: 6, height: 4.5 });

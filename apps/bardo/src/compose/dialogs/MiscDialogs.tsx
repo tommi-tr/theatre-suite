@@ -465,7 +465,7 @@ export function GuideDialog() {
               openSample(t);
             }}
           >
-            {t("Open the example (Hamlet)")}
+            {t("Open the example (Antigone)")}
           </Button>
           <span className="ts-spacer" />
           <Button variant="primary" onClick={close}>

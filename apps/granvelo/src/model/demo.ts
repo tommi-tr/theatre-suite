@@ -5,7 +5,7 @@ import { defaultAim } from "./ops";
 import { DEFAULT_DOC_SETTINGS, type ChannelFunction, type Fixture, type FixtureTypeId, type FixtureValues, type GranveloDoc, type Memory, type Mount, type Scenery, type SceneryPlacement, type StagePoint, type Transition, type Truss, type Vec3 } from "./types";
 
 /**
- * The demo show *La locandiera* (Goldoni), loaded by `/?demo`: a believable rig of an amateur company on an
+ * The demo show *Antigone* (Sophocles), loaded by `/?demo`: a believable rig of an amateur company on an
  * 8 × 6 × 4.5 m stage. 15 lights (one not used in this production), two trusses, four groups, five scenery
  * pieces, nine memories with different looks and transitions. No address conflicts.
  * Ids are fixed so that tests and screenshots are repeatable.
@@ -73,10 +73,10 @@ function fixtures(): Fixture[] {
 
 const SCENERY: Scenery[] = [
   { id: "sc-backdrop", name: "Fondale", shape: "plane", position: { x: 0, y: 5.95, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, size: { x: 8, y: 0, z: 4 }, color: "#3A3F4F" },
-  { id: "sc-counter", name: "Bancone della locanda", shape: "box", position: { x: -2.2, y: 4.2, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, size: { x: 2.4, y: 0.6, z: 1.1 }, color: "#7A5234" },
-  { id: "sc-table", name: "Tavolo", shape: "box", position: { x: 0.8, y: 2.6, z: 0 }, rotation: { x: 0, y: 0, z: 8 }, size: { x: 1.4, y: 0.8, z: 0.75 }, color: "#8B6A45" },
-  { id: "sc-chair", name: "Sedia", shape: "box", position: { x: 0.8, y: 1.9, z: 0 }, rotation: { x: 0, y: 0, z: -10 }, size: { x: 0.45, y: 0.45, z: 0.9 }, color: "#6E4F33" },
-  { id: "sc-lamp", name: "Lampione", shape: "cylinder", position: { x: 3.2, y: 4.8, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, size: { x: 0.2, y: 0.2, z: 2.6 }, color: "#2E3138" },
+  { id: "sc-counter", name: "Gradini della reggia", shape: "box", position: { x: -2.2, y: 4.2, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, size: { x: 2.4, y: 0.6, z: 1.1 }, color: "#7A5234" },
+  { id: "sc-table", name: "Altare", shape: "box", position: { x: 0.8, y: 2.6, z: 0 }, rotation: { x: 0, y: 0, z: 8 }, size: { x: 1.4, y: 0.8, z: 0.75 }, color: "#8B6A45" },
+  { id: "sc-chair", name: "Trono di Creonte", shape: "box", position: { x: 0.8, y: 1.9, z: 0 }, rotation: { x: 0, y: 0, z: -10 }, size: { x: 0.45, y: 0.45, z: 0.9 }, color: "#6E4F33" },
+  { id: "sc-lamp", name: "Colonna", shape: "cylinder", position: { x: 3.2, y: 4.8, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, size: { x: 0.2, y: 0.2, z: 2.6 }, color: "#2E3138" },
 ];
 
 /** What a light does in a look: Main, colour, position, smoke. Missing = 0 (pan/tilt default to the centre). */
@@ -118,8 +118,8 @@ const HOUSE = [1, 2, 3, 4];
 /** Where the two moving heads look, in the memories that tie them to a point. */
 const POINTS: StagePoint[] = [
   { id: "pt-centre", name: "Centro", position: { x: 0, y: 2.5, z: 1.3 } },
-  { id: "pt-counter", name: "Bancone", position: { x: -2.2, y: 3.8, z: 1.4 } },
-  { id: "pt-table", name: "Tavolo", position: { x: 0.8, y: 2.4, z: 1 } },
+  { id: "pt-counter", name: "Gradini", position: { x: -2.2, y: 3.8, z: 1.4 } },
+  { id: "pt-table", name: "Altare", position: { x: 0.8, y: 2.4, z: 1 } },
 ];
 
 interface MemorySpec {
@@ -146,7 +146,7 @@ const MEMORIES: MemorySpec[] = [
   },
   {
     n: 2,
-    label: "Atto I · La locanda al mattino",
+    label: "Alba davanti alla reggia",
     looks: {
       ...all(HOUSE, { r: 255, g: 200, b: 120, w: 255 }),
       5: { dim: 230 },
@@ -161,7 +161,7 @@ const MEMORIES: MemorySpec[] = [
   },
   {
     n: 3,
-    label: "Il Cavaliere di Ripafratta",
+    label: "Creonte parla alla città",
     points: { 12: "pt-counter" },
     looks: {
       ...all(HOUSE, { r: 150, g: 180, b: 255, w: 200 }),
@@ -178,16 +178,16 @@ const MEMORIES: MemorySpec[] = [
   },
   {
     n: 4,
-    label: "Mirandolina sola",
+    label: "Antigone sola",
     points: { 13: "pt-centre" },
-    note: "Sul monologo del primo atto",
+    note: "Sull’ultimo lamento",
     looks: { ...all(HOUSE, { r: 40, g: 30, b: 20, w: 40 }), 6: { dim: 255 }, 13: { dim: 255, r: 255, g: 170, b: 110, pan: 150, tilt: 120 } },
     scenery: SET,
     transition: { fadeIn: 4, fadeOut: 2, delay: 0.5 },
   },
   {
     n: 5,
-    label: "Il Conte e il Marchese",
+    label: "Creonte ed Emone",
     looks: {
       ...all(HOUSE, { r: 255, g: 180, b: 90, w: 200 }),
       5: { dim: 200 },
@@ -202,7 +202,7 @@ const MEMORIES: MemorySpec[] = [
   },
   {
     n: 6,
-    label: "Atto II · Il pranzo",
+    label: "La guardia porta Antigone",
     points: { 12: "pt-table", 13: "pt-table" },
     note: "Parte da sola verso il tramonto",
     looks: {
@@ -233,7 +233,7 @@ const MEMORIES: MemorySpec[] = [
   },
   {
     n: 8,
-    label: "Notte · Atto III",
+    label: "Notte · La grotta",
     note: "Fumo leggero: accendere la macchina dieci minuti prima",
     looks: {
       ...all(HOUSE, { g: 30, b: 140 }),
@@ -295,8 +295,8 @@ export function demoDoc(): GranveloDoc {
   const points = POINTS.map((p) => ({ ...p, position: { ...p.position } }));
   const { memories } = recalcTies({ fixtures: fx, trusses: TRUSSES, memories: drawn, points, settings } as GranveloDoc).doc;
   return {
-    id: "demo-locandiera",
-    title: "La locandiera",
+    id: "demo-antigone",
+    title: "Antigone",
     stage: { ...STAGE },
     trusses: TRUSSES.map((t) => ({ ...t })),
     fixtures: fx,
@@ -316,4 +316,4 @@ export function demoDoc(): GranveloDoc {
 }
 
 /** The demo show is shown in the title bar as if it were inside a show of the launcher. */
-export const DEMO_SHOW = { id: "demo", title: "La locandiera", color: "#7a2e4a", dir: "C:\\Spettacoli\\La locandiera" };
+export const DEMO_SHOW = { id: "demo", title: "Antigone", color: "#7a2e4a", dir: "C:\\Spettacoli\\Antigone" };

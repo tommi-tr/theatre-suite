@@ -51,7 +51,7 @@ export function suggestedName(t: TFunc): string {
   return `${base}.tvideo`.replace(/[\\/:*?"<>|]/g, "-");
 }
 
-/** The show of the launcher: its index next to the file (in the demo, La locandiera). */
+/** The show of the launcher: its index next to the file (in the demo, Antigone). */
 export async function detectShow(path: string | null): Promise<void> {
   if (!isTauri) {
     if (isDemo && path) {
@@ -221,7 +221,7 @@ export function createDoc(title: string): void {
   afterLoad();
 }
 
-/** The demo show (browser preview): La locandiera / Proiezioni.tvideo, in memory. */
+/** The demo show (browser preview): Antigone / Proiezioni.tvideo, in memory. */
 export async function openDemo(): Promise<void> {
   const { DEMO_PATH, putDemoFile } = await import("./demo");
   await putDemoFile();

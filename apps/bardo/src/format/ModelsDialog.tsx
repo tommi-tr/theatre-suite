@@ -28,7 +28,7 @@ function ModelSample({ m, lang }: { m: FormatModel; lang: "it" | "en" }) {
   const tx = cssObject(styleDecl(m.styles.speech, { margins: false }));
   const ac = cssObject(styleDecl(m.styles.scene, { margins: false }));
   const left = m.speech.namePos === "left";
-  const line = lang === "it" ? ["Amleto", "Essere, o non essere: questo è il dilemma."] : ["Hamlet", "To be, or not to be: that is the question."];
+  const line = lang === "it" ? ["Antigone", "Sono nata per amare, non per odiare."] : ["Antigone", "I was born to share love, not hatred."];
   return (
     <div className="bd-model__sample" aria-hidden="true">
       <div style={{ transform: `scale(${scale})`, transformOrigin: "0 0", width: `${100 / scale}%` }}>

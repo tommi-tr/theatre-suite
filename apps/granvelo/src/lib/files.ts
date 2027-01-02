@@ -138,7 +138,7 @@ export function createDoc(title: string, stage: Stage): void {
   afterLoad();
 }
 
-/** Opens the demo show *La locandiera* (as an unsaved document). */
+/** Opens the demo show *Antigone* (as an unsaved document). */
 export async function openDemo(t: TFunc): Promise<void> {
   if (!(await confirmDiscard(t))) return;
   const { demoDoc, DEMO_SHOW } = await import("../model/demo");

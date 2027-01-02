@@ -47,10 +47,10 @@ describe("index of the script", () => {
 
   it("knows who is on stage in each scene", () => {
     const names = (ids: string[]) => ids.map((id) => data.characters.find((c) => c.id === id)!.name);
-    expect(names(idx.scenes[0].speakers)).toEqual(["Bernardo", "Francesco", "Orazio", "Marcello"]);
-    // The Ghost does not speak but is named in a stage direction.
-    expect(names(idx.scenes[0].present)).toContain("Lo Spettro");
-    expect(names(idx.scenes[1].present)).toEqual(["Claudio", "Amleto", "Gertrude", "Polonio", "Laerte"]);
+    expect(names(idx.scenes[0].speakers)).toEqual(["Antigone", "Ismene"]);
+    // The Leader does not speak but is named in a stage direction.
+    expect(names(idx.scenes[1].present)).toContain("Corifeo");
+    expect(names(idx.scenes[1].present)).toEqual(["Creonte", "Corifeo"]);
   });
 
   it("collects marked items per scene and counts speeches", () => {
@@ -62,7 +62,7 @@ describe("index of the script", () => {
   });
 
   it("counts words with apostrophes as one", () => {
-    expect(countWords("Va’ a dormire, Francesco.")).toBe(4);
+    expect(countWords("Va’ a dormire, Ismene.")).toBe(4);
     expect(countWords("'Tis now struck twelve")).toBe(4);
     expect(formatMinutes(230)).toBe("3 h 50 min");
     expect(formatMinutes(45)).toBe("45 min");
@@ -78,15 +78,15 @@ describe("automatic lists", () => {
     const blocks = buildList(defaultListConfig("it", "index"), data, idx, () => 3);
     const entries = blocks.filter((b) => b.type === "entry");
     expect(entries).toHaveLength(1);
-    expect(entries[0]).toMatchObject({ name: "lanterna", refs: "I.1 · pag. 3" });
+    expect(entries[0]).toMatchObject({ name: "anfora", refs: "I.1 · pag. 3" });
   });
 
   it("builds a presence table characters × scenes", () => {
     const blocks = buildList(defaultListConfig("it", "presence"), data, idx, () => null);
     const table = blocks.find((b) => b.type === "table");
     expect(table && table.type === "table" && table.columns).toEqual(["I.1", "I.2"]);
-    const amleto = table && table.type === "table" ? table.rows.find((r) => r.name === "Amleto") : null;
-    expect(amleto?.cells).toEqual([false, true]);
+    const creonte = table && table.type === "table" ? table.rows.find((r) => r.name === "Creonte") : null;
+    expect(creonte?.cells).toEqual([false, true]);
   });
 
   it("groups by scene when asked", () => {
@@ -99,7 +99,7 @@ describe("automatic lists", () => {
     const blocks = buildList({ ...defaultListConfig("it", "toc"), present: true }, data, idx, (pos) => (pos > idx.scenes[1].pos - 1 ? 6 : 3));
     const entries = blocks.filter((b) => b.type === "entry");
     expect(entries.map((e) => e.type === "entry" && e.refs)).toEqual(["pag. 3", "pag. 6"]);
-    expect(entries[0].type === "entry" && entries[0].present).toContain("Bernardo");
+    expect(entries[0].type === "entry" && entries[0].present).toContain("Antigone");
   });
 });
 

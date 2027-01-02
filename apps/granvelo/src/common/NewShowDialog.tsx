@@ -39,7 +39,7 @@ export function NewShowDialog() {
       <div className="gv-form">
         <label className="ts-field">
           <span className="ts-label">{t("Title of the show")}</span>
-          <input className="ts-input" value={title} maxLength={200} placeholder={t("For example: La locandiera")} onChange={(e) => setTitle(e.currentTarget.value)} onKeyDown={(e) => e.key === "Enter" && create()} />
+          <input className="ts-input" value={title} maxLength={200} placeholder={t("For example: Antigone")} onChange={(e) => setTitle(e.currentTarget.value)} onKeyDown={(e) => e.key === "Enter" && create()} />
         </label>
         <div className="ts-field">
           <span className="ts-label">{t("Stage (metres)")}</span>

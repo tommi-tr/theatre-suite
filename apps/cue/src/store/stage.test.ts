@@ -18,7 +18,7 @@ const same = (s: string) => s;
 describe("the screens follow the GOs", () => {
   beforeEach(async () => {
     putDemoSources();
-    useDoc.getState().load({ ...newShow("La locandiera", () => "id1"), ...demoCueFields() } as never, { filePath: DEMO_PATH, dirty: false });
+    useDoc.getState().load({ ...newShow("Antigone", () => "id1"), ...demoCueFields() } as never, { filePath: DEMO_PATH, dirty: false });
     await useLibrary.getState().reload();
     resetRun(DEMO_GOS);
     return startStage(same);

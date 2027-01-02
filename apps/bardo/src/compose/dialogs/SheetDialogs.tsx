@@ -38,7 +38,7 @@ export function TitleDialog({ pos }: { pos?: number }) {
     <Dialog title={t("Title")} icon="title" description={t("What you write here appears on the title page, in the headers and in the file names.")} onClose={close} width={560} footer={<FooterDone t={t} />}>
       <div className="bd-form">
         <Field label={t("Title of the play")} htmlFor="m-title">
-          <CommitInput id="m-title" value={data.meta.title} onCommit={(v) => setMeta("title", v)} autoFocus placeholder={t("Hamlet")} />
+          <CommitInput id="m-title" value={data.meta.title} onCommit={(v) => setMeta("title", v)} autoFocus placeholder={t("Antigone")} />
         </Field>
         <Field label={t("Subtitle")} htmlFor="m-sub">
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

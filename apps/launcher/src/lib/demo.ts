@@ -85,13 +85,13 @@ function change(id: string, patch: Partial<AppStatus>): AppsView {
 const recent = (app: string, name: string, folder: string, days: number): RecentFile => ({ app, name, folder, path: `C:\\Teatro\\${folder}\\${name}`, modified: now - days * day, size: 24_000 + days * 7_300 });
 
 const RECENT = [
-  recent("cue", "Amleto — serata", "Amleto", 0),
-  recent("bardo", "Amleto", "Amleto", 1),
-  recent("diaframma", "Musiche Amleto", "Amleto", 4),
-  recent("video", "Fondali", "Locandiera", 9),
-  recent("granvelo", "Luci sala grande", "Locandiera", 12),
-  recent("bardo", "La locandiera", "Locandiera", 40),
-  recent("cue", "La locandiera — replica", "Locandiera", 55),
+  recent("cue", "Antigone — serata", "Antigone", 0),
+  recent("bardo", "Antigone", "Antigone", 1),
+  recent("diaframma", "Musiche Antigone", "Antigone", 4),
+  recent("video", "Fondali", "Medea", 9),
+  recent("granvelo", "Luci sala grande", "Medea", 12),
+  recent("bardo", "Miles gloriosus", "Miles gloriosus", 40),
+  recent("cue", "Miles gloriosus — replica", "Miles gloriosus", 55),
   recent("diaframma", "Effetti", "Prove", 70),
 ];
 
