@@ -19,6 +19,19 @@ Descrizione EN: «Software suite for amateur theatre»
 
 Cantinella non viene pubblicata: è fuori dall'identità.
 
+### Nome corto e nome lungo
+Scelto da Tommaso il 2 gennaio 2027. La tabella sopra dà il nome corto; il nome lungo aggiunge «ex machina» tutto minuscolo (Textus ex machina, Sonus ex machina, Lux ex machina, Imago ex machina, Actus ex machina).
+
+| Dove | Nome |
+|---|---|
+| Sito, launcher, schermata di avvio, «Informazioni» | lungo: **Lux ex machina** |
+| Sotto le icone, menu Start, Dock, barra dei menu | corto: **Lux** |
+
+- Suite e launcher restano **Ex machina**.
+- Perché: la forma lunga si riconosce e ha senso compiuto; quella corta non si taglia e rispetta il limite di 15 caratteri di Apple per il nome breve (Textus ex machina ne ha 17).
+- Anteprime `anteprime/` non ancora aggiornate: le app hanno solo il nome corto.
+- Confronto delle due forme sui sistemi: pagina «Anteprime nomi» delle tavole.
+
 ### Descrizioni (identiche nel launcher e nel sito)
 | App | Italiano | Inglese |
 |---|---|---|
@@ -33,7 +46,7 @@ Cantinella non viene pubblicata: è fuori dall'identità.
 Deciso da Tommaso il 1° gennaio 2027. Vale solo se e quando «Organizza le prove» diventerà una web app che si installa.
 
 - **Nome:** **Agenda**, accostato a Ex machina. Serve solo sotto l'icona, quando la web app si installa. Nel sito (menu, titoli, testi) resta «Organizza le prove». Non è una sesta app della suite: non va nell'elenco delle app né nel launcher.
-- **Nel manifesto della web app** (proposta tecnica, da confermare allora): `short_name` «Agenda», perché sotto le icone c'è poco spazio e i nomi lunghi si tagliano; `name` «Agenda Ex machina».
+- **Nel manifesto della web app** (proposta tecnica, da confermare allora): `short_name` «Agenda», perché sotto le icone c'è poco spazio e i nomi lunghi si tagliano; `name` «Agenda ex machina».
 - **Icona:** «Il momento giusto», `icone/agenda.svg` e `icone/agenda-piccola.svg` (fino a 32 px). Tre barre sfalsate, il tempo di ognuno, attraversate da una linea bianca come la testina di Sonus: cade dove ci sono tutti.
 - **Colori:** nessun accento proprio. Solo quelli delle risposte nel tema scuro: sì #34D17B, forse #FFB224, no #FF5F5F, con le stesse sfumature leggere delle altre icone.
 - Scartati: gli altri diciannove segni (in Archivio nelle tavole) e i nomi Tempus, Conventus, Consensus, Ordo, Hora, Calendarium. Omonimi di Agenda non verificati.
