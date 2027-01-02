@@ -1,6 +1,6 @@
 import type { TFunc } from "@theatre-suite/core";
 import { confirmSave, confirmYesNo } from "@theatre-suite/ui";
-import { addGroup, removeGroup, renameGroup, valuesDiffer } from "../../model/desk";
+import { addGroup, codeDiffers, removeGroup, renameGroup, valuesDiffer } from "../../model/desk";
 import { memoryNumberFree, renameMemory, setMemoryNumber } from "../../model/desk";
 import { hasRaisedFaders } from "../../model/deskRaised";
 import { removeMemory } from "../../model/ops";
@@ -104,7 +104,7 @@ export async function exitBlindAsk(t: TFunc): Promise<void> {
   const d = useDesk.getState();
   const doc = useDoc.getState().doc;
   const m = doc?.memories.find((x) => x.id === b.memoryId);
-  if (!doc || !m || d.liveMemoryId !== b.memoryId || !valuesDiffer(doc, d.values, m)) return;
+  if (!doc || !m || d.liveMemoryId !== b.memoryId || !(valuesDiffer(doc, d.values, m) || codeDiffers(d.code, m))) return;
   const bring = await confirmYesNo({
     title: t("Bring the changes on stage?"),
     message: t("Memory {name} is on stage and you changed it in Blind. The stage still shows it as it was: bring the changes on stage now, in the default crossfade?", { name: nameOf(t, b.memoryId) }),

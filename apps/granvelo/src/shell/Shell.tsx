@@ -4,14 +4,13 @@ import { AppLogo, Button, ConfirmHost, Segmented, StatusBar, TitleBar, type Segm
 import { api, appWindow, isTauri, onEvent } from "../lib/api";
 import { confirmDiscard, flushAutosave, newDocDialog, openDocDialog, openDocPath, restoreAutosave, saveDoc, startAutosave } from "../lib/files";
 import { APP_NAME, LOGO } from "../lib/version";
-import { addressProblems, channelsInUse } from "../model/addresses";
+import { addressProblems } from "../model/addresses";
 import { useDoc } from "../store/doc";
 import { useOutput } from "../store/output";
-import { MODES, useUi, type Mode } from "../store/ui";
+import { PAGES, useUi, type Mode, type Page } from "../store/ui";
 import { useDesk } from "../store/desk";
 import { FileMenu } from "../common/FileMenu";
 import { SettingsDialog } from "../common/SettingsDialog";
-import { ConnectionsDialog } from "../common/ConnectionsDialog";
 import { startPhone } from "../lib/phone";
 import { setGroupLevel } from "../model/desk";
 import { back, go, pause } from "../modes/show/actions";
@@ -20,15 +19,18 @@ import { NewShowDialog } from "../common/NewShowDialog";
 import { AppToast } from "../common/AppToast";
 import { ConnectionsButton, OutputBanner } from "../common/Connections";
 import { StartScreen } from "./StartScreen";
+import { ConnectionsMode } from "../modes/ConnectionsMode";
 import { PlacesMode } from "../modes/PlacesMode";
 import { DeskMode } from "../modes/DeskMode";
 import { ShowMode } from "../modes/ShowMode";
 import { CheckDialog } from "../modes/check/CheckDialog";
 import { GroupsDialog } from "../modes/desk/GroupsDialog";
+import { CodeDialog } from "../modes/code/CodeDialog";
 import { SequenceMode } from "../modes/SequenceMode";
 import { SideHost } from "../side/host";
 import { usePadSetup } from "../modes/pad/usePadSetup";
 import { lockedSays, switchMode } from "../modes/show/actions";
+import { useSettings } from "../store/settings";
 import { useShow } from "../store/show";
 
 /** The print dialog (and react-dom/server) only loads when asked for. */
@@ -50,6 +52,8 @@ export function Shell() {
   useKeepAwake(mode === "show" || onAir);
   usePadSetup();
   const dialog = useUi((s) => s.dialog);
+  const sound = useSettings((s) => s.settings.sound);
+  useEffect(() => void api.soundSetSource(sound).catch(() => {}), [sound]);
   const banner = useUi((s) => s.banner);
   const [maximized, setMaximized] = useState(false);
 
@@ -162,7 +166,7 @@ export function Shell() {
         redo();
       } else if (mod && !e.shiftKey && /^Digit[1-6]$/.test(e.code) && hasDoc) {
         e.preventDefault();
-        void switchMode(t, MODES[Number(e.code.slice(5)) - 1]);
+        void switchMode(t, PAGES[Number(e.code.slice(5)) - 1]);
       }
     },
     [t],
@@ -234,16 +238,16 @@ export function Shell() {
       ) : null}
       <TopBar hasDoc={!!doc} mode={mode} />
       <OutputBanner />
-      <div className="gv-body">{!doc ? <StartScreen /> : mode === "desk" ? <DeskMode /> : mode === "sequence" ? <SequenceMode /> : mode === "show" ? <ShowMode /> : <PlacesMode key={mode} page={mode} />}</div>
+      <div className="gv-body">{mode === "connections" ? <ConnectionsMode /> : !doc ? <StartScreen /> : mode === "desk" ? <DeskMode /> : mode === "sequence" ? <SequenceMode /> : mode === "show" ? <ShowMode /> : <PlacesMode key={mode} page={mode} />}</div>
       <StatusBar>
         <StatusLine />
       </StatusBar>
       {dialog === "settings" ? <SettingsDialog /> : null}
       {dialog === "versions" ? <VersionsDialog /> : null}
-      {dialog === "connections" ? <ConnectionsDialog /> : null}
       {dialog === "newShow" ? <NewShowDialog /> : null}
       {dialog === "check" && doc ? <CheckDialog /> : null}
       {dialog === "groups" && doc ? <GroupsDialog /> : null}
+      {dialog === "code" && doc ? <CodeDialog /> : null}
       {dialog === "print" && doc ? (
         <Suspense fallback={null}>
           <PrintDialog />
@@ -256,10 +260,10 @@ export function Shell() {
   );
 }
 
-const PAGE_TABS: SegmentedOption<Mode>[] = [
+const PAGE_TABS: SegmentedOption<Page>[] = [
   { value: "stage", label: "Stage", icon: "stage" },
   { value: "lights", label: "Lights", icon: "bulb" },
-  { value: "addresses", label: "Addresses", icon: "grid" },
+  { value: "addresses", label: "DMX", icon: "grid" },
   { value: "desk", label: "Desk", icon: "bench" },
   { value: "sequence", label: "Sequence", icon: "listNum" },
   { value: "show", label: "Show (mode)", icon: "curtain" },
@@ -289,9 +293,9 @@ function TopBar({ hasDoc, mode }: { hasDoc: boolean; mode: Mode }) {
         <ConnectionsButton />
       </div>
       {hasDoc ? (
-        <Segmented<Mode>
+        <Segmented<Page>
           ariaLabel={t("Page")}
-          value={mode}
+          value={mode as Page}
           onChange={(m) => void switchMode(t, m)}
           options={PAGE_TABS.map((x) => ({ ...x, label: t(x.label), mark: x.value === "addresses" ? mark : undefined }))}
         />
@@ -309,7 +313,7 @@ function TopBar({ hasDoc, mode }: { hasDoc: boolean; mode: Mode }) {
   );
 }
 
-/** Bottom line: lights, channels used of 512, conflicts in amber. */
+/** Bottom line: lights, memories, address problems in amber. */
 function StatusLine() {
   const t = useT();
   const doc = useDoc((s) => s.doc);
@@ -317,22 +321,19 @@ function StatusLine() {
     if (!doc) return null;
     const p = addressProblems(doc);
     const conflictLights = new Set([...p.conflicts.keys(), ...p.outOfRange]);
-    return { lights: doc.fixtures.length, unused: doc.fixtures.filter((f) => f.unused).length, channels: channelsInUse(doc), problems: conflictLights.size, memories: doc.memories.length };
+    return { lights: doc.fixtures.length, unused: doc.fixtures.filter((f) => f.unused).length, problems: conflictLights.size, memories: doc.memories.length };
   }, [doc]);
   if (!info) return <span className="ts-muted">{t("No show open")}</span>;
   return (
     <>
       <span>{info.lights === 1 ? t("1 light") : t("{n} lights", { n: info.lights })}</span>
       {info.unused ? <span className="ts-muted">{info.unused === 1 ? t("1 not used") : t("{n} not used", { n: info.unused })}</span> : null}
-      <span>{t("{n} channels used of 512", { n: info.channels })}</span>
       {info.problems ? (
         <span className="gv-status-warn">
           <span className="ts-dot ts-dot--sb" />
           {info.problems === 1 ? t("1 light with an address problem") : t("{n} lights with an address problem", { n: info.problems })}
         </span>
-      ) : (
-        <span className="ts-muted">{t("No address conflicts")}</span>
-      )}
+      ) : null}
       <span className="ts-spacer" />
       <span className="ts-muted">{info.memories === 1 ? t("1 memory") : t("{n} memories", { n: info.memories })}</span>
     </>

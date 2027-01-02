@@ -17,7 +17,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@theatre-suite/core": "workspace:*"
+    "@theatre-suite/core": "workspace:*",
+    "@theatre-suite/light-code": "workspace:*"
   },
   "devDependencies": {
     "typescript": "7.1.2",

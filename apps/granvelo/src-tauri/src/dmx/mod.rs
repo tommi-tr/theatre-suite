@@ -11,14 +11,16 @@ pub use dmx_engine::DmxEngine;
 use dmx_engine::discovery::DeviceInfo;
 use dmx_engine::engine::ConnectRequest;
 use dmx_engine::fade::{Layout, Transition};
+use dmx_engine::fx::Fx;
+use dmx_engine::pad::PadInput;
 use dmx_engine::{EventSink, Snapshot, seconds};
 
-/// Starts the engine; its events go to the interface.
-pub fn start(app: AppHandle) -> DmxEngine {
+/// Starts the engine; its events go to the interface, and its effects hear through `ear`.
+pub fn start(app: AppHandle, ear: sound_listen::Listener) -> DmxEngine {
     let sink: EventSink = Arc::new(move |event: &str, payload: serde_json::Value| {
         let _ = app.emit(event, payload);
     });
-    DmxEngine::start(sink)
+    DmxEngine::start_listening(sink, Some(Box::new(ear)))
 }
 
 type Engine<'a> = tauri::State<'a, DmxEngine>;
@@ -41,14 +43,15 @@ pub fn dmx_disconnect(engine: Engine<'_>) -> Result<(), String> {
     engine.disconnect()
 }
 
-/// Immediate values (up to 512; missing ones are 0). Ends a running fade.
+/// Immediate values (up to 512; missing ones are 0), with the effect of a dynamic memory over them. Ends a running fade.
 #[tauri::command]
 pub fn dmx_set_universe(
     engine: Engine<'_>,
     values: Vec<u8>,
+    fx: Option<Fx>,
     universe: Option<u16>,
 ) -> Result<(), String> {
-    engine.set_universe(values, universe)
+    engine.set_universe(values, fx, universe)
 }
 
 /// Starts a transition from the current values; returns its id (for `dmx-progress`).
@@ -58,14 +61,21 @@ pub fn dmx_fade_to(
     target: Vec<u8>,
     transition: Transition,
     layout: Layout,
+    fx: Option<Fx>,
     universe: Option<u16>,
 ) -> Result<u64, String> {
-    engine.fade_to(target, transition, layout, universe)
+    engine.fade_to(target, transition, layout, fx, universe)
 }
 
 #[tauri::command]
 pub fn dmx_pause(engine: Engine<'_>) -> Result<(), String> {
     engine.pause()
+}
+
+/// What the controller is doing, for the dynamic memories that use it.
+#[tauri::command]
+pub fn dmx_pad(engine: Engine<'_>, input: PadInput) -> Result<(), String> {
+    engine.set_pad(input)
 }
 
 #[tauri::command]

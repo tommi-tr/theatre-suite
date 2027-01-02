@@ -134,7 +134,6 @@ export function AddressMap({ doc, selected, onSelect }: { doc: GranveloDoc; sele
   return (
     <section className="gv-map" aria-label={t("Address map")} ref={wrapRef}>
       <header className="gv-map__head">
-        <h3 className="gv-map__title">{t("Address map")}</h3>
         <span className="gv-map__summary">
           {t("{used} channels used of 512", { used })}
           {" · "}

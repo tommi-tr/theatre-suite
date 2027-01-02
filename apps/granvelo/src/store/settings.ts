@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { debounce, type Lang, type ThemePref } from "@theatre-suite/core";
-import { api, isTauri } from "../lib/api";
+import { api, isTauri, type SoundSource } from "../lib/api";
 import type { PadLayout } from "@theatre-suite/core";
 import type { PadLook } from "@theatre-suite/ui";
 import { DEFAULT_PAD_MAP, normalizePadLayouts, normalizePadMap, type PadMap, type PadSpeed } from "../lib/pad";
@@ -79,6 +79,8 @@ export interface Settings {
   stageSeen: "front" | "plan" | "both" | "free";
   /** How the preview of the Banco is seen: the same choices as the live stage window. */
   deskSeen: "front" | "plan" | "both" | "free";
+  /** What the lights that follow the music listen to: the sound of the computer or a microphone; `device` null = the usual one. */
+  sound: SoundSource;
   /** The phone remote is on (a page on the local Wi-Fi for the technicians on stage). */
   phoneEnabled: boolean;
   recentFiles: string[];
@@ -114,6 +116,7 @@ export const DEFAULT_SETTINGS: Settings = {
   padVibrate: false,
   stageSeen: "both",
   deskSeen: "both",
+  sound: { microphone: false, device: null },
   phoneEnabled: false,
   recentFiles: [],
 };
@@ -137,6 +140,11 @@ function readPlotShow(v: unknown): PlotShow {
   const d = DEFAULT_SETTINGS.plot;
   const bit = (k: keyof PlotShow) => (typeof o[k] === "boolean" ? (o[k] as boolean) : d[k]);
   return { addresses: bit("addresses"), names: bit("names"), colours: bit("colours"), aim: bit("aim") };
+}
+
+function readSound(v: unknown): SoundSource {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  return { microphone: o.microphone === true, device: typeof o.device === "string" && o.device ? o.device.slice(0, 300) : null };
 }
 
 export function normalizeSettings(raw: unknown): Settings {
@@ -166,6 +174,7 @@ export function normalizeSettings(raw: unknown): Settings {
     padVibrate: r.padVibrate === true,
     stageSeen: pick<Settings["stageSeen"]>(r.stageSeen, ["front", "plan", "both", "free"], "both"),
     deskSeen: pick<Settings["deskSeen"]>(r.deskSeen, ["front", "plan", "both", "free"], "both"),
+    sound: readSound(r.sound),
     phoneEnabled: r.phoneEnabled === true,
     recentFiles: Array.isArray(r.recentFiles) ? r.recentFiles.filter((x): x is string => typeof x === "string").slice(0, 10) : [],
   };

@@ -39,7 +39,6 @@ export const itDmx: Dict = {
   "Not connected now": "Non collegato ora",
   "Open DMX (simple FTDI cable)": "Open DMX (cavo semplice con chip FTDI)",
   "Open DMX · connected": "Open DMX · connesso",
-  "Output": "Uscita",
   "Plug the cable into a USB port of the computer and press Connect again. The first time, Windows downloads the driver by itself from Windows Update: it can take a minute.":
     "Collega il cavo a una presa USB del computer e premi di nuovo Connetti. La prima volta Windows scarica da solo il driver da Windows Update: può servire un minuto.",
   "Port of the computer: not a DMX cable": "Porta del computer: non è un cavo DMX",

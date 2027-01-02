@@ -1,7 +1,8 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useLang, useT } from "@theatre-suite/core";
 import { Button, Icon } from "@theatre-suite/ui";
-import { litCount, memoriesInOrder, nextMemoryNumber, stateUniverse } from "../../model/memories";
+import { isDynamic, memoryLit, memoryPicture } from "@theatre-suite/show-files/granvelo/dynamic";
+import { memoriesInOrder, nextMemoryNumber } from "../../model/memories";
 import { moveInSequence } from "../../model/sequence";
 import { memoryNumberFree } from "../../model/desk";
 import type { GranveloDoc, Memory } from "../../model/types";
@@ -10,6 +11,8 @@ import { useDoc } from "../../store/doc";
 import { StageView2D } from "../../stage";
 import { transitionParts } from "../transitionText";
 import { deleteMemoryAsk, renameMemoryTo, renumberMemory, restoreAsk, selectMemory, toggleBlind } from "./actions";
+import { useUi } from "../../store/ui";
+import { openCodeOf } from "../code/actions";
 import { InlineEdit } from "./parts";
 
 const memoryTitle = (t: ReturnType<typeof useT>, m: Pick<Memory, "number" | "label">) => m.label || t("Memory {n}", { n: m.number });
@@ -21,6 +24,8 @@ export function OnStageBox() {
   const liveId = useDesk((s) => s.liveMemoryId);
   const modified = useDesk((s) => s.modified);
   const blind = useDesk((s) => s.blind);
+  const liveCode = useDesk((s) => s.code);
+  const code = blind ? blind.code : liveCode;
   const [asking, setAsking] = useState(false);
   const [num, setNum] = useState("");
   const [label, setLabel] = useState("");
@@ -57,6 +62,12 @@ export function OnStageBox() {
           <span className="ts-muted">{t("Move the faders, then save the look as a memory.")}</span>
         )}
       </div>
+      {code.trim() ? (
+        <button type="button" className="gv-onstage__code" title={t("Open the code")} onClick={() => useUi.getState().openCode({ kind: "desk" })}>
+          <Icon name="sparkle" size={13} />
+          <span className="ts-ellipsis">{code.trim().split("\n")[0]}</span>
+        </button>
+      ) : null}
       {asking && !blind ? (
         <div className="gv-onstage__form">
           <label className="gv-onstage__field">
@@ -105,12 +116,18 @@ const MemoryRow = memo(function MemoryRow({ doc, m, live, blind, cursor, dirty, 
   const t = useT();
   const lang = useLang();
   const [editing, setEditing] = useState<"name" | "number" | null>(null);
-  const values = useMemo(() => stateUniverse(doc, m.state), [doc.fixtures, m.state]);
+  // The memory just made, or put on stage from elsewhere (controller, phone), is never below the fold.
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (cursor || live) row.current?.scrollIntoView?.({ block: "nearest" });
+  }, [cursor, live]);
+  const values = useMemo(() => memoryPicture(doc, m), [doc.fixtures, m.state, m.code]);
   const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery]);
-  const lit = litCount(doc, m.state);
+  const lit = memoryLit(doc, m);
   const meta = [lit === 1 ? t("1 light on") : t("{n} lights on", { n: lit }), transitionParts(t, lang, m.transition).main].join(" · ");
   return (
     <li
+      ref={row}
       className="gv-mrow"
       data-live={live ? "" : undefined}
       data-blind={blind ? "" : undefined}
@@ -170,6 +187,11 @@ const MemoryRow = memo(function MemoryRow({ doc, m, live, blind, cursor, dirty, 
                 {memoryTitle(t, m)}
               </span>
             )}
+            {isDynamic(m) ? (
+              <span className="gv-movemark" title={t("Dynamic: its lights move by themselves")}>
+                <Icon name="sparkle" size={12} />
+              </span>
+            ) : null}
           </span>
           <span className="gv-mrow__meta ts-ellipsis">
             {live ? (
@@ -195,6 +217,9 @@ const MemoryRow = memo(function MemoryRow({ doc, m, live, blind, cursor, dirty, 
         ) : null}
         <button type="button" className="gv-mrow__tool gv-mrow__tool--blind" title={t("Change it in Blind (the stage does not change)")} aria-label={t("Blind")} onClick={() => void toggleBlind(t, m.id)}>
           <Icon name="eyeOff" size={14} />
+        </button>
+        <button type="button" className="gv-mrow__tool" title={isDynamic(m) ? t("Open the code") : t("Make it dynamic: lights that move by themselves")} aria-label={t("Code")} onClick={() => openCodeOf(m.id)}>
+          <Icon name="sparkle" size={14} />
         </button>
         <button type="button" className="gv-mrow__tool" title={t("Rename")} aria-label={t("Rename")} onClick={() => setEditing("name")}>
           <Icon name="pencil" size={14} />
@@ -225,6 +250,10 @@ export function MemoryList() {
       <div className="gv-panel__head">
         <span className="gv-panel__title">{t("Memories")}</span>
         <span className="gv-count">{memories.length}</span>
+        <span className="ts-spacer" />
+        <Button variant="sm" icon="sparkle" disabled={!doc.fixtures.length} title={t("A memory whose lights move by themselves: fire, lightning, television, music…")} onClick={() => useUi.getState().openCode({ kind: "new" })}>
+          {t("New dynamic")}
+        </Button>
       </div>
       {memories.length === 0 ? (
         <p className="gv-empty">{t("No memories yet. Set the lights and press “Save as new”.")}</p>

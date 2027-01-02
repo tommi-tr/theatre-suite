@@ -4,7 +4,7 @@ import type { Id } from "../../model/types";
 import { useDesk } from "../../store/desk";
 import { useSettings } from "../../store/settings";
 import { useShow } from "../../store/show";
-import { useUi, type Mode } from "../../store/ui";
+import { useUi, type ConnectionTab, type Mode } from "../../store/ui";
 import { exitBlindAsk, toggleBlind } from "../desk/actions";
 
 /** What the Show buttons and keys do, with the messages for the operator (the store itself never talks). */
@@ -91,6 +91,12 @@ export async function switchMode(t: TFunc, m: Mode): Promise<void> {
     if (useDesk.getState().blind) return;
   }
   useUi.getState().setMode(m);
+}
+
+/** The page of the connections, on one of them. */
+export function openConnections(t: TFunc, tab?: ConnectionTab): void {
+  if (tab) useUi.getState().setConnectionTab(tab);
+  void switchMode(t, "connections");
 }
 
 /** The Sequence page, with the memory `id` in view. */

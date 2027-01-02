@@ -228,6 +228,7 @@ impl Rig {
             on_status: Box::new(move || {
                 notes.fetch_add(1, Ordering::SeqCst);
             }),
+            ears: None,
         };
         let clock = FakeClock {
             t: time.clone(),
@@ -305,8 +306,12 @@ fn pro_values(msg: &[u8]) -> &[u8] {
 #[test]
 fn nothing_is_sent_before_connect() {
     let mut r = Rig::new(vec![ftdi("COM3", "A1")], &["COM3"]);
-    r.cmd(Cmd::SetUniverse(uni(&[(0, 255)])));
+    r.cmd(Cmd::SetUniverse {
+        values: uni(&[(0, 255)]),
+        fx: None,
+    });
     r.cmd(Cmd::FadeTo {
+        fx: None,
         target: uni(&[(1, 200)]),
         transition: Transition {
             fade_in: 1.0,
@@ -363,7 +368,10 @@ fn frames_come_at_40_per_second_without_catch_up_bursts() {
 #[test]
 fn the_first_frame_after_connect_is_the_current_state() {
     let mut r = Rig::new(vec![], &[]);
-    r.cmd(Cmd::SetUniverse(uni(&[(9, 99)])));
+    r.cmd(Cmd::SetUniverse {
+        values: uni(&[(9, 99)]),
+        fx: None,
+    });
     r.run_until(0.5);
     r.cmd(Cmd::Connect(ConnectRequest::Simulated));
     // One command (no port to open), no tick.
@@ -539,12 +547,16 @@ fn a_pulled_cable_is_lost_then_found_again_and_gets_the_whole_state() {
         prefer: None,
         kind: None,
     }));
-    r.cmd(Cmd::SetUniverse(uni(&[(0, 10), (511, 42)])));
+    r.cmd(Cmd::SetUniverse {
+        values: uni(&[(0, 10), (511, 42)]),
+        fx: None,
+    });
     r.run_until(0.5);
     let first = r.backend.last_log();
     assert!(first.writes().len() > 10);
     // A fade starts, then the cable is pulled out.
     r.cmd(Cmd::FadeTo {
+        fx: None,
         target: uni(&[(0, 250), (511, 42)]),
         transition: Transition {
             fade_in: 2.0,
@@ -600,7 +612,10 @@ fn a_pulled_cable_is_lost_then_found_again_and_gets_the_whole_state() {
 #[test]
 fn disconnect_stops_sending_and_sends_no_blackout() {
     let mut r = Rig::new(vec![ftdi("COM3", "A1")], &["COM3"]);
-    r.cmd(Cmd::SetUniverse(uni(&[(0, 180)])));
+    r.cmd(Cmd::SetUniverse {
+        values: uni(&[(0, 180)]),
+        fx: None,
+    });
     r.cmd(Cmd::Connect(ConnectRequest::Auto {
         prefer: None,
         kind: None,
@@ -639,7 +654,10 @@ fn a_late_result_of_an_abandoned_connection_is_dropped() {
 fn engine_commands_reach_the_output() {
     let mut r = Rig::new(vec![], &[]);
     r.cmd(Cmd::Connect(ConnectRequest::Simulated));
-    r.cmd(Cmd::SetUniverse(uni(&[(0, 200), (1, 200)])));
+    r.cmd(Cmd::SetUniverse {
+        values: uni(&[(0, 200), (1, 200)]),
+        fx: None,
+    });
     r.cmd(Cmd::GrandMaster {
         level: 0,
         mask: Some(uni(&[(0, 1)])),
@@ -652,6 +670,7 @@ fn engine_commands_reach_the_output() {
         mask: None,
     });
     r.cmd(Cmd::FadeTo {
+        fx: None,
         target: uni(&[]),
         transition: Transition {
             fade_out: 2.0,
@@ -918,8 +937,12 @@ fn the_fine_timer_is_held_exactly_while_sending() {
 fn malformed_payloads_never_break_the_engine() {
     let mut r = Rig::new(vec![], &[]);
     r.cmd(Cmd::Connect(ConnectRequest::Simulated));
-    r.cmd(Cmd::SetUniverse(vec![7; 700]));
+    r.cmd(Cmd::SetUniverse {
+        values: vec![7; 700],
+        fx: None,
+    });
     r.cmd(Cmd::FadeTo {
+        fx: None,
         target: vec![200; 3],
         transition: Transition {
             fade_in: f64::NAN,
@@ -956,7 +979,10 @@ fn malformed_payloads_never_break_the_engine() {
 #[test]
 fn an_internal_error_is_reported_and_the_engine_carries_on_with_the_last_values() {
     let mut r = Rig::new(vec![], &[]);
-    r.cmd(Cmd::SetUniverse(uni(&[(4, 123)])));
+    r.cmd(Cmd::SetUniverse {
+        values: uni(&[(4, 123)]),
+        fx: None,
+    });
     r.cmd(Cmd::GrandMaster {
         level: 128,
         mask: Some(uni(&[(4, 1)])),
@@ -1016,6 +1042,7 @@ fn the_real_clock_keeps_about_40_frames_per_second() {
         make_sim: Box::new(move || Box::new(rec.lock().unwrap().take().unwrap())),
         probe_timeout: Duration::from_millis(5),
         on_status: Box::new(|| {}),
+        ears: None,
     };
     let mut worker = Worker::new(Box::new(RealClock::new()), rx, tx.clone(), shared, cfg);
     let h = std::thread::spawn(move || worker.run_supervised());

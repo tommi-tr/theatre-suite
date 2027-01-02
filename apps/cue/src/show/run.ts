@@ -39,6 +39,7 @@ import { useLibrary } from "../store/library";
 import { useOutputs } from "../store/outputs";
 import { aim, NoVideoShow, runVideo, useStage } from "../store/stage";
 import { useUi } from "../store/ui";
+import { setPadUses } from "./padLive";
 
 /**
  * The evening on this computer: the playback state of model/playback.ts and what is around it — running time, Lock,
@@ -125,6 +126,7 @@ async function run(commands: readonly EngineCommand[]) {
     audio,
     library: useLibrary.getState().library,
     video: runVideo,
+    onPadUses: setPadUses,
     onError: (cmd, e) => {
       console.error("engine command failed", cmd, e);
       const t = toastT;

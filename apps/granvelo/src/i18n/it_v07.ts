@@ -44,6 +44,4 @@ export const itV07: Dict = {
   "Smoke": "Fumo",
 
   "DMX channels": "Canali DMX",
-  "Back to the light plot": "Torna allo schema luci",
-  "Show on the light plot": "Vedi nello schema luci",
 };

@@ -1,11 +1,6 @@
-/* DMX output: the chip of the top bar, its panel, the "cable unplugged" band and Connections → DMX cable.
+/* The page of the connections and its button in the top bar.
    Colours keep their suite meaning: green = sending to a cable, red = cable lost / problem, neutral = simulated. */
 
-.gv-out {
-  position: relative;
-  min-width: 0;
-  display: inline-flex;
-}
 /* The Connections button: the state of each thing, always in sight. */
 .gv-conn {
   gap: 10px;
@@ -22,85 +17,13 @@
 .gv-conn__one[data-tone="stop"] {
   color: var(--stop);
 }
-.gv-conn__one[data-busy] .ts-dot {
+.gv-conn[aria-pressed="true"] {
+  background: var(--surface-3);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.gv-conn__one[data-busy] svg {
   animation: ts-outpill-pulse 1s ease-in-out infinite alternate;
-}
-/* One card for each thing in the panel. */
-.gv-conncard {
-  display: flex;
-  gap: 11px;
-  padding: 11px 0;
-}
-.gv-conncard + .gv-conncard {
-  border-top: 1px solid var(--border);
-}
-.gv-conncard__icon {
-  flex: none;
-  color: var(--text-3);
-}
-.gv-conncard[data-tone="ok"] .gv-conncard__icon {
-  color: var(--go);
-}
-.gv-conncard__body {
-  flex: 1;
-  min-width: 0;
-}
-.gv-conncard__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 3px;
-  font-size: 13px;
-}
-.gv-conncard__state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-2);
-}
-.gv-conncard .gv-out-pop__text {
-  margin: 0;
-}
-.gv-conncard .gv-out-pop__actions {
-  margin-top: 8px;
-}
-/* Panel under the chip. */
-.gv-out-pop {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 40;
-  width: 380px;
-  max-height: calc(100vh - 130px);
-  overflow-y: auto;
-  padding: 4px 14px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow);
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-.gv-out-pop__text {
-  margin: 0 0 8px;
-  color: var(--text-2);
-}
-.gv-out-pop__detail {
-  margin: 0 0 8px;
-  padding: 6px 8px;
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--text-3);
-  font-size: 11.5px;
-  overflow-wrap: anywhere;
-}
-.gv-out-pop__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
 }
 .gv-out-facts {
   margin: 4px 0 0;
@@ -121,12 +44,6 @@
 }
 
 /* Connections → DMX cable */
-.gv-dmxset__state {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 600;
-}
 .gv-dmxset__kinds {
   margin: 2px 0 6px;
   padding: 0;
@@ -153,8 +70,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-height: 236px;
-  overflow: auto;
 }
 .gv-dmxset__dev {
   display: grid;
@@ -257,4 +172,158 @@
 }
 .gv-pad__select {
   width: 128px;
+}
+
+/* ---------- The sound the lights follow ---------- */
+.gv-sound__choice {
+  min-width: 220px;
+  max-width: 320px;
+}
+.gv-sound__meter {
+  display: inline-block;
+  width: 140px;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.gv-sound__meter > span {
+  display: block;
+  height: 100%;
+  background: var(--go);
+  transform-origin: left;
+}
+.gv-sound__error {
+  font-size: 12px;
+  color: var(--sb);
+}
+
+/* ---------- The page ---------- */
+.gv-connp {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+}
+.gv-connp__nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 16px 12px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+.gv-connp__nav > .ts-btn {
+  align-self: flex-start;
+}
+.gv-connp__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gv-connp__item:hover {
+  background: var(--surface-2);
+}
+.gv-connp__item[aria-current] {
+  background: var(--accent-soft);
+}
+.gv-connp__icon {
+  flex: none;
+  display: inline-flex;
+  color: var(--text-3);
+}
+.gv-connp__item[data-tone="ok"] .gv-connp__icon {
+  color: var(--go);
+}
+.gv-connp__item[data-tone="stop"] .gv-connp__icon {
+  color: var(--stop);
+}
+.gv-connp__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.gv-connp__text strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.gv-connp__text span {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.gv-connp__main {
+  min-width: 0;
+  overflow: auto;
+  padding: 24px 32px 40px;
+}
+.gv-connp__one {
+  max-width: 940px;
+}
+.gv-connp__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 48px;
+  align-items: start;
+  max-width: 1240px;
+}
+@media (max-width: 1150px) {
+  .gv-connp {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .gv-connp__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* How the cable is now, and what to do. */
+.gv-dmxnow {
+  margin-bottom: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.gv-dmxnow[data-tone="ok"] {
+  border-color: var(--go);
+}
+.gv-dmxnow[data-tone="stop"] {
+  border-color: var(--stop);
+}
+.gv-dmxnow h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.gv-dmxnow p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.gv-dmxnow .gv-dmxnow__detail {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.gv-dmxnow .gv-out-facts {
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+.gv-dmxnow__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
 }

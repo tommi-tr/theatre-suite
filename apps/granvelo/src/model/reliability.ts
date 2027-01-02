@@ -2,7 +2,7 @@ import { SimCore, SIM_PERIOD } from "../lib/dmxSim";
 import { addressProblems } from "./addresses";
 import { transitionDuration } from "./crossfade";
 import { intensityMask, memoryFadePayload } from "./enginePayload";
-import { litCount } from "./memories";
+import { memoryLit } from "@theatre-suite/show-files/granvelo/dynamic";
 import { sequenceMemories } from "./sequence";
 import { DMX_MAX, UNIVERSE_SIZE, type GranveloDoc, type Memory } from "./types";
 
@@ -88,7 +88,7 @@ export function reliabilityTest(doc: GranveloDoc, clock: () => number = defaultC
   seq.forEach((m, i) => {
     const bad = badValues(m);
     if (bad) findings.push({ kind: "badValues", level: "stop", number: m.number, count: bad });
-    if (litCount(doc, m.state) === 0) findings.push({ kind: "emptyMemory", level: "warn", number: m.number });
+    if (memoryLit(doc, m) === 0) findings.push({ kind: "emptyMemory", level: "warn", number: m.number });
     const expected = transitionDuration(m.transition);
     showSeconds += expected;
     if (expected > LONG_TRANSITION) findings.push({ kind: "longTransition", level: "warn", number: m.number, seconds: expected });

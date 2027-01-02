@@ -32,7 +32,9 @@ use super::core::{Core, FadeState, MasterState, TestState, Universe};
 use super::discovery::{Backend, DeviceInfo, ErrorCode, Guess, LinkError, find_again, log_line};
 use super::driver::{Driver, Kind, OpenDmxDriver, PERIOD, ProDriver, SimDriver, probe_pro};
 use super::fade::{Layout, Transition, UNIVERSE};
+use super::fx::{Ears, Fx};
 use super::hires::HighResTimer;
+use super::pad::PadInput;
 
 /// How to connect.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -61,13 +63,19 @@ pub enum ConnectRequest {
 pub enum Cmd {
     Connect(ConnectRequest),
     Disconnect,
-    SetUniverse(Vec<u8>),
+    SetUniverse {
+        values: Vec<u8>,
+        fx: Option<Fx>,
+    },
     FadeTo {
         target: Vec<u8>,
         transition: Transition,
         layout: Layout,
         id: u64,
+        fx: Option<Fx>,
     },
+    /// What the controller is doing, for the effects that use it.
+    Pad(PadInput),
     Pause,
     Resume,
     StopFade,
@@ -297,6 +305,8 @@ pub struct Config {
     pub probe_timeout: Duration,
     /// Called (from the engine thread) when the status changed; must not block.
     pub on_status: Box<dyn Fn() + Send>,
+    /// The sound for the effects that listen; `None` = silence.
+    pub ears: Option<Box<dyn Ears>>,
 }
 
 pub struct Worker {
@@ -471,7 +481,12 @@ impl Worker {
 
     fn tick(&mut self, now: f64) {
         self.core.advance(now);
-        let frame = self.core.frame();
+        if let Some(ears) = self.cfg.ears.as_mut() {
+            ears.want(self.core.listens());
+            self.core.set_sound(ears.now());
+        }
+        let under = self.core.playback_now();
+        let frame = self.core.frame_over(&under);
         self.send(&frame, now);
         self.maybe_reconnect(now);
         if now - self.window_start >= 1.0 {
@@ -479,7 +494,7 @@ impl Worker {
             self.window_start = now;
             self.window_frames = 0;
         }
-        self.publish(Some(&frame));
+        self.publish(Some((&frame, &under)));
     }
 
     fn send(&mut self, frame: &Universe, now: f64) {
@@ -593,15 +608,17 @@ impl Worker {
                     }
                 }
             }
-            Cmd::SetUniverse(v) => self.core.set_universe(&v),
+            Cmd::SetUniverse { values, fx } => self.core.set_universe(&values, fx),
             Cmd::FadeTo {
                 target,
                 transition,
                 layout,
                 id,
+                fx,
             } => {
-                self.core.fade_to(&target, transition, layout, id);
+                self.core.fade_to(&target, transition, layout, id, fx);
             }
+            Cmd::Pad(pad) => self.core.set_pad(pad),
             Cmd::Pause => self.core.pause(),
             Cmd::Resume => self.core.resume(),
             Cmd::StopFade => self.core.stop_fade(),
@@ -763,7 +780,8 @@ impl Worker {
         }
     }
 
-    fn publish(&mut self, frame: Option<&Universe>) {
+    /// `frame` = on the cable, and under the output master.
+    fn publish(&mut self, frame: Option<(&Universe, &Universe)>) {
         let live = Live {
             fade: self.core.fade_state(),
             master: self.core.master_state(),
@@ -775,14 +793,13 @@ impl Worker {
             },
             frames_sent: self.frames_sent,
         };
-        let under = frame.map(|_| self.core.playback_now());
         let mut sh = lock(&self.shared);
         sh.live = live;
-        if let (Some(f), Some(u)) = (frame, under)
-            && (sh.output != *f || sh.under != u)
+        if let Some((f, u)) = frame
+            && (sh.output != *f || sh.under != *u)
         {
             sh.output = *f;
-            sh.under = u;
+            sh.under = *u;
             sh.output_seq += 1;
         }
     }

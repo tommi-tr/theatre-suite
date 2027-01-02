@@ -3,7 +3,8 @@ import { fadeToArgs, memoryFadePayload } from "./enginePayload";
 import { parse } from "./file";
 import { sequenceMemories } from "./sequence";
 import { fixtureType, type SymbolKind } from "./fixtureTypes";
-import { litCount, memoriesInOrder, stateUniverse } from "./memories";
+import { isDynamic, memoryLit, memoryPicture } from "./dynamic";
+import { memoriesInOrder } from "./memories";
 import { lightPosition, lightValues, sceneryOnStage } from "./stage";
 import { visibleLight } from "./universe";
 import type { GranveloDoc, Id, Memory, SceneryShape, Transition } from "./types";
@@ -32,6 +33,8 @@ export interface MemorySummary {
   startsByItself: boolean;
   /** How many used lights give light in it. */
   litCount: number;
+  /** A dynamic memory: some of its lights move by themselves (dynamic.ts). */
+  dynamic: boolean;
   /** It is the memory of "Emergenza". */
   emergency: boolean;
 }
@@ -54,7 +57,8 @@ export function listMemories(doc: GranveloDoc): MemorySummary[] {
       durationSec: transitionDuration(m.transition),
       autoFollow: !!after?.transition.autoFollow,
       startsByItself: i !== undefined && i > 0 && m.transition.autoFollow,
-      litCount: litCount(doc, m.state),
+      litCount: memoryLit(doc, m),
+      dynamic: isDynamic(m),
       emergency: doc.settings.emergencyMemoryId === m.id,
     };
   });
@@ -74,7 +78,7 @@ export const memoryById = (doc: Pick<GranveloDoc, "memories">, id: Id): Memory |
  * the memory's 512 values with the groups at their saved levels (no tracking: a memory is the whole stage), its own
  * transition, the channel layout of the document. The Grand Master is not in it (the engine's output master).
  */
-export function memoryGoArgs(doc: Pick<GranveloDoc, "fixtures" | "groups">, memory: Pick<Memory, "state" | "transition">) {
+export function memoryGoArgs(doc: Pick<GranveloDoc, "fixtures" | "groups" | "stage" | "trusses">, memory: Pick<Memory, "state" | "transition" | "code">) {
   return fadeToArgs(memoryFadePayload(doc, memory));
 }
 
@@ -136,8 +140,8 @@ const MARGIN = 0.8;
  * memory's own values (the groups and the Grand Master are not applied, as in Granvelo's lists), the scenery where it
  * stands in that memory, every light with the colour and brightness it makes.
  */
-export function memoryThumbnail(doc: Pick<GranveloDoc, "stage" | "trusses" | "fixtures" | "scenery">, memory: Pick<Memory, "state" | "scenery">): MemoryThumbnail {
-  const values = stateUniverse(doc, memory.state);
+export function memoryThumbnail(doc: Pick<GranveloDoc, "stage" | "trusses" | "fixtures" | "scenery" | "groups">, memory: Pick<Memory, "state" | "scenery" | "code">): MemoryThumbnail {
+  const values = memoryPicture(doc, memory);
   const lights: ThumbLight[] = doc.fixtures.map((f) => {
     const pos = lightPosition(f, doc);
     let light: ThumbLight["light"] = null;

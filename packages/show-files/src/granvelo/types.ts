@@ -279,6 +279,8 @@ export interface Memory {
   transition: Transition;
   /** Moving heads tied to a point of the stage in this memory: fixture id → point id. Missing = none. */
   points?: Record<Id, Id>;
+  /** A dynamic memory: the code that moves some of its lights (dynamic.ts, packages/light-code). Missing = none. */
+  code?: string;
 }
 
 /** Settings that belong to the show (saved in the file), not to the computer. */

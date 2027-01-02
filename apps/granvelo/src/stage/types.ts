@@ -52,6 +52,13 @@ export interface StagePick {
 /** Lights inside a box dragged on empty space (Shift or Ctrl held on press = add to the selection). */
 export type OnStageBox = (ids: Id[], info: PressInfo) => void;
 
+/** A place touched on the drawing: on the stage in metres (`y` null when the view does not say it), and 0–1 from the bottom of the picture. */
+export interface StageTouch {
+  x: number;
+  y: number | null;
+  up: number;
+}
+
 export interface StageViewProps {
   doc: StageDoc;
   /** The 512 DMX values to show (index = channel − 1); omitted = no light, only the symbols. */
@@ -77,6 +84,8 @@ export interface StageViewProps {
   onPress?: OnStagePress;
   /** Box selection: drag on empty space (2D views) or Shift/Ctrl + drag (3D, where a plain drag turns or moves the view). */
   onBox?: OnStageBox;
+  /** The mouse plays the lights (dynamic memories): pressed anywhere but on a light, dragged, then let go (null). It comes before `onPress`. */
+  onPlay?: (at: StageTouch | null) => void;
   /** Empty room around what is drawn, in metres (default: 0,8 in 2D, 0,6 in the orthogonal 3D views). */
   margin?: number;
   /** A thumbnail: no labels, no conflicts, thinner lines. */

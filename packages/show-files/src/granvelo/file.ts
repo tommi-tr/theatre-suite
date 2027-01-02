@@ -381,6 +381,7 @@ function readTransition(v: unknown, path: string, def: number): Transition {
 function readMemory(v: unknown, path: string, settings: DocSettings, fixtures: Fixture[], sceneryIds: Set<Id>, pointIds: Set<Id>): Memory {
   const o = obj(v, path);
   const ties = readTies(o.points, `${path}.points`, fixtures, pointIds);
+  const code = str(o.code, `${path}.code`, "", 20000);
   const scenery: SceneryPlacement[] = [];
   arr(o.scenery, `${path}.scenery`).forEach((p, i) => {
     const q = obj(p, `${path}.scenery[${i}]`);
@@ -397,6 +398,7 @@ function readMemory(v: unknown, path: string, settings: DocSettings, fixtures: F
     scenery,
     transition: readTransition(o.transition, `${path}.transition`, settings.defaultCrossfade),
     ...(ties ? { points: ties } : {}),
+    ...(code.trim() ? { code } : {}),
   };
 }
 

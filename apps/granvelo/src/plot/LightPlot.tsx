@@ -123,7 +123,7 @@ export function LightPlot() {
   };
   const toChannels = (id: Id) => {
     useUi.getState().setSelection([id], id, id);
-    useSetup.getState().setCentre("map", true);
+    useSetup.getState().setCentre("map");
   };
   const onDouble = (e: MouseEvent) => {
     const id = idAt(e);

@@ -161,6 +161,9 @@ export function valuesDiffer(doc: Pick<GranveloDoc, "fixtures">, values: Fixture
   return false;
 }
 
+/** Is the code next to the faders another one than the memory's? */
+export const codeDiffers = (code: string, memory: Pick<Memory, "code">): boolean => code.trim() !== (memory.code ?? "").trim();
+
 /** The values of a memory, as the faders show them. */
 export const memoryValues = (doc: Pick<GranveloDoc, "fixtures">, memory: Pick<Memory, "state">): FixtureValues => stateValues(doc, memory.state);
 
@@ -322,16 +325,24 @@ export function setMemoryNumber(doc: GranveloDoc, id: Id, number: number): Granv
   return { ...doc, memories: doc.memories.map((m) => (m.id === id ? { ...m, number } : m)) };
 }
 
-/** "Salva": the faders become the state of the memory (scenery placements, label and transition stay as they are). */
-export function saveMemoryValues(doc: GranveloDoc, id: Id, values: FixtureValues): GranveloDoc {
+/** The memory with this code, or without one when nothing is written. */
+export function withCode<M extends Pick<Memory, "code">>(m: M, code: string): M {
+  const { code: _was, ...rest } = m;
+  return (code.trim() ? { ...rest, code } : rest) as M;
+}
+
+export const saveMemoryCode = (doc: GranveloDoc, id: Id, code: string): GranveloDoc => ({ ...doc, memories: doc.memories.map((m) => (m.id === id ? withCode(m, code) : m)) });
+
+/** "Salva": the faders and the code become the state of the memory (scenery placements, label and transition stay as they are). */
+export function saveMemoryValues(doc: GranveloDoc, id: Id, values: FixtureValues, code = doc.memories.find((m) => m.id === id)?.code ?? ""): GranveloDoc {
   return {
     ...doc,
-    memories: doc.memories.map((m) => (m.id === id ? { ...m, state: captureState(doc, values, doc.settings.memoryBinding as MemoryBinding, m.state) } : m)),
+    memories: doc.memories.map((m) => (m.id === id ? { ...withCode(m, code), state: captureState(doc, values, doc.settings.memoryBinding as MemoryBinding, m.state) } : m)),
   };
 }
 
 /** "Salva come nuova": a new memory at the end of the sequence, with the document's default crossfade. Null if the number is taken. */
-export function saveNewMemory(doc: GranveloDoc, values: FixtureValues, number: number, label: string, scenery: Memory["scenery"] = []): { doc: GranveloDoc; id: Id } | null {
+export function saveNewMemory(doc: GranveloDoc, values: FixtureValues, number: number, label: string, scenery: Memory["scenery"] = [], code = ""): { doc: GranveloDoc; id: Id } | null {
   if (!memoryNumberFree(doc, number)) return null;
   const t = Math.max(0, doc.settings.defaultCrossfade);
   const memory: Memory = {
@@ -343,5 +354,5 @@ export function saveNewMemory(doc: GranveloDoc, values: FixtureValues, number: n
     scenery,
     transition: { fadeIn: t, fadeOut: t, delay: 0, autoFollow: false, moveInDark: false },
   };
-  return { doc: addMemory(doc, memory), id: memory.id };
+  return { doc: addMemory(doc, withCode(memory, code)), id: memory.id };
 }

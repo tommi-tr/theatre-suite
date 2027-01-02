@@ -23,12 +23,23 @@ const CAMERA = {
   NSCameraUsageDescription: ["Used only if you project the picture of a camera.", "Serve solo se proietti l'immagine di una telecamera."],
 };
 
+const LISTEN = {
+  NSAudioCaptureUsageDescription: [
+    "Used only by the lights that follow the music. Nothing is recorded.",
+    "Serve solo alle luci che seguono la musica. Non registra nulla.",
+  ],
+  NSMicrophoneUsageDescription: [
+    "Used only by the lights that follow the music, if you choose a microphone. Nothing is recorded.",
+    "Serve solo alle luci che seguono la musica, se scegli un microfono. Non registra nulla.",
+  ],
+};
+
 /** `usage`: the permissions of macOS. `onStage`: used during the show, it never slows down behind another window. */
 const APPS = {
   launcher: {},
   bardo: {},
   cantinella: {},
-  granvelo: { onStage: true, usage: LOCAL_NETWORK },
+  granvelo: { onStage: true, usage: { ...LOCAL_NETWORK, ...LISTEN } },
   diaframma: {
     onStage: true,
     usage: {
@@ -43,7 +54,7 @@ const APPS = {
       ],
     },
   },
-  cue: { onStage: true, usage: { ...LOCAL_NETWORK, ...SLIDES, ...CAMERA } },
+  cue: { onStage: true, usage: { ...LOCAL_NETWORK, ...SLIDES, ...CAMERA, ...LISTEN } },
   video: { onStage: true, usage: { ...SLIDES, ...CAMERA } },
 };
 

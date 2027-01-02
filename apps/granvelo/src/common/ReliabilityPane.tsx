@@ -24,7 +24,7 @@ function findingText(t: TFunc, lang: Lang, f: ReliabilityFinding): string {
     case "wrongEnd":
       return t("After the transition to memory {n}, {c} channels did not reach their value.", { n: f.number, c: f.channels });
     case "conflicts":
-      return f.lights === 1 ? t("1 light shares its channels with another one (address conflict): see the map in the Addresses page.") : t("{n} lights share channels with other lights (address conflict): see the map in the Addresses page.", { n: f.lights });
+      return f.lights === 1 ? t("1 light shares its channels with another one (address conflict): see the map in the DMX page.") : t("{n} lights share channels with other lights (address conflict): see the map in the DMX page.", { n: f.lights });
     case "outOfRange":
       return t("{n} lights do not fit in the 512 channels: their last channels are not sent.", { n: f.lights });
     case "noAddress":

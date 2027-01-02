@@ -103,3 +103,14 @@ export function litCount(doc: Pick<GranveloDoc, "fixtures">, state: MemoryState)
   const values = stateValues(doc, state);
   return doc.fixtures.filter((f) => !f.unused && intensityIndexes(f).some((i) => (values[f.id]?.[i] ?? 0) > 0)).length;
 }
+
+/** 512 × (1 = this channel makes a used light brighter). */
+export function intensityMaskOf(doc: Pick<GranveloDoc, "fixtures">): number[] {
+  const mask = new Array<number>(UNIVERSE_SIZE).fill(0);
+  for (const f of doc.fixtures) {
+    if (f.unused) continue;
+    const chans = occupiedChannels(f);
+    for (const i of intensityIndexes(f)) if (chans[i] !== undefined) mask[chans[i] - 1] = 1;
+  }
+  return mask;
+}

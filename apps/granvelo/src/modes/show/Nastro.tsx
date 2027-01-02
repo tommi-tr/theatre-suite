@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useLang, useT, type TFunc } from "@theatre-suite/core";
 import { Icon } from "@theatre-suite/ui";
 import { StageView2D } from "../../stage";
-import { stateUniverse } from "../../model/memories";
+import { isDynamic, memoryPicture } from "@theatre-suite/show-files/granvelo/dynamic";
 import { sequenceMemories } from "../../model/sequence";
 import { fadeElapsed, fadeProgress, type ShowFade } from "../../model/show";
 import type { GranveloDoc, Memory } from "../../model/types";
@@ -70,10 +70,10 @@ export function useNow(ms: number, on = true): number {
 
 const fadeElapsedNow = (f: ShowFade) => fadeElapsed(f, Date.now());
 
-/** `live`: the memory on air, which during a transition shows the lights as they change. */
+/** `live`: the memory on air, which shows the lights as they change, in a transition and in a dynamic memory. */
 const Thumb = memo(function Thumb({ doc, m, live = false }: { doc: GranveloDoc; m: Memory; live?: boolean }) {
-  const saved = useMemo(() => stateUniverse(doc, m.state), [doc.fixtures, m.state]);
-  const fading = useOutput((s) => (live && s.live.fade.active ? s.under : null));
+  const saved = useMemo(() => memoryPicture(doc, m), [doc.fixtures, m.state, m.code]);
+  const fading = useOutput((s) => (live && (s.live.fade.active || isDynamic(m)) ? s.under : null));
   const values = fading ?? saved;
   const stageDoc = useMemo(() => ({ stage: doc.stage, trusses: doc.trusses, fixtures: doc.fixtures, scenery: doc.scenery }), [doc.stage, doc.trusses, doc.fixtures, doc.scenery]);
   return (

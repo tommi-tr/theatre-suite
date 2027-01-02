@@ -296,6 +296,9 @@ importers:
       '@theatre-suite/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@theatre-suite/light-code':
+        specifier: workspace:*
+        version: link:../../packages/light-code
       '@theatre-suite/show-files':
         specifier: workspace:*
         version: link:../../packages/show-files
@@ -562,6 +565,9 @@ importers:
       '@theatre-suite/core':
         specifier: workspace:*
         version: link:../core
+      '@theatre-suite/light-code':
+        specifier: workspace:*
+        version: link:../light-code
     devDependencies:
       typescript:
         specifier: 7.1.2

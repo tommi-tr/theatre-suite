@@ -130,10 +130,14 @@ fn progress(t: f64, delay: f64, duration: f64) -> f64 {
 
 /// The state `t` seconds after the start, written into `out`. `dark_from` / `dark_to` are
 /// `layout.dark_heads(from)` / `layout.dark_heads(to)` (computed once per fade by the engine).
+///
+/// `shape` = what the two ends look like for the choices that hold for the whole fade (which time a channel takes,
+/// which heads dip). It is `(from, to)` itself, except where an effect moves the values at every frame (core.rs).
 #[allow(clippy::too_many_arguments)]
 pub fn crossfade_into(
     from: &[u8],
     to: &[u8],
+    shape: (&[u8], &[u8]),
     t: f64,
     tr: &Transition,
     layout: &Layout,
@@ -146,7 +150,7 @@ pub fn crossfade_into(
     let fade_out = Transition::clean(tr.fade_out);
     let n = from.len().min(to.len()).min(out.len());
     let half = fade_in.max(fade_out) / 2.0;
-    let (dips, intensity_of) = dipping_heads(from, to, tr, layout, dark_from, dark_to);
+    let (dips, intensity_of) = dipping_heads(shape.0, shape.1, tr, layout, dark_from, dark_to);
     for ch in 0..n {
         let a = from[ch];
         let b = to[ch];
@@ -184,7 +188,11 @@ pub fn crossfade_into(
             }
         }
         let duration = if intensity {
-            if b > a { fade_in } else { fade_out }
+            if shape.1[ch] > shape.0[ch] {
+                fade_in
+            } else {
+                fade_out
+            }
         } else {
             fade_in
         };
@@ -244,6 +252,7 @@ pub fn crossfade_at(from: &[u8], to: &[u8], t: f64, tr: &Transition, layout: &La
     crossfade_into(
         from,
         to,
+        (from, to),
         t,
         tr,
         layout,

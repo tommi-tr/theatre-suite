@@ -40,13 +40,15 @@ export interface FaderProps {
   /** Click on the label or the number under the fader: chooses it, to copy it on another light (`add`: with the others). */
   onPick?: (add: boolean) => void;
   picked?: boolean;
+  /** Where a dynamic memory brings it now: the fill moves by itself, the handle stays where the hand put it. */
+  moving?: number;
 }
 
 const MAX = 255;
 const WHEEL_STEP = 5;
 const clamp = (v: number) => Math.min(MAX, Math.max(0, Math.round(v)));
 
-export function Fader({ value, onChange: change, label, color, swatch, sub, units, disabled, narrow, shortLabel, resetTo = 0, tight, onOff, current, onPick, picked }: FaderProps) {
+export function Fader({ value, onChange: change, label, color, swatch, sub, units, disabled, narrow, shortLabel, resetTo = 0, tight, onOff, current, onPick, picked, moving }: FaderProps) {
   const t = useT();
   // On/off: any move up switches it on, any move down switches it off (wheel, arrows, drag, a typed value).
   const onChange = onOff ? (v: number) => change(v > value ? MAX : v < value ? 0 : value) : change;
@@ -102,7 +104,7 @@ export function Fader({ value, onChange: change, label, color, swatch, sub, unit
     </>
   );
   return (
-    <div className={`gv-fader${narrow ? " gv-fader--narrow" : ""}${tight ? " gv-fader--tight" : ""}`} data-disabled={disabled ? "" : undefined} data-onoff={onOff ? "" : undefined} data-current={current ? "" : undefined} data-picked={picked ? "" : undefined}>
+    <div className={`gv-fader${narrow ? " gv-fader--narrow" : ""}${tight ? " gv-fader--tight" : ""}`} data-disabled={disabled ? "" : undefined} data-onoff={onOff ? "" : undefined} data-current={current ? "" : undefined} data-picked={picked ? "" : undefined} data-moving={moving !== undefined ? "" : undefined}>
       <NumberField
         value={value}
         text={text}
@@ -143,7 +145,7 @@ export function Fader({ value, onChange: change, label, color, swatch, sub, unit
         }}
       >
         <div className="gv-fader__rail" />
-        <div className="gv-fader__fill" style={{ height: `${pct}%`, background: color }} />
+        <div className="gv-fader__fill" style={{ height: `${moving === undefined ? pct : (moving / MAX) * 100}%`, background: color }} />
         <div className="gv-fader__thumb" style={{ bottom: `${pct}%` }} />
       </div>
       {onPick ? (

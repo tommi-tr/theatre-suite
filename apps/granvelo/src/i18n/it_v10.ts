@@ -135,7 +135,6 @@ export const itV10: Dict = {
   "Points of the stage": "Punti sul palco",
   Points: "Punti",
   "Save and go to the next head": "Salva e passa alla prossima testa",
-  "Calibrate them all, one after the other": "Tarale tutte, una dopo l'altra",
   "Save the calibration": "Salva la taratura",
   "The heads tied to it stay where they are now, but no longer follow it (memories {memories}).": "Le teste legate restano dove sono adesso, ma non lo seguono più (memorie {memories}).",
   "The output is not connected: the head does not move.": "L'uscita non è collegata: la testa non si muove.",

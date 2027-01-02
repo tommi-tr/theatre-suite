@@ -16,12 +16,15 @@
 //! Only one program at a time can hold a DMX port: if another one has it, connecting ends in
 //! [`engine::LinkState::Error`] with [`discovery::ErrorCode::Busy`].
 
+pub mod aim;
 pub mod core;
 pub mod discovery;
 pub mod driver;
 pub mod engine;
 pub mod fade;
+pub mod fx;
 mod hires;
+pub mod pad;
 #[cfg(test)]
 mod tests;
 
@@ -39,6 +42,8 @@ use engine::{
     thread_spawner,
 };
 use fade::{Layout, Transition, UNIVERSE};
+use fx::{Ears, Fx};
+use pad::PadInput;
 
 /// Where the engine sends its events: `(event name, JSON payload)`. The app forwards them to
 /// its interface (in a Tauri app: `app.emit(event, payload)`). Called from the engine's
@@ -83,6 +88,10 @@ pub fn check_universe(universe: Option<u16>) -> Result<(), String> {
     }
 }
 
+fn check_fx(fx: &Option<Fx>) -> Result<(), String> {
+    fx.as_ref().map_or(Ok(()), |f| f.program.check())
+}
+
 /// Seconds from the interface: `null` (NaN or Infinity in JavaScript) counts as 0, the rest is
 /// cleaned by the engine (negative → 0, capped at 24 h).
 pub fn seconds(s: Option<f64>) -> f64 {
@@ -92,6 +101,11 @@ pub fn seconds(s: Option<f64>) -> f64 {
 impl DmxEngine {
     /// Starts the threads. Nothing is opened and nothing is sent until [`DmxEngine::connect`].
     pub fn start(sink: EventSink) -> Self {
+        Self::start_listening(sink, None)
+    }
+
+    /// The same, with the sound for the effects that follow it (`disco(listen)`).
+    pub fn start_listening(sink: EventSink, ears: Option<Box<dyn Ears>>) -> Self {
         let (tx, rx) = mpsc::channel::<Cmd>();
         let (note_tx, note_rx) = mpsc::channel::<()>();
         let shared = Arc::new(Mutex::new(Shared::new()));
@@ -104,6 +118,7 @@ impl DmxEngine {
             on_status: Box::new(move || {
                 let _ = note_tx.send(());
             }),
+            ears,
         };
         let worker = Worker::new(
             Box::new(RealClock::new()),
@@ -186,12 +201,20 @@ impl DmxEngine {
         self.send(Cmd::Disconnect)
     }
 
-    /// Immediate values (up to 512; missing ones are 0). Ends a running fade.
-    pub fn set_universe(&self, values: Vec<u8>, universe: Option<u16>) -> Result<(), String> {
+    /// Immediate values (up to 512; missing ones are 0), with an effect over them if there is one. Ends a running
+    /// fade and any other effect.
+    pub fn set_universe(
+        &self,
+        values: Vec<u8>,
+        fx: Option<Fx>,
+        universe: Option<u16>,
+    ) -> Result<(), String> {
         check_universe(universe)?;
-        self.send(Cmd::SetUniverse(
-            values.into_iter().take(UNIVERSE).collect(),
-        ))
+        check_fx(&fx)?;
+        self.send(Cmd::SetUniverse {
+            values: values.into_iter().take(UNIVERSE).collect(),
+            fx,
+        })
     }
 
     /// Starts a transition from the current values to `target` (up to 512 values; missing
@@ -201,17 +224,25 @@ impl DmxEngine {
         target: Vec<u8>,
         transition: Transition,
         layout: Layout,
+        fx: Option<Fx>,
         universe: Option<u16>,
     ) -> Result<u64, String> {
         check_universe(universe)?;
+        check_fx(&fx)?;
         let id = self.next_fade_id.fetch_add(1, Ordering::Relaxed);
         self.send(Cmd::FadeTo {
             target: target.into_iter().take(UNIVERSE).collect(),
             transition,
             layout,
             id,
+            fx,
         })?;
         Ok(id)
+    }
+
+    /// What the controller is doing, for the effects that use it (sent when it changes).
+    pub fn set_pad(&self, pad: PadInput) -> Result<(), String> {
+        self.send(Cmd::Pad(pad))
     }
 
     /// Freezes the running fade where it is.
