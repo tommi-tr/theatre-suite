@@ -7,6 +7,8 @@
   },
   "scripts": {
     "typecheck": "pnpm -r typecheck",
+    "licenses:write": "node tools/licenses/generate.mjs",
+    "licenses:check": "node tools/licenses/generate.mjs --check",
     "diaframma:dev": "pnpm --filter diaframma tauri dev",
     "diaframma:build": "pnpm --filter diaframma tauri build",
     "launcher:dev": "pnpm --filter launcher tauri dev",

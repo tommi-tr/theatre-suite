@@ -144,3 +144,4 @@
 - 01/01/2027 · Bardo · La copia per un reparto potrà avere più categorie insieme, anche tutte, per un unico copione tecnico (deciso da Tommaso; da fare).
 - 01/01/2027 · sito · La guida di Granvelo descrive la Beta 0.10.0 ed esce prima che sia stabile, con una riga che dice la versione (deciso da Tommaso).
 - 02/01/2027 · suite · Licenze di terze parti: informazioni complete ma mai in primo piano (chiesto da Tommaso). Sul sito una pagina linkata solo dal fondo di Privacy e dalla mappa; si resta su Geist. Inventario e questioni aperte in `docs/suite/14_licenze.md`.
+- 02/01/2027 · suite · L'elenco delle licenze è generato dalle dipendenze vere con uno script nostro (niente strumenti nuovi), salvato nella repository e controllato dalla CI; lo stesso file sta nella cartella dell'app, in Impostazioni → Licenze e sul sito. Accettate le licenze permissive e MPL 2.0; GPL e LGPL fermano la CI.

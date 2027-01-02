@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { LANGS, useT } from "@theatre-suite/core";
 import { Dialog, Segmented, SettingsFooter, SettingsRow, Switch } from "@theatre-suite/ui";
 import { api } from "../lib/api";
+import { licenses } from "../lib/licenses";
 import type { Preferences } from "../lib/types";
 import { useStore } from "../state/store";
 import { closeDialog } from "./closeDialog";
@@ -22,7 +23,7 @@ export function SettingsDialog() {
       width={580}
       closeLabel={t("Close")}
       onClose={closeDialog}
-      footer={<SettingsFooter text={version ? `Theatre Suite ${version}` : ""} doneLabel={t("Done")} onDone={closeDialog} />}
+      footer={<SettingsFooter text={version ? `Theatre Suite ${version}` : ""} doneLabel={t("Done")} onDone={closeDialog} licenses={licenses} />}
     >
       <SettingsRow label={t("Language")} hint={t("Of this program: each app has its own.")}>
         <Segmented<Preferences["language"]> ariaLabel={t("Language")} value={prefs.language} onChange={(language) => void save({ language })} options={LANGS} />

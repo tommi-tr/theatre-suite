@@ -698,6 +698,34 @@ textarea {
 .ts-muted {
   color: var(--text-3);
 }
+.ts-quietlink {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ts-quietlink:hover {
+  color: var(--text);
+}
+.ts-licenses {
+  height: 460px;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  user-select: text;
+}
 .ts-ellipsis {
   white-space: nowrap;
   overflow: hidden;

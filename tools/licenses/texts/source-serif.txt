@@ -1,20 +1,9 @@
-Typefaces used by Theatre Suite (the apps and the site)
+Copyright 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.
 
-They are free fonts by other authors. Each is licensed under the SIL Open Font License,
-Version 1.1, copied in full below (FAQ: https://openfontlicense.org).
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
 
-Geist Sans
-  (C) 2023 Vercel, made in collaboration with basement.studio
-  https://github.com/vercel/geist-font
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
 
-Geist Mono
-  Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
-
-Courier Prime (Bardo, Cue)
-  Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime)
-
-Source Serif 4 (Bardo, Cue)
-  (C) 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

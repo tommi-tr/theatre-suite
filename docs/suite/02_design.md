@@ -137,6 +137,7 @@ Restano dentro Cantinella (servono a lei sola): piantina dei posti, schede trasc
 - **Scheda di un'uscita** (Controlli, 0.6.1, come nel design): titolo in grassetto con l'ingranaggio delle Impostazioni a destra (solo icona), sotto lo **stato in parole e colore** (`StatusLight` forte; grigio quando l'uscita non è in uso), una riga di dettaglio, e **in fondo, a tutta larghezza, il comando** per provarla o sistemarla ("Prova le luci", "Accendi l'uscita" / "Schema di prova", "Abbina un computer", "Scegli la scheda audio"). Schede della stessa riga alte uguali, comando sempre in basso.
 - **Lista di controllo con voci dell'utente**: voci proposte dall'app più voci scritte dall'utente (segnate "tua"), spuntabili, con il conteggio "6 di 9", che finiscono nel registro. Componente candidato a `packages/ui` se servirà ad altre app.
 - **Una sola barra in basso**: una modalità che ha qualcosa da dire in fondo (Proiezioni: elementi, video fuori dal file, mancanti in rosso, cambiati in ambra, "Schema di prova sul proiettore") lo mette nella barra di stato dell'app, non in una seconda barra.
+- **Licenze** (`SettingsFooter`, prop `licenses`; finestra in `licenses.tsx`): in fondo alle Impostazioni, dopo la versione, la parola sottolineata "Licenze" nello stesso grigio piccolo. Apre l'elenco delle parti di altri autori, leggibile senza internet. Uguale in tutte le app, mai altrove. I pochi testi stanno nel componente, non nei dizionari delle app. Con due finestre aperte, Esc chiude solo quella davanti.
 - **Test con risultato in cifre** (Impostazioni → Test): una riga con il comando ("Avvia il test" → "120 di 200…" → "Ripeti") e sotto un riquadro con lo stato in parole e colore e le cifre grandi in Geist Mono (medio, massimo, 95 su 100, quanti), più una riga che dice cosa ci si aspetta.
 
 ## Già deciso
@@ -213,7 +214,7 @@ Il **ciclamino** (#F07CC4 / #B02A7F), proposto all'inizio per Bardo e di nuovo p
 ### Caratteri
 **Geist** per l'interfaccia e **Geist Mono** per numeri, tempi e codici, inclusi nell'app (funzionano offline). Eccezioni: il **testo del copione** in Bardo usa i caratteri tipografici del modello scelto (Source Serif 4, Courier Prime…), non quelli dell'interfaccia; in Cue il copione è il PDF così com'è.
 - **Da dove vengono**: file dentro ogni app e nel sito (pacchetti `@fontsource`, versioni fisse), mai da servizi esterni. Tutti con licenza libera SIL OFL 1.1: anche per usi commerciali, a patto che la licenza accompagni i file e che non si vendano da soli.
-- **Licenza**: un solo testo, `packages/ui/licenses/fonts.txt`; finisce nella cartella di ogni app (`bundle.resources` in `tauri.conf.json`, `licenses/fonts.txt`) e sul sito. Un carattere nuovo si aggiunge anche lì.
+- **Licenza**: nell'elenco delle parti di terzi di ogni app e del sito, generato dalle dipendenze (`docs/suite/14_licenze.md`). Un carattere nuovo ci entra da solo se arriva da un pacchetto; un file aggiunto a mano va dichiarato in `tools/licenses/manual.mjs`.
 - **Cambiare carattere**: si sostituiscono i pacchetti e le variabili `--font-ui` / `--font-mono` in `tokens.css`; restano da cambiare a mano i nomi scritti in Bardo (modelli), Cue (PDF) e Video (`packages/projection`).
 
 ### Pulsanti e simboli

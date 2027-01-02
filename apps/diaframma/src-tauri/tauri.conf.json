@@ -73,7 +73,7 @@
     },
     "resources": {
       "sounds/*": "sounds/",
-      "../../../packages/ui/licenses/fonts.txt": "licenses/fonts.txt"
+      "licenses/third-party.txt": "licenses/third-party.txt"
     }
   }
 }

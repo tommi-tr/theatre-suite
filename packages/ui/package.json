@@ -6,8 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/theme.css",
-    "./tokens.css": "./src/tokens.css",
-    "./licenses/fonts.txt": "./licenses/fonts.txt"
+    "./tokens.css": "./src/tokens.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

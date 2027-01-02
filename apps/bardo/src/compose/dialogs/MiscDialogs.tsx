@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LANGS, useT, type Lang, type ThemePref } from "@theatre-suite/core";
-import { Button, Dialog, Icon, Kbd, Segmented, Switch, confirmYesNo } from "@theatre-suite/ui";
+import { Button, Dialog, Icon, Kbd, Segmented, SettingsFooter, Switch, confirmYesNo } from "@theatre-suite/ui";
 import { addItem, deleteItem, moveItem, renameItem, updateData } from "../../editor/commands";
 import { getIndex } from "../../editor/plugins";
 import { defaultCategories, newId } from "../../model/defaults";
@@ -9,6 +9,8 @@ import { nextMajor, nextVersion } from "../../model/file";
 import { shortRef } from "../../model/numbering";
 import type { CatIcon, DocLang } from "../../model/types";
 import { restoreVersion, saveAsNewVersion, openSample } from "../../lib/files";
+import { licenses } from "../../lib/licenses";
+import { APP_NAME } from "../../lib/version";
 import { useDoc } from "../../store/doc";
 import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
@@ -362,7 +364,7 @@ export function SettingsDialog({ extra }: { extra?: string } = {}) {
   const update = useSettings((x) => x.update);
   const { view, data } = useScript();
   return (
-    <Dialog title={t("Settings")} icon="settings" onClose={close} width={600} footer={<><span className="ts-spacer" /><Button variant="primary" icon="check" onClick={close}>{t("Done")}</Button></>}>
+    <Dialog title={t("Settings")} icon="settings" onClose={close} width={600} footer={<SettingsFooter text={`${APP_NAME} · Theatre Suite`} doneLabel={t("Done")} onDone={close} licenses={licenses} />}>
       <div className="bd-section-title">{t("Bardo")}</div>
       <div className="bd-set-row">
         <span className="bd-set-row__label ts-spacer">{t("Language of the interface")}</span>

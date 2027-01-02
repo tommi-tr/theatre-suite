@@ -1,0 +1,51 @@
+name: Licences of the third-party parts
+
+# The lists installed with the apps and published by the site follow the dependencies, and no licence gets in that does
+# not fit (docs/suite/14_licenze.md). The apps are not built for a change of the lock files alone: this runs for those too.
+
+on:
+  push:
+    branches: [main]
+    paths: &parts
+      - "Cargo.lock"
+      - "pnpm-lock.yaml"
+      - "**/Cargo.toml"
+      - "**/package.json"
+      - "tools/licenses/**"
+      - "apps/*/src-tauri/licenses/**"
+      - "apps/site/src/data/licenses/**"
+      # Fonts, sounds, dictionaries and films put in the repository by hand.
+      - "apps/*/public/**"
+      - "apps/*/src-tauri/**"
+      - "packages/**"
+      - "crates/**"
+      - ".github/workflows/licenses.yml"
+  pull_request:
+    paths: *parts
+  workflow_dispatch:
+
+concurrency:
+  group: licenses-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Complete and accepted
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - name: How licences are read
+        run: node --test tools/licenses/spdx.test.mjs
+      - name: The lists are up to date and every licence is accepted
+        run: pnpm licenses:check

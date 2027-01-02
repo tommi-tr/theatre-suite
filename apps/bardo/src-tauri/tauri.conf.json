@@ -37,7 +37,7 @@
     ],
     "publisher": "Theatre Suite",
     "resources": {
-      "../../../packages/ui/licenses/fonts.txt": "licenses/fonts.txt"
+      "licenses/third-party.txt": "licenses/third-party.txt"
     },
     "copyright": "© 2027 Theatre Suite",
     "category": "Productivity",
