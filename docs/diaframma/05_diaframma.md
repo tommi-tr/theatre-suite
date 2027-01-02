@@ -1,6 +1,8 @@
 # 05 — Diaframma (gestione del sonoro)
 
 ## Stato attuale (aggiornare a fine lavoro)
+**0.4.1** (2/1/2027, Beta per Windows): elenco delle licenze e voce Licenze; esempi dal teatro greco.
+
 **Diaframma** (`it.theatresuite.diaframma`, porta 1420): motore audio in `crates/audio-engine`; estensione Chrome allegata al rilascio. Stato al 23/12/2026: **0.4.0 pronta, da rilasciare**.
 - **0.4.0**: nuova modalità **Console** (due o quattro deck da mixare dal vivo sulla stessa scaletta), **Prove** rifinita (più file preparati insieme, ognuno con uscita, volume, velocità ed equalizzatore), **equalizzatore unico** con suoni pronti e curva da trascinare in tutte e tre le modalità, dissolvenze piegabili a mano, "Pause all" e "Stop all" su tutto. Prima suite di test dell'interfaccia (vitest).
 - **Non provato con un suono vero** (sviluppata senza scheda audio): il motore dei deck è controllato con test senza dispositivo. Su Windows provare: due deck su due uscite diverse, preascolto in cuffia, staccare e riattaccare una cuffia USB, velocità con e senza "Tieni il tono", passaggio Spettacolo → Console senza buchi.

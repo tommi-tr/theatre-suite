@@ -4,9 +4,7 @@ Tutto ciò che distribuiamo e non è nostro: che cosa è, con quale licenza, che
 
 ## Stato attuale (2 gennaio 2027)
 - **Online sul sito**: pagina `/licenze/` (e `/en/licenze/`), da un piccolo collegamento in fondo a Privacy e condizioni, con un elenco completo per ogni app (`/licenses/<app>.txt`).
-- **Pronto, aspetta "pubblica"** (ramo `claude/brave-edison-87ft6r`): l'elenco dentro ogni app installata, la voce "Licenze" in fondo alle Impostazioni, il generatore e il controllo della CI.
-- **Pronte sullo stesso ramo, aspettano "pubblica"** (ok di Tommaso il 2/1/2027): dizionario italiano in file separati, Liberation Sans 2.1.5, Source Serif 4 originale di Adobe. Vedi "Questioni risolte". Nelle versioni già uscite restano com'erano.
-- **Le versioni già uscite** non hanno l'elenco dentro l'app: launcher 0.8.0 e Cue 0.9.0 (Beta) portano solo la licenza dei caratteri, le altre nemmeno quella. Si sistema con la prossima versione di ogni app; fino ad allora l'elenco è sul sito.
+- **Nelle app** dalle Beta del 2/1/2027 (launcher 0.8.1, Bardo 0.5.0, Cue 0.9.1, Video 0.2.1, Diaframma 0.4.1, Granvelo 0.10.1): elenco dentro l'app, voce "Licenze" in fondo alle Impostazioni, dizionari in file separati, caratteri originali, controllo della CI. Le versioni precedenti restano com'erano.
 
 ## Inventario
 Conteggi del 2/1/2027, Windows e Mac insieme. Le versioni precise sono negli elenchi generati.
@@ -49,7 +47,6 @@ Geist, Geist Mono e Courier Prime non hanno nomi riservati.
 I crate `objc2-*` (Mac) sono MIT, Zlib o Apache, ma l'autore stesso avverte che derivano dalle intestazioni di Apple e che le condizioni di Xcode non sono esplicite. Li usa quasi tutto il software Rust per Mac.
 
 ## Come funziona l'elenco
-*(sul ramo `claude/brave-edison-87ft6r` fino al prossimo "pubblica")*
 - `pnpm licenses:write` legge le dipendenze vere di ogni app per Windows e Mac (`cargo tree`, `pnpm ls`), prende i testi dai pacchetti e scrive `apps/<app>/src-tauri/licenses/third-party.txt` e la copia per il sito in `apps/site/src/data/licenses/`. **Si lancia ogni volta che cambia una dipendenza**, anche solo di versione; i file generati non si correggono a mano.
 - `tools/licenses/manual.mjs`: le voci che non si possono rilevare, le licenze accettate (`ACCEPTED`), quelle in attesa di decisione (`WAITING`, ora vuoto), le opere GPL in file separati (`SEPARATE`), i file di altri tenuti nella repository (`FILES`), le dipendenze del sito. I testi che mancano nei pacchetti stanno in `tools/licenses/texts/`.
 - **La CI** (`licenses.yml`, e di nuovo prima di ogni rilascio) si ferma se un elenco è indietro, se entra una licenza non accettata, se manca un testo, se compare un carattere, un suono o un dizionario non dichiarato, se il sito ha una dipendenza nuova. Le voci in `WAITING` danno solo un avviso.

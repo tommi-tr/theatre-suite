@@ -58,7 +58,7 @@ jobs:
     with:
       app: granvelo
       product: Granvelo
-      js-tests: "--filter @theatre-suite/core --filter granvelo"
-      rust-tests: "-p granvelo -p dmx-engine --lib"
+      js-tests: "--filter @theatre-suite/core --filter @theatre-suite/light-code --filter granvelo"
+      rust-tests: "-p granvelo -p dmx-engine -p sound-listen --lib"
       release: ${{ inputs.release || '' }}
       notes: ${{ inputs.notes || '' }}

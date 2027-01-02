@@ -1,6 +1,8 @@
 # 13 — Cue (regia dello spettacolo dal vivo)
 
 ## Stato attuale (aggiornare a fine lavoro)
+**0.9.1** (2/1/2027, Beta per Windows): memorie dinamiche (dalla 0.9.0), licenze, caratteri originali, esempi dall'Antigone. Da provare: un PDF in Arial o Helvetica.
+
 **Guida sul sito** (1/1/2027): completa, a `/app/cue/istruzioni/`, descrive la 0.8.0. Idee, indice e schermate in `GUIDA.md`. Le correzioni dell'app trovate scrivendola sono in `docs/da-fare.md`.
 
 **Cue** (`it.theatresuite.cue`, file `.tcue`, porta 1425): fasi 0–5 e revisione fatte; avanzamento più sotto. Stato al 12/12/2026 (**0.6.3**): pronta per il test globale (`COME_PROVARE.md`); nella 0.6.3 i GO hanno il puntino sul testo, si spostano trascinandolo in Prepara, un clic su un GO già dato lo rimette in standby, "parte da sola" segue il nuovo significato di Granvelo (la memoria che parte da sola è quella spuntata) e le memorie saltate da Granvelo non entrano nell'ordine. **Mai provata su Windows reale né con due PC.** **0.6.4** (18/12/2026, non ancora rilasciata): Tauri 2.13 e librerie aggiornate; rete più sicura: dopo 5 codici sbagliati il primario ritira il codice (si preme "Nuovo codice"), un tentativo al secondo, invio dello spettacolo solo verso il computer abbinato; video letti a pezzi di 4 MB al massimo. **Da provare con due PC**: abbinamento, anche con un codice sbagliato 5 volte. 
