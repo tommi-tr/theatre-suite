@@ -144,3 +144,4 @@
 - 01/01/2027 · Bardo · La copia per un reparto potrà avere più categorie insieme, anche tutte, per un unico copione tecnico (deciso da Tommaso; da fare).
 - 01/01/2027 · sito · La guida di Granvelo descrive la Beta 0.10.0 ed esce prima che sia stabile, con una riga che dice la versione (deciso da Tommaso).
 - 02/01/2027 · Granvelo · In pausa il GO riprende soltanto, come in Diaframma, Cue e Video (deciso da Tommaso; da fare nell'app).
+- 02/01/2027 · suite · Licenze di terze parti: informazioni complete ma mai in primo piano (chiesto da Tommaso). Sul sito una pagina linkata solo dal fondo di Privacy e dalla mappa; si resta su Geist. Inventario e questioni aperte in `docs/suite/14_licenze.md`.

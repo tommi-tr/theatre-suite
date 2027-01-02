@@ -63,7 +63,11 @@ export function siteMap(lang: Lang): MapGroup[] {
         { href: lp(lang, "/domande/"), label: en ? "Frequently asked questions" : "Domande frequenti" },
         { href: lp(lang, "/guide/"), label: en ? "All the instructions" : "Tutte le istruzioni" },
         { href: lp(lang, "/cerca/"), label: en ? "Search" : "Cerca" },
-        { href: lp(lang, "/privacy/"), label: en ? "Privacy and terms" : "Privacy e condizioni" },
+        {
+          href: lp(lang, "/privacy/"),
+          label: en ? "Privacy and terms" : "Privacy e condizioni",
+          children: [{ href: lp(lang, "/licenze/"), label: en ? "Licences" : "Licenze" }],
+        },
         { href: lp(lang, "/mappa/"), label: en ? "Site map" : "Mappa del sito" },
       ],
     },

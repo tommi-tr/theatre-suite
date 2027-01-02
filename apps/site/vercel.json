@@ -7,6 +7,7 @@
   "regions": ["fra1"],
   "crons": [{ "path": "/api/prove/clean/", "schedule": "17 4 * * *" }],
   "redirects": [
+    { "source": "/licenses/fonts.txt", "destination": "/licenze/", "permanent": true },
     { "source": "/guide/scarica-e-installa/", "destination": "/scarica/", "permanent": true },
     { "source": "/guide/windows-ha-protetto-il-pc/", "destination": "/scarica/#windows", "permanent": true },
     { "source": "/guide/primo-avvio-su-mac/", "destination": "/scarica/#mac", "permanent": true },

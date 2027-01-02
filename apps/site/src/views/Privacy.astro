@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { ISSUES_URL, REPO_URL } from "../config";
-import { pick, type Lang } from "../i18n";
+import { lp, pick, type Lang } from "../i18n";
 
 const { lang } = Astro.props as { lang: Lang };
 const s = pick(
@@ -38,6 +38,11 @@ const s = pick(
           </p>
           <p>
             L'unica connessione a internet di Theatre Suite serve a vedere quali versioni esistono e a scaricarle quando le installi.
+          </p>
+          <p>
+            Su Windows le finestre delle app sono disegnate da un componente di Microsoft, Edge WebView2. Di solito c'è già; se manca,
+            l'installazione lo scarica da Microsoft. Può mandare a Microsoft dati tecnici sul proprio funzionamento, secondo le
+            impostazioni di diagnostica di Windows.
           </p>
 
           <h2>Collegare app e telefono</h2>
@@ -120,11 +125,9 @@ const s = pick(
           </p>
           <p>
             Il codice è visibile su <a href={REPO_URL}>GitHub</a>, ma per ora non è concesso in licenza: tutti i diritti restano
-            riservati.
+            riservati. Le parti di altri autori seguono le loro licenze.
           </p>
-          <p>
-            I caratteri usati dal sito e dalle app sono di altri autori e hanno una licenza libera: <a href="/licenses/fonts.txt">leggila qui</a> (in inglese).
-          </p>
+          <p class="legal__small"><a href={lp(lang, "/licenze/")}>Licenze</a></p>
         </div>
       ) : (
         <div class="plain legal">
@@ -135,6 +138,11 @@ const s = pick(
           </p>
           <p>
             The only internet connection of Theatre Suite is used to see which versions exist and to download them when you install them.
+          </p>
+          <p>
+            On Windows the windows of the apps are drawn by a component of Microsoft, Edge WebView2. It is usually there already; if
+            it is missing, the installer downloads it from Microsoft. It may send Microsoft technical data about how it works,
+            following the diagnostic settings of Windows.
           </p>
 
           <h2>Connecting apps and phone</h2>
@@ -218,10 +226,9 @@ const s = pick(
           </p>
           <p>
             The code is visible on <a href={REPO_URL}>GitHub</a>, but for now it is not licensed: all rights remain reserved.
+            The parts by other authors follow their own licences.
           </p>
-          <p>
-            The typefaces used by the site and the apps are by other authors, under a free licence: <a href="/licenses/fonts.txt">read it here</a>.
-          </p>
+          <p class="legal__small"><a href={lp(lang, "/licenze/")}>Licences</a></p>
         </div>
       )
     }

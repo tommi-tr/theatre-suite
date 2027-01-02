@@ -22,6 +22,7 @@ Si apre solo quello che serve.
 | Grafica, colori, componenti, barra del titolo, "Torna al launcher" | `docs/suite/02_design.md` (Granvelo: anche `docs/granvelo/02_design.md`; giro del 16/11: `docs/suite/11_giro_trasversale.md`) |
 | Nuova app, stack, struttura del codice, porte di sviluppo, versioni delle librerie | `docs/suite/01_architettura_e_stack.md` |
 | Installer, permessi, aggiornamenti, rete e firewall | `docs/suite/03_sicurezza_installazione.md` |
+| Licenze di terze parti: inventario, obblighi, elenco generato, questioni aperte | `docs/suite/14_licenze.md` |
 | GitHub, rilasci, licenza, impostazioni del repository | `docs/suite/04_github_e_rilascio.md` |
 | Diaframma (suono) | `docs/diaframma/05_diaframma.md` (+ `ARCHITECTURE.md`, `INSTALL-it.md`) |
 | Launcher, progetti di spettacolo, copie, versioni, feedback | `docs/launcher/07_launcher_e_progetti.md` (+ `ARCHITECTURE.md`) |
