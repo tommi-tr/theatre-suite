@@ -116,7 +116,7 @@ jobs:
         shell: bash
         run: |
           list=$(7z l "$(ls -t target/release/bundle/nsis/*-setup.exe | head -1)" | tr '\\' /)
-          for f in it/index.aff it/index.dic it/LICENSE en/index.aff en/index.dic en/LICENSE; do grep "dictionaries/$f" <<< "$list"; done
+          for f in it/index.aff it/index.dic it/LICENSE en/index.aff en/index.dic en/LICENSE en-us/index.aff en-us/index.dic en-us/LICENSE; do grep "dictionaries/$f" <<< "$list"; done
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:

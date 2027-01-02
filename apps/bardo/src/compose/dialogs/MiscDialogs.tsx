@@ -7,7 +7,8 @@ import { defaultCategories, newId } from "../../model/defaults";
 import { formatMinutes, WORDS_PER_MINUTE } from "../../model/derive";
 import { nextMajor, nextVersion } from "../../model/file";
 import { shortRef } from "../../model/numbering";
-import type { CatIcon, DocLang } from "../../model/types";
+import { SCRIPT_LANGS, langFields, scriptLang, type ScriptLang } from "../../model/language";
+import type { CatIcon } from "../../model/types";
 import { restoreVersion, saveAsNewVersion, openSample } from "../../lib/files";
 import { licenses } from "../../lib/licenses";
 import { APP_NAME } from "../../lib/version";
@@ -412,7 +413,7 @@ export function SettingsDialog({ extra }: { extra?: string } = {}) {
       </div>
       <div className="bd-set-row">
         <span className="bd-set-row__label ts-spacer">{t("Language of new scripts")}</span>
-        <Segmented ariaLabel={t("Language of new scripts")} small value={s.docLang} onChange={(v: DocLang) => update({ docLang: v })} options={[{ value: "it", label: "Italiano" }, { value: "en", label: "English" }]} />
+        <Segmented ariaLabel={t("Language of new scripts")} small value={s.docLang} onChange={(v: ScriptLang) => update({ docLang: v })} options={SCRIPT_LANGS} />
       </div>
       {view && data ? (
         <div className="bd-set-row">
@@ -420,7 +421,7 @@ export function SettingsDialog({ extra }: { extra?: string } = {}) {
             {t("Language of this script")}
             <div className="bd-help">{t("Decides “Atto primo” or “Act One”, hyphenation and spelling.")}</div>
           </span>
-          <Segmented ariaLabel={t("Language of this script")} small value={data.lang} onChange={(v: DocLang) => updateData(view, (d) => ({ ...d, lang: v }))} options={[{ value: "it", label: "Italiano" }, { value: "en", label: "English" }]} />
+          <Segmented ariaLabel={t("Language of this script")} small value={scriptLang(data)} onChange={(v: ScriptLang) => updateData(view, (d) => ({ ...d, ...langFields(v) }))} options={SCRIPT_LANGS} />
         </div>
       ) : null}
       <div className="bd-section-title" style={{ marginTop: 16 }}>

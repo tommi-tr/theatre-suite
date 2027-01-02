@@ -293,7 +293,7 @@ export function Editor() {
 
   useEffect(() => {
     setSpellOptions(view, { enabled: spellcheck, personal: personalWords, ignoreCaps: spellIgnoreCaps });
-  }, [view, spellcheck, personalWords, spellIgnoreCaps, data?.lang]);
+  }, [view, spellcheck, personalWords, spellIgnoreCaps, data?.lang, data?.english]);
 
   useEffect(() => {
     if (!view) return;

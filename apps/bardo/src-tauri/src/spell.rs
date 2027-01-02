@@ -1,4 +1,4 @@
-//! Spelling: Hunspell dictionaries (Italian, English) read by `spellbook`.
+//! Spelling: Hunspell dictionaries (Italian, British and American English) read by `spellbook`.
 //!
 //! The dictionaries are installed with the program (`dictionaries/`, each with
 //! its licence), so checking works offline and the same on every computer.
@@ -23,9 +23,9 @@ fn dictionaries() -> &'static Mutex<HashMap<&'static str, &'static Dictionary>> 
     D.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-/// The dictionary of a language ("it" or "en") in the folder `dir`, loaded the first time it is needed.
+/// The dictionary of a language ("it", "en-gb" or "en-us") in the folder `dir`, loaded the first time it is needed.
 fn dictionary(dir: &Path, lang: &str) -> Result<&'static Dictionary, String> {
-    let key: &'static str = if lang == "en" { "en" } else { "it" };
+    let key = folder_of(lang);
     let mut map = dictionaries().lock().map_err(|_| "spelling unavailable".to_string())?;
     if let Some(d) = map.get(key) {
         return Ok(d);
@@ -34,6 +34,15 @@ fn dictionary(dir: &Path, lang: &str) -> Result<&'static Dictionary, String> {
     let d: &'static Dictionary = Box::leak(Box::new(load(dir, key)?));
     map.insert(key, d);
     Ok(d)
+}
+
+/// The folder of the dictionary of a language.
+fn folder_of(lang: &str) -> &'static str {
+    match lang {
+        "en-us" => "en-us",
+        "en-gb" | "en" => "en",
+        _ => "it",
+    }
 }
 
 fn load(dir: &Path, key: &str) -> Result<Dictionary, String> {
@@ -47,7 +56,23 @@ fn plain(word: &str) -> String {
     word.replace(['\u{2019}', '\u{2018}', '\u{02BC}'], "'")
 }
 
-/// Is the word correct? Tries also without an elided article or preposition
+/// English: endings after an apostrophe ("wagon's", "there'd", "I'd've") are
+/// taken off, and the word before them must be right.
+fn is_correct_english(d: &Dictionary, word: &str) -> bool {
+    let w = plain(word);
+    let mut rest = w.as_str();
+    loop {
+        if d.check(rest) {
+            return true;
+        }
+        match ["'s", "'d", "'ll", "'ve", "'re", "'"].iter().find_map(|e| rest.strip_suffix(e)) {
+            Some(r) if !r.is_empty() => rest = r,
+            _ => return false,
+        }
+    }
+}
+
+/// Italian. Is the word correct? Tries also without an elided article or preposition
 /// in front ("dell'Amleto") and without a final apostrophe ("po'" stays).
 fn is_correct(d: &Dictionary, word: &str) -> bool {
     let w = plain(word);
@@ -67,7 +92,8 @@ fn is_correct(d: &Dictionary, word: &str) -> bool {
 /// The words of `words` that the dictionary of `lang` does not know.
 pub fn misspelled(dir: &Path, lang: &str, words: &[String]) -> Result<Vec<String>, String> {
     let d = dictionary(dir, lang)?;
-    Ok(words.iter().filter(|w| !is_correct(d, w)).cloned().collect())
+    let correct = if folder_of(lang) == "it" { is_correct } else { is_correct_english };
+    Ok(words.iter().filter(|w| !correct(d, w)).cloned().collect())
 }
 
 /// Corrections for a word, the most likely first.
@@ -140,8 +166,22 @@ mod tests {
 
     #[test]
     fn english_words() {
-        let bad = misspelled(&dir(), "en", &w(&["colour", "teh", "don't", "Hamlet"])).unwrap();
-        assert_eq!(bad, w(&["teh"]));
-        assert!(suggestions(&dir(), "en", "teh").unwrap().iter().any(|s| s == "the"));
+        for lang in ["en-gb", "en-us"] {
+            let bad = misspelled(&dir(), lang, &w(&["teh", "don't", "don’t", "Hamlet", "Hamlet's", "there'd", "I'd've", "o'er"])).unwrap();
+            assert_eq!(bad, w(&["teh"]));
+            assert!(suggestions(&dir(), lang, "teh").unwrap().iter().any(|s| s == "the"));
+        }
+    }
+
+    #[test]
+    fn british_and_american() {
+        let words = w(&["colour", "color", "theatre", "theater", "realise", "realize"]);
+        assert_eq!(misspelled(&dir(), "en-gb", &words).unwrap(), w(&["color", "theater", "realize"]));
+        assert_eq!(misspelled(&dir(), "en-us", &words).unwrap(), w(&["colour", "theatre", "realise"]));
+    }
+
+    #[test]
+    fn a_mistake_before_an_english_possessive() {
+        assert_eq!(misspelled(&dir(), "en-gb", &w(&["wrold's", "wrold’s", "world's"])).unwrap(), w(&["wrold's", "wrold’s"]));
     }
 }

@@ -3,8 +3,9 @@ import { Plugin, PluginKey, type EditorState, type Transaction } from "prosemirr
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { spellAvailable, spellCheck } from "../lib/api";
 import { getData } from "../model/defaults";
+import { scriptLang } from "../model/language";
 import { schema } from "../model/schema";
-import type { DocData } from "../model/types";
+import type { DocData, DocLang } from "../model/types";
 
 /*
  * Spelling, as in a word processor: words the dictionary does not know get a
@@ -69,7 +70,7 @@ interface Found {
 }
 
 /** Every word of the text that the spelling should look at. */
-function collect(doc: PMNode, skip: Set<string>): Found[] {
+function collect(doc: PMNode, skip: Set<string>, lang: DocLang): Found[] {
   const out: Found[] = [];
   doc.descendants((node, pos) => {
     if (!node.isTextblock) return node.type.name !== "auto";
@@ -94,6 +95,8 @@ function collect(doc: PMNode, skip: Set<string>): Found[] {
       if (/\d/.test(before) || /\d/.test(after) || before === "@" || after === "@" || /[./]\p{L}/u.test(text.slice(end, end + 2))) continue;
       if (options.ignoreCaps && word === word.toLocaleUpperCase()) continue;
       if (skip.has(fold(word))) continue;
+      // English: "Ofelia's" is as right as "Ofelia".
+      if (lang === "en" && skip.has(fold(word).replace(/'s$/, ""))) continue;
       if (marked.some(([a, b]) => start < b && end > a)) continue;
       out.push({ from: pos + 1 + start, to: pos + 1 + end, word });
     }
@@ -105,9 +108,9 @@ function collect(doc: PMNode, skip: Set<string>): Found[] {
 function build(state: EditorState, typing: number | null): DecorationSet {
   if (!options.enabled || !spellAvailable()) return DecorationSet.empty;
   const data = getData(state.doc);
-  const map = known(data.lang);
+  const map = known(scriptLang(data));
   const decos: Decoration[] = [];
-  for (const f of collect(state.doc, scriptWords(data))) {
+  for (const f of collect(state.doc, scriptWords(data), data.lang)) {
     if (map.get(f.word) !== false) continue;
     if (typing !== null && typing >= f.from && typing <= f.to) continue;
     decos.push(Decoration.inline(f.from, f.to, { class: "b-spell", "data-spell": f.word }, { spell: f.word }));
@@ -180,9 +183,9 @@ export async function checkNow(view: EditorView): Promise<void> {
     return;
   }
   const data = getData(view.state.doc);
-  const lang = data.lang;
+  const lang = scriptLang(data);
   const map = known(lang);
-  const words = [...new Set(collect(view.state.doc, scriptWords(data)).map((f) => f.word))].filter((w) => !map.has(w));
+  const words = [...new Set(collect(view.state.doc, scriptWords(data), data.lang).map((f) => f.word))].filter((w) => !map.has(w));
   for (let i = 0; i < words.length; i += 2000) {
     const batch = words.slice(i, i + 2000);
     const bad = new Set(await spellCheck(lang, batch));

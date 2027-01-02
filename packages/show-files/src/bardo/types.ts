@@ -2,6 +2,10 @@ import type { FormatModel } from "./format";
 
 /** Language of the script itself (labels like "Atto primo", hyphenation, spelling). */
 export type DocLang = "it" | "en";
+/** British or American English: it only changes the spelling. */
+export type English = "gb" | "us";
+/** Language and kind of English together, as chosen in Settings. */
+export type ScriptLang = "it" | "en-gb" | "en-us";
 
 /** How acts, tableaux and scenes are numbered: "primo", "I" or "1". */
 export type Numbering = "words" | "roman" | "arabic";
@@ -84,6 +88,8 @@ export interface SendRecord {
 /** Everything that is not running text: kept in the document attributes so undo covers it. */
 export interface DocData {
   lang: DocLang;
+  /** With `lang` "en": the spelling; British when missing (files before Bardo 0.5). */
+  english?: English;
   meta: Meta;
   characters: Character[];
   cast: CastRole[];

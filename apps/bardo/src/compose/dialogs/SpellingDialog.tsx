@@ -5,6 +5,7 @@ import { Button, Dialog } from "@theatre-suite/ui";
 import { checkNow, ignoreAll, replaceAll, replaceWord, spellErrors, type SpellError } from "../../editor/spell";
 import { spellAvailable, spellSuggest } from "../../lib/api";
 import { getData } from "../../model/defaults";
+import { SCRIPT_LANGS, scriptLang } from "../../model/language";
 import { useSettings } from "../../store/settings";
 import { useUi } from "../../store/ui";
 import { addToDictionary } from "../spelling";
@@ -75,7 +76,7 @@ export function SpellingDialog() {
   useEffect(() => {
     if (!view || !cur) return;
     let live = true;
-    spellSuggest(getData(view.state.doc).lang, cur.word)
+    spellSuggest(scriptLang(getData(view.state.doc)), cur.word)
       .then((s) => {
         if (!live) return;
         setSuggestions(s);
@@ -89,7 +90,7 @@ export function SpellingDialog() {
 
   if (!view) return null;
   const data = getData(view.state.doc);
-  const langName = data.lang === "en" ? "English" : "Italiano";
+  const langName = SCRIPT_LANGS.find((l) => l.value === scriptLang(data))?.label ?? "";
 
   const doChange = () => {
     if (!cur || !value.trim() || value === cur.word) return next(cur ? cur.to : 0);

@@ -2,7 +2,7 @@ import { unzipSync, strFromU8 } from "fflate";
 import type { Node as PMNode } from "prosemirror-model";
 import { schema } from "../model/schema";
 import { DEFAULT_CHARACTERS_CONFIG, DEFAULT_TITLE_CONFIG, emptyData, newId } from "../model/defaults";
-import type { Character, DocLang } from "../model/types";
+import type { Character, DocLang, English } from "../model/types";
 
 /*
  * Import of an existing script (.docx or .txt).
@@ -295,6 +295,17 @@ function guessLang(lines: SourceLine[]): DocLang {
   return en > it ? "en" : "it";
 }
 
+/** British or American, from the words that only one of the two writes that way; British when in doubt. */
+function guessEnglish(lines: SourceLine[]): English {
+  let us = 0;
+  let gb = 0;
+  for (const { text } of lines) {
+    us += (text.match(/\b(colors?|honors?|favorites?|neighbors?|theaters?|center|gray|traveled|mom|realized?|apologize)\b/gi) ?? []).length;
+    gb += (text.match(/\b(colours?|honours?|favourites?|neighbours?|theatres?|centre|grey|travelled|mum|realised?|apologise)\b/gi) ?? []).length;
+  }
+  return us > gb ? "us" : "gb";
+}
+
 /**
  * Builds a Bardo script from the paragraphs of a file. With `paste`, the text
  * is a piece of a script: there is no title page and nothing is skipped.
@@ -302,6 +313,7 @@ function guessLang(lines: SourceLine[]): DocLang {
 export function importLines(lines: SourceLine[], fallbackTitle = "", paste = false): ImportResult {
   const lang = guessLang(lines);
   const data = emptyData(lang);
+  if (lang === "en") data.english = guessEnglish(lines);
   const n = schema.nodes;
   const stats = nameStats(lines);
   const accepted = new Set<string>();

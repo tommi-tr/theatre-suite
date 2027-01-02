@@ -85,6 +85,10 @@ export const MANUAL = [
     in: ["bardo"], name: "en_GB-ise Hunspell dictionary", license: "MIT AND BSD-3-Clause", files: ["repo:apps/bardo/src-tauri/dictionaries/en/LICENSE"],
     url: "http://wordlist.aspell.net", note: "Spelling dictionary, unchanged.",
   },
+  {
+    in: ["bardo"], name: "en_US Hunspell dictionary", license: "MIT AND BSD-3-Clause", files: ["repo:apps/bardo/src-tauri/dictionaries/en-us/LICENSE"],
+    url: "http://wordlist.aspell.net", note: "Spelling dictionary, unchanged.",
+  },
   pdf("CMap resources", "BSD-3-Clause", ["cmaps/LICENSE"], "https://github.com/adobe-type-tools/cmap-resources"),
   pdf("Foxit fonts", "BSD-3-Clause", ["standard_fonts/LICENSE_FOXIT"], "https://pdfium.googlesource.com/pdfium/"),
   {
